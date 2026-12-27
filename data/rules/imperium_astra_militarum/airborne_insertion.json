@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9665-3160-8a04-d2bc",
+    "name": "Airborne Insertion",
+    "hash": "fnv1a64:4599065b7d8df01e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "opponent"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "disembark": {
+            "passengers": true
+          }
+        }
+      ]
+    }
+  ]
+}

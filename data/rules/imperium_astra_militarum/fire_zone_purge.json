@@ -1,0 +1,89 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "c0cb-43e7-e7e6-11ea",
+    "hash": "fnv1a64:83b549e3bc125f55"
+  },
+  "muster": {
+    "name": "Fire Zone Purge",
+    "keywords": [
+      {
+        "units": {
+          "keywords": [
+            "TEMPESTUS SCIONS"
+          ]
+        },
+        "keywords": [
+          "BATTLELINE"
+        ],
+        "if_warlord": {
+          "keywords": [
+            "MILITARUM TEMPESTUS"
+          ],
+          "any_keywords": [
+            "OFFICER",
+            "COMMAND SQUAD"
+          ]
+        }
+      }
+    ]
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "TEMPESTUS SCIONS"
+        ],
+        "any_of": [
+          {
+            "warlord": {
+              "keywords": [
+                "MILITARUM TEMPESTUS",
+                "OFFICER"
+              ]
+            }
+          },
+          {
+            "warlord": {
+              "keywords": [
+                "MILITARUM TEMPESTUS COMMAND SQUAD"
+              ]
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "MILITARUM TEMPESTUS"
+        ],
+        "this_turn": [
+          "set_up"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1,
+            "attacks": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "0595-6d6c-a783-12ab",
+    "name": "Remorseless Barrage",
+    "hash": "fnv1a64:f7c9ecee214a0a7b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Multiple rocket launcher"
+              ],
+              "abilities": [
+                "Indirect Fire"
+              ],
+              "keywords": [
+                "INFANTRY"
+              ]
+            },
+            "count": "all",
+            "as": "barraged"
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected",
+            "modifiers": [
+              {
+                "subtract": 1
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Multiple rocket launcher"
+              ],
+              "abilities": [
+                "Indirect Fire"
+              ],
+              "not_keywords": [
+                "INFANTRY"
+              ]
+            },
+            "count": "all",
+            "as": "barraged"
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "this_model",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Heavy mortar",
+                "Siege cannon",
+                "Heavy quad launcher"
+              ],
+              "abilities": [
+                "Indirect Fire"
+              ]
+            },
+            "count": "all",
+            "as": "barraged"
+          }
+        },
+        {
+          "test": {
+            "kind": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

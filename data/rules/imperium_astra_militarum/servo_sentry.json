@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "aa9f-f137-1638-0369",
+    "name": "Servo-sentry",
+    "hash": "fnv1a64:f9feb19ee4673711"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "set_up",
+        "how": [
+          "deep_strike"
+        ]
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "shoot": {
+            "at": "any",
+            "models": {
+              "types": [
+                "Tempestor Aquilon"
+              ]
+            },
+            "weapons": [
+              "Sentry flamer",
+              "Sentry grenade launcher",
+              "Sentry hot-shot volley gun"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

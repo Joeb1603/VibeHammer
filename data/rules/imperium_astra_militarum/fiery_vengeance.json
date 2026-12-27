@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "532c-2c97-357a-fa1e",
+    "name": "Fiery Vengeance",
+    "hash": "fnv1a64:d3e3d113d68c5bcd"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "destroyed",
+        "phase": "shooting",
+        "player": "opponent",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ASTRA MILITARUM"
+          ],
+          "within_in": 6
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_turn",
+      "limit_for": "army",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "keywords": [
+                "FLY"
+              ],
+              "destroyer": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "shoot": {
+            "at": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

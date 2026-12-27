@@ -1,0 +1,43 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008381007",
+    "hash": "fnv1a64:d1ad98f15fc457d8"
+  },
+  "cp": 1,
+  "when": {
+    "on": "targets_selected",
+    "phase": "shooting",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "VEHICLE"
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "screen": {
+            "per_model": true,
+            "models": {
+              "keywords": [
+                "INFANTRY"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

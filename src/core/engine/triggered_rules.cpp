@@ -469,7 +469,13 @@ std::vector<UnitId> select_candidates(const GameState& state, const RuleResoluti
 // M181b (D-199, F1, F4): an effect whose later step needs the unit its selection makes (Combat Embarkation's embark,
 // Miraculous Saviour's set-up engaged with it) is used only while that selection has a unit to select.
 // M207 (D-237): and an effect whose selections "become" the units of its later steps, only while each has a unit.
+// M208 (D-238): and one whose step has its TRANSPORT's units disembark, only while a unit is embarked within it.
 bool selection_found(const GameState& state, const TriggeredRule& r, const RecordEffect& e) {
+    const bool passengers = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+        const auto* d = std::get_if<RecordDisembarkStep>(&st);
+        return d != nullptr && d->passengers;
+    });
+    if (passengers && (!r.unit || embarked_units(state, *r.unit).empty())) return false;
     if (reassigns_unit(e)) {
         RuleResolution res;
         res.rule = r;
@@ -492,6 +498,14 @@ bool selection_found(const GameState& state, const TriggeredRule& r, const Recor
         }
     }
     return true;
+}
+
+// M208 (D-238): "that unit (or any TRANSPORT it is embarked within)" (Bold Leadership): heard while its unit is embarked.
+bool secures_from_transport(const RecordEffect& e) {
+    return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+        const auto* x = std::get_if<RecordSecure>(&st);
+        return x != nullptr && x->from_transport;
+    });
 }
 
 // Whether triggered rule `r` can still be used (its subject on the battlefield, its limit not spent).
@@ -523,6 +537,8 @@ bool usable(const GameState& state, const TriggeredRule& r) {
     if (r.unit && ((re.trigger && re.trigger->embarked) || (st && (st->target.embarked || st->target.embarked_in_targeted)))) {
         return embarked_on_battlefield(state, *r.unit) && !limit_spent(state, r);
     }
+    // M208 (D-238): its unit embarked within a TRANSPORT on the battlefield (one not there secures nothing).
+    if (r.unit && secures_from_transport(re) && embarked_on_battlefield(state, *r.unit)) return !limit_spent(state, r);
     // M181 (D-198, F9): "if this model was destroyed by those attacks" is used with its unit gone too.
     const bool killed = re.trigger && re.trigger->destroyed_self;
     if (r.unit && !just_destroyed && !killed && !on_battlefield(state, *r.unit) && !heard_anywhere(state, re, r.unit)) {
@@ -944,6 +960,14 @@ void add_stratagem_wounds(GameState& state, const TriggeredRule& r, const Record
     }
 }
 
+// M208 (D-238): a "selected" effect whose units are selected by a roll for each unit its trigger is about (Tripwires).
+bool selects_by_rolling_for_trigger(const RecordEffect& e) {
+    return e.who == RecordWho::Selected && std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+               const auto* x = std::get_if<RecordRollStep>(&st);
+               return x != nullptr && x->success_select && x->units == RecordUnits::Trigger;
+           });
+}
+
 void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& e) {
     std::string name;
     for (const RecordStep& st : e.steps) {
@@ -980,6 +1004,18 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         }
         state.rule_effects.push_back(
             ActiveRuleEffect{r.record, r.effect, r.side, unit, r.models, std::nullopt, name, {}, e.lifetime});
+        // M208 (D-238): "each time an enemy unit ends a move ... on a 4+, until the start of your next turn, that enemy
+        // unit is stunned" (Tripwires): the units its earlier rolls selected stay so (the same lifetime's end), whatever
+        // this roll, for this unit or another, shows.
+        if (selects_by_rolling_for_trigger(e)) {
+            std::vector<UnitId>& kept = state.rule_effects.back().selected;
+            for (const ActiveRuleEffect& x : ended) {
+                if (x.record != r.record || x.effect != r.effect) continue;
+                for (const UnitId id : x.selected) {
+                    if (!contains(kept, id)) kept.push_back(id);
+                }
+            }
+        }
         strip_ended_grants(state, ended);
         // M168 (D-174): a new use that replaces its own entry for the same subject adds no W again (the other
         // characteristics' modifiers are replaced, not stacked).
@@ -1484,8 +1520,32 @@ void resume_shooting(GameState& state, Events& events) {
     }
     // The models destroyed meanwhile (a Dark Pact's mortal wounds) make no attacks.
     std::erase_if(d.selections, [u](const WeaponSelection& s) { return find_model(*u, s.attacker) == nullptr; });
+    if (d.context.type == AttackType::Shooting) {
+        // M208 (D-238, own decision): the benefit of cover (13.08), recorded at Select Targets, is judged again here: a
+        // rule or a stratagem used "just after an enemy unit has selected its targets" (STALWART PROTECTOR, Festering
+        // Miasma's Stealth) or as the unit is selected to shoot ([IGNORES COVER]) changes it for these attacks.
+        std::vector<ShotDeclaration> shots;
+        std::vector<std::size_t> of;
+        for (std::size_t i = 0; i < d.selections.size(); ++i) {
+            const WeaponSelection& s = d.selections[i];
+            const Unit* target = state.find_unit(s.target);
+            if (target == nullptr || is_destroyed(*target)) continue;  // no attacks at it (04.03.03)
+            shots.push_back(ShotDeclaration{s.attacker, s.weapon_index, s.profile_index, s.target});
+            of.push_back(i);
+        }
+        const std::vector<WeaponSelection> now = make_weapon_selections(state, *u, d.type, shots);
+        for (std::size_t k = 0; k < now.size(); ++k) d.selections[of[k]].benefit_of_cover = now[k].benefit_of_cover;
+    }
     if (d.context.type == AttackType::Shooting) note_ranged_attacks(state, d.unit);  // M174 (D-187; Codex on PR 141)
     start_attacks(state, d.unit, d.context, std::move(d.selections), events, d.type);  // 04.03
+}
+
+// M208 (D-238): the effect's step that selects the unit that destroyed its trigger's unit ("destroyer"), if any.
+const RecordSelect* selects_the_destroyer(const RecordEffect& e) {
+    for (const RecordStep& st : e.steps) {
+        if (const auto* x = std::get_if<RecordSelect>(&st); x != nullptr && x->destroyer) return x;
+    }
+    return nullptr;
 }
 
 }  // namespace
@@ -1556,12 +1616,14 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
     // M202 (D-232, OR1): an army rule whose trigger has "holders" is heard by each unit of its side on the battlefield of
     // that filter, as that unit's own rule (`by_holder`: an attachment of that unit's, every model of it); the others as
     // their attachment is (a unit's own rule with "holders": by its unit while it is of the filter).
-    const auto hear = [&](const RecordAttachment& a, bool by_holder) {
+    // M208 (D-238): `lasting`: a stratagem's effect of that index heard as its TARGET's rule (the entry's unit).
+    const auto hear = [&](const RecordAttachment& a, bool by_holder, std::optional<std::uint32_t> lasting = std::nullopt) {
         const RuleRecord& rec = ar.records[a.record];
         for (std::uint32_t ei = 0; ei < rec.effects.size(); ++ei) {
             const RecordEffect& e = rec.effects[ei];
             // M174 (D-187, OB1): a stratagem's reaction is heard through its objectives' states (below).
             if (!e.trigger || e.reaction || !contains(e.trigger->on, t.kind)) continue;
+            if (lasting ? ei != *lasting : e.lasting) continue;
             const RecordOn& o = *e.trigger;
             // An army rule's "holders" effect is heard only by its holders (below); a unit's own rule with "holders" is
             // heard by its unit while that unit is of the filter (it holds the rule itself).
@@ -1590,7 +1652,7 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                 // The review of M181 (D-198, F3): "each time you target this model's unit with a Stratagem" (Power of
                 // the Rosette) wherever the unit is (Rapid Ingress targets one in Strategic Reserves).
                 holder = t.kind == RecordTrigger::Deployed || t.kind == RecordTrigger::StratagemTargets ||
-                                 places_own_unit(e) || places_own_marker(e) || o.embarked ||
+                                 places_own_unit(e) || places_own_marker(e) || secures_from_transport(e) || o.embarked ||
                                  (orders_in_play(ar) && embarked_officer(state, e, *a.unit))
                              ? find_unit_anywhere(state, *a.unit)
                              : state.find_unit(*a.unit);
@@ -1989,6 +2051,16 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         continue;
                     }
                     r.about = d->id;
+                    // M208 (D-238): a rule that selects the unit that destroyed it ("destroyed by an attack made by a unit
+                    // that can FLY": Fiery Vengeance): that enemy unit, or the rule isn't triggered.
+                    if (const RecordSelect* by = selects_the_destroyer(e)) {
+                        const Unit* x = t.other ? state.find_unit(*t.other) : nullptr;
+                        if (x == nullptr || is_destroyed(*x) || x->side == d->side ||
+                            !record_unit_matches(state, by->units, a.side, *x)) {
+                            continue;
+                        }
+                        r.candidates = {x->id};
+                    }
                 }
                 if (t.kind == RecordTrigger::EndsMove && !move_ended_near(state, a, o, t, holder)) continue;
                 if (holder != nullptr && !army) {
@@ -2017,6 +2089,15 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
         };
         for (const Unit& u : state.units) hold(u);
         for (const EmbarkedUnit& in : state.embarked) hold(in.unit);  // M207 (D-237): those embarked_officer lets issue
+    }
+    // M208 (D-238): a stratagem's lasting triggers, while in force for its TARGETs.
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (!x.unit || !ar.records.at(x.record).effects.at(x.effect).lasting) continue;
+        RecordAttachment held;
+        held.record = x.record;
+        held.side = x.side;
+        held.unit = x.unit;
+        hear(held, false, x.effect);
     }
     // M174 (D-187, OB1): a stratagem's reactions, heard while an objective is in a state one of its uses made: an enemy
     // unit (of its trigger's units) ending a move within range of it.
@@ -2637,6 +2718,24 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
             return true;
         }
         if (res.rule.unit && on_battlefield(state, *res.rule.unit)) offer_rule_embark(state, *res.rule.unit, embark->wholly_within_in);
+        next_step(res);
+        return true;
+    }
+    if (const auto* out = std::get_if<RecordDisembarkStep>(&st); out != nullptr && out->passengers) {
+        // M208 (D-238): each unit embarked within the rule's TRANSPORT in turn (its modes read as it is asked, once the
+        // unit before it is set up).
+        if (!res.started) {
+            res.started = true;
+            res.owed.clear();
+            for (const Unit* u : res.rule.unit ? embarked_units(state, *res.rule.unit) : std::vector<const Unit*>{}) {
+                res.owed.push_back(u->id);
+            }
+        }
+        while (!res.owed.empty()) {
+            const UnitId next = res.owed.front();
+            res.owed.erase(res.owed.begin());
+            if (queue_rule_disembark(state, next, events)) return true;
+        }
         next_step(res);
         return true;
     }
@@ -3540,6 +3639,10 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
             if (set_aside) r.candidates = set_aside->hit;  // M165 (D-171): a has_shot WHEN's units hit, for a "hit" select
             if (e.retaliation) continue;  // M168 (D-174): run once an attacking unit's attacks are resolved
             if (e.reaction) continue;     // M174 (D-187, OB1): heard while its objective state is in force
+            if (e.lasting) {              // M208 (D-238): heard for this TARGET until its "for" ends
+                state.rule_effects.push_back(ActiveRuleEffect{ri, ei, side, t, {}, std::nullopt, {}, {}, e.lifetime});
+                continue;
+            }
             // M203 (D-233, ST3): "steps": "once": the steps are the first target's; the others' blocks hold from now.
             if (e.steps.empty() || (e.steps_once && t != targets.front())) {
                 begin_effect(state, r, e);  // its blocks hold from now (app 01.02.02)
@@ -3763,6 +3866,16 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                     if (rolled.success && x.success) mw = &*x.success;
                     if (rolled.success && x.success_select && !contains(res.selected, id)) {
                         res.selected.push_back(id);  // M168 (D-174): a success selects the unit rolled for
+                        // M208 (D-238): a "selected" effect's blocks hold for the units its successes select (its entry
+                        // keeps them, as a select step's), and the core abilities it grants are written into them.
+                        ActiveRuleEffect* entry = e.who == RecordWho::Selected ? entry_of(state, res.rule) : nullptr;
+                        if (entry != nullptr) {
+                            // added to those an earlier use of it selected, still in force (begin_effect)
+                            if (!contains(entry->selected, id)) entry->selected.push_back(id);
+                            const std::optional<std::uint32_t> option = entry->option;
+                            write_core_grants(state, res.rule, e, {id}, std::nullopt);
+                            if (option) write_core_grants(state, res.rule, e, {id}, option);
+                        }
                     }
                 }
                 events.push_back(std::move(rolled));

@@ -743,8 +743,14 @@ stratagem's for its TARGETs with modifiers) or dropped by a destroy_model step, 
 attacks are resolved (`"shoot_on_death"`), D3 wounds when set back up, transport spaces within a TRANSPORT of a filter
 with Firing Deck counts and embarking as if INFANTRY, OC per models embarked, a rule's embark within N" of a TRANSPORT,
 a disembark after an Advance, a secure from the TRANSPORT, a roll's successes by battle size, a pool per target model
-and an ingress within N" of an edge; no shipped record uses them yet (tests on `tests/data/rules/d234_*.json`), so
-every game plays as before; saves and replays keep format 9. The finished
+and an ingress within N" of an edge (tests on `tests/data/rules/d234_*.json`); saves and replays keep format 9.
+M208 (batch 4.5, D-238) wrote the records of M203's and M204's cases: 33 in `data/rules/imperium_astra_militarum/`
+(Embarking, datasheet abilities, detachment rules, enhancements and stratagems), each tested as `AR_<Rule>`, with the
+smaller forms they needed (a TRANSPORT's passengers disembark, a stratagem's lasting trigger, a muster keyword while the
+WARLORD is of a kind, a selection per option or by a roll's successes, a charge move among a move trigger's kinds, a
+destroyed rule that selects the destroyer), and the benefit of cover judged again as attacks set aside for a window begin;
+a replay with a charge target that embarks (`tests/replays/m208_hasty_extraction.json`); saves and replays keep format 9.
+The finished
 milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1569,6 +1575,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`max_successes_strike_force`), `RecordPoolPer::TargetModel` and `RecordSetUpPermission::edge_in`
   (`ArrivalRules::edge_mm` / `keep_away_mm`, `Where::ingress_edge_mm` / `ingress_keep_away_mm`). A new death, transport
   or roll rule is one of these forms, never code keyed on a rule's name.
+- M208's forms (D-238): `RecordDisembarkStep::passengers` (each unit aboard the rule's own TRANSPORT in turn),
+  `RecordEffect::lasting` (a stratagem's effect with a `"when"` and a `"for"`: heard as its TARGET's rule while its entry
+  lasts, in `triggered_rules`), `RecordMusterKeywords::if_warlord` (`muster_gains`), a `"who": "selected"` effect with a
+  select step per option and a roll's `"select": "rolled"` kept in its entry, `"charge"` in an ends_any_move trigger's
+  `"moves"`, a destroyed rule's `"destroyer"` selection (`selects_the_destroyer`), `secures_from_transport` (a rule heard
+  while its unit is embarked), a granted rule had once by its unit (`grant_rules`), a redeploy's `"other"` read from the
+  record's attachments, and the benefit of cover of attacks set aside judged again as they begin (`resume_shooting`): a new
+  rule used just after targets are selected needs nothing more. A new rule of these shapes is one of these forms, never
+  code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

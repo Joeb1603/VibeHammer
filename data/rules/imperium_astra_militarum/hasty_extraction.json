@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009862006",
+    "hash": "fnv1a64:4fb10f7d0943b686"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selects_charge_targets",
+    "phase": "charge",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "INFANTRY"
+      ]
+    },
+    "charge_target": true,
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "embark": {
+            "within_in": 3,
+            "transports": {
+              "keywords": [
+                "ASTRA MILITARUM"
+              ]
+            },
+            "new_charge_targets": true
+          }
+        }
+      ]
+    }
+  ]
+}

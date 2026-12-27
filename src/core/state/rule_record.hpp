@@ -1920,7 +1920,11 @@ struct RecordEmbarkStep {
 // M174b (D-189, TP1): "disembark": true: the rule's unit, embarked within a TRANSPORT on the battlefield, can make a
 // disembark move now (18.04's modes: Tactical where it can be set up so, Combat otherwise; no normal or advance move
 // follows out of the Move Units step: Burning Vengeance), its player's decision (CancelDisembark keeps it embarked).
+// M208 (D-238): {"passengers": true}: the units embarked within the rule's own TRANSPORT instead, one after the other
+// ("one or more units embarked within this TRANSPORT can disembark from it": Airborne Insertion), each its player's
+// decision; the rule is offered only while a unit is embarked within it.
 struct RecordDisembarkStep {
+    bool passengers = false;
     friend bool operator==(const RecordDisembarkStep&, const RecordDisembarkStep&) = default;
 };
 // "charge": "selected": the rule's unit declares a charge as if it were its Charge phase, its only charge target the unit
@@ -2226,6 +2230,11 @@ struct RecordEffect {
     // stratagem is used but heard as a rule of its side while the objective state its units filter names is in force
     // ("While an objective is snared, when an enemy unit ends a move within range of that objective").
     bool reaction = false;
+    // M208 (D-238): a stratagem's lasting trigger: an effect with its own trigger and a "for" ("Until the end of the
+    // phase, each time an enemy unit ends a Charge move within Engagement Range of your unit, roll one D6 for each model
+    // in that enemy unit": MINEFIELD), not run when the stratagem is used but heard as its TARGET's own rule until then
+    // (an entry of GameState::rule_effects).
+    bool lasting = false;
     // M188 (D-214, RP1): "activation": N: the effect is the named activation's definition (Reanimation Protocols): a
     // triggered effect of its unit whose steps run each time the unit activates it, by its own trigger or by another
     // rule's "activate" step (RecordActivate), and whose heal "on_activation" blocks change (RecordOnActivation).
@@ -2390,9 +2399,12 @@ struct RecordMarks {
 // Prime), and units the player selects when mustering ("select", ArmyUnit::selected: Keywords' Trygon CHARACTER, Masters
 // of Misdirection's Infiltrators), up to a number by battle size, each gaining keywords or core abilities, and with
 // "attached" the CHARACTER units attached to it (19.01; no EPIC HERO) too.
+// M208 (D-238): "if_warlord": the keywords are had only while the WARLORD's datasheet is of the filter ("If a friendly
+// MILITARUM TEMPESTUS OFFICER model is your WARLORD": Fire Zone Purge).
 struct RecordMusterKeywords {
     RecordUnitFilter units;
     std::vector<std::string> keywords;
+    std::optional<RecordUnitFilter> if_warlord{};
     friend bool operator==(const RecordMusterKeywords&, const RecordMusterKeywords&) = default;
 };
 struct RecordMusterSelect {

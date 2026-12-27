@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "1669-d311-eff9-243b",
+    "name": "Final Duty",
+    "hash": "fnv1a64:60e43a3f423f3956"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "models": {
+          "contains": [
+            "Fire Coordinator"
+          ]
+        }
+      },
+      "models": {
+        "types": [
+          "Heavy Weapons Gunners w/ Krieg heavy flamer",
+          "Heavy Weapons Gunners w/ Twin Krieg heavy stubber",
+          "Heavy Weapons Gunners w/ Lascannon"
+        ]
+      },
+      "do": [
+        {
+          "shoot_on_death": {
+            "on": 3
+          }
+        }
+      ]
+    }
+  ]
+}

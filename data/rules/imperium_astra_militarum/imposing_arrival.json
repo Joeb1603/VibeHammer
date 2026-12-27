@@ -1,0 +1,37 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010788003",
+    "hash": "fnv1a64:0de70a02680e64a0"
+  },
+  "cp": 1,
+  "when": {
+    "on": "reinforcements_step",
+    "player": "self",
+    "from_round": 2
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "TITANIC"
+      ]
+    },
+    "in_reserves": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "set_up": {
+            "edge_in": 8,
+            "more_than_in": 6
+          }
+        }
+      ]
+    }
+  ]
+}

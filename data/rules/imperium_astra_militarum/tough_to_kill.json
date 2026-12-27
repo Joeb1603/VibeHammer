@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "9033-d07c-3e1c-f6f0",
+    "name": "Tough to Kill",
+    "hash": "fnv1a64:5341c9a6bb4d3c56"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "set_back_up": {
+            "on": 2,
+            "wounds": "D3"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "4700-2746-5308-73fe",
+    "hash": "fnv1a64:38748d4818eae63b"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "near": {
+          "wholly_within_in": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "TRANSPORT"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "cover": {}
+        },
+        {
+          "grant": {
+            "core_ability": "Stealth"
+          }
+        }
+      ]
+    }
+  ]
+}

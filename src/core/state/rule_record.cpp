@@ -2315,7 +2315,8 @@ void check_no_nested_move(const RecordEffect& e, const RecordOn& o, const std::s
     }
 }
 
-std::vector<MoveType> moves_of(const Json& m, const std::string& where) {
+// M208 (D-238): `charge`: an ends_any_move trigger's list names a Charge move too (Tripwires).
+std::vector<MoveType> moves_of(const Json& m, const std::string& where, bool charge = false) {
     if (!m.is_array() || m.empty()) fail(where, "D-152: \"moves\" lists \"normal\", \"advance\" or \"fall_back\"");
     std::vector<MoveType> out;
     for (const Json& x : m) {
@@ -2325,6 +2326,8 @@ std::vector<MoveType> moves_of(const Json& m, const std::string& where) {
             out.push_back(MoveType::Advance);
         } else if (x == "fall_back") {
             out.push_back(MoveType::FallBack);
+        } else if (charge && x == "charge") {
+            out.push_back(MoveType::Charge);
         } else {
             fail(where, "D-152: a move is \"normal\", \"advance\" or \"fall_back\", not " + x.dump());
         }
@@ -3617,8 +3620,10 @@ RecordStep embark_step(const Json& b, const std::string& at) {
 
 // M174b (D-189, TP1): "it can disembark" (Out of the Fire): a disembark set-up of the rule's own, the TARGET embarked.
 RecordStep disembark_step(const Json& b, const std::string& at) {
-    if (b != true) fail(at, "D-189: \"disembark\" is true");
-    return RecordDisembarkStep{};
+    if (b == true) return RecordDisembarkStep{};
+    // M208 (D-238): the units embarked within the rule's own TRANSPORT (Airborne Insertion).
+    if (b != Json{{"passengers", true}}) fail(at, "D-189: \"disembark\" is true (M208, D-238: or {\"passengers\": true})");
+    return RecordDisembarkStep{true};
 }
 
 RecordStep charge_step(const Json& b, const std::string& at) {
@@ -4205,6 +4210,8 @@ void check_triggered(RecordEffect& e, const std::string& where) {
         return t == RecordTrigger::Destroyed || t == RecordTrigger::DestroysUnit || t == RecordTrigger::DestroysModel ||
                t == RecordTrigger::ModelDestroyed || t == RecordTrigger::Targeted || t == RecordTrigger::EndsMove ||
                (either_trigger(t) && o.units && o.units->friendly == std::optional<bool>(false)) ||
+               // M208 (D-238): the enemy unit that ended the move (Tripwires), with units named.
+               (t == RecordTrigger::EndsAnyMove && o.units && o.units->friendly == std::optional<bool>(false)) ||
                (t == RecordTrigger::HasFought && o.destroyed_self);  // M181 (D-198, F9): the enemy unit that fought
     });
     for (const RecordStep& st : e.steps) {
@@ -5432,11 +5439,21 @@ void check_effect_steps(const RecordEffect& e, const std::string& where) {
     // M158 (D-164, own decision): one select step, whose units the effect holds for (a second would replace them).
     // M174 (D-187, TR3): or one select_feature step (the units within the feature it selected).
     // M188 (D-214, SM1): or one select_model step (the model's unit, its blocks read on that model).
-    if (e.who == RecordWho::Selected && std::count_if(e.steps.begin(), e.steps.end(), [](const RecordStep& x) {
-                                            return std::holds_alternative<RecordSelect>(x) ||
-                                                   std::holds_alternative<RecordSelectFeature>(x) ||
-                                                   std::holds_alternative<RecordSelectModel>(x);
-                                        }) != 1) {
+    // M208 (D-238): or one per option of its choice, each gated by an option of its own (Artillery Support): one at most
+    // is made.
+    std::vector<std::uint32_t> selects;
+    for (std::size_t k = 0; k < e.steps.size(); ++k) {
+        const RecordStep& x = e.steps[k];
+        const auto* roll = std::get_if<RecordRollStep>(&x);  // its successes select the units rolled for (Tripwires)
+        if (std::holds_alternative<RecordSelect>(x) || std::holds_alternative<RecordSelectFeature>(x) ||
+            std::holds_alternative<RecordSelectModel>(x) || (roll != nullptr && roll->success_select)) {
+            selects.push_back(k < e.step_option.size() ? e.step_option[k] : 0);
+        }
+    }
+    std::sort(selects.begin(), selects.end());
+    const bool one_each = !selects.empty() && selects.front() != 0 &&
+                          std::adjacent_find(selects.begin(), selects.end()) == selects.end();
+    if (e.who == RecordWho::Selected && selects.size() != 1 && !one_each) {
         fail(where, "D-164: \"who\": \"selected\" goes with one select step (the units it holds for)");
     }
 }
@@ -5923,6 +5940,18 @@ void check_one_name(const RecordEffect& e, const std::string& where) {
 // M174 (D-187, OB1): a stratagem's reaction ("While an objective is snared, when an enemy unit ends a move within range of
 // that objective, roll one D6 ..."): a triggered effect of the stratagem's own, heard while an objective is in the state
 // one of its uses put it in, by an enemy unit within range of it; never part of the stratagem's use.
+// M208 (D-238): a stratagem's lasting trigger ("Until the end of the phase, each time an enemy unit ends a Charge move
+// within Engagement Range of your unit": MINEFIELD): with a "for", heard as its TARGET's own rule until then.
+void check_lasting_trigger(const RecordEffect& e, const std::string& where) {
+    const bool charge = e.trigger && e.trigger->on == std::vector<RecordTrigger>{RecordTrigger::EndsChargeMove} &&
+                        e.trigger->units && e.trigger->units->friendly == std::optional<bool>(false);
+    if (!charge || e.optional || e.limit != RuleLimit::None || !e.blocks.empty() || e.steps.empty() ||
+        e.who != RecordWho::Unit) {
+        fail(where, "D-238: a stratagem's lasting trigger (its \"when\" with a \"for\") is a mandatory ends_charge_move "
+                    "trigger of enemy units (\"units\": {\"side\": \"enemy\", ...}), of steps");
+    }
+}
+
 void check_reaction(const RecordEffect& e, const std::string& where) {
     const bool objective = e.trigger && e.trigger->on == std::vector<RecordTrigger>{RecordTrigger::EndsAnyMove} &&
                            e.trigger->units && e.trigger->units->friendly == std::optional<bool>(false) &&
@@ -5974,8 +6003,13 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     check_block_combinations(e, stratagem, where);
     check_one_name(e, where);
     if (reaction) {
-        check_reaction(e, where);
-        e.reaction = true;
+        e.lasting = j.contains("for");  // M208 (D-238)
+        if (e.lasting) {
+            check_lasting_trigger(e, where);
+        } else {
+            check_reaction(e, where);
+            e.reaction = true;
+        }
     }
     return e;
 }
@@ -6345,7 +6379,7 @@ std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool st
         // CN5: an enemy unit of a filter ending moves of some types in any phase, measured from the rule's models.
         if (stratagem) fail(where, "D-233: an ends_any_move trigger with \"units\" or \"moves\" is a rule's");
         if (rest.contains("moves")) {
-            moves = moves_of(rest.at("moves"), where);
+            moves = moves_of(rest.at("moves"), where, true);
             rest.erase("moves");
         }
         if (rest.contains("units")) {
@@ -6654,10 +6688,13 @@ RecordMuster muster_parts_of(const Json& j, const std::string& where) {
         const Json& k = j.at("keywords");
         if (!k.is_array() || k.empty()) fail(where, "D-174: \"keywords\" lists units and the keywords they have");
         for (const Json& x : k) {
-            only_keys(x, {"units", "keywords"}, where + " keywords");
+            only_keys(x, {"units", "keywords", "if_warlord"}, where + " keywords");
             if (!x.contains("units") || !x.contains("keywords")) fail(where, "D-174: a keywords part names units and keywords");
             out.keywords.push_back({muster_units(x.at("units"), where + " keywords units"),
-                                    keywords(x, "keywords", where + " keywords")});
+                                    keywords(x, "keywords", where + " keywords"), std::nullopt});
+            if (x.contains("if_warlord")) {  // M208 (D-238)
+                out.keywords.back().if_warlord = muster_units(x.at("if_warlord"), where + " keywords if_warlord");
+            }
         }
     }
     if (j.contains("warlord")) out.warlord = muster_units(j.at("warlord"), where + " warlord");

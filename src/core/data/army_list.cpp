@@ -1758,12 +1758,18 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
         // too).
         const std::optional<std::size_t> own_body = list.units[i].attached_to;
         std::vector<Datasheet> leaders;
-        leaders.reserve(list.units.size());
+        leaders.reserve(list.units.size() + 1);  // and the WARLORD's below: `sheets` points into it
         for (std::size_t j = 0; j < list.units.size(); ++j) {
             const std::optional<std::size_t> to = list.units[j].attached_to;
             if (j == i || !to || (*to != i && to != own_body)) continue;
             leaders.push_back(resolve(list.units[j].unit_file));
             sheets[j] = &leaders.back();
+        }
+        // M208 (D-238): the WARLORD's datasheet, which an "if_warlord" keyword reads (Fire Zone Purge's BATTLELINE).
+        if (list.roster->warlord && list.roster->warlord->unit < sheets.size() &&
+            sheets[list.roster->warlord->unit] == nullptr) {
+            leaders.push_back(resolve(list.units[list.roster->warlord->unit].unit_file));
+            sheets[list.roster->warlord->unit] = &leaders.back();
         }
         const MusterGains g = muster_gains(muster, list, i, sheets);
         if (!g.empty()) {

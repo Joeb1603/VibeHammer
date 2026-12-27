@@ -1816,11 +1816,17 @@ std::filesystem::path m207_path() { return repo_root() / "tests/replays/m207_ord
 
 // The Company with the Termagants 12" from the Shock Troops, side A first, seed 207.
 GameState m207_initial() {
-    Company c = company();
-    place(c.gs, "Termagants", 24, 21, Side::B);
-    c.gs.first_turn = Side::A;
-    c.gs.dice.seed = 207;
-    return c.gs;
+    // The rules M208 applies are left out: the file is the game M207 recorded.
+    GameState gs = build(wh40k::test::without_records(
+        battle_json({am("cadian_castellan", 30.0f), am("cadian_shock_troops", 20.0f), am("kasrkin", 10.0f)}),
+        wh40k::test::m208_rule_names()));
+    place(gs, "Cadian Castellan", 30, 12);
+    place(gs, "Shock Trooper Sergeant", 30, 8);
+    place(gs, "Kasrkin Trooper", 4, 8);
+    place(gs, "Termagants", 24, 21, Side::B);
+    gs.first_turn = Side::A;
+    gs.dice.seed = 207;
+    return gs;
 }
 
 // In side A's first Command phase the Castellan issues Take Aim! to the Shock Troops and no second Order; in its Shooting

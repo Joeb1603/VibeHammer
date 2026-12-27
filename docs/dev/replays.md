@@ -123,6 +123,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 # and m207_orders.json (army rules on: a Castellan's Take Aim! issued to Cadian Shock Troops, who then shoot, seed 207)
 # (M207):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D237_Replay.DISABLED_RegenerateM207Replay
+# and m208_hasty_extraction.json (army rules on: a charge target embarks by HASTY EXTRACTION, seed 211) (M208):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D238_Replay.DISABLED_RegenerateM208Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -516,3 +518,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   issues Take Aim! to the Shock Troops and no second Order (Voice Of Command, a `UseRule`, then
   `ChooseRuleOption`s), and in its Shooting phase they shoot with BS improved by 1; it stops once their attacks are
   resolved. `D095_Closure` checks it paced only. Every other replay is byte for byte the same.
+- M208 (D-238): no format change. New: `m208_hasty_extraction.json` (`D238_Replay`), army rules on: a Cadian Castellan
+  beside a Chimera (Kasrkin aboard) against ten Termagants, side B first, seed 211: in side B's first Charge phase the
+  Termagants select the Castellan as their charge target, side A uses HASTY EXTRACTION, the Castellan embarks and the
+  Termagants select their charge targets again, where it stops. `D095_Closure` checks it paced only. Every other replay is
+  byte for byte the same; `m207_orders.json`'s generator keeps M208's rules out (`without_records`, `m208_rule_names`).
