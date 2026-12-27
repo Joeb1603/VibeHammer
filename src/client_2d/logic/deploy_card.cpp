@@ -1,7 +1,9 @@
 #include "deploy_card.hpp"
 
 #include <algorithm>
+#include <utility>
 #include <variant>
+#include <vector>
 
 #include "action_text.hpp"
 #include "core/state/reserves.hpp"
@@ -19,14 +21,48 @@ std::size_t still_to_place(const core::GameState& state, core::Side side) {
 
 bool has(const std::string& text, const char* part) { return text.find(part) != std::string::npos; }
 
-// One check from the reasons that are about it: ticked without any, else crossed with the first and how many more.
-MoveCheck check(std::string text, const std::vector<const std::string*>& reasons) {
+using Problems = std::vector<const core::SetUpProblem*>;
+
+// What core's reason is about, in the few words that follow "3 models are"; empty for a reason that is told whole.
+std::string in_few_words(const std::string& reason) {
+    if (has(reason, "is not wholly on the battlefield")) return "off the battlefield";
+    if (has(reason, "is not wholly within Side ") && reason.ends_with("'s deployment zone")) return "outside your deployment zone";
+    if (has(reason, "would be set up on terrain feature")) return has(reason, "(dense") ? "on a wall" : "on terrain";
+    if (has(reason, "of its own unit (D-064)")) return "on top of each other";
+    if (has(reason, "would be set up on ")) return "on another unit";
+    if (has(reason, "would be more than 2\" from every other model")) return "more than 2\" from the rest of the unit";
+    if (has(reason, "would be more than 9\" from another model")) return "more than 9\" from another model of the unit";
+    return {};
+}
+
+// One check from the reasons that are about it: ticked without any, else crossed with what is wrong, each thing once with
+// how many models it is said of.
+MoveCheck check(std::string text, const Problems& problems) {
     MoveCheck c;
-    c.state = reasons.empty() ? CheckState::Good : CheckState::Bad;
+    c.state = problems.empty() ? CheckState::Good : CheckState::Bad;
     c.text = std::move(text);
-    if (!reasons.empty()) {
-        c.detail = sentence(plain_text(*reasons.front()));
-        if (reasons.size() > 1) c.detail += " (+" + std::to_string(reasons.size() - 1) + " more)";
+    std::vector<std::pair<std::string, std::vector<core::ModelId>>> counted;
+    std::vector<const std::string*> whole;
+    for (const core::SetUpProblem* p : problems) {
+        const std::string words = in_few_words(p->reason);
+        if (words.empty() || p->models.empty()) {
+            whole.push_back(&p->reason);
+            continue;
+        }
+        auto it = std::find_if(counted.begin(), counted.end(), [&](const auto& k) { return k.first == words; });
+        if (it == counted.end()) it = counted.insert(counted.end(), {words, {}});
+        for (const core::ModelId m : p->models) {
+            if (std::find(it->second.begin(), it->second.end(), m) == it->second.end()) it->second.push_back(m);
+        }
+    }
+    const auto add = [&](const std::string& line) { c.detail += (c.detail.empty() ? "" : "\n") + line; };
+    for (const auto& [words, models] : counted) {
+        const std::size_t n = models.size();
+        add(std::to_string(n) + (n == 1 ? " model is " : " models are ") + words);
+    }
+    if (!whole.empty()) {
+        add(sentence(plain_text(*whole.front())) +
+            (whole.size() > 1 ? " (+" + std::to_string(whole.size() - 1) + " more)" : std::string()));
     }
     return c;
 }
@@ -86,17 +122,17 @@ DeployCard deploy_card(const core::GameState& state, const DeployPlan& plan,
 
     // Core's reasons under the check each is about: coherency (03.03), a base on another or in terrain (03.01, D-087), an
     // enemy too close (03.02's engaged), and the rest: where the unit may be set up at all.
-    std::vector<const std::string*> area;
-    std::vector<const std::string*> clear;
-    std::vector<const std::string*> together;
-    std::vector<const std::string*> engaged;
+    Problems area;
+    Problems clear;
+    Problems together;
+    Problems engaged;
     for (const core::SetUpProblem& p : problems) {
         const std::string& r = p.reason;
-        std::vector<const std::string*>& list = r.rfind("03.03", 0) == 0                                   ? together
+        Problems& list = r.rfind("03.03", 0) == 0                                   ? together
                                                 : r.rfind("03.01", 0) == 0 || r.rfind("D-087", 0) == 0     ? clear
                                                 : has(r, "would be set up engaged with")                   ? engaged
                                                                                                            : area;
-        list.push_back(&r);
+        list.push_back(&p);
     }
     card.checks.push_back(check(std::move(where), area));
     card.checks.push_back(check("The unit stays together (2\")", together));

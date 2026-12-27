@@ -42,6 +42,13 @@ std::vector<std::string> crossed(const DeployCard& card) {
     return out;
 }
 
+std::string detail_of(const DeployCard& card, const std::string& check) {
+    for (const MoveCheck& c : card.checks) {
+        if (c.text == check) return c.detail;
+    }
+    return "no such check";
+}
+
 }  // namespace
 
 TEST(D190_Deployment, ThePanelAsksWhichOfTheSidesUnitsIsNext_D081) {
@@ -126,4 +133,47 @@ TEST(D190_Deployment, AnInfiltratorsUnitCanStandInItsOwnZoneOrFarFromTheEnemy_24
     // Ticked wholly in its own zone, where 24.20's 8" isn't asked: the check says so.
     EXPECT_TRUE(crossed(card).empty());
     EXPECT_EQ(card.checks.front().text, "In your deployment zone, or more than 8\" from the enemy and theirs");
+}
+
+// The review thread's recheck of part 31: what is wrong in a few words, not core's reason for one model "(+13 more)".
+TEST(D190_Deployment, ACrossedCheckCountsItsModelsInPlainWords_0301_0303) {
+    const GameState gs = deploying();
+    const std::vector<DeployRow> rows = deploy_chooser(gs)->rows;
+    const auto row = std::find_if(rows.begin(), rows.end(), [&](const DeployRow& r) {
+        return core::find_undeployed(gs, r.unit)->models.size() >= 5;
+    });
+    ASSERT_NE(row, rows.end());
+    const DeployPlan plan = *DeployPlan::start(gs, row->unit);
+    const auto reason = [&](const std::string& text, std::vector<std::size_t> of) {
+        core::SetUpProblem p{text, {}};
+        for (const std::size_t i : of) p.models.push_back(plan.models()[i].model);
+        return p;
+    };
+    const DeployCard card = deploy_card(
+        gs, plan,
+        {reason("D-009: model 1 is not wholly within Side A's deployment zone", {0}),
+         reason("D-009: model 2 is not wholly within Side A's deployment zone", {1}),
+         reason("03.02: model 3 is not wholly on the battlefield", {2}),
+         reason("D-087 / 03.01: model 1 would be set up on terrain feature 'Wall' (dense, 5.00\" tall)", {0}),
+         reason("D-087 / 03.01: model 1 would be set up on terrain feature 'Other wall' (dense, 5.00\" tall)", {0}),
+         reason("03.01: model 1 would be set up on model 2 of its own unit (D-064)", {0, 1}),
+         reason("03.03: model 4 would be more than 2\" from every other model in unit 1", {3})});
+    EXPECT_EQ(detail_of(card, "Wholly in your deployment zone"),
+              "2 models are outside your deployment zone\n1 model is off the battlefield");
+    EXPECT_EQ(detail_of(card, "No model on another, or in a wall"),
+              "1 model is on a wall\n2 models are on top of each other") << "a model on two walls is one model";
+    EXPECT_EQ(detail_of(card, "The unit stays together (2\")"), "1 model is more than 2\" from the rest of the unit");
+
+    // A reason with no short form is told whole.
+    const DeployCard other = deploy_card(gs, plan, {reason("D-199: unit 1 must be set up engaged with unit 9", {0})});
+    EXPECT_NE(detail_of(other, "Wholly in your deployment zone").find("must be set up engaged with"), std::string::npos);
+
+    // Core's own words for a real spot are the ones the short forms know.
+    DeployPlan away = plan;
+    away.translate(0.0f, gs.battlefield.depth_mm * 0.5f - away.centre().y);
+    EXPECT_NE(detail_of(card_of(gs, away), "Wholly in your deployment zone").find("outside your deployment zone"),
+              std::string::npos);
+    DeployPlan stacked = plan;
+    ASSERT_TRUE(stacked.move_model(stacked.models()[0].model, stacked.models()[1].position));
+    EXPECT_EQ(detail_of(card_of(gs, stacked), "No model on another, or in a wall").find("2 models are on top of each other"), 0u);
 }

@@ -369,18 +369,15 @@ void App::draw_firing_foot() {
     ImGui::SameLine(0.0f, gap);
     const FiringRow* row = f->row < f->view.rows.size() ? &f->view.rows[f->row] : nullptr;
     const bool can_hold = row != nullptr && row->target.has_value();
-    // By the model's number, or by the weapon when the model has another row.
-    std::string label = "Hold fire";
+    ImGui::BeginDisabled(!can_hold);
+    const bool hold = theme::quiet_button("Hold fire", ImVec2(hold_w, height));
+    // Whose: the row the panel marks, by the model's number, or by the weapon too when the model has another row.
     if (row != nullptr) {
         const auto same = std::count_if(f->view.rows.begin(), f->view.rows.end(),
                                         [&](const FiringRow& r) { return r.numbers == row->numbers; });
-        label += same > 1 ? ": " + row->name : " on " + numbers_text(row->numbers);
+        theme::item_tooltip("Hold fire with %s (H).",
+                            same > 1 ? row->name.c_str() : ("model " + numbers_text(row->numbers)).c_str());
     }
-    const std::string whole = label;
-    label = fit_one_line(label, hold_w - 2.0f * ImGui::GetStyle().FramePadding.x);
-    ImGui::BeginDisabled(!can_hold);
-    const bool hold = theme::quiet_button((label + "###hold").c_str(), ImVec2(hold_w, height));
-    if (label != whole) theme::item_tooltip("%s", whole.c_str());
     ImGui::EndDisabled();
     ImGui::SameLine(0.0f, gap);
     const bool can_fire = !f->shot.shots.empty();

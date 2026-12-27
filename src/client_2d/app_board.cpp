@@ -40,27 +40,7 @@ void App::draw_deploy_ghost() {
     const Vector2 h = camera_.to_screen(shown->centre());
     DrawPoly(h, 4, kHandlePx * s, 45.0f, Color{227, 166, 60, 230});
     DrawPolyLines(h, 4, kHandlePx * s, 45.0f, BLACK);
-    if (check.problems.empty()) return;
-    // The first reason, centred under the unit (over it when that would leave the board's area).
-    float top = FLT_MAX;
-    float bottom = -FLT_MAX;
-    for (const DeployPlan::Placed& p : shown->models()) {
-        const Vector2 c = camera_.to_screen(p.position);
-        const float r = camera_.to_px(core::circumscribed_radius(p.base));
-        top = std::min(top, c.y - r);
-        bottom = std::max(bottom, c.y + r);
-    }
-    std::string text = check.problems.front().reason;
-    if (check.problems.size() > 1) text += "  (+" + std::to_string(check.problems.size() - 1) + " more)";
-    const int size = static_cast<int>(kRulerText * 0.9f * s);
-    const Rectangle area = board_area();
-    const float w = static_cast<float>(board_text_width(text.c_str(), size));
-    float y = bottom + 8.0f * s;
-    if (y + static_cast<float>(size) > area.y + area.height) y = top - 8.0f * s - static_cast<float>(size);
-    const float x = std::clamp(h.x - w * 0.5f, area.x + 4.0f * s, std::max(area.x + 4.0f * s, area.x + area.width - w - 4.0f * s));
-    DrawRectangleRec(Rectangle{x - 4.0f * s, y - 3.0f * s, w + 8.0f * s, static_cast<float>(size) + 6.0f * s},
-                     Color{40, 10, 10, 200});
-    board_text(text.c_str(), static_cast<int>(x), static_cast<int>(y), size, Color{255, 140, 140, 255});
+    // Why it can't stand there is in the panel's checks; here the models at fault are red.
 }
 
 void App::draw_ghost_tooltip(core::ModelId id) {
