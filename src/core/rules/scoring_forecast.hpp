@@ -59,8 +59,9 @@ int count_forecast_vp(GameState& scratch, Side side, std::span<const ScoringPoin
 // with models), what destroying it is worth at `points`: the VP `side`'s cards gain less the VP the opponent's cards
 // gain, were it destroyed now by `by` (nullopt: by no unit) with every model, as the engine records it in the mission
 // state's turn history (its starting objectives and areas, its starting strength, each model's CHARACTER keyword and W;
-// `by`'s objectives within range). Nothing else changes: its models stay where they are (control is the objective
-// values'). All 0 without a mission that keeps its state (Mission::state).
+// `by`'s objectives within range) and removes its models (as destroy_value). Below 0 when our cards score for it while it
+// stands (Surveil the Foe). Objective control is left as it is (the objective values'). All 0 without a mission that
+// keeps its state (Mission::state).
 struct KillValue {
     UnitId unit;
     int vp = 0;

@@ -552,7 +552,7 @@ const std::vector<std::pair<core::UnitId, double>>& ShootingAim::kills_for(std::
     std::vector<std::pair<core::UnitId, double>> values;
     if (kill_rate_ > 0.0) {
         for (const core::KillValue& k : core::kill_values(*state_, side_, forecast_points(*state_).now, shooter)) {
-            if (k.vp > 0) values.emplace_back(k.unit, kill_rate_ * static_cast<double>(k.vp));
+            if (k.vp != 0) values.emplace_back(k.unit, kill_rate_ * static_cast<double>(k.vp));
         }
     }
     kills_.emplace_back(shooter, std::move(values));

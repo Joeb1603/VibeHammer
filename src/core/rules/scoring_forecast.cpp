@@ -261,7 +261,11 @@ std::vector<KillValue> kill_values(const GameState& state, Side side, std::span<
                 DestroyedModel{u->id, m.id, u->side, turn, character, wounds_characteristic(*u, m)});
             if (character) ++h.character_models_destroyed[side_index(u->side)];
         }
+        // Rules Appendix, Destroyed: its models are removed, for the rows that count units where they stand.
+        std::vector<Model> models;
+        models.swap(scratch.find_unit(k.unit)->models);
         k.vp = (forecast_vp(scratch, side, points) - ours) - (forecast_vp(scratch, them, points) - theirs);
+        models.swap(scratch.find_unit(k.unit)->models);
         h = kept;
     }
     return out;

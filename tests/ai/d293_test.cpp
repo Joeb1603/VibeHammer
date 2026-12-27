@@ -14,6 +14,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/data/primary_cards.hpp"
 #include "core/data/secondary_cards.hpp"
+#include "core/engine/action_forecast.hpp"
 #include "core/engine/engine.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/scoring_forecast.hpp"
@@ -133,6 +134,31 @@ TEST(D293_KillValues, BringItDownScoresOnlyForAModelOfTenWoundsOrMore) {
         for (const Model& m : u.models) big = big || wounds_characteristic(u, m) >= 10;
         EXPECT_EQ(k.vp, big ? 5 : 0) << u.name;
     }
+}
+
+// Surveil the Foe scores at the end of the turn for a surveilled enemy unit still on the battlefield: destroying it costs
+// us that.
+TEST(D293_KillValues, AUnitOurCardsScoreForWhileItStandsIsWorthLessThanNothing) {
+    GameState gs = pack_fixture();
+    gs.mission->cards.clear();
+    const PrimaryCardFile card =
+        load_primary_card(repo_root() / "data/missions/primaries/reconnaissance/surveil_the_foe.json", Side::A);
+    const std::size_t first = gs.actions.size();
+    attach_primary_card(gs, card);
+    ASSERT_GT(gs.actions.size(), first);
+    gs.flow.battle_round = 2;
+    const UnitId a = units_of(gs, Side::A)[0];
+    const UnitId b = units_of(gs, Side::B)[0];
+    const auto worth = [&](UnitId id) {
+        for (const KillValue& k : kill_values(gs, Side::A, forecast_points(gs).now, a)) {
+            if (k.unit == id) return k.vp;
+        }
+        return 0;
+    };
+    const int before = worth(b);
+    (void)complete_action_on_scratch(gs, a, first, MissionSubject{SubjectKind::Unit, b.v});
+    EXPECT_LT(worth(b), before);
+    EXPECT_LT(worth(b), 0);
 }
 
 TEST(D293_KillValues, NothingOutsideAMissionWithItsState) {
