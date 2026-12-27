@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d233-test-0036",
+    "hash": "fnv1a64:d233000000000036"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "fight",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly"
+    },
+    "not_selected_to_fight": true
+  },
+  "effects": [
+    {
+      "steps": "once",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "as": "wrath"
+          }
+        },
+        {
+          "only_target": {
+            "selected": "wrath",
+            "type": "melee",
+            "if_eligible": true
+          }
+        }
+      ],
+      "for": "phase"
+    }
+  ]
+}

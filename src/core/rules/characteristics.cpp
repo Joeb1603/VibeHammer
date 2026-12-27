@@ -146,6 +146,15 @@ Modified model_leadership(const GameState& state, const Unit& unit, const Model&
 }
 
 Modified model_objective_control(const GameState& state, const Unit& unit, const Model& model) {
+    // M203 (D-233, MD1): a record's OC modifier "instead of" 01.07's '-' (Death Mask of Ollanius): the records' OC, the
+    // battle-shock replaced (the pipeline's `instead_of`, D-147).
+    if (records_in_play(state) && unit.battle_shocked) {
+        const RecordValueEffects fx = record_characteristic_effects(state, unit, model, ModifiedValue::ObjectiveControl);
+        if (std::any_of(fx.modifiers.begin(), fx.modifiers.end(),
+                        [](const Modifier& m) { return m.instead_of == CoreSource::BattleShocked; })) {
+            return with_records(state, unit, model, ModifiedValue::ObjectiveControl, model.characteristics.objective_control);
+        }
+    }
     // 01.07: a battle-shocked unit's OC is '-' (set, final: no record changes it).
     if (!records_in_play(state) || unit.battle_shocked) return model_objective_control(unit, model);
     return with_records(state, unit, model, ModifiedValue::ObjectiveControl, model.characteristics.objective_control);

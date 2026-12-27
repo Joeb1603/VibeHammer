@@ -32,13 +32,13 @@ void App::draw_deploy_ghost() {
             draw_base_outline(camera_, was->pose(), 0.0f, 1.0f, Color{255, 255, 255, 110});
         }
         if (const DeployPlan::Placed* now = shown->find(deploy_drag_->model)) {
-            draw_base_outline(camera_, now->pose(), 0.0f, 1.5f * s, YELLOW);
+            draw_base_outline(camera_, now->pose(), 0.0f, 1.5f * s, Color{227, 166, 60, 255});
         }
     }
     if (deploy_drag_ && deploy_drag_->can_turn) draw_turn_hint(GetMousePosition());  // D-181 (item 19)
     // The "Move unit" handle (as in a move), at the block's centre.
     const Vector2 h = camera_.to_screen(shown->centre());
-    DrawPoly(h, 4, kHandlePx * s, 45.0f, Color{255, 220, 80, 230});
+    DrawPoly(h, 4, kHandlePx * s, 45.0f, Color{227, 166, 60, 230});
     DrawPolyLines(h, 4, kHandlePx * s, 45.0f, BLACK);
     if (check.problems.empty()) return;
     // The first reason, centred under the unit (over it when that would leave the board's area).
@@ -138,7 +138,7 @@ void App::draw_attack_lines() {
                 }
             }
         };
-        const Rgb side = side_rgb(view->side);
+        const Rgb side = look_rgb(view->side);
         ring(view->attacker, Color{side.r, side.g, side.b, 230});
         std::vector<core::UnitId> targets;
         for (const AttackLine& l : view->lines) {
@@ -262,14 +262,14 @@ void App::outline_unit(const core::GameState& gs, core::UnitId id, Color colour)
 }
 
 void App::draw_highlights(const core::GameState& gs) {
-    if (board_.actor() && !moving_unit()) outline_unit(gs, *board_.actor(), YELLOW);
+    if (board_.actor() && !moving_unit()) outline_unit(gs, *board_.actor(), Color{227, 166, 60, 255});
     // M96 (D-097): a human's window that follows no roll: the units its buttons offer, outlined in gold (the hovered
     // button's brighter), so "Termagants 2" can be found on the board.
     if (human_window_waiting()) {
         if (StratagemPicks* picks = panel_.stratagem_picks(*session_); picks != nullptr && picks->reaction_window()) {
             const std::optional<core::UnitId> hovered = panel_.hovered_reaction_unit();
             for (const ReactionChoice& c : picks->reactions(gs)) {
-                outline_unit(gs, c.unit, hovered == c.unit ? Color{255, 215, 0, 255} : Color{255, 215, 0, 120});
+                outline_unit(gs, c.unit, hovered == c.unit ? Color{227, 166, 60, 255} : Color{227, 166, 60, 120});
             }
         }
     } else if (session_ && session_->pending() && !bot_deciding()) {
@@ -277,14 +277,14 @@ void App::draw_highlights(const core::GameState& gs) {
         // M97 (D-099): an Explosives button hovered at the Shoot step: its unit in gold.
         if (const auto hovered = panel_.hovered_reaction_unit();
             hovered && std::holds_alternative<core::decision::Shoot>(kind)) {
-            outline_unit(gs, *hovered, Color{255, 215, 0, 255});
+            outline_unit(gs, *hovered, Color{227, 166, 60, 255});
         }
         // M97 (D-099): the selection's button hovered: the enemy unit in gold, and the model with a gold ring.
         if (const auto& e = panel_.hovered_effect(); e && std::holds_alternative<core::decision::SelectModelAndEnemy>(kind)) {
-            outline_unit(gs, e->enemy, Color{255, 215, 0, 255});
+            outline_unit(gs, e->enemy, Color{227, 166, 60, 255});
             if (const core::Model* m = core::find_model(gs, e->model)) {
                 draw_base_outline(camera_, core::pose_of(*m), 3.75f * ui_scale(), 3.5f * ui_scale(),
-                                  Color{255, 215, 0, 255});
+                                  Color{227, 166, 60, 255});
             }
         }
     }
@@ -306,7 +306,7 @@ void App::draw_target_line(const core::GameState& gs) {
             // Look A part 9 (D-190): only over the board (not into the panels, nor to a menu's anchor panned off it),
             // and no words at the cursor: the bar under the board says what to do.
             if (!CheckCollisionPointRec(mouse, board_area())) return;
-            DrawLineEx(camera_.to_screen(x / n, y / n), mouse, 2.5f * s, Color{255, 220, 80, 200});
+            DrawLineEx(camera_.to_screen(x / n, y / n), mouse, 2.5f * s, Color{227, 166, 60, 200});
         }
     }
 }
@@ -316,9 +316,9 @@ void App::draw_chosen_models(const core::GameState& gs) {
     // selection rings (D-042's red ring and cross mean removal).
     if (const auto chosen = board_.effect_model()) {
         if (const core::Model* m = core::find_model(gs, *chosen)) {
-            fill_base(camera_, core::pose_of(*m), Color{255, 215, 0, 120});
+            fill_base(camera_, core::pose_of(*m), Color{227, 166, 60, 120});
             draw_base_outline(camera_, core::pose_of(*m), 6.5f * ui_scale(), 3.0f * ui_scale(),
-                              Color{255, 215, 0, 255});
+                              Color{227, 166, 60, 255});
         }
     }
     // D-042: the model chosen for removal (coherency).
@@ -395,13 +395,13 @@ void App::draw_selection(const core::GameState& gs) {
         for (const core::Model& m : u->models) {
             const bool chosen = selected_model_ == m.id;
             if (m.base.shape != core::BaseShape::Round) {  // D-074 part 3: at its facing
-                draw_base_outline(camera_, core::pose_of(m), 3.0f, 1.0f, chosen ? YELLOW : WHITE);
-                if (chosen) draw_base_outline(camera_, core::pose_of(m), 5.0f, 1.0f, YELLOW);
+                draw_base_outline(camera_, core::pose_of(m), 3.0f, 1.0f, chosen ? Color{227, 166, 60, 255} : WHITE);
+                if (chosen) draw_base_outline(camera_, core::pose_of(m), 5.0f, 1.0f, Color{227, 166, 60, 255});
                 continue;
             }
             const float r = camera_.to_px(m.base.diameter_mm * 0.5f) + 3.0f;
-            DrawCircleLinesV(camera_.to_screen(m.position), r, chosen ? YELLOW : WHITE);
-            if (chosen) DrawCircleLinesV(camera_.to_screen(m.position), r + 2.0f, YELLOW);
+            DrawCircleLinesV(camera_.to_screen(m.position), r, chosen ? Color{227, 166, 60, 255} : WHITE);
+            if (chosen) DrawCircleLinesV(camera_.to_screen(m.position), r + 2.0f, Color{227, 166, 60, 255});
         }
     }
 }
@@ -428,7 +428,7 @@ void App::draw_move_in_progress(const core::GameState& gs) {
     }
     if (const auto handle = unit_handle_screen()) {
         const Vector2 h = *handle;
-        DrawPoly(h, 4, kHandlePx * ui_scale(), 45.0f, Color{255, 220, 80, 230});
+        DrawPoly(h, 4, kHandlePx * ui_scale(), 45.0f, Color{227, 166, 60, 230});
         DrawPolyLines(h, 4, kHandlePx * ui_scale(), 45.0f, BLACK);
     }
 }
@@ -463,7 +463,7 @@ void App::draw_drag_preview(const core::GameState& gs) {
             // D-075: the model keeps its grab offset; the raw drop (before a fix) is there, not at the cursor.
             const core::Position target = drag_drop(drag_->model_at_grab, drag_->grab, drag_->current);
             const Vector2 aimed = camera_.to_screen(target);
-            draw_path_to(gs, *m, dropped, YELLOW);
+            draw_path_to(gs, *m, dropped, Color{227, 166, 60, 255});
             const core::BasePose ghost_pose{drag_->drop, m->base, drag_->can_turn ? drag_->facing : 0.0f};
             if (drag_->turned()) {
                 // D-074 part 3 (03.01): the turn preview: the area the turn sweeps where it is made (at the
@@ -478,7 +478,7 @@ void App::draw_drag_preview(const core::GameState& gs) {
                                   Color{255, 255, 255, 90});
             }
             fill_base(camera_, ghost_pose, ghost);
-            if (drag_->can_turn) draw_base_outline(camera_, ghost_pose, 0.0f, 1.5f * ui_scale(), YELLOW);
+            if (drag_->can_turn) draw_base_outline(camera_, ghost_pose, 0.0f, 1.5f * ui_scale(), Color{227, 166, 60, 255});
             draw_ruler(cursor, ruler(gs, m->id, drag_->drop,
                                      drag_->can_turn ? std::optional<float>(drag_->facing) : std::nullopt));
             if (drag_->can_turn) draw_turn_hint(cursor);  // D-181 (item 19)

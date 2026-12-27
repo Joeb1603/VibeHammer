@@ -161,7 +161,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     const std::vector<BuilderProblem>& problems = problems_[si];
 
     // M133 (D-135): on the mission pack the roles decide the edges (step 5), so no edge is named.
-    ImGui::TextColored(to_imvec(side_rgb(side)), "%s", b.mission_pack() ? side_name(side) : side_title(side));
+    ImGui::TextColored(to_imvec(look_rgb(side)), "%s", b.mission_pack() ? side_name(side) : side_title(side));
     if (b.edited(side)) {
         ImGui::SameLine();
         ImGui::TextDisabled("(edited)");
@@ -523,7 +523,7 @@ void ArmyBuilderScreen::draw_editor(ArmyBuilder& b, BuilderRequest& out) {
     const std::size_t unit = *sel;
     const std::size_t si = core::side_index(side);
     swatch(side, unit, b.list(side).units.size());
-    ImGui::TextColored(to_imvec(side_rgb(side)), "%s", unit_label(b, side, unit).c_str());
+    ImGui::TextColored(to_imvec(look_rgb(side)), "%s", unit_label(b, side, unit).c_str());
     ImGui::SameLine();
     const int models = b.models(side, unit);
     ImGui::TextDisabled("%s, %d model%s, %d pts", side_name(side), models, models == 1 ? "" : "s", b.unit_points(side, unit));
@@ -852,7 +852,7 @@ void ArmyBuilderScreen::draw_mission_options(ArmyBuilder& b) {
     const core::MissionPackChoice pack = *b.mission_pack();
     for (const Side side : {Side::A, Side::B}) {
         ImGui::SameLine(0.0f, em * 1.2f);
-        ImGui::TextColored(to_imvec(side_rgb(side)), "%s:", side_name(side));
+        ImGui::TextColored(to_imvec(look_rgb(side)), "%s:", side_name(side));
         ImGui::SameLine();
         ImGui::SetNextItemWidth(em * 9.0f);
         ImGui::PushID(static_cast<int>(core::side_index(side)));
