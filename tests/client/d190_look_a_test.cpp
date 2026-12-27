@@ -3,6 +3,7 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <span>
@@ -11,6 +12,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/units.hpp"
+#include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/engine/replay.hpp"
 #include "core/rules/scoring_forecast.hpp"
@@ -606,6 +608,31 @@ TEST(D190_MoveCard, TheChecksAreCoresReasonsSortedByWhatTheyAreAbout) {
     EXPECT_GT(open, 0u);
     EXPECT_GT(good, 0u);
     EXPECT_GT(bad, 0u);
+}
+
+// The move's worth reads who would hold each objective where the models stand now, not the control stored as the last
+// phase ended (14.02): a unit moved onto an objective its side doesn't hold yet is told it scores.
+TEST(D190_MoveCard, MovingOntoAnObjectiveScoresBeforeThePhaseEnds_1402) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t taken = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MoveCard> card = move_card(gs);
+        if (!card || !card->started || !card->problems.empty()) continue;
+        const Unit& unit = *gs.find_unit(card->unit);
+        if (turn_side(gs) != unit.side) continue;
+        const bool scores = std::any_of(card->checks.begin(), card->checks.end(),
+                                        [](const MoveCheck& c) { return c.state == CheckState::Points; });
+        // The objectives this side would take with the models where they stand, and doesn't control yet.
+        const bool takes = std::any_of(
+            gs.mission->objectives.begin(), gs.mission->objectives.end(), [&](const ObjectiveArea& area) {
+                return area.controller != unit.side &&
+                       determine_control(area, level_of_control(gs, area), true).controller == unit.side;
+            });
+        if (scores && takes) ++taken;
+    }
+    EXPECT_GT(taken, 0u);
 }
 
 TEST(D190_PlainText, AnArrowIsDrawnAsOne) {

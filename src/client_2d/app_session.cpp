@@ -204,7 +204,7 @@ const DiceCard* App::window_popup_card() {
 
 StratagemPicks* App::take_cli_picks(StratagemPicks* picks) {
     if (picks == nullptr) return nullptr;
-    for (const std::size_t i : cli_dice_picks_) picks->pick(i);
+    for (const std::size_t i : cli_dice_picks_) picks->click(i);
     cli_dice_picks_.clear();
     return picks;
 }

@@ -1,12 +1,14 @@
 #include "move_card.hpp"
 
 #include <algorithm>
+#include <array>
 #include <cstdio>
 
 #include "core/engine/engine.hpp"
 #include "core/engine/movement.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/path.hpp"
+#include "core/state/objectives.hpp"
 #include "dice_cards.hpp"
 #include "mission_view.hpp"
 #include "move_plan.hpp"
@@ -61,8 +63,17 @@ std::string ending_text(const core::GameState& state, const core::MoveInProgress
 
 bool starts_with(const std::string& s, const char* prefix) { return s.rfind(prefix, 0) == 0; }
 
-// The VP `side`'s active cards would score were the turn to end now (core's forecast, D-136).
-int forecast_of(const core::GameState& state, core::Side side) {
+// The VP `side`'s active cards would score were the turn to end now (core's forecast, D-136), on a copy whose
+// objectives are controlled by who stands on them now: the state's own control is only checked as a phase ends
+// (14.02), so without this a move onto or off an objective would change nothing.
+int forecast_of(core::GameState state, core::Side side) {
+    for (std::size_t i = 0; i < state.mission->objectives.size(); ++i) {
+        const std::array<int, 2> levels = core::level_of_control(state, state.mission->objectives[i]);
+        core::ObjectiveArea& area = state.mission->objectives[i];
+        const core::ControlOutcome next = core::determine_control(area, levels, true);
+        area.controller = next.controller;
+        area.secured_by = next.secured_by;
+    }
     int vp = 0;
     for (const CardForecast& f : card_forecasts(state)) {
         if (state.mission->cards[f.card].side == side) vp += f.vp;

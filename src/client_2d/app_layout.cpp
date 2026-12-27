@@ -394,6 +394,8 @@ void App::draw_ui() {
         dice_.set_panel(action_area());  // Look A (D-190): the cards fill the action panel
     }
     set_up_hover();
+    // D-281: an Esc that closes the Menu or Settings is theirs (settings_open_ is off already in the frame it closes).
+    dice_.set_window_esc(!menu_open_ && !settings_focused_);
     // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
     // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
     const bool asking = leaving_.has_value();
@@ -1091,9 +1093,14 @@ void App::draw_next_bar() {
     // The keys on the right; the sentence takes what is left and is cut with "..." (its full text on the hover).
     // D-190 part 23: the keys that do something now, by what they do ("Z reset", "Space confirm move"), not "main action".
     std::vector<std::pair<std::string, std::string>> keys;
-    if (!t.result && (window_prompt_card() || window_popup_card() != nullptr || card_window_picks() != nullptr)) {
-        keys = {{"1-9", "pick a die"}, {"Esc", "keep the roll"}};
-    } else if (!t.result && roll_prompt_card()) {
+    if (!t.result && (window_popup_card() != nullptr || card_window_picks() != nullptr)) {
+        if (const StratagemPicks* picks = panel_.stratagem_picks(*session_)) {
+            bool any = false;  // a charge roll is re-rolled whole: no die to pick
+            for (std::size_t i = 0; i < picks->info().faces.size(); ++i) any = any || picks->pickable(i);
+            if (any) keys.push_back({"1-9", "pick a die"});
+        }
+        keys.push_back({"Esc", "keep the roll"});
+    } else if (!t.result && (roll_prompt_card() || window_prompt_card())) {
         keys = {{"Space", "roll"}};
     } else if (!t.result) {
         if (drag_ && drag_->can_turn) keys.push_back({"Q E", "turn"});
