@@ -35,13 +35,20 @@ bool carries_units(const GameState& state, UnitId id) {
                        [id](const EmbarkedUnit& e) { return e.transport == id; });
 }
 
+// Whether the record is attached to the unit (an enhancement's bearer's).
+bool holds_rule(const GameState& state, std::uint32_t record, UnitId unit) {
+    const auto& all = state.army_rules->attachments;
+    return std::any_of(all.begin(), all.end(), [record, unit](const auto& a) { return a.record == record && a.unit == unit; });
+}
+
 // The units the rule can still redeploy: of its filter, on the battlefield, not yet redeployed by it, and (own decision)
 // not carrying embarked units.
 std::vector<UnitId> redeploy_candidates(const GameState& state, const RuleResolution& res, const RecordRedeploy& rd) {
     std::vector<UnitId> out;
     for (const Unit& u : state.units) {
         if (u.side != res.rule.side || is_destroyed(u)) continue;
-        if (rd.other && res.rule.unit == u.id) continue;  // M203 (D-233, CN5): "other" units
+        // M203 (D-233, CN5): "other" units; the rule is its army's (D-152), so (M208, D-238) other than a unit with it.
+        if (rd.other && holds_rule(state, res.rule.record, u.id)) continue;
         if (std::find(res.redeployed.begin(), res.redeployed.end(), u.id) != res.redeployed.end()) continue;
         if (!record_unit_matches(state, rd.units, res.rule.side, u) || carries_units(state, u.id)) continue;
         out.push_back(u.id);

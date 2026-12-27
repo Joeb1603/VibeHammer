@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "c29e-da2e-a187-6750",
+    "hash": "fnv1a64:79b7ce23af9973ff"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed",
+        "if": {
+          "on_battlefield": "itself"
+        }
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ASTRA MILITARUM",
+                "INFANTRY"
+              ]
+            },
+            "up_to": 3,
+            "other": true,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

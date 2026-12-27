@@ -712,6 +712,10 @@ MusterGains muster_gains(std::span<const RecordMuster* const> muster, const Army
     for (const RecordMuster* m : muster) {
         for (const RecordMusterKeywords& k : m->keywords) {
             if (!sheet_matches(k.units, *sheet)) continue;
+            if (k.if_warlord) {  // M208 (D-238): only while the WARLORD's datasheet is of the filter
+                const std::size_t w = list.roster && list.roster->warlord ? list.roster->warlord->unit : sheets.size();
+                if (w >= sheets.size() || sheets[w] == nullptr || !sheet_matches(*k.if_warlord, *sheets[w])) continue;
+            }
             for (const std::string& kw : k.keywords) {
                 if (!sheet_has_keyword(*sheet, kw)) add(out.keywords, kw);
             }

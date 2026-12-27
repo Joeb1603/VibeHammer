@@ -511,24 +511,27 @@ TEST(AR_OmnissianUnguents, ArmouredSkirmisherUnitsWithin3HaveFeelNoPain5) {
     EXPECT_EQ(parsed("omnissian_unguents").effects.size(), 1u);
 }
 
-// D-235: no datasheet has ARMOURED SKIRMISHER; the Armoured Infantry's Keywords rule (CN4, M208) grants it. Until then
-// Omnissian Unguents, COMBINED FIRE, MOBILE FIREBASE and SUPPORTING ORDNANCE reach no unit, and a unit that has the
-// keyword is read by them as it stands.
+// D-235: no datasheet has ARMOURED SKIRMISHER; the Armoured Infantry's Keywords rule (CN4) grants it, since M208 (D-238) by
+// its record: the Scout Sentinels have it, the Kasrkin (no SQUADRON) don't until it is written on them.
 TEST(AR_OmnissianUnguents, InPlayOnlyAnArmouredSkirmisherUnitWithin3HasFeelNoPain5) {
     const Json enginseer =
         bearing(am("tech_priest_enginseer", {{"Tech-Priest Enginseer", 1, {"Enginseer Axe", "Mechanicus pistol", "Servo-arm"}}}, 40.0f),
                 "Omnissian Unguents (Aura)", "Tech-Priest Enginseer");
-    GameState gs = am_battle("Armoured Infantry", {sentinels(), enginseer}, {termagants()}, "Omnissian Unguents (Aura)");
+    GameState gs = am_battle("Armoured Infantry", {sentinels(), enginseer, kasrkin()}, {termagants()}, "Omnissian Unguents (Aura)");
     Unit& s = unit_with(gs, Side::A, "Scout Sentinel");
     Unit& e = unit_with(gs, Side::A, "Tech-Priest Enginseer");
+    Unit& k = unit_with(gs, Side::A, "Kasrkin Trooper");
     ASSERT_EQ(e.models.front().enhancement, std::optional<std::string>("Omnissian Unguents (Aura)"));
     e.models.front().position = s.models.front().position;
     e.models.front().position.y -= 3.0f * MM_PER_INCH;
-    EXPECT_FALSE(unit_feel_no_pain(gs, s).has_value());
-    s.keywords.push_back("Armoured Skirmisher");
     EXPECT_EQ(unit_feel_no_pain(gs, s), std::optional<int>(5));
     e.models.front().position.x += 12.0f * MM_PER_INCH;
     EXPECT_FALSE(unit_feel_no_pain(gs, s).has_value());
+    e.models.front().position = k.models.front().position;
+    e.models.front().position.y -= 2.0f * MM_PER_INCH;
+    EXPECT_FALSE(unit_feel_no_pain(gs, k).has_value());
+    k.keywords.push_back("Armoured Skirmisher");
+    EXPECT_EQ(unit_feel_no_pain(gs, k), std::optional<int>(5));
 }
 
 TEST(AR_BurstOfSpeed, AUnitThatMovedMakesANormalMoveOfUpToD6) {

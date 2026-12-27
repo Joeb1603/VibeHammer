@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "c324-bc40-8caa-5e2d",
+    "hash": "fnv1a64:26c9a3353d2563d8"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ],
+        "any_keywords": [
+          "TITANIC",
+          "SQUADRON"
+        ]
+      },
+      "do": [
+        {
+          "close_quarters": {
+            "weapons": "all",
+            "no_hit_penalty": {
+              "except": [
+                "Indirect Fire"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

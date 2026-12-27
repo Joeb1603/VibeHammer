@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "c955-175d-be85-537e",
+    "hash": "fnv1a64:28d5bf9471d3ac4b"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "subtract": 1,
+            "instead_of": "battle_shock"
+          }
+        }
+      ]
+    }
+  ]
+}

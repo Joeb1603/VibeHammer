@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009870007",
+    "hash": "fnv1a64:2cec00e2352fde06"
+  },
+  "cp": 1,
+  "when": {
+    "on": "end_of_turn",
+    "player": "opponent"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM"
+      ],
+      "any_keywords": [
+        "MOUNTED",
+        "WALKER"
+      ],
+      "edge": {
+        "wholly_within_in": 10
+      }
+    },
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "to_reserves": "subject"
+        }
+      ]
+    }
+  ]
+}

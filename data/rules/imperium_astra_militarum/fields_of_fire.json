@@ -1,0 +1,60 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008381005",
+    "hash": "fnv1a64:f4e07f7b26115e17"
+  },
+  "cp": 1,
+  "when": {
+    "on": "shoot_step",
+    "phase": "shooting",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "REGIMENT"
+      ]
+    },
+    "not_selected_to_shoot": true,
+    "also": [
+      {
+        "units": {
+          "keywords": [
+            "SQUADRON"
+          ]
+        }
+      }
+    ]
+  },
+  "effects": [
+    {
+      "steps": "once",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "fields_of_fire"
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "target": {
+                "selected": "fields_of_fire"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

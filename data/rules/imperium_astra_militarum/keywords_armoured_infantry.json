@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "a000-80e8-9b15-d7fe",
+    "hash": "fnv1a64:1b3b490af6115d92"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "ASTRA MILITARUM",
+          "SQUADRON"
+        ],
+        "not_keywords": [
+          "ARTILLERY"
+        ],
+        "none_of": [
+          {
+            "models": {
+              "wounds_at_least": 13
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "keyword": "ARMOURED SKIRMISHER"
+          }
+        }
+      ]
+    }
+  ]
+}

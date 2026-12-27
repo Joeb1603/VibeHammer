@@ -4,9 +4,9 @@
   "totals": {
     "rules": 11821,
     "engine": 749,
-    "record": 7403,
+    "record": 7442,
     "hand_written": 422,
-    "not_applied": 2739,
+    "not_applied": 2700,
     "not_in_play": 508,
     "stale": 0,
     "not_selectable": 4398,
@@ -39146,16 +39146,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 7,
+          "record": 8,
           "hand_written": 3,
-          "not_applied": 4,
+          "not_applied": 3,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 47,
+          "record": 52,
           "hand_written": 1,
-          "not_applied": 97,
+          "not_applied": 92,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -39287,8 +39287,8 @@
             "name": "Embarking"
           },
           "name": "Embarking",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Heavy Weapons Squad",
             "Catachan Heavy Weapons Squad"
@@ -42003,8 +42003,8 @@
             "name": "Jungle Fighters"
           },
           "name": "Jungle Fighters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Jungle Fighters"
           ]
@@ -42545,8 +42545,8 @@
             "name": "Remorseless Barrage"
           },
           "name": "Remorseless Barrage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Artillery Team"
           ]
@@ -42588,8 +42588,8 @@
             "name": "Final Duty"
           },
           "name": "Final Duty",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Heavy Weapons Squad"
           ]
@@ -42602,8 +42602,8 @@
             "name": "Embarking"
           },
           "name": "Embarking",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Heavy Weapons Squad"
           ]
@@ -42897,8 +42897,8 @@
             "name": "Airborne Insertion"
           },
           "name": "Airborne Insertion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Valkyrie"
           ]
@@ -62991,16 +62991,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 8,
+          "record": 9,
           "hand_written": 5,
-          "not_applied": 2,
+          "not_applied": 1,
           "not_in_play": 3
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 173,
+          "record": 181,
           "hand_written": 4,
-          "not_applied": 58,
+          "not_applied": 50,
           "not_in_play": 20
         },
         "wargear_ability": {
@@ -63012,23 +63012,23 @@
         },
         "detachment_rule": {
           "engine": 1,
-          "record": 7,
+          "record": 13,
           "hand_written": 2,
-          "not_applied": 6,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 31,
+          "record": 38,
           "hand_written": 0,
-          "not_applied": 7,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 45,
+          "record": 56,
           "hand_written": 0,
-          "not_applied": 12,
+          "not_applied": 1,
           "not_in_play": 0
         },
         "core_ability": {
@@ -63110,8 +63110,8 @@
             "name": "Embarking"
           },
           "name": "Embarking",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Heavy Weapons Squad",
             "Catachan Heavy Weapons Squad"
@@ -63410,8 +63410,8 @@
             "name": "Fire Zone Purge"
           },
           "name": "Fire Zone Purge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0018b012138674c0",
@@ -63421,8 +63421,8 @@
             "name": "Artillery Support"
           },
           "name": "Artillery Support",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:248b1d31a3e5cc13",
@@ -63487,8 +63487,8 @@
             "name": "Ceaseless Cannonade"
           },
           "name": "Ceaseless Cannonade",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fc39aabd32c3d8c4",
@@ -63498,8 +63498,8 @@
             "name": "Keywords"
           },
           "name": "Keywords",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a49f2747678d1ee9",
@@ -63520,8 +63520,8 @@
             "name": "Keywords"
           },
           "name": "Keywords",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9aa2e88e3c4b7951",
@@ -63542,8 +63542,8 @@
             "name": "Designated Targets"
           },
           "name": "Designated Targets",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:388cabfb38c54541",
@@ -63564,8 +63564,8 @@
             "name": "STALWART PROTECTOR"
           },
           "name": "STALWART PROTECTOR",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d7a623b0c3a0c18a",
@@ -63586,8 +63586,8 @@
             "name": "FIELDS OF FIRE"
           },
           "name": "FIELDS OF FIRE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d2ff8a187cdae391",
@@ -63696,8 +63696,8 @@
             "name": "FURIOUS FUSILLADE"
           },
           "name": "FURIOUS FUSILLADE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a1a054b3bb3b27ce",
@@ -63718,8 +63718,8 @@
             "name": "MINEFIELD"
           },
           "name": "MINEFIELD",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:bb2d604b8bd25694",
@@ -63751,8 +63751,8 @@
             "name": "HASTY EXTRACTION"
           },
           "name": "HASTY EXTRACTION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:4b9f860a20799ac4",
@@ -63773,8 +63773,8 @@
             "name": "MOVE OUT"
           },
           "name": "MOVE OUT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:7066a1b0f28a362a",
@@ -63861,8 +63861,8 @@
             "name": "SCOUTING OUTRIDERS"
           },
           "name": "SCOUTING OUTRIDERS",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e1ef4be46d9ebd54",
@@ -63894,8 +63894,8 @@
             "name": "COURAGEOUS DIVERSION"
           },
           "name": "COURAGEOUS DIVERSION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0cbca363ec5905ac",
@@ -64004,8 +64004,8 @@
             "name": "ENGINE OF WRATH"
           },
           "name": "ENGINE OF WRATH",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:e70eef42d7764249",
@@ -64026,8 +64026,8 @@
             "name": "IMPOSING ARRIVAL"
           },
           "name": "IMPOSING ARRIVAL",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2d183d6b07dd887b",
@@ -64180,8 +64180,8 @@
             "name": "SUMP-SMOG SCREEN"
           },
           "name": "SUMP-SMOG SCREEN",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:428c922f5c6b2182",
@@ -65914,8 +65914,8 @@
             "name": "Airborne Insertion"
           },
           "name": "Airborne Insertion",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Valkyrie"
           ]
@@ -65970,8 +65970,8 @@
             "name": "Jungle Fighters"
           },
           "name": "Jungle Fighters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Jungle Fighters"
           ]
@@ -66041,8 +66041,8 @@
             "name": "Fiery Vengeance"
           },
           "name": "Fiery Vengeance",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Avenger Strike Fighter"
           ]
@@ -66111,8 +66111,8 @@
             "name": "Servo-sentry"
           },
           "name": "Servo-sentry",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tempestus Aquilons"
           ]
@@ -66153,8 +66153,8 @@
             "name": "Tough to Kill"
           },
           "name": "Tough to Kill",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Marshal Dreir"
           ]
@@ -66357,8 +66357,8 @@
             "name": "Remorseless Barrage"
           },
           "name": "Remorseless Barrage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Artillery Team"
           ]
@@ -66428,8 +66428,8 @@
             "name": "Final Duty"
           },
           "name": "Final Duty",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Heavy Weapons Squad"
           ]
@@ -66442,8 +66442,8 @@
             "name": "Embarking"
           },
           "name": "Embarking",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Heavy Weapons Squad"
           ]
@@ -68955,8 +68955,8 @@
             "name": "Death Mask of Ollanius"
           },
           "name": "Death Mask of Ollanius",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2f7b533bc075b605",
@@ -69065,8 +69065,8 @@
             "name": "Bold Leadership"
           },
           "name": "Bold Leadership",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c9be5ccc9243f3bd",
@@ -69087,8 +69087,8 @@
             "name": "Smoke Grenades"
           },
           "name": "Smoke Grenades",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:2df64324c49ee72c",
@@ -69098,8 +69098,8 @@
             "name": "Vanguard Honours"
           },
           "name": "Vanguard Honours",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:9afda938226a6b99",
@@ -69153,8 +69153,8 @@
             "name": "Guerrilla Honours"
           },
           "name": "Guerrilla Honours",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:0c6dee3c2b76be80",
@@ -69186,8 +69186,8 @@
             "name": "Tripwires"
           },
           "name": "Tripwires",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:62be6e9d00215213",
@@ -69307,8 +69307,8 @@
             "name": "Master Manoeuvrist"
           },
           "name": "Master Manoeuvrist",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:593c22b4f91a46af",

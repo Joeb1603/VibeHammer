@@ -1678,7 +1678,14 @@ the coverage report rather than merging it.
      ADVANCE corrected to target Command Squads, and one engine order fixed: a window set aside for a rule waits for the
      shooting or the surge move the rule allowed; `tests/replays/m207_orders.json`. The Leman Russ and Rogal Dorn
      Commanders' Orders line is M209's.
-9. **M208: the records of M203's and M204's cases** (high). 33 rows (Airborne Insertion from M206, D-236).
+9. ✅ Done. **M208: the records of M203's and M204's cases** (high, D-238). 33 rows (Airborne Insertion from M206, D-236).
+   - Acceptance: one record per row (`AR_<Rule>` each, `D238_Survey`: every M208 row's key reads as a record), the small
+     forms they need with their refusals (`D238_Forms`), a replay, the coverage report regenerated; the full `ctest`, the
+     identity set, the soak with army rules on.
+   - Results: 33 records in `data/rules/imperium_astra_militarum/` (2 for Embarking, 7 datasheet abilities, 6 detachment
+     rules, 7 enhancements, 11 stratagems), the forms of D-238 section 2, and the benefit of cover judged again as attacks
+     set aside for a window begin (STALWART PROTECTOR); `tests/replays/m208_hasty_extraction.json`. Playing the records
+     closed three gaps in M204's forms before it merged (D-234 section 8).
 10. **M213: transport capacities** (high, D-243). By the coordinator's ruling of 2026-12-26: its own small milestone,
     after the pull requests queued then and before M209. 25 datasheets of fourteen factions have a transport capacity our
     block (D-113, D-139, D-211) can't hold, so it is display text (`"transport_text"`): no unit can embark, and a

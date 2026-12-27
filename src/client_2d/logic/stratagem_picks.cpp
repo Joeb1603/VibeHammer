@@ -331,7 +331,8 @@ std::string unit_words(const Json& f, const std::string& noun) {
         if (f.contains("abilities")) {  // M203 (D-233, AT3): made with weapons of these abilities
             std::string list;
             for (const Json& a : f.at("abilities")) list += (list.empty() ? "[" : "]/[") + upper(a.get<std::string>());
-            made = " made with " + list + "] weapons";
+            // M208 (D-238): named weapons too (Remorseless Barrage's rocket launcher, firing indirectly).
+            made = f.contains("weapons") ? made + " (" + list + "])" : " made with " + list + "] weapons";
         }
         return "enemy " + kw + noun + except + " hit by those attacks" + made;
     }
@@ -459,7 +460,9 @@ std::string when_words(const Json& when) {
     if (on == "selected_to_fight") return just + " after " + a_unit(units) + " is selected to fight";
     if (on == "targets_selected") return just + " after " + a_unit(units) + " has selected its targets";
     if (on == "destroyed") {  // M176 (D-192, F9): "by an enemy unit"
-        return "Any phase, just after " + units + " is destroyed" + (when.value("by_enemy", false) ? " by an enemy unit" : "");
+        // M208 (D-238): its phase where it names one ("in your opponent's Shooting phase": Fiery Vengeance).
+        return (when.contains("phase") ? just : std::string("Any phase, just")) + " after " + a_unit(units) +
+               " is destroyed" + (when.value("by_enemy", false) ? " by an enemy unit" : "");
     }
     if (on == "command_phase") {
         Json command = when;
@@ -616,6 +619,13 @@ std::string when_words(const Json& when) {
         return just + " after " + a_unit(units) + near + " is set up on the battlefield" + (how.empty() ? "" : " " + how);
     }
     if (on == "declares_charge") return just + " after " + a_unit(units) + " declares a charge";
+    if (on == "ends_charge_move" && when.contains("units") && when.at("units").is_object() &&
+        when.at("units").value("engaged", false)) {
+        // M208 (D-238): engaged with the rule's own unit (MINEFIELD).
+        Json u = when.at("units");
+        u.erase("engaged");
+        return just + " after " + a_unit(unit_words(u)) + " ends a Charge move within Engagement Range of this unit";
+    }
     if (on == "ends_charge_move") return just + " after " + a_unit(units) + " ends a Charge move";
     if (on == "selected_to_move") return just + " after " + a_unit(units) + " is selected to make " + a_unit(moves + "move");
     if (on == "reinforcements_step") return "The start of the Reinforcements step";
@@ -1567,6 +1577,9 @@ std::optional<std::string> m174b_block_words(const Json& b) {
     if (b.contains("embark")) {
         return "it embarks within a friendly TRANSPORT it is wholly within " +
                text_of(b.at("embark").at("wholly_within_in")) + "\" of and eligible to embark within";
+    }
+    if (b.contains("disembark") && b.at("disembark").is_object()) {  // M208 (D-238): Airborne Insertion
+        return "each unit embarked within this TRANSPORT can make a disembark move (18.04), one after the other";
     }
     if (b.contains("disembark")) return std::string("it can make a disembark move (18.04)");
     if (b.contains("shoot") && b.at("shoot").is_object() && b.at("shoot").contains("as")) {
@@ -2727,7 +2740,7 @@ std::string rule_when_words(const Json& record, const Json& e) {
             out += (out.empty() ? "" : "; or ") + part;
         }
         if (w.contains("if") && w.at("if").value("wounded", false)) out += ", if it has lost wounds";
-        if (w.contains("if") && w.at("if").value("unengaged", false)) out += ", if that unit is not engaged";
+        if (w.contains("if") && w.at("if").value("unengaged", false)) out += ", if this unit is not engaged";
         if (w.contains("if") && w.at("if").value("fell_back_from", false)) {  // M179 (D-196, F2)
             out += ", if that unit was within Engagement Range of this unit as its move began";
         }

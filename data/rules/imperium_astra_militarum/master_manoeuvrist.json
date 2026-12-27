@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "9a82-eebc-f495-1889",
+    "hash": "fnv1a64:b99a00b02e5c431e"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "fight",
+        "player": "opponent",
+        "if": {
+          "unengaged": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "embark": {
+            "within_in": 3,
+            "transports": {
+              "keywords": [
+                "ASTRA MILITARUM"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -158,6 +158,19 @@ inline std::vector<std::string> later_rule_names() {
     return names;
 }
 
+// M208 (D-238): the names of the rules M208 applies by its 33 records (batch 4.5's last detachment rules, stratagems,
+// enhancements and datasheet abilities), left out of m207_orders.json's game by its generator, as M168's above.
+inline const std::vector<std::string>& m208_rule_names() {
+    static const std::vector<std::string> names{
+        "Airborne Insertion", "Artillery Support", "Bold Leadership", "Ceaseless Cannonade", "COURAGEOUS DIVERSION",
+        "Death Mask of Ollanius", "Designated Targets", "Embarking", "ENGINE OF WRATH", "FIELDS OF FIRE",
+        "Fiery Vengeance", "Final Duty", "Fire Zone Purge", "FURIOUS FUSILLADE", "Guerrilla Honours",
+        "HASTY EXTRACTION", "IMPOSING ARRIVAL", "Jungle Fighters", "Keywords", "Master Manoeuvrist", "MINEFIELD",
+        "MOVE OUT", "Remorseless Barrage", "SCOUTING OUTRIDERS", "Servo-sentry", "Smoke Grenades",
+        "STALWART PROTECTOR", "SUMP-SMOG SCREEN", "Tough to Kill", "Tripwires", "Vanguard Honours"};
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {

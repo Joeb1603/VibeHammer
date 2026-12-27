@@ -156,6 +156,7 @@ add_executable(wh40k_tests
     m205_records_test.cpp
     m206_records_test.cpp
     m207_records_test.cpp
+    m208_records_test.cpp
     m220_batch46_test.cpp
     m221_knights_data_test.cpp
     m225_records_test.cpp

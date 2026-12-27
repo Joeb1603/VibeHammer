@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "0887-d27e-6238-e2b7",
+    "hash": "fnv1a64:84f6aab02a8a3455"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_of": [
+          {
+            "keywords": [
+              "SCOUT SENTINELS"
+            ]
+          },
+          {
+            "keywords": [
+              "ASTRA MILITARUM",
+              "INFANTRY",
+              "SMOKE"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "rule": "Signal Flares"
+          }
+        }
+      ]
+    }
+  ]
+}

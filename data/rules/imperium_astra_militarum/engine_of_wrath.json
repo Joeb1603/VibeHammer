@@ -1,0 +1,71 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010788002",
+    "hash": "fnv1a64:3d88f4963bf02b62"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selected_to_fight",
+    "phase": "fight",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "TITANIC"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM",
+        "TITANIC"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "engaged": true
+            },
+            "count": 1,
+            "as": "engine_of_wrath"
+          }
+        },
+        {
+          "modify": {
+            "value": "A",
+            "add": 6,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 2,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "only_target": {
+            "selected": "engine_of_wrath",
+            "type": "melee"
+          }
+        }
+      ]
+    }
+  ]
+}

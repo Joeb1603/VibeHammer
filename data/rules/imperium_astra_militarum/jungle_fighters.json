@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fe5a-764e-37ed-7cef",
+    "name": "Jungle Fighters",
+    "hash": "fnv1a64:864be256418d5849"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_of": [
+          {
+            "this_turn": [
+              "charged"
+            ]
+          },
+          {
+            "this_turn": [
+              "was_charged"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

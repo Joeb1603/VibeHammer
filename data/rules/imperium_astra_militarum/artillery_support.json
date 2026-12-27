@@ -1,0 +1,114 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "faf3-6fc0-6682-dfa9",
+    "hash": "fnv1a64:0018b012138674c0"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round"
+      },
+      "who": "selected",
+      "for": "battle_round",
+      "do": [
+        {
+          "choose": {
+            "options": [
+              [
+                {
+                  "modify": {
+                    "value": "M",
+                    "subtract": 2
+                  }
+                },
+                {
+                  "modify": {
+                    "value": "charge",
+                    "subtract": 2
+                  }
+                }
+              ],
+              [
+                {
+                  "no_cover": {}
+                }
+              ],
+              [
+                {
+                  "grant": {
+                    "core_ability": "Stealth"
+                  }
+                }
+              ]
+            ],
+            "names": [
+              "Creeping Barrage",
+              "Incendiary Bombardment",
+              "Smoke Shells"
+            ]
+          }
+        },
+        {
+          "if_option": 1,
+          "roll": {
+            "on": 5,
+            "units": {
+              "side": "enemy",
+              "near": {
+                "within_in": 12,
+                "units": {
+                  "side": "friendly"
+                },
+                "none": true
+              }
+            },
+            "max_successes": {
+              "incursion": 2,
+              "strike_force": 3
+            },
+            "do": [
+              {
+                "select": "rolled"
+              }
+            ]
+          }
+        },
+        {
+          "if_option": 2,
+          "select": {
+            "units": {
+              "side": "enemy",
+              "near": {
+                "within_in": 12,
+                "units": {
+                  "side": "friendly"
+                },
+                "none": true
+              }
+            },
+            "count": {
+              "incursion": 2,
+              "strike_force": 3
+            },
+            "up_to": true
+          }
+        },
+        {
+          "if_option": 3,
+          "select": {
+            "units": {
+              "side": "friendly"
+            },
+            "count": {
+              "incursion": 2,
+              "strike_force": 3
+            },
+            "up_to": true
+          }
+        }
+      ]
+    }
+  ]
+}

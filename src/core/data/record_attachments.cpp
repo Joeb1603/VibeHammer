@@ -349,6 +349,17 @@ void grant_rules(GameState& state, ArmyRulesState& rules) {
                     if (models.empty()) {
                         for (const Model& m : u.models) models.push_back(m.id);
                     }
+                    // M208 (D-238): a unit part of which has the rule already (its own datasheet's, a leader attached) has it
+                    // once, whole: "the unit has the ability", never a second use of it.
+                    if (e.who == RecordWho::Unit) {
+                        const auto own = std::find_if(rules.attachments.begin(), rules.attachments.end(), [&](const RecordAttachment& o) {
+                            return o.record == *gi && o.side == a.side && o.unit == std::optional<UnitId>(u.id);
+                        });
+                        if (own != rules.attachments.end()) {
+                            own->models = std::move(models);
+                            return;
+                        }
+                    }
                     RecordAttachment x{static_cast<std::uint32_t>(*gi), a.side, u.id, std::move(models)};
                     if (std::find(rules.attachments.begin(), rules.attachments.end(), x) == rules.attachments.end()) {
                         rules.attachments.push_back(std::move(x));
