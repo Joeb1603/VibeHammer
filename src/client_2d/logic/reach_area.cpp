@@ -8,6 +8,7 @@
 #include <utility>
 #include <vector>
 
+#include "base_shape.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
 
@@ -401,7 +402,176 @@ TerrainShadow shifted(TerrainShadow s, float dx, float dy) {
     return s;
 }
 
+// ---- D-190 part 27: the outlines ----
+
+using core::oval_detail::Vec;
+
+// A base's half axes at its facing, for its support points.
+struct Axes {
+    double a = 0.0;  // along u (the length)
+    double b = 0.0;  // along v (the width)
+    Vec u;
+    Vec v;
+    Axes(const core::Base& base, float facing_deg)
+        : a(0.5 * static_cast<double>(base.shape == core::BaseShape::Round ? base.diameter_mm : base.length_mm)),
+          b(0.5 * static_cast<double>(base.diameter_mm)) {
+        const BaseAxes axes = base_axes(facing_deg);
+        u = Vec{axes.ux, axes.uy};
+        v = Vec{axes.vx, axes.vy};
+    }
+    // The point of the base (centred on the origin) furthest along the unit vector `n`.
+    [[nodiscard]] Vec support(Vec n) const {
+        const double p = a * dot(n, u);
+        const double q = b * dot(n, v);
+        const double l = std::sqrt(p * p + q * q);
+        return l > 0.0 ? u * (a * p / l) + v * (b * q / l) : Vec{};
+    }
+    [[nodiscard]] double least_curvature_radius() const {
+        const double longer = std::max(a, b);
+        const double shorter = std::min(a, b);
+        return longer > 0.0 ? shorter * shorter / longer : 0.0;
+    }
+};
+
+template <typename Support>
+std::vector<Vec> outline_of(const Support& support, double least_radius, double threshold) {
+    if (!(threshold > -0.5 * least_radius)) return {};
+    std::vector<Vec> out;
+    out.reserve(static_cast<std::size_t>(kOutlineSteps));
+    static const std::vector<Vec> normals = [] {
+        std::vector<Vec> made;
+        for (int k = 0; k < kOutlineSteps; ++k) {
+            double s = 0.0;
+            double c = 1.0;
+            core::oval_detail::sin_cos_deg(360.0 * static_cast<double>(k) / kOutlineSteps, s, c);
+            made.push_back(Vec{c, s});
+        }
+        return made;
+    }();
+    for (const Vec& n : normals) {
+        out.push_back(support(n) + n * threshold);
+    }
+    return out;
+}
+
+// The part of row `y` in a reach_outline. Its points come by normal from +x counter-clockwise, so the lowest is the one
+// for -y (three quarters round) and the highest the one for +y (a quarter): from one to the other each side only climbs.
+std::optional<Interval> outline_on_row(const std::vector<Vec>& outline, double y) {
+    const int n = static_cast<int>(outline.size());
+    const int top = n / 4;
+    const int bottom = 3 * n / 4;
+    const auto at = [&](int i) { return outline[static_cast<std::size_t>((i + n) % n)]; };
+    if (!(at(bottom).y < y && y < at(top).y)) return std::nullopt;
+    // Where the side from the lowest point (step 0) to the highest (step n / 2) crosses the row.
+    const auto crossing = [&](int direction) {
+        int lo = 0;      // at or below the row
+        int hi = n / 2;  // above it
+        while (hi - lo > 1) {
+            const int mid = (lo + hi) / 2;
+            (at(bottom + direction * mid).y <= y ? lo : hi) = mid;
+        }
+        const Vec p = at(bottom + direction * lo);
+        const Vec q = at(bottom + direction * hi);
+        return q.y > p.y ? p.x + (q.x - p.x) * ((y - p.y) / (q.y - p.y)) : p.x;
+    };
+    const double left = crossing(-1);
+    const double right = crossing(1);
+    if (!(left < right)) return std::nullopt;
+    return Interval{static_cast<float>(left), static_cast<float>(right)};
+}
+
+// A shape's or feature's outline for the rows, and for a shadow (D-044) its tangents from `from`.
+struct RowOutline {
+    std::vector<Vec> points;  // empty: no closed form, the rows are found by bisection
+    bool shadow = false;
+    bool from_inside = false;  // the shadow is everything
+    Vec from;
+    Vec right;  // the tangent points: every point of the outline is left of from->right and right of from->left
+    Vec left;
+
+    explicit RowOutline(std::vector<Vec> outline) : points(std::move(outline)) {}
+    RowOutline(std::vector<Vec> outline, const core::Position& start)
+        : points(std::move(outline)), shadow(true), from(core::oval_detail::to_vec(start)) {
+        if (points.empty()) return;
+        from_inside = true;
+        for (std::size_t i = 0; i < points.size() && from_inside; ++i) {
+            const Vec next = points[i + 1 < points.size() ? i + 1 : 0];
+            from_inside = cross(next - points[i], from - points[i]) >= 0.0;
+        }
+        // Seen from outside a convex set its points span less than half a turn, so the cross products order them.
+        right = left = points.front();
+        for (const Vec& p : points) {
+            if (cross(right - from, p - from) < 0.0) right = p;
+            if (cross(left - from, p - from) > 0.0) left = p;
+        }
+    }
+
+    // The part of row `y` in the set (or its shadow), one interval.
+    [[nodiscard]] std::optional<Interval> on_row(float row) const {
+        constexpr float kFar = std::numeric_limits<float>::max();
+        if (shadow && from_inside) return Interval{-kFar, kFar};
+        const double y = static_cast<double>(row);
+        std::optional<Interval> out = outline_on_row(points, y);
+        if (!shadow) return out;
+        // Beyond the chord between the tangent points (inside the set), between the tangents.
+        double lo = -std::numeric_limits<double>::max();
+        double hi = std::numeric_limits<double>::max();
+        // cross(q - p, (x, y) - p) >= 0
+        const auto left_of = [&](Vec p, Vec q) {
+            const Vec d = q - p;
+            const double rest = d.x * (y - p.y) + d.y * p.x;  // rest - d.y * x >= 0
+            if (std::fabs(d.y) < 1e-12) {
+                if (rest < 0.0) hi = -std::numeric_limits<double>::max();
+            } else if (d.y > 0.0) {
+                hi = std::min(hi, rest / d.y);
+            } else {
+                lo = std::max(lo, rest / d.y);
+            }
+        };
+        left_of(from, right);
+        left_of(left, from);
+        left_of(left, right);
+        if (!(lo < hi)) return out;
+        const auto narrowed = [](double v) {
+            return static_cast<float>(std::clamp(v, -static_cast<double>(kFar), static_cast<double>(kFar)));
+        };
+        const Interval wedge{narrowed(lo), narrowed(hi)};
+        if (!out) return wedge;
+        return Interval{std::min(out->first, wedge.first), std::max(out->second, wedge.second)};
+    }
+};
+
 }  // namespace
+
+std::vector<core::oval_detail::Vec> reach_outline(const core::ReachShape& shape, double threshold_mm) {
+    const Axes mover(shape.mover_base, shape.mover_facing_deg);
+    const Axes other(shape.obstacle.base, shape.obstacle.facing_deg);
+    const Vec c = core::oval_detail::to_vec(shape.obstacle.position);
+    return outline_of([&](Vec n) { return c + other.support(n) + mover.support(n); },
+                      mover.least_curvature_radius() + other.least_curvature_radius(), threshold_mm);
+}
+
+std::vector<core::oval_detail::Vec> reach_outline(const core::ReachTerrain& terrain, double threshold_mm) {
+    const Axes mover(terrain.mover_base, terrain.mover_facing_deg);
+    const Vec offset = core::oval_detail::to_vec(terrain.offset);
+    if (terrain.shape.is_circle()) {
+        const double r = 0.5 * static_cast<double>(terrain.shape.diameter_mm);
+        const Vec c = core::oval_detail::to_vec(terrain.shape.centre) + offset;
+        return outline_of([&](Vec n) { return c + n * r + mover.support(n); }, r + mover.least_curvature_radius(),
+                          threshold_mm);
+    }
+    if (terrain.shape.vertices.empty()) return {};
+    return outline_of(
+        [&](Vec n) {
+            Vec best = core::oval_detail::to_vec(terrain.shape.vertices.front());
+            for (const core::Position& p : terrain.shape.vertices) {
+                const Vec v = core::oval_detail::to_vec(p);
+                if (dot(v, n) > dot(best, n)) best = v;
+            }
+            return offset + best + mover.support(n);
+        },
+        mover.least_curvature_radius(), threshold_mm);
+}
 
 const std::vector<core::ReachShape>& group_shapes(const ReachRegion& region, std::size_t g) {
     return g < region.inside_any_shapes.size() ? region.inside_any_shapes[g] : kNoShapes;
@@ -592,6 +762,33 @@ std::vector<ReachSpan> reach_spans(const ReachRegion& region, float y_step_mm) {
     const auto extent = [](const std::vector<Interval>& parts) {
         return Interval{parts.front().first, parts.back().second};
     };
+    // D-190 part 27: each shape's and feature's outline, worked out once for all the rows.
+    const auto outlines = [](const auto& sets) {
+        std::vector<RowOutline> made;
+        made.reserve(sets.size());
+        for (const auto& set : sets) made.emplace_back(reach_outline(set, static_cast<double>(set.threshold_mm)));
+        return made;
+    };
+    std::vector<std::vector<RowOutline>> any_shapes;
+    std::vector<std::vector<RowOutline>> any_terrain;
+    for (std::size_t g = 0; g < region.inside_any.size(); ++g) {
+        any_shapes.push_back(outlines(group_shapes(region, g)));
+        any_terrain.push_back(outlines(group_terrain(region, g)));
+    }
+    const std::vector<RowOutline> out_shapes = outlines(region.outside_shapes);
+    const std::vector<RowOutline> out_terrain = outlines(region.outside_terrain);
+    std::vector<RowOutline> shape_shadows;
+    for (const ShapeShadow& s : region.outside_shape_shadows) {
+        shape_shadows.emplace_back(reach_outline(s.shape, static_cast<double>(s.shape.threshold_mm)), s.from);
+    }
+    std::vector<RowOutline> terrain_shadows;
+    for (const TerrainShadow& s : region.outside_terrain_shadows) {
+        terrain_shadows.emplace_back(reach_outline(s.terrain, static_cast<double>(s.terrain.threshold_mm)), s.from);
+    }
+    // The set's part of the row: from its outline, or by bisection when it has none.
+    const auto on_row = [](const RowOutline& outline, float row, const auto& bisected) {
+        return outline.points.empty() ? bisected() : outline.on_row(row);
+    };
     for (float y = y_lo; y <= y_hi; y += y_step_mm) {
         std::vector<Interval> parts{{region.bounds.min_x, region.bounds.max_x}};
         for (const core::ReachCircle& c : region.inside_all) {
@@ -611,15 +808,17 @@ std::vector<ReachSpan> reach_spans(const ReachRegion& region, float y_step_mm) {
             const std::vector<core::ReachShape>& shapes = group_shapes(region, g);
             if (!shapes.empty()) {
                 const Interval e = extent(parts);
-                for (const core::ReachShape& sh : shapes) {
-                    if (const auto in = shape_on_row(sh, y, e.first, e.second, tol)) chords.push_back(*in);
+                for (std::size_t i = 0; i < shapes.size(); ++i) {
+                    const auto by_bisection = [&] { return shape_on_row(shapes[i], y, e.first, e.second, tol); };
+                    if (const auto in = on_row(any_shapes[g][i], y, by_bisection)) chords.push_back(*in);
                 }
             }
             const std::vector<core::ReachTerrain>& terrain = group_terrain(region, g);  // M129 (D-131)
             if (!terrain.empty()) {
                 const Interval e = extent(parts);
-                for (const core::ReachTerrain& t : terrain) {
-                    if (const auto in = terrain_on_row(t, y, e.first, e.second, tol)) chords.push_back(*in);
+                for (std::size_t i = 0; i < terrain.size(); ++i) {
+                    const auto by_bisection = [&] { return terrain_on_row(terrain[i], y, e.first, e.second, tol); };
+                    if (const auto in = on_row(any_terrain[g][i], y, by_bisection)) chords.push_back(*in);
                 }
             }
             intersect_union(parts, std::move(chords));
@@ -632,28 +831,18 @@ std::vector<ReachSpan> reach_spans(const ReachRegion& region, float y_step_mm) {
             if (parts.empty()) break;
             for (const Interval& i : shadow_on_row(s, y)) subtract(parts, i.first, i.second);
         }
-        for (const core::ReachShape& sh : region.outside_shapes) {
-            if (parts.empty()) break;
-            const Interval e = extent(parts);
-            if (const auto in = shape_on_row(sh, y, e.first, e.second, tol)) subtract(parts, in->first, in->second);
-        }
-        for (const ShapeShadow& s : region.outside_shape_shadows) {
-            if (parts.empty()) break;
-            const Interval e = extent(parts);
-            if (const auto in = shape_shadow_on_row(s, y, e.first, e.second, tol)) {
-                subtract(parts, in->first, in->second);
+        // The shapes, their shadows and (M88) the terrain's: each takes one interval off the row.
+        const auto take_off = [&](const auto& sets, const std::vector<RowOutline>& set_outlines, const auto& bisect) {
+            for (std::size_t i = 0; i < sets.size() && !parts.empty(); ++i) {
+                const Interval e = extent(parts);
+                const auto by_bisection = [&] { return bisect(sets[i], y, e.first, e.second, tol); };
+                if (const auto in = on_row(set_outlines[i], y, by_bisection)) subtract(parts, in->first, in->second);
             }
-        }
-        for (const core::ReachTerrain& t : region.outside_terrain) {  // M88
-            if (parts.empty()) break;
-            const Interval e = extent(parts);
-            if (const auto in = terrain_on_row(t, y, e.first, e.second, tol)) subtract(parts, in->first, in->second);
-        }
-        for (const TerrainShadow& s : region.outside_terrain_shadows) {
-            if (parts.empty()) break;
-            const Interval e = extent(parts);
-            if (const auto in = terrain_shadow_on_row(s, y, e.first, e.second, tol)) subtract(parts, in->first, in->second);
-        }
+        };
+        take_off(region.outside_shapes, out_shapes, shape_on_row);
+        take_off(region.outside_shape_shadows, shape_shadows, shape_shadow_on_row);
+        take_off(region.outside_terrain, out_terrain, terrain_on_row);
+        take_off(region.outside_terrain_shadows, terrain_shadows, terrain_shadow_on_row);
         for (const Interval& p : parts) {
             if (p.first < p.second) out.push_back(ReachSpan{y, p.first, p.second});
         }

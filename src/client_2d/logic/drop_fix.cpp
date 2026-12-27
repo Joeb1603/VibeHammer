@@ -66,6 +66,20 @@ Vec ray_dir(int k) {
     return Vec{c, s};
 }
 
+std::vector<Vec> vecs(const std::vector<core::oval_detail::Vec>& points) {
+    std::vector<Vec> out;
+    out.reserve(points.size());
+    for (const core::oval_detail::Vec& v : points) out.push_back(Vec{v.x, v.y});
+    return out;
+}
+
+void add_closed_chain(Pieces& p, const std::vector<Vec>& pts) {
+    for (std::size_t i = 0; i < pts.size(); ++i) {
+        p.vertices.push_back(pts[i]);
+        p.segments.push_back(Segment{pts[i], pts[(i + 1) % pts.size()]});
+    }
+}
+
 // The point on the edge of {c : signed distance < threshold} along direction `d` from the obstacle's centre, or
 // nullopt if the shape holds no point.
 std::optional<Vec> shape_edge_point(const core::ReachShape& shape, double threshold, Vec d) {
@@ -104,6 +118,16 @@ void add_shape_outline(Pieces& p, const core::ReachShape& shape, bool outside, c
     const double inner = static_cast<double>(core::inscribed_radius(shape.mover_base) +
                                              core::inscribed_radius(shape.obstacle.base)) + threshold;
     if (!(inner > 0.0)) return;
+    // D-190 part 27: the whole outline in closed form (nearest() keeps the segments near the drop).
+    if (std::vector<Vec> whole = vecs(reach_outline(shape, threshold)); !whole.empty()) {
+        if (near != nullptr) {
+            const double dn = norm(*near - c);
+            if (dn - outer > limit || inner - dn > limit) return;  // no edge point that near
+        }
+        add_closed_chain(p, whole);
+        if (outline != nullptr) *outline = std::move(whole);
+        return;
+    }
     // The window of directions whose edge point can be within `limit` of `near`.
     double half = 180.0;
     double centre_deg = 0.0;
@@ -217,8 +241,9 @@ void add_terrain_pieces(Pieces& p, const core::ReachTerrain& t, const Vec* from)
         core::ReachTerrain grown = t;
         grown.threshold_mm = static_cast<float>(threshold);
         constexpr int kSteps = 720;
-        std::vector<Vec> pts;
-        for (int k = 0; k < kSteps; ++k) {
+        std::vector<Vec> pts = vecs(reach_outline(t, threshold));  // D-190 part 27: closed form, else the rays below
+        const int rays = pts.empty() ? kSteps : 0;
+        for (int k = 0; k < rays; ++k) {
             double sn = 0.0;
             double cs = 1.0;
             core::oval_detail::sin_cos_deg(360.0 * static_cast<double>(k) / kSteps, sn, cs);
@@ -235,10 +260,7 @@ void add_terrain_pieces(Pieces& p, const core::ReachTerrain& t, const Vec* from)
             }
             pts.push_back(c + d * (0.5 * (lo + hi)));
         }
-        for (std::size_t i = 0; i < pts.size(); ++i) {
-            p.vertices.push_back(pts[i]);
-            p.segments.push_back(Segment{pts[i], pts[(i + 1) % pts.size()]});
-        }
+        add_closed_chain(p, pts);
         if (from != nullptr) {
             // The outline's points stand in for the corners: the tangents through its extreme points.
             Pieces tangents;

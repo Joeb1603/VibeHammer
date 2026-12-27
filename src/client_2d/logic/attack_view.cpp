@@ -84,6 +84,7 @@ std::optional<AttackView> view_of(const core::GameState& state, core::UnitId att
     AttackView view;
     view.attacker = attacker_id;
     view.side = attacker->side;
+    view.melee = kind == AttackKind::Fighting;
     std::vector<core::UnitId> targets;
     std::optional<std::string> now_weapon;
     std::optional<core::UnitId> now_target;
@@ -191,16 +192,51 @@ std::optional<AttackView> attack_view_of_events(const core::GameState& shown, co
     return out;
 }
 
-void AttackViewHold::capture(std::optional<AttackView> view) {
-    if (view) view_ = std::move(view);
+std::optional<core::SightLine> SightLines::between(const core::GameState& state, core::ModelId model,
+                                                   core::UnitId target) {
+    const core::Model* m = core::find_model(state, model);
+    const core::Unit* t = state.find_unit(target);
+    if (m == nullptr || t == nullptr) return std::nullopt;
+    std::vector<core::Position> targets;
+    for (const core::Model& x : t->models) targets.push_back(x.position);
+    const auto it = std::find_if(kept_.begin(), kept_.end(),
+                                 [&](const Kept& k) { return k.model == model && k.target == target; });
+    if (it != kept_.end() && it->from == m->position && it->targets == targets) return it->line;
+    Kept k{model, target, m->position, std::move(targets), core::clear_sight_line(state, *m, *t)};
+    const std::optional<core::SightLine> line = k.line;
+    if (it != kept_.end()) {
+        *it = std::move(k);
+    } else {
+        kept_.push_back(std::move(k));
+    }
+    return line;
+}
+
+void AttackViewHold::aim(const core::GameState& state, AttackView& view) {
+    if (view.melee) return;
+    for (AttackLine& l : view.lines) {
+        if (const auto sight = sight_.between(state, l.model, l.target)) {
+            l.from = sight->from;
+            l.to = sight->to;
+        }
+    }
+}
+
+void AttackViewHold::capture(const core::GameState& shown, std::optional<AttackView> view) {
+    if (!view) return;
+    aim(shown, *view);
+    view_ = std::move(view);
 }
 
 void AttackViewHold::update(const core::GameState& state, bool dice_showing) {
     if (std::optional<AttackView> now = attack_view(state)) {
+        aim(state, *now);
         view_ = std::move(now);
         return;
     }
-    if (!dice_showing) view_.reset();  // the attacks are over and their dice have been read
+    if (dice_showing) return;
+    view_.reset();  // the attacks are over and their dice have been read
+    sight_.clear();
 }
 
 }  // namespace wh40k::client

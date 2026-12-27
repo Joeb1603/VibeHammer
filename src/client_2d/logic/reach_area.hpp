@@ -8,6 +8,7 @@
 #include <vector>
 
 #include "core/engine/movement.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/state/game_state.hpp"
 
 namespace wh40k::client {
@@ -86,6 +87,16 @@ struct ReachRegion {
 // deciding by the feature's inner and outer discs first.
 [[nodiscard]] bool terrain_shadow_holds(const TerrainShadow& shadow, const core::Position& p);
 
+// D-190 part 27: the edge of {centre : the moving base's signed distance to the shape (or feature) < threshold_mm} as
+// kOutlineSteps points counter-clockwise, in closed form: the set is the two outlines' Minkowski sum grown by the
+// threshold, so its edge point for a normal is the sum of their support points and threshold * normal. The chords
+// between the points lie inside the set, within about 0.01 mm of its edge for the bases we have. Empty when the
+// threshold shrinks the set by more than half its least radius of curvature, where that sum isn't its edge: use
+// shape_holds / terrain_holds there.
+inline constexpr int kOutlineSteps = 720;  // a multiple of 4: the rows are read off its quarters
+[[nodiscard]] std::vector<core::oval_detail::Vec> reach_outline(const core::ReachShape& shape, double threshold_mm);
+[[nodiscard]] std::vector<core::oval_detail::Vec> reach_outline(const core::ReachTerrain& terrain, double threshold_mm);
+
 // Where one model's next drag can be dropped: its next straight line (from where it is now, up to the
 // distance it has left), within core's limits. Empty if it can't be moved.
 [[nodiscard]] ReachRegion model_region(const core::MoveReach& reach);
@@ -105,8 +116,8 @@ struct ReachSpan {
 
 // One line every `y_step_mm` across the region, bottom to top, spans on a line left to right. Nothing for
 // an empty region or a step that isn't positive.
-// D-074 part 3: a shape or shape shadow crosses each line in one interval (each is convex), whose ends are found by
-// bisection on shape_holds / shadow_holds to within kShapeSpanToleranceMm (or half the step, if smaller), from the
+// D-190 part 27: a shape or shape shadow crosses each line in one interval (each is convex), read off its
+// reach_outline. Without an outline (D-074 part 3) the ends are found by bisection on shape_holds / shadow_holds to within kShapeSpanToleranceMm (or half the step, if smaller), from the
 // shape's inner disc (or a sample inside it) out to its outer disc. A sliver of a shadow narrower than the samples
 // (at most kShapeSpanToleranceMm apart) on a line may be missed. That is the band at the boundary the shading may be
 // off by; in_region is exact.

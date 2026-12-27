@@ -708,6 +708,7 @@ private:
     [[nodiscard]] bool menu_is_melee() const;
     // The heights the left column's two parts need, as drawn last frame (D-190 part 24).
     float armies_height_ = 0.0f;
+    std::optional<core::UnitId> list_hovered_unit_;  // the army list's row under the mouse (last frame)
     float mission_height_ = 0.0f;
     float they_want_height_ = 0.0f;  // the mission panel's box of what they want, as last drawn
     [[nodiscard]] bool move_panel_shown() const;
@@ -944,6 +945,7 @@ private:
     Summaries summaries_ = Summaries::load(kRepoRoot);  // D-181 section 10
     bool hover_set_ = false;
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
+    SightLines preview_sight_;          // D-190 part 27: the hovered choice's shots, kept while nothing moves
     // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.
     std::tuple<int, int, int> phase_seen_{-1, -1, -1};
     std::optional<PhaseNotice> phase_notice_;
@@ -1078,6 +1080,7 @@ private:
     struct ReachCache {
         std::size_t generation = 0;
         std::size_t step = 0;
+        core::UnitId unit;
         std::optional<core::ModelId> model;
         bool whole_unit = false;
         core::Position grab;
@@ -1085,6 +1088,11 @@ private:
         float step_mm = 0.0f;
         std::vector<ReachSpan> spans;
         std::vector<ReachSpan> engaged;
+        [[nodiscard]] bool same_area(const ReachCache& other) const {
+            return generation == other.generation && step == other.step && unit == other.unit && model == other.model &&
+                   whole_unit == other.whole_unit && grab == other.grab && facing == other.facing &&
+                   step_mm == other.step_mm;
+        }
     };
     std::optional<ReachCache> reach_cache_;
 };
