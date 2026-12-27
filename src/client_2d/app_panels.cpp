@@ -56,11 +56,9 @@ void App::draw_watch_bar() {
     // Look A (D-190, part 4): the status on its own line, so the column doesn't cut it off.
     const std::string status =
         session_->state().result ? std::string("Game over") : watch_status(watch_, settings_.bot_speed);
-    if (watch_.paused()) {
-        ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", status.c_str());
-    } else {
-        ImGui::TextDisabled("%s", status.c_str());
-    }
+    // Paused at a bot's decision, the panel below says so (part 37): not twice.
+    const bool said_below = watch_.paused() && !session_->state().result && bot_deciding();
+    if (!said_below) ImGui::TextDisabled("%s", status.c_str());
     ImGui::Separator();
 }
 
