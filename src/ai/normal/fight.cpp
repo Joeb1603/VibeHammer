@@ -13,9 +13,11 @@
 #include "core/engine/movement.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/scoring_forecast.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "fight_move_skip.hpp"
+#include "normal/mission_values.hpp"
 #include "normal/shooting.hpp"
 #include "normal/value.hpp"
 #include "simulator.hpp"
@@ -62,6 +64,7 @@ public:
         on_ = objective_fight_on(state, weights);
         weight_ = weights.objective * weights.objective_fight;
         cards_ = weights.mission_forecast > 0.0;  // M134 (D-136)
+        late_ = on_ && weights.late_cards > 0.0 && cards_on(state, weights);
     }
     [[nodiscard]] bool on() const noexcept { return on_; }
     // The delta for `unit`'s move from `state` to `after` (0 with the gate off or no scoring ahead).
@@ -73,6 +76,15 @@ public:
         Slot& slot = slot_of(*u0);
         if (!slot.outlook) return 0.0;
         return terms(*slot.outlook, *u1) - slot.before;
+    }
+    // D-296: whether controlling objective `area` as the battle ends scores for `side`, which the terms above don't read
+    // (only the scorings after this turn and the next); false with D-188's late_cards 0 or outside a mission-pack game.
+    bool worth_at_the_end(core::Side side, std::size_t area) const {
+        if (!late_) return false;
+        const ForecastPoints points = forecast_points(state_);
+        if (points.end.empty()) return false;
+        const std::vector<int> vp = core::objective_values(state_, side, points.end);
+        return area < vp.size() && vp[area] > 0;
     }
 
 private:
@@ -101,6 +113,7 @@ private:
     bool on_ = false;
     double weight_ = 0.0;
     bool cards_ = true;
+    bool late_ = false;
     std::vector<Slot> slots_;
 };
 
@@ -637,7 +650,8 @@ std::optional<PolicyResult> decide_consolidation(analysis::OddsCache& cache, con
                 c.gain = consolidation_score(cache, plan->after, side) - base + obj;
                 c.change = move_change(state, plan->after, s->unit, {}, &state.mission->objectives[*s->objective]);
                 c.reason = with_objectives(fight_move_reason(head + " (Objective Consolidation, 12.08)", c), obj);
-                if (c.gain < -kFightMoveTie) continue;
+                // D-296: one that costs something is still M90's to take when its worth is at the end of the battle.
+                if (c.gain < -kFightMoveTie && (obj < 0.0 || !objectives.worth_at_the_end(side, *s->objective))) continue;
                 c.plan = std::move(plan);
                 if (c.gain > kFightMoveTie && beats(c, best)) {
                     best = std::move(c);
