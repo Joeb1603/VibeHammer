@@ -334,6 +334,10 @@ void roll_heal_amount(GameState& state, DiceSource& dice, Events& events) {
     }
     res.heal_left = r.value;
     res.started = true;
+    // M188 (D-214, RP2): a re-roll is offered just after the roll or not at all: one that holds only once a model has
+    // been revived (Their Number is Legion, when no Necron Warriors model was left as the dice were rolled) is no
+    // re-roll of a heal already made (the PR's third review).
+    if (activation_heal(state) && !res.reroll && !heal_reroll_offered(state)) res.reroll = 0;
     event::RuleDiceRolled rolled{record_name(state, res.rule.record), res.rule.side, res.rule.unit, r.dice, 0, 0, false};
     rolled.heal = r.value;
     rolled.return_models = h.return_models;

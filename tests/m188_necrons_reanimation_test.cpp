@@ -275,6 +275,27 @@ TEST(AR_TheirNumberIsLegion, KeptDiceHealThatMany) {
     EXPECT_EQ(return_all(gs), 2);
 }
 
+TEST(AR_TheirNumberIsLegion, NoReRollOnceAModelIsRevived) {
+    // An Overlord leads Necron Warriors who are all destroyed: his own Reanimation Protocols activate, and Their Number is
+    // Legion doesn't hold as the dice are rolled (none of its models left). A Warrior revived doesn't offer it then.
+    GameState gs = army({warriors(), leading("Overlord", 0)});
+    Unit& led = unit_with(gs, Side::A, "Overlord");
+    const UnitId wid = led.id;
+    const auto lord = std::find_if(led.models.begin(), led.models.end(),
+                                   [](const Model& m) { return m.type_name == "Overlord"; });
+    std::rotate(led.models.begin(), lord, lord + 1);  // the Overlord first: destroy() takes the last models
+    destroy(led, static_cast<int>(led.models.size()) - 1);
+    ASSERT_EQ(led.models.size(), 1u);
+    ASSERT_EQ(led.models.front().type_name, "Overlord");
+    to_command_roll(gs);
+    ASSERT_TRUE(rule_roll(gs));
+    roll(gs, {5});  // D3: 3
+    EXPECT_FALSE(deciding<decision::ChooseRuleOption>(gs, Side::A));
+    EXPECT_EQ(return_all(gs), 3);  // it stops at any other decision
+    EXPECT_FALSE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << describe(gs, *gs.pending);
+    EXPECT_EQ(gs.find_unit(wid)->models.size(), 4u);
+}
+
 TEST(AR_TheirNumberIsLegion, NotForAnotherUnitsActivation) {
     GameState gs = army({warriors(), immortals()});
     destroy(unit_with(gs, Side::A, "Immortal"), 4);
