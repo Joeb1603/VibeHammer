@@ -2,7 +2,6 @@
 // and changes the game only through GameSession.
 
 #include "app.hpp"
-#include "core/state/battlefield_roles.hpp"
 
 namespace wh40k::client::app {
 
@@ -22,10 +21,13 @@ void App::bar_tooltip(const char* text) {
                               ImGuiHoveredFlags_NoSharedDelay | ImGuiHoveredFlags_AllowWhenDisabled)) {
         return;
     }
-    const float bar_bottom = ImGui::GetWindowPos().y + ImGui::GetWindowSize().y;
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, bar_bottom + ImGui::GetStyle().ItemSpacing.y));
+    // Beside the panel, over the board: the panel reaches the window's foot, so there is no room below it (ImGui keeps a
+    // tooltip on the screen only where it places it itself).
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float right = ImGui::GetWindowPos().x - style.ItemSpacing.x;
+    ImGui::SetNextWindowPos(ImVec2(right, ImGui::GetItemRectMin().y), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
     if (ImGui::BeginTooltip()) {
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+        ImGui::PushTextWrapPos(std::min(ImGui::GetFontSize() * 30.0f, right - style.WindowPadding.x * 2.0f));
         ImGui::TextUnformatted(text);
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
@@ -37,6 +39,7 @@ void App::draw_watch_buttons() {
     // Look A (D-190 part 37): the speeds as on the Settings page, and Step with its key.
     constexpr BotSpeed kSpeeds[] = {BotSpeed::Slow, BotSpeed::Normal, BotSpeed::Fast, BotSpeed::Instant};
     const float em = ImGui::GetFontSize();
+    const float room = ImGui::GetContentRegionAvail().x;
     if (theme::quiet_button(std::string("Step"), "N", ImVec2(em * 7.0f, em * 2.1f))) watch_.apply(WatchCommand::Step, speed);
     bar_tooltip("The bot's next action now, also while paused; with the bot's dice showing, its next roll "
                 "(key N). Pause the bots in the sidebar (key P).");
@@ -44,6 +47,9 @@ void App::draw_watch_buttons() {
     for (const BotSpeed v : kSpeeds) width += theme::segment_width(bot_speed_name(v));
     ImGui::SameLine(0.0f, em * 0.6f);
     if (width > ImGui::GetContentRegionAvail().x) ImGui::NewLine();
+    // At a large UI scale in a small window the speeds can be wider than the panel: smaller, so all four show (as on the
+    // Settings page).
+    const theme::FontScope font(theme::fonts().text, std::clamp(room / width * 0.98f, 0.4f, 1.0f));
     for (const BotSpeed v : kSpeeds) {
         if (theme::segment(bot_speed_name(v), speed == v, v == kSpeeds[0])) speed = v;
         bar_tooltip("The bot's pace, changed at once (keys + and -). Slow is three times as long as Normal.");
@@ -56,8 +62,8 @@ void App::draw_watch_bar() {
     // Look A (D-190, part 4): the status on its own line, so the column doesn't cut it off.
     const std::string status =
         session_->state().result ? std::string("Game over") : watch_status(watch_, settings_.bot_speed);
-    // Paused at a bot's decision, the panel below says so (part 37): not twice.
-    const bool said_below = watch_.paused() && !session_->state().result && bot_deciding();
+    // Paused at a bot's decision, the panel below says so (part 37): not twice. While dice show, the panel is the roll's.
+    const bool said_below = watch_.paused() && !session_->state().result && bot_deciding() && !waiting_for_dice();
     if (!said_below) ImGui::TextDisabled("%s", status.c_str());
     ImGui::Separator();
 }
@@ -69,7 +75,7 @@ void App::bot_reason_text(const char* prefix, const std::string& reason) {
     ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
     ImGui::TextWrapped("%s", text.c_str());
     ImGui::PopStyleColor();
-    bar_tooltip(words.c_str());  // M48: after a longer rest, below the bar
+    bar_tooltip(words.c_str());  // M48: after a longer rest, beside the panel
 }
 
 void App::draw_bot_thinking() {
@@ -82,10 +88,10 @@ void App::draw_bot_thinking() {
                            theme::upper(std::string(side_name(side)) + " \u00b7 " + state().side(side).name + " (bot)").c_str());
     }
     // In the deployment, the unit it sets up; why it stands there is on the hover (planning words, not for the panel).
+    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session_->pending()->kind);
     std::string setting_up;
     if (const std::optional<core::GameAction> a = driver_.pending_action()) {
-        if (const auto* d = std::get_if<core::action::DeployUnit>(&*a);
-            d != nullptr && std::holds_alternative<core::decision::DeployUnits>(session_->pending()->kind)) {
+        if (const auto* d = std::get_if<core::action::DeployUnit>(&*a); d != nullptr && deploying) {
             setting_up = "Setting up " + unit_player_name(state(), d->unit);
         }
     }
@@ -104,9 +110,9 @@ void App::draw_bot_thinking() {
         std::string text;
         for (const std::string& r : driver_.stop_reasons()) text += (text.empty() ? "" : "; ") + r;
         if (!text.empty()) ImGui::TextWrapped("%s", text.c_str());
-    } else if (!setting_up.empty()) {
-        if (next) bar_tooltip(plain_text(*next).c_str());  // the heading's
-        if (watch_.paused()) ImGui::TextColored(theme::kTextDim, "Paused: press Step, or P to go on.");
+    } else if (deploying) {
+        if (next) bar_tooltip(plain_text(*next).c_str());  // the heading's; no "Last: " between two set-ups either
+        if (watch_.paused() && !setting_up.empty()) ImGui::TextColored(theme::kTextDim, "Paused: press Step, or P to go on.");
     } else if (next) {
         bot_reason_text("Next: ", *next);  // M45: short, the full reason as a tooltip
     } else if (!bot_reason_.empty()) {
@@ -244,7 +250,7 @@ void App::draw_deploy_decision() {
             if (deploy_plan_) {
                 deploy_drag_.reset();
                 deploy_plan_->arrange_in_ranks(panel_.deploy_ranks(), 0.25f * core::MM_PER_INCH,
-                                               core::battlefield_edge_of(state(), deploy_plan_->side()));
+                                               deploy_plan_->ranks_home(state()));
             }
             break;
         case DecisionPanel::DeployRequest::Back:  // M110 (D-112): back to the decision (the unit stays in reserves)

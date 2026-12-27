@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <utility>
 #include <variant>
 
 #include "base_shape.hpp"
@@ -12,6 +14,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/primitives.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 #include "unit_style.hpp"
@@ -198,6 +201,20 @@ void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, bool front_is_north) 
 void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, core::BattlefieldEdge home) {
     const bool along_x = home == core::BattlefieldEdge::East || home == core::BattlefieldEdge::West;
     arrange(ranks, gap_mm, along_x, home == core::BattlefieldEdge::South || home == core::BattlefieldEdge::West);
+}
+
+core::BattlefieldEdge DeployPlan::ranks_home(const core::GameState& state) const {
+    if (state.flow.battle_round == 0) return core::battlefield_edge_of(state, side_);
+    const core::Position c = centre();
+    const std::pair<core::BattlefieldEdge, float> edges[] = {
+        {core::BattlefieldEdge::South, c.y},
+        {core::BattlefieldEdge::North, state.battlefield.depth_mm - c.y},
+        {core::BattlefieldEdge::West, c.x},
+        {core::BattlefieldEdge::East, state.battlefield.width_mm - c.x},
+    };
+    return std::min_element(std::begin(edges), std::end(edges),
+                            [](const auto& a, const auto& b) { return a.second < b.second; })
+        ->first;
 }
 
 void DeployPlan::arrange(int ranks, float gap_mm, bool along_x, bool front_positive) {

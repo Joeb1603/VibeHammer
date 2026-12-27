@@ -137,6 +137,33 @@ TEST(M110_Editor, AnIngressMoveByHand) {
     EXPECT_FALSE(ingress_view(gs, UnitId{1}));  // not in reserves
 }
 
+// D-190 part 37: an arrival's ranks stand along the battlefield edge it comes from (20.04: wholly within 6"), not its
+// side's own; before the battle they turn their back on the side's own edge wherever the unit is.
+TEST(M110_Editor, AnArrivalsRanksStandAlongTheClosestEdge) {
+    const GameSession s = played_until(at_round2_move_units);
+    const GameState& gs = s.state();
+    std::optional<DeployPlan> plan = DeployPlan::start(gs, kReserveMarines);
+    ASSERT_TRUE(plan);
+    const float width = gs.battlefield.width_mm;
+    const float depth = gs.battlefield.depth_mm;
+    const auto home_at = [&](const GameState& state, float x, float y) {
+        const Position c = plan->centre();
+        plan->translate(x - c.x, y - c.y);
+        return plan->ranks_home(state);
+    };
+    const float in3 = wh40k::test::in(3.0f);
+    EXPECT_EQ(home_at(gs, width * 0.5f, in3), BattlefieldEdge::South);
+    EXPECT_EQ(home_at(gs, width * 0.5f, depth - in3), BattlefieldEdge::North);
+    EXPECT_EQ(home_at(gs, in3, depth * 0.5f), BattlefieldEdge::West);
+    EXPECT_EQ(home_at(gs, width - in3, depth * 0.5f), BattlefieldEdge::East);
+    // At the east edge the five models stand in a column within 6" of it.
+    plan->arrange_in_ranks(1, wh40k::test::in(0.25f), plan->ranks_home(gs));
+    for (const DeployPlan::Placed& m : plan->models()) EXPECT_NEAR(m.position.x, width - in3, 0.1f);
+    GameState before = gs;
+    before.flow.battle_round = 0;
+    EXPECT_EQ(home_at(before, width - in3, depth * 0.5f), BattlefieldEdge::South);
+}
+
 TEST(M110_Panel, TheUnitsInReserves) {
     const GameState gs = fixture();
     const std::vector<std::string> a = reserves_lines(gs, Side::A);
