@@ -77,15 +77,8 @@ void App::draw_ghost_tooltip(core::ModelId id) {
     }
     ImGui::BeginTooltip();
     unit_swatch(u->id);  // D-065
-    ImGui::Text("%s (unit %u, %s): being placed", unit_display_name(state(), u->id).c_str(), u->id.v,
-                side_name(u->side).c_str());
-    ImGui::Text("Model %u: %s", id.v, type.c_str());
-    if (p->base.shape == core::BaseShape::Round) {
-        ImGui::Text("Base %.1f mm", p->base.diameter_mm);
-    } else {
-        ImGui::Text("Base %.0f x %.0f mm oval, facing %.0f\u00b0", p->base.diameter_mm, p->base.length_mm, p->facing_deg);
-    }
-    ImGui::Text("Position (%.2f\", %.2f\")", core::mm_to_inches(p->position.x), core::mm_to_inches(p->position.y));
+    ImGui::Text("%s: being placed", unit_display_name(state(), u->id).c_str());
+    ImGui::TextUnformatted(type.c_str());
     ImGui::TextDisabled("Drag: move the unit. Shift-drag: this model alone. Right-click: datasheet");
     ImGui::EndTooltip();
 }

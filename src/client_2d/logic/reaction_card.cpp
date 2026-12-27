@@ -8,6 +8,7 @@
 #include <cstdio>
 #include <map>
 
+#include "rules_help.hpp"
 #include "core/engine/engine.hpp"
 #include "core/model/dice_expr.hpp"
 #include "core/rules/record_effects.hpp"
@@ -141,7 +142,7 @@ std::string attack_sentence(const core::GameState& state, std::optional<core::Un
         if (s.profile_index >= w.profiles.size()) continue;
         const core::WeaponProfile& p = w.profiles[s.profile_index];
         const std::string text = w.name + " (S" + std::to_string(p.strength) + " AP" + std::to_string(p.armour_penetration) +
-                                 " D" + core::to_string(p.damage) + ")";
+                                 " " + damage_text(p.damage) + ")";
         const auto it = std::find_if(weapons.begin(), weapons.end(), [&](const auto& x) { return x.first == text; });
         if (it == weapons.end()) {
             weapons.push_back({text, 1});

@@ -293,46 +293,4 @@ void App::draw_head_to_head(core::UnitId hovered) {
     ImGui::PopTextWrapPos();
 }
 
-void App::draw_not_set_up(const core::GameState& s) {
-    // M150 (D-152): and a unit redeployed in the Redeploy stage (app 03.02.03).
-    const bool deploying = (s.flow.stage == core::Stage::Deploy || s.flow.stage == core::Stage::Redeploy) && s.pending &&
-                           std::holds_alternative<core::decision::DeployUnits>(s.pending->kind);
-    const core::Side now = deploying ? s.pending->side : core::Side::A;
-    ImGui::Spacing();
-    if (deploying) {
-        ImGui::TextColored(to_imvec(side_color(now)), "%s sets up a unit (03.02, D-081)", side_name(now).c_str());
-        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-        // M182a (D-201): the Defender first in a mission-pack game.
-        ImGui::TextWrapped("%zu of %zu units set up. %s", s.units.size(), s.units.size() + s.undeployed.size(),
-                           deployment_order_text(s).c_str());
-        ImGui::PopStyleColor();
-    }
-    for (const core::Side side : {now, core::opponent(now)}) {
-        const bool pickable = deploying && side == now && deploying_human();
-        bool header = false;
-        for (const core::Unit& u : s.undeployed) {  // in id order (D-081)
-            if (u.side != side) continue;
-            if (!header) {
-                header = true;
-                const std::string title = side_name(side) + " not set up yet" +
-                                          (pickable ? " (click one to place it):" : ":");
-                ImGui::TextColored(to_imvec(side_color(side), pickable ? 1.0f : 0.7f), "%s", title.c_str());
-            }
-            unit_swatch(u.id);  // D-065: the shade and number it will have on the board
-            const std::string text =
-                unit_display_name(s, u.id) + " (" + std::to_string(u.id.v) + "): " + models_and_points_text(u);
-            if (pickable) {
-                ImGui::PushID(static_cast<int>(u.id.v));
-                if (ImGui::Selectable(text.c_str(), deploy_plan_ && deploy_plan_->unit() == u.id)) {
-                    choose_deploy_unit(u.id);
-                }
-                theme::item_tooltip("Place %s (unit %u) by hand.", unit_display_name(s, u.id).c_str(), u.id.v);
-                ImGui::PopID();
-            } else {
-                ImGui::TextDisabled("%s", text.c_str());
-            }
-        }
-    }
-}
-
 }  // namespace wh40k::client::app

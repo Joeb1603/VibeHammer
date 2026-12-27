@@ -763,6 +763,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 MenuEntry entry{label, shoot};
                 entry.short_label = weapon_label + " \u00d7" + std::to_string(at);
                 entry.with = rest;
+                entry.choice = c;
                 entry.target = unit;  // D-160: the target whose expected outcome the client adds
                 describe(state, shoot, entry, &c);
                 if (!held && !safe) safe = result.menu.size();
@@ -975,8 +976,9 @@ ClickResult BoardInteraction::choose(const core::GameState& state, const MenuEnt
                                     [&](const core::ShotDeclaration& d) { return !entry.target || d.target == *entry.target; });
     const core::ShotDeclaration& first = there != s->shots.end() ? *there : s->shots.front();
     ShotPlan plan = *shot_;
+    if (entry.choice) plan.set_default(*entry.choice);
     for (const ShotOption& o : plan.options()) {
-        if (o.declaration == first) {
+        if (!entry.choice && o.declaration == first) {
             const ShotChoice choice{o.weapon, o.declaration.profile_index, o.declaration.target};
             // Only [HAZARDOUS] or [ONE SHOT] weapons reach it: they hold fire until the player picks them.
             if (o.hazardous || o.one_shot) {
@@ -988,7 +990,7 @@ ClickResult BoardInteraction::choose(const core::GameState& state, const MenuEnt
         }
     }
     custom_ = std::move(plan);
-    custom_target_ = first.target;
+    custom_target_ = entry.choice ? entry.choice->target : first.target;
     mode_ = Mode::CustomShot;
     return {};
 }

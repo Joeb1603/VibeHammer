@@ -140,19 +140,26 @@ void App::sync_dragged_card() {
 }
 
 void App::draw_decision() {
-    if (deploying_human() && deploy_plan_) {  // M76 (D-082 part 2): placing a unit by hand
-        draw_deploy_decision();
-        return;
-    }
     // D-039: "Undo last step" in a move, while the last input moved this unit's models.
     panel_.set_undo_step_available(undo_groups_.last_group_is_move_step(*session_));
     // D-185 (item 9): Enter and Space press the bar's main button, unless a card, notice or question answers them.
     panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ && !stratagems_open_ &&
                     !end_warning_ &&
                     !menu_footer_shown() &&  // D-190 layout pass 2: Space fires the weapon choice
-                    !drag_);  // part 23: Space, Z and A don't end or change a move while a model is held
+                    !drag_ && !deploy_drag_);  // part 23: Space, Z and A don't end or change a move while a model is held
     panel_.set_esc(!menu_open_ && !settings_focused_ && !esc_used_);
     panel_.set_you(human_side());
+    if (deploying_human() && deploy_plan_) {  // M76 (D-082 part 2): placing a unit by hand
+        draw_deploy_decision();
+        return;
+    }
+    if (deploying_human()) {  // D-190 part 31: which unit first
+        const DecisionPanel::DeployPick pick = panel_.draw_deploy_chooser(*session_);
+        if (pick.sheet) open_sheet(*pick.sheet);
+        if (pick.unit) choose_deploy_unit(*pick.unit);
+        if (pick.auto_rest) auto_place_rest();
+        return;
+    }
     sync_dragged_card();
     const std::vector<core::GameAction> actions = panel_.draw(*session_, selected_model_, &board_);
     if (panel_.take_undo_step_request()) {
@@ -178,12 +185,18 @@ void App::draw_decision() {
     submit_all(actions);
 }
 
+void App::auto_place_rest() {
+    // Each of this side's set-ups from now on, at core's proposals, while it is its turn (one Undo group each); the other
+    // side still decides its own.
+    auto_deploy_[core::side_index(session_->pending()->side)] = true;
+    auto_actions_as_group();
+}
+
 void App::draw_deploy_decision() {
     const std::optional<DeployPlan> shown = deploy_preview();  // the drag in progress, if any, is what is judged
     if (!shown) return;
     const std::vector<core::SetUpProblem> problems = deploy_check(*shown).problems;
     const core::UnitId unit = shown->unit();
-    const core::Side side = session_->pending()->side;
     switch (panel_.draw_deploy(*session_, *shown, problems)) {
         case DecisionPanel::DeployRequest::None: break;
         case DecisionPanel::DeployRequest::Place: place_deploy(); break;
@@ -194,10 +207,7 @@ void App::draw_deploy_decision() {
             if (const auto c = deploy_choices(session_->legal(), unit).cannot_set_up) submit(*c);
             break;
         case DecisionPanel::DeployRequest::AutoPlaceRest:
-            // Each of this side's set-ups from now on, at core's proposals, while it is its turn (one Undo group
-            // each); the other side still decides its own.
-            auto_deploy_[core::side_index(side)] = true;
-            auto_actions_as_group();
+            auto_place_rest();
             break;
         case DecisionPanel::DeployRequest::Reset:
             deploy_drag_.reset();
