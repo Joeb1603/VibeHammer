@@ -52,7 +52,7 @@ const RecordEffect& running_effect(const GameState& state) {
 bool activation_heal(const GameState& state) { return !running_effect(state).activation.empty(); }
 
 // The unit healed, on the battlefield: the subject, or (M159, D-165, K3) the effect's one selected unit. M188 (D-214,
-// RP3): an activation's subject in Strategic Reserves too (REANIMATION CRYPTS).
+// RP3): an activation's subject in Strategic Reserves too (REANIMATION CRYPTS), or aboard a TRANSPORT there (20.01).
 const Unit* subject_of(const GameState& state) {
     const RuleResolution& res = *state.flow.rule_running;
     const RecordHeal* h = running_heal(state);
@@ -63,7 +63,7 @@ const Unit* subject_of(const GameState& state) {
     }
     if (!id) return nullptr;
     const Unit* u = state.find_unit(*id);
-    if (u == nullptr && activation_heal(state)) u = find_in_reserves(state, *id);
+    if (u == nullptr && activation_heal(state)) u = find_in_reserves_or_aboard(state, *id);
     return u != nullptr && !is_destroyed(*u) ? u : nullptr;
 }
 
@@ -108,14 +108,16 @@ bool revives(const GameState& state, const RecordHeal& h) {
 
 // The destroyed models that can be revived or returned: not CHARACTER models (app 02.02.04; own decision for a return,
 // D-151), and none beyond the unit's starting strength (app 01.02.03), in the order destroyed. M159 (D-165): of the
-// heal's "models" filter (returning models by keyword, or the Bodyguard models).
+// heal's "models" filter (returning models by keyword, or the Bodyguard models). M188 (D-214): of an embarked unit, only
+// those its TRANSPORT has room for (app 01.02.03: any other would be destroyed again, triggering nothing).
 std::vector<ModelId> returnable(const GameState& state, const Unit& u) {
     const RecordHeal* h = running_heal(state);
     std::vector<ModelId> out;
     if (static_cast<int>(u.models.size()) >= u.starting_strength) return out;
     for (const Model& m : u.destroyed_models) {
         if (!is_character(u, m) && (h == nullptr || !h->models || record_model_matches(*h->models, u, m)) &&
-            (h == nullptr || h->w_at_most == 0 || m.characteristics.wounds <= h->w_at_most)) {  // M168b (D-175)
+            (h == nullptr || h->w_at_most == 0 || m.characteristics.wounds <= h->w_at_most) &&  // M168b (D-175)
+            revived_model_fits(state, u, m)) {
             out.push_back(m.id);
         }
     }

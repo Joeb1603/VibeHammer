@@ -504,8 +504,11 @@ bool usable(const GameState& state, const TriggeredRule& r) {
     // (Burning Vengeance, Aggressive Disembarkation): used while the unit is embarked within a TRANSPORT on the
     // battlefield.
     const RecordEffect& re = effect_of(state, r);
-    // M188 (D-214, RP3): an activation's definition activated for a unit in Strategic Reserves (REANIMATION CRYPTS).
-    if (r.unit && !re.activation.empty() && find_in_reserves(state, *r.unit) != nullptr) return !limit_spent(state, r);
+    // M188 (D-214, RP3): an activation's definition activated for a unit in Strategic Reserves (REANIMATION CRYPTS), or
+    // aboard a TRANSPORT there.
+    if (r.unit && !re.activation.empty() && find_in_reserves_or_aboard(state, *r.unit) != nullptr) {
+        return !limit_spent(state, r);
+    }
     if (r.unit && ((re.trigger && re.trigger->embarked) || (st && (st->target.embarked || st->target.embarked_in_targeted)))) {
         return embarked_on_battlefield(state, *r.unit) && !limit_spent(state, r);
     }
@@ -788,6 +791,11 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
     };
     if (sel.in_reserves) {  // M179 (D-196, F5): "a friendly SPACE WOLVES unit in strategic reserves"
         for (const Unit& u : state.reserves) add(u);
+        // M188 (D-214, RP3): "each of your NECRONS units in Reserves" is those embarked within a TRANSPORT in Strategic
+        // Reserves too (20.01). A pick of one (D-196's, for its ingress move) stays the units that can arrive (20.04).
+        for (const EmbarkedUnit& e : state.embarked) {
+            if (sel.all && find_in_reserves(state, e.transport) != nullptr) add(e.unit);
+        }
         std::sort(out.begin(), out.end(), [](UnitId a, UnitId b) { return a.v < b.v; });
         return out;
     }
@@ -4138,7 +4146,7 @@ void activate_progress(GameState& state, const RuleResolution& res, const Record
     std::vector<QueuedRule> q;
     for (const UnitId id : units) {
         const Unit* u = state.find_unit(id);
-        if (u == nullptr) u = find_in_reserves(state, id);  // RP3: a unit in Strategic Reserves too
+        if (u == nullptr) u = find_in_reserves_or_aboard(state, id);  // RP3: a unit in Strategic Reserves too
         if (u == nullptr || is_destroyed(*u)) continue;
         const std::optional<ActivationRef> def = unit_activation(state, *u, act.name);
         if (!def) continue;

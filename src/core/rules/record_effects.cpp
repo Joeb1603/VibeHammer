@@ -1730,7 +1730,7 @@ std::optional<ActivationOption> pending_activation_option(const GameState& state
     const RecordEffect& def = state.army_rules->records.at(res.rule.record).effects.at(res.rule.effect);
     if (def.activation.empty() || res.started || !res.rule.unit) return std::nullopt;
     const Unit* u = state.find_unit(*res.rule.unit);
-    if (u == nullptr) u = find_in_reserves(state, *res.rule.unit);
+    if (u == nullptr) u = find_in_reserves_or_aboard(state, *res.rule.unit);
     if (u == nullptr) return std::nullopt;
     for (const ActivationOption& o : activation_changes(state, *u, def.activation).optional) {
         if (std::find(res.activation_asked.begin(), res.activation_asked.end(), ActivationAsked{o.record, o.source}) !=

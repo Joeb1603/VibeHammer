@@ -76,6 +76,12 @@ Json in_reserves(Json unit) {
     unit.erase("formation");
     return unit;
 }
+Json aboard(Json unit, std::size_t transport) {  // 18.01: it starts embarked within the side's unit `transport`
+    unit["embarked_in"] = transport;
+    unit["points"] = 100;
+    unit.erase("formation");
+    return unit;
+}
 Json as_warlord(Json unit, const std::string& model) {
     unit["warlord"] = model;
     return unit;
@@ -676,6 +682,56 @@ TEST(AR_ReanimationCrypts, ARevivedModelIsSetUpWithItsUnit) {
     EXPECT_TRUE(find_in_reserves(gs, iid)->destroyed_models.empty());
     // 20.01: the whole unit is set up as it arrives (D-112's ingress set-up), the revived models with it.
     for (const Model& m : find_in_reserves(gs, iid)->models) EXPECT_EQ(m.wounds_remaining, 1);
+}
+
+namespace {
+
+// A Ghost Ark in Strategic Reserves with Necron Warriors embarked, four of them destroyed, to REANIMATION CRYPTS' use.
+GameState crypts_with_a_ghost_ark(int capacity) {
+    GameState gs = army({as_warlord(overlord(), "Overlord"), in_reserves(necron("Ghost Ark")), aboard(warriors(), 1)},
+                        "Hypercrypt Legion");
+    gs.reserves.at(0).transport->capacity = capacity;
+    destroy(gs.embarked.at(0).unit, 4);
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return window_at(g, WindowTiming::CommandAbilities, Side::A); });
+    paced(gs, *offer(gs, "REANIMATION CRYPTS", unit_with(gs, Side::A, "Overlord").id));
+    return gs;
+}
+
+}  // namespace
+
+TEST(AR_ReanimationCrypts, AUnitAboardATransportInStrategicReservesActivatesToo) {
+    // 20.01: "your strategic reserves units (including those embarked within TRANSPORTS that are themselves placed in
+    // strategic reserves)".
+    GameState gs = crypts_with_a_ghost_ark(10);
+    ASSERT_TRUE(rule_roll(gs)) << (gs.pending ? describe(gs, *gs.pending) : "none");
+    EXPECT_EQ(roll_dice_info(gs)->unit, gs.embarked[0].unit.id);
+    EXPECT_FALSE(describe(gs, *gs.pending).empty());
+    const Json saved = gs;
+    EXPECT_EQ(saved.get<GameState>(), gs);
+    roll(gs, {1});  // D3: 1
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A));  // Their Number is Legion: its re-roll
+    paced(gs, action::ChooseRuleOption{1});
+    roll(gs, {6});  // D3: 3
+    EXPECT_FALSE(deciding<decision::ReturnModel>(gs, Side::A));  // with no set-up
+    ASSERT_EQ(gs.embarked.size(), 1u);
+    EXPECT_EQ(gs.embarked[0].unit.models.size(), 9u);
+    EXPECT_EQ(gs.embarked[0].unit.destroyed_models.size(), 1u);
+}
+
+TEST(AR_ReanimationCrypts, AboardOnlyTheModelsTheTransportHasRoomForAreRevived) {
+    // App 01.02.03: "if that TRANSPORT has sufficient remaining transport capacity for that model, that model is returned
+    // to that unit and is embarked. Otherwise, that model is destroyed".
+    GameState gs = crypts_with_a_ghost_ark(8);
+    ASSERT_TRUE(rule_roll(gs));
+    roll(gs, {6});  // D3: 3, with room for two
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A));
+    paced(gs, action::ChooseRuleOption{0});
+    EXPECT_EQ(gs.embarked[0].unit.models.size(), 8u);
+    EXPECT_EQ(gs.embarked[0].unit.destroyed_models.size(), 2u);
+    GameState full = crypts_with_a_ghost_ark(6);  // no room: nothing to heal, so no dice
+    EXPECT_FALSE(rule_roll(full));
+    EXPECT_EQ(full.embarked[0].unit.models.size(), 6u);
 }
 
 // ==== ENDLESS SERVITUDE (RP1) ====

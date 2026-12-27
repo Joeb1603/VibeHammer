@@ -33,6 +33,13 @@ inline constexpr float kEmergencyDisembarkSetUpMm = 6.0f * MM_PER_INCH;
 // The unit with this id wherever it is: on the battlefield, waiting to be set up (D-081), in strategic reserves (D-112)
 // or embarked within a TRANSPORT (D-113); nullptr when there is none.
 [[nodiscard]] const Unit* find_unit_anywhere(const GameState& state, UnitId id);
+// M188 (D-214, RP3): the unit with this id in Strategic Reserves, those embarked within a TRANSPORT in Strategic Reserves
+// among them (20.01: "your strategic reserves units (including those embarked within TRANSPORTS that are themselves
+// placed in strategic reserves)"); nullptr when there is none. find_in_reserves finds only a unit that can arrive itself.
+[[nodiscard]] const Unit* find_in_reserves_or_aboard(const GameState& state, UnitId id);
+// M188 (D-214, app 01.02.03): whether `unit`'s TRANSPORT has sufficient remaining transport capacity for `model`, revived
+// in it ("When a model revives ... to an embarked unit"); true for a unit that is not embarked.
+[[nodiscard]] bool revived_model_fits(const GameState& state, const Unit& unit, const Model& model);
 
 // ---- 18.01 Transport capacity ----
 
