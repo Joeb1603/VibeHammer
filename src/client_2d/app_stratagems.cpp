@@ -137,12 +137,12 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
     // The unit and its target stay picked: the next Space fires the attack the gain was shown for.
     keep_aim_.reset();
     if (const auto shooter = board_.shooter()) {
-        std::optional<core::UnitId> at;
-        if (menu_focus_ && *menu_focus_ < menu_.size()) at = menu_[*menu_focus_].target;
+        std::optional<core::UnitId> target;
+        if (menu_focus_ && *menu_focus_ < menu_.size()) target = menu_[*menu_focus_].target;
         if (const ShotPlan* plan = board_.custom_shot() ? board_.shot_plan() : nullptr; plan != nullptr && plan->unit_default()) {
-            at = plan->unit_default()->target;
+            target = plan->unit_default()->target;
         }
-        if (at) keep_aim_ = std::pair{*shooter, *at};
+        if (target) keep_aim_ = KeptAim{*shooter, *target, generation_};
     }
     const std::size_t before = session_->history().size();
     submit_all({*chosen});

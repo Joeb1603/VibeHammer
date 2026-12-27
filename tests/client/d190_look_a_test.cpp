@@ -651,6 +651,60 @@ TEST(D190_MoveCard, ADragTooFarIsCrossed) {
     FAIL() << "no move";
 }
 
+// ... for the side that moves, also when it isn't the active one: a scout move of the second player's (24.32).
+TEST(D190_MoveCard, ADragOfTheSecondPlayersScoutMoveIsJudgedForItsSide_2432) {
+    GameState gs = wh40k::test::load_v1_scenario();
+    const auto second = std::find_if(gs.units.begin(), gs.units.end(), [&](const Unit& u) { return u.side != gs.first_turn; });
+    ASSERT_NE(second, gs.units.end());
+    const UnitId unit = second->id;
+    const Side side = second->side;
+    second->abilities.push_back(make_ability_text("Scouts 6\"", "stand-in"));
+    (void)start_game(gs);
+    ASSERT_TRUE(validate_action(gs, side, action::StartScoutMove{unit}).ok());
+    (void)apply_action(gs, side, action::StartScoutMove{unit});
+    ASSERT_NE(active_side(gs), gs.pending->side);
+    std::size_t legal = 0;
+    for (const float dx : {-25.4f, 25.4f}) {
+        for (const float dy : {-25.4f, 25.4f}) {
+            const Model& m = gs.find_unit(unit)->models.front();
+            const Position to{m.position.x + dx, m.position.y + dy, 0.0f};
+            const action::ProposeModelMove move{m.id, {to}};
+            if (!validate_action(gs, side, move).ok()) continue;
+            ++legal;
+            GameState moved = gs;
+            (void)apply_action(moved, side, move);
+            EXPECT_EQ(move_card(gs, {{m.id, to}}), move_card(moved));
+        }
+    }
+    EXPECT_GT(legal, 0u);
+}
+
+// ... and a charge's model that would end no closer crosses what the move's end has to be, not "No model on another"
+// (11.04): the checks are the coherency's, the bases' and the end's, after the distance's.
+TEST(D190_MoveCard, ADragAwayFromTheTargetCrossesTheEndNotTheBases_1104) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t seen = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        if (!gs.flow.move || gs.flow.move->type != MoveType::Charge || !gs.flow.move->paths.empty() || !move_card(gs)) continue;
+        for (const Model& m : gs.find_unit(gs.flow.move->unit)->models) {
+            for (const float d : {-12.7f, 12.7f}) {
+                const Position to{m.position.x, m.position.y + d, 0.0f};
+                const ValidationResult r = validate_action(gs, gs.pending->side, action::ProposeModelMove{m.id, {to}});
+                if (r.reasons.size() != 1 || r.reasons.front().rfind("11.04: model", 0) != 0) continue;
+                const std::optional<MoveCard> card = move_card(gs, {{m.id, to}});
+                ASSERT_TRUE(card);
+                ASSERT_GE(card->checks.size(), 4u);
+                EXPECT_NE(card->checks[3].detail.find("closer"), std::string::npos) << card->checks[3].detail;
+                EXPECT_EQ(card->checks[2].detail.find("closer"), std::string::npos) << card->checks[2].detail;
+                ++seen;
+            }
+        }
+    }
+    EXPECT_GT(seen, 0u);
+}
+
 // The move's worth reads who would hold each objective where the models stand now, not the control stored as the last
 // phase ended (14.02): a unit moved onto an objective its side doesn't hold yet is told it scores.
 TEST(D190_MoveCard, MovingOntoAnObjectiveScoresBeforeThePhaseEnds_1402) {

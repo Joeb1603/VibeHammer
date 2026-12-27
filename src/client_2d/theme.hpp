@@ -64,7 +64,7 @@ bool quiet_button(const std::string& label, const char* key, const ImVec2& size)
 // with ImGui::EndTooltip.
 bool begin_tooltip();
 bool begin_item_tooltip();  // while the last item is hovered
-// A text, wrapped.
+// A text, wrapped, in place of a tooltip already shown this frame (as ImGui::SetTooltip).
 void item_tooltip(const char* fmt, ...) IM_FMTARGS(1);  // the last item's, while it is hovered
 void tooltip(const char* fmt, ...) IM_FMTARGS(1);       // now
 
