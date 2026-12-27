@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0018",
+    "name": "Extra Orders",
+    "hash": "fnv1a64:d232000000000018"
+  },
+  "effects": [
+    {
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "order_count": {
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "order_count": {
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

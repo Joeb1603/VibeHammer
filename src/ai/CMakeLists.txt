@@ -30,6 +30,7 @@ add_library(wh40k_ai STATIC
     normal/objectives.cpp
     normal/reserves.cpp
     normal/rule_chooser.cpp
+    normal/orders.cpp
     normal/rule_answers.cpp
     normal/doctrines.cpp
     normal/rule_positions.cpp

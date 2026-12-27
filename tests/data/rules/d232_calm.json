@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0015",
+    "name": "Calm",
+    "hash": "fnv1a64:d232000000000015"
+  },
+  "effects": [
+    {
+      "limit": "once_per_turn",
+      "do": [
+        {
+          "order_also": {
+            "up_to": 1,
+            "units": {
+              "keywords": [
+                "BATTLELINE"
+              ]
+            },
+            "if_to": {
+              "keywords": [
+                "BATTLELINE"
+              ]
+            },
+            "orders": [
+              "Take Aim!"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

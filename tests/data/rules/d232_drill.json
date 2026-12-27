@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0020",
+    "name": "Drill",
+    "hash": "fnv1a64:d232000000000020"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "movement",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "issue_order": {
+            "uncounted": true,
+            "up_to": 1
+          }
+        }
+      ]
+    }
+  ]
+}
