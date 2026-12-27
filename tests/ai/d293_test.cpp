@@ -23,6 +23,7 @@
 #include "analysis/odds.hpp"
 #include "normal/card_picks.hpp"
 #include "normal/charge.hpp"
+#include "normal/fight.hpp"
 #include "normal/mission_values.hpp"
 #include "normal/move_score.hpp"
 #include "normal/normal_bot.hpp"
@@ -252,6 +253,39 @@ TEST(D296_MissionFight, AMissionPackGamesFightMovesCountTheObjectives) {
     MoveWeights more = w;
     more.objective_fight = 3.0;
     EXPECT_EQ(mission_weights(pack, more).objective_fight, 3.0);
+}
+
+// D-296, 12.08: an Objective Consolidation is made although it steps into the enemy's range when the objective scores only
+// as the battle ends (the terms read the scorings after this turn and the next); with no such worth it is weighed.
+TEST(D296_MissionFight, AnObjectiveScoredAsTheBattleEndsIsStillConsolidatedOnto) {
+    GameState gs = wh40k::test::objective_consolidation_state(2.0f);
+    gs.battle_rounds = 5;
+    gs.flow.battle_round = 4;
+    gs.mission->pack.emplace();
+    gs.mission->objectives[0].vp = {0, 0};
+    // The Termagants just out of range of the Intercessors, and in range of them after the move.
+    for (std::size_t i = 0; i < gs.units[1].models.size(); ++i) {
+        gs.units[1].models[i].position = wh40k::test::at(1.0f + 2.0f * static_cast<float>(i), 24.0f);
+    }
+    // Vital Link's row at the end of the battle, of any objective (the board has no homes).
+    ScoringCard card =
+        load_primary_card(repo_root() / "data/missions/primaries/priority_assets/vital_link.json", Side::A).card;
+    std::erase_if(card.blocks, [](const ScoringBlock& b) { return b.rows.empty() || b.rows.front().vp != 10; });
+    ASSERT_EQ(card.blocks.size(), 1u);
+    card.blocks[0].rows[0].test.count.objective = {};
+    card.blocks[0].rows[0].test.count.objective.controlled_by = Whose::You;
+    const auto consolidates = [&](const MoveWeights& given) {
+        analysis::OddsCache cache;
+        const std::vector<GameAction> legal = legal_actions(gs, Side::A);
+        const std::optional<PolicyResult> r =
+            decide_consolidation(cache, gs, Side::A, legal, 1, mission_weights(gs, given));
+        return r && std::holds_alternative<action::StartConsolidation>(r->action);
+    };
+    const MoveWeights w;
+    EXPECT_FALSE(consolidates(w));  // worth nothing at all
+    gs.mission->cards.push_back(card);
+    EXPECT_TRUE(consolidates(w));
+    EXPECT_TRUE(consolidates(wh40k::test::without_d296(w)));
 }
 
 TEST(D293_ChargeAggression, OurLossesCountAsTheMoveScoreCountsThem) {
