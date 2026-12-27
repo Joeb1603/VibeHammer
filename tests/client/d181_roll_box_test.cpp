@@ -107,6 +107,33 @@ TEST(D181_Matchup, TheHitWorkingCountsIndirectShootingsFailures) {
     EXPECT_FALSE(contains(prompt->matchup->working, "A 1 always fails")) << prompt->matchup->working;
 }
 
+// M207 (D-237): in a rule's shooting that needs an unmodified 6 (Counterstrategist) the card asks for a 6, not the BS's
+// own number, before the roll and after it.
+TEST(D237_HitCard, ARulesShootingThatHitsOnSixesAsksForASix) {
+    GameState gs = mf::at_side_a_shooting();
+    RuleShooting r;
+    r.unit = gs.units[mf::kHavocs].id;
+    r.target = gs.units[mf::kTyrant].id;
+    r.hits_on_sixes = true;
+    gs.flow.rule_shooter = r;
+    const action::Shoot shoot{gs.units[mf::kHavocs].id, ShootingType::Normal, lascannons_at(gs, mf::kTyrant)};
+    std::vector<LogEntry> log{LogEntry{"Shoot", apply_action_paced(gs, Side::A, shoot)}};
+    ASSERT_TRUE(gs.flow.attack.has_value());
+    ASSERT_TRUE(gs.flow.attack->context.hits_on_sixes);
+    const std::optional<DiceCard> prompt = roll_prompt(gs, log);
+    ASSERT_TRUE(prompt.has_value());
+    EXPECT_EQ(prompt->need, "Need 6 to hit: an unmodified 6");
+    ASSERT_TRUE(prompt->matchup.has_value());
+    EXPECT_TRUE(contains(prompt->matchup->working, "only a 6+ hits")) << prompt->matchup->working;
+
+    ScriptedDice dice{6, 5, 5, 5};
+    log.push_back(LogEntry{"Roll", apply_action_paced(gs, Side::A, legal_actions(gs, Side::A).at(0), dice)});
+    const std::vector<DiceCard> cards = dice_cards(gs, log, 0);
+    const DiceCard* hit = find_card(cards, "Hit rolls");
+    ASSERT_NE(hit, nullptr);
+    EXPECT_EQ(hit->need, "Need 6 to hit: an unmodified 6");
+}
+
 TEST(D181_Matchup, HitWoundAndSaveCardsShowBothLinesAndTheWorking) {
     GameState gs = mf::at_side_a_shooting();
     ScriptedDice dice{4, 4, 4, 4, 6, 6, 6, 6, 1, 1, 1, 1};

@@ -486,6 +486,11 @@ std::string hit_need(const AttackContext& c) {
     if (!batch->profile.skill) return "Hits automatically (Torrent)";
     // M96 (D-097): 15.09 snap shooting: only an unmodified 6, whatever the BS and the modifiers, and not critical.
     if (batch->profile.snap_shooting) return "Need 6 to hit (snap shooting, 15.09): an unmodified 6, not a critical hit";
+    // M207 (D-237): a rule's shooting in which only an unmodified 6 hits (Counterstrategist), whatever the BS too.
+    if (c.context.hits_on_sixes) {
+        const std::string six = "Need 6 to hit: an unmodified 6";
+        return critical_hits_matter(batch->profile) ? six + ", a critical hit" : six;
+    }
     std::string need = "Need " + std::to_string(*batch->profile.skill) + "+ to hit";
     // D-011: the modifier applied is the capped net (D-073: 10.06 and 17.03 can make it -2).
     const int net = batch->profile.hit_modifier;

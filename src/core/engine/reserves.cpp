@@ -199,6 +199,7 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
     if (rapid) {
         state.flow.ingress.reset();  // 15.07's effect is resolved
         if (state.flow.ingress_marker) remove_ingress_token(state, side, a.unit, events);  // M174 (D-187, TK1)
+        offer_set_up_rules(state, a.unit);  // M207 (D-237)
     } else {
         unit.phase_flags.selected_to_move = true;  // 09.02: it was selected to move (its move type: the ingress move)
     }

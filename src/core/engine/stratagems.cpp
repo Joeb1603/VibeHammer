@@ -1568,6 +1568,14 @@ void note_stratagem_target(GameState& state, const action::UseStratagem& a) {
 
 namespace {
 
+// Adds the triggered rule `r` to the window `w`, unless it offers it already.
+void add_unlisted(StratagemWindow& w, TriggeredRule r) {
+    const bool listed = std::any_of(w.triggered.begin(), w.triggered.end(), [&r](const TriggeredRule& x) {
+        return x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == r.unit;
+    });
+    if (!listed) w.triggered.push_back(std::move(r));
+}
+
 // M207 (D-237): a stratagem used among the Command phase's rules that changes the Orders its TARGETs issue (VOX-RELAY's
 // embarked OFFICER, FLEXIBLE COMMAND) lets them issue those Orders in this window: their rules that issue Orders are
 // heard again, those the window doesn't offer yet added to it.
@@ -1590,14 +1598,25 @@ void offer_orders_again(const GameState& state, Side side, Stratagem s, const st
                          [](const RecordStep& st) { return std::holds_alternative<RecordIssueOrder>(st); })) {
             continue;
         }
-        const bool listed = std::any_of(w.triggered.begin(), w.triggered.end(), [&r](const TriggeredRule& x) {
-            return x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == r.unit;
-        });
-        if (!listed) w.triggered.push_back(std::move(r));
+        add_unlisted(w, std::move(r));
     }
 }
 
 }  // namespace
+
+void offer_set_up_rules(GameState& state, UnitId unit) {
+    if (!state.flow.reopen_window || state.flow.reopen_window->timing != WindowTiming::EndOfPhase ||
+        !any_record(state, &RuleRecord::reads_set_up_phase)) {
+        return;
+    }
+    Trigger t;
+    t.kind = RecordTrigger::EndOfPhase;
+    for (TriggeredRule& r : triggered_rules(state, t)) {
+        const RuleRecord& rec = state.army_rules->records.at(r.record);
+        if (r.unit != unit || !rec.reads_set_up_phase || !rec.effects.at(r.effect).optional) continue;
+        add_unlisted(*state.flow.reopen_window, std::move(r));
+    }
+}
 
 void apply_details(GameState& state, Side side, const action::UseStratagem& a, DiceSource& dice, Events& events) {
     // 15.01: 1. select the target; 2. pay the CP; 3. resolve the effect.

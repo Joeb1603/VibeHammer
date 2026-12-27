@@ -86,6 +86,9 @@ void open_offer_window(GameState& state, StratagemWindow w);
 // M181b (D-199, W1): closes the open window as a core stratagem's effect begins (Fire Overwatch, Heroic Intervention,
 // Rapid Ingress, Crushing Impact), keeping it to open again once the effect is resolved (FlowState::reopen_window).
 void close_window_for_effect(GameState& state, Events& events);
+// M207 (D-237): `unit` was set up by 15.07 in an End of Phase window: the optional end_of_phase rules of its own that read
+// a set-up this phase (Voice of Command) are offered as that window opens again (D-199).
+void offer_set_up_rules(GameState& state, UnitId unit);
 // charge.cpp: 11.02 Declare Charge for `unit` (D-097: also by 15.11 Heroic Intervention, in its mode).
 void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events,
                     std::optional<UnitId> harpooned = std::nullopt);  // M166 (D-172): [HARPOONED]'s unit

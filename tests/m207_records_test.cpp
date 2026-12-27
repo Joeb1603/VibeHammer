@@ -656,6 +656,42 @@ TEST(AR_VoiceOfCommand, AtTheEndOfAPhaseInWhichTheOfficerDisembarked) {
     EXPECT_TRUE(find_unit_anywhere(gs, chimera) != nullptr);
 }
 
+// 15.07: an OFFICER set up by Rapid Ingress at the end of the opponent's Movement phase issues its Orders there: the
+// window opens again (D-199) with the rules of the unit set up in it.
+TEST(AR_VoiceOfCommand, AtTheEndOfTheOpponentsMovementPhaseAfterRapidIngress) {
+    Json castellan = am("cadian_castellan", 30.0f);
+    castellan["reserves"] = true;
+    castellan["points"] = 55;
+    castellan.erase("formation");
+    GameState gs = battle({castellan, am("cadian_shock_troops", 20.0f)});
+    gs.first_turn = Side::A;
+    const UnitId troops = place(gs, "Shock Trooper Sergeant", 30, 8);
+    place(gs, "Termagants", 20, 40, Side::B);
+    const UnitId officer = gs.reserves.front().id;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) {
+        return g.flow.battle_round == 2 && turn_of(g) == Side::B && g.pending->side == Side::A && window_pending(g) &&
+               window_info(g)->timing == WindowTiming::EndOfPhase && phase_of(g.flow.stage) == Phase::Movement;
+    });
+    EXPECT_FALSE(offered(gs, "Voice Of Command", officer).has_value());
+    paced(gs, action::UseStratagem{Stratagem::RapidIngress, officer, std::nullopt});
+    ASSERT_TRUE(deciding<decision::IngressMove>(gs, Side::A)) << describe(gs, *gs.pending);
+    paced(gs, legal_actions(gs, Side::A).front());
+    ASSERT_NE(gs.find_unit(officer), nullptr);
+    EXPECT_TRUE(unit_at(gs, officer).phase_flags.set_up);
+    ASSERT_TRUE(window_pending(gs)) << describe(gs, *gs.pending);
+    EXPECT_EQ(window_info(gs)->timing, WindowTiming::EndOfPhase);
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);
+    row_at(unit_at(gs, troops), unit_at(gs, officer).models.front().position.x / MM_PER_INCH + 2.0f,
+           unit_at(gs, officer).models.front().position.y / MM_PER_INCH);
+    const std::optional<action::UseRule> use = offered(gs, "Voice Of Command", officer);
+    ASSERT_TRUE(use.has_value());
+    paced(gs, *use);
+    ASSERT_TRUE(issuing(gs));
+    issue(gs, kAim, troops);
+    EXPECT_EQ(orders_of(gs, troops), just(kAim));
+}
+
 // ==== The OFFICERs' Orders lines ====
 
 struct OrdersLine {
