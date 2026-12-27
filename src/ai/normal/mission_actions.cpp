@@ -200,7 +200,7 @@ void ActionValues::take(const Start& start) {
 
 std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, const GameState& state, Side side,
                                                   const std::vector<core::GameAction>& legal, std::uint64_t seed,
-                                                  const MoveWeights& weights) {
+                                                  const MoveWeights& weights, const ShootTerrain* terrain) {
     if (!mission_actions_on(state, weights)) return std::nullopt;
     std::vector<Start> starts;
     for (const core::GameAction& a : legal) {
@@ -214,20 +214,26 @@ std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, co
         double shares = 0.0;
     };
     std::vector<Cost> costs;
+    std::optional<ShootingAim> aim;  // the shooting given up is priced as choose_shooting prices it
     const auto cost_of = [&](core::UnitId id) {
         for (const Cost& c : costs) {
             if (c.unit == id) return c.shares;
         }
         Cost c{id, 0.0};
-        const core::Unit& u = *state.find_unit(id);
-        if (core::action_bars_shooting(state, u)) {
+        core::Unit acting = *state.find_unit(id);
+        acting.turn_flags.started_action = true;  // 16.01: what it could no longer do, had it started one
+        if (core::action_bars_shooting(state, acting)) {
+            if (!aim) {
+                aim.emplace(cache, state, side, objectives_on(state, weights) ? weights.objective_fire : 0.0, terrain,
+                            weights.deadly_demise, kill_cards_weight(weights));
+            }
             for (const core::GameAction& a : legal) {
                 const auto* shoot = std::get_if<core::action::Shoot>(&a);
                 if (shoot == nullptr || shoot->unit != id) continue;
-                if (const auto plan = plan_shooting(cache, state, id, shoot->type)) c.shares = std::max(c.shares, plan->value);
+                if (const auto plan = plan_shooting(cache, state, id, shoot->type, &*aim)) c.shares = std::max(c.shares, plan->value);
             }
         }
-        if (core::action_bars_charge(u)) {
+        if (core::action_bars_charge(acting)) {
             if (const auto charge = charge_prospect(cache, state, id, seed, 0.0, std::nullopt, nullptr, nullptr, false, false,
                                                     kill_cards_weight(weights), charge_loss_weight(weights))) {
                 c.shares += charge->gain;

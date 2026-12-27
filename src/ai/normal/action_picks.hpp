@@ -14,11 +14,14 @@
 namespace wh40k::ai::normal {
 
 struct MoveWeights;
+struct ShootTerrain;
 
-// At the Shoot step: the action worth the most more than its unit's shooting and charge, or nullopt.
+// At the Shoot step: the action worth the most more than its unit's shooting (priced with the decision's aim, `terrain`
+// as in choose_shooting) and charge, or nullopt.
 [[nodiscard]] std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, const core::GameState& state,
                                                                 core::Side side, const std::vector<core::GameAction>& legal,
-                                                                std::uint64_t seed, const MoveWeights& weights);
+                                                                std::uint64_t seed, const MoveWeights& weights,
+                                                                const ShootTerrain* terrain = nullptr);
 
 // Sensor Sweep's RemoveOperationMarker: the marker whose removal scores the most, else the one furthest from our units
 // (the last one left is the one the cards score for standing on).
