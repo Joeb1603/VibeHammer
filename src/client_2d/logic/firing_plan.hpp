@@ -69,6 +69,8 @@ void set_firing_row(ShotPlan& plan, const FiringRow& row, const std::optional<Fi
 
 // The row to look at first: one that fires elsewhere, else the first that fires (0 when none does).
 [[nodiscard]] std::size_t first_firing_row(const FiringPlanView& view);
+// The row `weapon` is in (0 when it is in none).
+[[nodiscard]] std::size_t firing_row_of(const FiringPlanView& view, const FiringWeapon& weapon);
 // The next row after `row` with something to choose, round to the first (Tab).
 [[nodiscard]] std::size_t next_firing_row(const FiringPlanView& view, std::size_t row);
 
