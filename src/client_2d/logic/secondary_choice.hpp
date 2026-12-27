@@ -28,8 +28,7 @@ struct SecondaryChoice {
     std::string price;          // "1 CP", "+1 CP"; empty: none
     std::string keep;           // "Keep all cards"
     core::GameAction keep_action;
-    bool asks_about_one = false;  // achieve and WHEN DRAWN: one card, no picking
-    bool keep_is_main = false;    // what Space does with one card: keep it (WHEN DRAWN) rather than the verb (achieve)
+    bool asks_about_one = false;  // achieve and WHEN DRAWN: one card, no picking; Space keeps it, the verb takes a click
 };
 
 // nullopt unless the pending decision is one, with `answers` the actions that can answer it.

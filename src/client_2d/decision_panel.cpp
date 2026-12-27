@@ -622,7 +622,8 @@ std::optional<core::GameAction> DecisionPanel::draw_reaction(const GameSession& 
 }
 
 std::optional<core::GameAction> DecisionPanel::draw_secondary() {
-    // D-190 part 26: keeping the cards is the main action until one is picked; scoring or redrawing asks about one card.
+    // D-190 part 26: keeping the cards is the main action until one is picked; where one card is asked about
+    // (scoring or redrawing it), the other answer always takes a click.
     // As a reaction's, the keys wait half a second, so one pressed for the step before never answers this one.
     const SecondaryChoice& c = *secondary_;
     const int frame = ImGui::GetFrameCount();
@@ -635,12 +636,12 @@ std::optional<core::GameAction> DecisionPanel::draw_secondary() {
                                     : secondary_pick_ ? &c.options[*secondary_pick_]
                                                       : nullptr;
     std::optional<core::GameAction> chosen;
-    if (option == nullptr || c.keep_is_main) {
+    if (option == nullptr || c.asks_about_one) {
         const bool other = option != nullptr && side_button(c.verb, "");
         if (primary_button(c.keep, true) || (ready && primary_key(keys_))) chosen = c.keep_action;
         if (other) chosen = option->action;
     } else {
-        const std::string yes = c.asks_about_one ? c.verb : c.verb + " " + option->card;
+        const std::string yes = c.verb + " " + option->card;
         if (primary_button(yes, true) || (ready && primary_key(keys_))) chosen = option->action;
         if (side_button(c.keep, "Esc") ||
             (ready && keys_ && esc_ && ImGui::IsKeyPressed(ImGuiKey_Escape, false))) {
