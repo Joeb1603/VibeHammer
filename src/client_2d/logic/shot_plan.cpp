@@ -89,7 +89,8 @@ void ShotPlan::set_firing_deck(const core::GameState& state, std::vector<core::F
     if (default_) next.default_ = default_;
     next.own_weapons_ = next.own_weapons_ && own_weapons_;
     next.every_weapon_ = every_weapon_;
-    // The player's edits of the models' own weapons stay; the lent ones (after them, 24.14) start from the default.
+    // The player's edits stay: the models' own weapons', and those of the weapons lent before and still lent, which can
+    // stand at another place after the TRANSPORT model's own (24.14). A weapon newly lent starts from the default.
     const core::Unit* u = state.find_unit(unit_);
     for (const auto& [model, edited] : overrides_) {
         const core::Model* m = u != nullptr ? core::find_model(*u, model) : nullptr;
@@ -99,8 +100,19 @@ void ShotPlan::set_firing_deck(const core::GameState& state, std::vector<core::F
         std::vector<core::ShotDeclaration> kept = edited;
         std::erase_if(kept, [&](const core::ShotDeclaration& d) { return d.weapon_index >= own; });
         next.overrides_[model] = std::move(kept);
-        for (const core::ShotDeclaration& d : now) {
-            if (d.weapon_index >= own) next.set_weapon(model, d.weapon_index, d);
+        if (model != u->models.front().id) continue;  // with_firing_deck lends them to the first model
+        for (std::size_t k = 0; k < next.firing_deck_.size(); ++k) {
+            const auto before = std::find(firing_deck_.begin(), firing_deck_.end(), next.firing_deck_[k]);
+            const bool kept_lent = before != firing_deck_.end();
+            const std::size_t was = own + static_cast<std::size_t>(before - firing_deck_.begin());
+            const std::vector<core::ShotDeclaration>& from = kept_lent ? edited : now;
+            const std::size_t index = kept_lent ? was : own + k;
+            const auto shot = std::find_if(from.begin(), from.end(),
+                                           [&](const core::ShotDeclaration& d) { return d.weapon_index == index; });
+            if (shot == from.end()) continue;  // it holds fire
+            core::ShotDeclaration d = *shot;
+            d.weapon_index = own + k;
+            next.set_weapon(model, d.weapon_index, d);
         }
     }
     *this = std::move(next);

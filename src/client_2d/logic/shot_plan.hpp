@@ -47,8 +47,8 @@ public:
     ShotPlan(const core::GameState& state, core::UnitId unit, core::ShootingType type,
              std::vector<core::FiringDeckWeapon> firing_deck = {});
     [[nodiscard]] const std::vector<core::FiringDeckWeapon>& firing_deck() const noexcept { return firing_deck_; }
-    // The plan rebuilt with these embarked models' weapons, its unit-wide choice and the edits of the
-    // models' own weapons kept.
+    // The plan rebuilt with these embarked models' weapons, its unit-wide choice and the player's
+    // edits kept (the models' own weapons', and those of the weapons still lent).
     void set_firing_deck(const core::GameState& state, std::vector<core::FiringDeckWeapon> firing_deck);
 
     [[nodiscard]] core::UnitId unit() const noexcept { return unit_; }

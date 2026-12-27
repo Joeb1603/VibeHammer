@@ -800,7 +800,7 @@ bool App::move_panel_shown() const {
 }
 
 bool App::firing_plan_shown() const {
-    return mode_ == Mode::Play && session_ && menu_.empty() && board_.custom_shot() && !bot_deciding() &&
+    return mode_ == Mode::Play && session_ && menu_.empty() && board_.custom_shot() && board_current() && !bot_deciding() &&
            !dice_.current() && !roll_prompt_card() && !window_prompt_card();
 }
 
