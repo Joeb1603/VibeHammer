@@ -33,6 +33,7 @@ add_library(wh40k_client_logic STATIC
     wound_table.cpp
     pregame_notice.cpp
     move_card.cpp
+    new_battle.cpp
     charge_card.cpp
     fight_order.cpp
     firing_plan.cpp

@@ -10,6 +10,7 @@ App::App(AppSettings settings, bool persist, std::optional<std::string> scenario
          std::optional<LoadedGame> loaded, LaunchCustom custom)
     : settings_(std::move(settings)), saved_settings_(settings_), persist_(persist), bot_sides_(bots) {
     builder_ = std::move(custom.builder);  // M75
+    if (builder_) settings_.army_rules = builder_->army_rules();  // D-190 part 32: one switch (--army-rules sets it)
     if (scenario_override) scenario_override_ = fs::path(*scenario_override);
     std::snprintf(path_, sizeof(path_), "%s", (kReplayDir / "m11_full_game.json").string().c_str());
     std::snprintf(save_path_, sizeof(save_path_), "%s", kSavePath.string().c_str());

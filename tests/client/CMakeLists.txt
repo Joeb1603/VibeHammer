@@ -41,6 +41,7 @@ add_executable(wh40k_client_tests
     m74_test.cpp
     m75_test.cpp
     d190_deployment_test.cpp
+    d190_start_screen_test.cpp
     m76_test.cpp
     rules_help_test.cpp
     m94_test.cpp

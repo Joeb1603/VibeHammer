@@ -22,13 +22,12 @@ real mission pack or a mission of our own.
 This README describes `main`, which can be ahead of the latest release: the release notes say what a release has,
 and anything newer needs a [build from source](#building-from-source).
 
-| Mode | What it does |
+| On the start screen | What it does |
 |---|---|
-| **Play hotseat** | Two players share the computer |
-| **Play vs bot** | Pick your side, the bot plays the other |
-| **Watch bot vs bot** | Pause (P), step (N) and set the bot's speed |
-| **Custom battle...** | The army builder: your own lists, the mission pack, hand deployment |
-| **Continue saved game** / **Watch a replay** | Every game can be saved and replayed exactly |
+| **New battle** | Two armies, a mission and the play options: against the bot, hotseat (two players share the computer) or bot vs bot |
+| **Army builder** | Your own lists, for any faction |
+| **Scenarios** | Ready-made battles |
+| **Continue** / **Watch a replay** | Every game can be saved and replayed exactly |
 
 <img src="docs/images/start_screen.png" alt="The start screen" width="640">
 
@@ -74,8 +73,8 @@ mission and the battle's score.
 
 ## The mission pack
 
-In **Custom battle...**, choose **Mission pack** on the Mission row, a force disposition for each side and one of the
-matchup's three layouts.
+In **New battle**, press **Change** on the Mission card and choose **Mission pack**, a force disposition for each side and
+one of the matchup's three layouts.
 
 - **Force dispositions**: Take and Hold, Purge the Foe, Reconnaissance, Priority Assets, Disruption. The pairing gives
   each side its primary mission card.
@@ -87,7 +86,7 @@ matchup's three layouts.
 - **The Mission panel** shows both primaries and every secondary with its VP per round, and what each card would score
   if the turn ended now.
 
-For a quicker game, the start screen's two scenarios play a smaller mission of our own on a 44" x 60" battlefield:
+For a quicker game, the start screen's two **Scenarios** play a smaller mission of our own on a 44" x 60" battlefield:
 three objectives scored in VP. **Incursion terrain** (the default) has a ruin in the centre and cover across the
 board; **Incursion objectives** is the same battle without terrain, on objective markers.
 
@@ -115,7 +114,7 @@ effect once it is written up as a record the engine reads (`data/rules/`). So fa
 | Space Marines | Gladius Task Force, the fifteen 1-DP detachments, and the twelve detachments of the Black Templars, Blood Angels, Dark Angels and Space Wolves; Combat Doctrines, the datasheet abilities, the other chapters' detachments and four rules of those above (Devout Push, Singular Will, Master of Wolves, Tactical Focus) are in progress |
 | Everyone else | Mostly shown as text, marked "not applied" (the game says so before it starts); datasheets shared with the factions above, such as Chaos Daemons and Chaos Knights, keep their applied abilities |
 
-The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** checkbox on the start screen and in the builder turns them off for a core-rules-only game.
+The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** switch on the start screen and in the builder turns them off for a core-rules-only game.
 
 ## The bot
 
