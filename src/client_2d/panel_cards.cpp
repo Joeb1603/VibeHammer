@@ -258,12 +258,12 @@ UnitRows draw_charge_chances(const core::GameState& gs, const std::vector<Charge
     return out;
 }
 
-UnitRows draw_deploy_rows(const core::GameState& gs, const DeployChooser& chooser) {
+UnitRows draw_deploy_rows(const core::GameState& gs, core::Side side, const std::vector<DeployRow>& rows) {
     UnitRows out;
     const float em = ImGui::GetFontSize();
     const float line = ImGui::GetTextLineHeight();
     const float h = std::round(line * 2.0f + em * 1.1f);
-    for (const DeployRow& r : chooser.rows) {
+    for (const DeployRow& r : rows) {
         const ImVec2 p = ImGui::GetCursorScreenPos();
         const float right = right_edge();
         ImGui::PushID(static_cast<int>(r.unit.v));
@@ -282,7 +282,7 @@ UnitRows draw_deploy_rows(const core::GameState& gs, const DeployChooser& choose
         // The badge the board and the army list give it, its name, and its size under it.
         const float radius = em * 0.75f;
         const ImVec2 c(p.x + em * 1.3f, p.y + h * 0.5f);
-        dl->AddCircleFilled(c, radius, ImGui::GetColorU32(side_colour(chooser.side)), 24);
+        dl->AddCircleFilled(c, radius, ImGui::GetColorU32(side_colour(side)), 24);
         if (const std::optional<UnitStyle> style = unit_style(gs, r.unit)) {
             const ImVec2 t = ImGui::CalcTextSize(style->label.c_str());
             dl->AddText(ImVec2(c.x - t.x * 0.5f, c.y - t.y * 0.5f), ImGui::GetColorU32(theme::kBg), style->label.c_str());

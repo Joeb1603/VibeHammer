@@ -8,6 +8,7 @@
 #include <string>
 #include <vector>
 
+#include "core/engine/actions.hpp"
 #include "core/state/deployment.hpp"
 #include "core/state/game_state.hpp"
 #include "deploy_plan.hpp"
@@ -33,6 +34,20 @@ struct DeployChooser {
 [[nodiscard]] std::optional<DeployChooser> deploy_chooser(const core::GameState& state);
 // The unit that needs no question: the only one its side has left to place; nullopt when there is a choice (or none).
 [[nodiscard]] std::optional<core::UnitId> only_undeployed(const core::GameState& state, core::Side side);
+
+// D-190 part 38: the units a decision lets its side set up by hand off the board (from strategic reserves, out of a
+// TRANSPORT, by a rule), as rows like the deployment's, each with the action its click stands for: the "by hand" template
+// the placement editor opens on, else core's proposal. Empty rows when it offers none.
+struct ArrivalChooser {
+    core::Side side = core::Side::A;
+    std::string heading;  // "ARRIVING FROM RESERVES", "DISEMBARKING"
+    std::vector<DeployRow> rows;
+    std::vector<core::GameAction> actions;  // one per row
+    friend bool operator==(const ArrivalChooser&, const ArrivalChooser&) = default;
+};
+[[nodiscard]] ArrivalChooser arrival_chooser(const core::GameState& state, const std::vector<core::GameAction>& offered);
+// `action` is one of those the rows of arrival_chooser stand for (so it needs no button of its own).
+[[nodiscard]] bool is_arrival(const core::GameState& state, const core::GameAction& action);
 
 struct DeployCard {
     std::string heading;  // "PLACING", "FROM RESERVES", "DISEMBARKING"

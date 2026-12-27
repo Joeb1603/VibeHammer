@@ -1994,17 +1994,32 @@ void App::draw_army(const core::GameState& s, core::Side side) {
         ImGui::PopID();
     }
     // M110 (D-112): the units in strategic reserves (20.01), not on the battlefield.
-    if (const std::vector<std::string> lines = reserves_lines(s, side); !lines.empty()) {
+    // D-190 part 38: rows as the units not set up yet; when and where they arrive is on the hover.
+    if (const std::vector<ReserveLine> lines = reserves_lines(s, side); !lines.empty()) {
+        const std::string note = plain_text(reserves_note(s));
         ImGui::Spacing();
-        theme::section("IN STRATEGIC RESERVES");
-        theme::item_tooltip("%s (%s)", strategic_reserves_help().summary.c_str(), strategic_reserves_help().rule.c_str());
-        for (const std::string& line : lines) {
-            ImGui::Bullet();
-            ImGui::TextWrapped("%s", line.c_str());
+        theme::section(s.flow.battle_round < core::kFirstIngressRound ? "IN RESERVES UNTIL ROUND 2" : "IN RESERVES");
+        theme::item_tooltip("%s", note.c_str());
+        for (const ReserveLine& line : lines) {
+            const core::Unit* u = core::find_in_reserves(s, line.unit);
+            ImGui::PushID(static_cast<int>(line.unit.v));
+            const ImVec2 start = ImGui::GetCursorPos();
+            if (ImGui::Selectable("##reserve", deploy_plan_ && deploy_plan_->unit() == line.unit,
+                                  ImGuiSelectableFlags_AllowOverlap, ImVec2(0.0f, ImGui::GetTextLineHeight()))) {
+                open_sheet(line.unit);
+            }
+            theme::item_tooltip("%s.\n%s\nClick for its datasheet.", line.text.c_str(), note.c_str());
+            ImGui::SetCursorPos(start);
+            unit_swatch(line.unit);
+            ImGui::TextDisabled("%s", unit_display_name(s, line.unit).c_str());
+            const std::string points = u->points > 0 ? std::to_string(u->points) + " pts" : std::string();
+            ImGui::SameLine();
+            const float name_end = ImGui::GetCursorPosX();
+            const theme::FontScope mono(theme::fonts().mono, 0.9f);
+            ImGui::SameLine(std::max(name_end, right - ImGui::CalcTextSize(points.c_str()).x));
+            ImGui::TextDisabled("%s", points.c_str());
+            ImGui::PopID();
         }
-        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-        ImGui::TextWrapped("%s", reserves_note(s).c_str());
-        ImGui::PopStyleColor();
     }
     // M111 (D-113): the units embarked within a TRANSPORT (18.01, 18.02), not on the battlefield.
     if (const std::vector<std::string> lines = embarked_lines(s, side); !lines.empty()) {

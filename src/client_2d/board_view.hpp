@@ -19,6 +19,15 @@ namespace wh40k::client {
 // D-065: the unit's own shade of its side colour (side_color when its side has one unit).
 [[nodiscard]] Color unit_color(const core::GameState& state, core::UnitId id);
 
+// D-190 part 38: a unit being placed by hand, for the board's drawing: the part of the battlefield it may stand in, lit in
+// its side's colour as a deployment zone is (an arrival from reserves, arrival_area), and where its bases are, which the
+// labels keep clear of.
+struct PlacingView {
+    core::Side side = core::Side::A;
+    std::vector<core::Rect> lit;
+    std::vector<core::BasePose> bases;
+};
+
 // Draws the battlefield (grid, deployment zones) and every model. Read-only. Units for which `dimmed`
 // returns true are drawn grey: they can't be clicked now. `emphasised`: the clickable unit under the cursor,
 // whose models get a bold outline (D-029). `ui_scale` scales that outline. `model_dimmed` greys single
@@ -36,7 +45,8 @@ void draw_board(const core::GameState& state, const BoardCamera& camera,
                 std::optional<core::Side> highlighted_zone = std::nullopt,
                 std::optional<Rectangle> visible = std::nullopt,
                 const std::vector<std::size_t>& named_areas = {},
-                const std::vector<std::pair<core::UnitId, std::string>>& unit_words = {});
+                const std::vector<std::pair<core::UnitId, std::string>>& unit_words = {},
+                const PlacingView& placing = {});
 
 // M76 (D-082 part 2): a unit being placed by hand, drawn as a ghost: each base translucent in the unit's shade, a base
 // that makes the placement illegal (core's reasons name it) tinted and outlined red, an emphasised one (under the

@@ -53,7 +53,7 @@ UnitRows draw_charge_chances(const core::GameState& gs, const std::vector<Charge
 UnitRows draw_fight_order(const core::GameState& gs, const FightOrder& order, const std::vector<core::UnitId>& pickable);
 
 // D-190 part 31: the units still to set up, each a row to click.
-UnitRows draw_deploy_rows(const core::GameState& gs, const DeployChooser& chooser);
+UnitRows draw_deploy_rows(const core::GameState& gs, core::Side side, const std::vector<DeployRow>& rows);
 
 // Which offer of the window is picked (of its offers, then of that offer's units).
 struct ReactionPick {

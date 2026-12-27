@@ -134,9 +134,20 @@ struct IngressView {
 };
 [[nodiscard]] std::optional<IngressView> ingress_view(const core::GameState& state, core::UnitId unit);
 
-// M110 (D-112): the Game panel's lines for `side`'s units in strategic reserves, in id order: "Chaos Terminator Squad
-// (3): 5 models, 180 pts, Deep Strike". Empty when it has none.
-[[nodiscard]] std::vector<std::string> reserves_lines(const core::GameState& state, core::Side side);
+// D-190 part 38: where that unit's models may stand, for the board to light up: every quarter inch of the battlefield
+// ingress_view's `open` part holds that is not in the opponent's deployment zone while that is barred (of any shape) nor
+// within 8" of an enemy model, as disjoint strips (a drawing only: core's check is the rule). Empty where ingress_view is
+// nullopt.
+[[nodiscard]] std::vector<core::Rect> arrival_area(const core::GameState& state, core::UnitId unit);
+
+// M110 (D-112): `side`'s units in strategic reserves, in id order, each with its line: "Chaos Terminator Squad 3: 5
+// models, 180 pts, Deep Strike". Empty when it has none.
+struct ReserveLine {
+    core::UnitId unit;
+    std::string text;
+    friend bool operator==(const ReserveLine&, const ReserveLine&) = default;
+};
+[[nodiscard]] std::vector<ReserveLine> reserves_lines(const core::GameState& state, core::Side side);
 // M110 (D-112): when they arrive, for the panel: "Units in strategic reserves arrive by an ingress move from battle round
 // 2 (20.03, 20.04); those not arrived by the end of battle round 3 are destroyed." with the battle round's part.
 [[nodiscard]] std::string reserves_note(const core::GameState& state);

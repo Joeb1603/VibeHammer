@@ -91,6 +91,10 @@ public:
         quiet_requested_ = false;
         return requested;
     }
+    // D-190 part 38: a right-click on a unit's row in the panel (once): its datasheet.
+    [[nodiscard]] std::optional<core::UnitId> take_sheet_request() noexcept {
+        return std::exchange(sheet_requested_, std::nullopt);
+    }
     [[nodiscard]] bool take_undo_step_request() noexcept {
         const bool requested = undo_step_requested_;
         undo_step_requested_ = false;
@@ -171,6 +175,9 @@ private:
     std::optional<core::GameAction> draw_secondary();                           // D-190 part 26
     // The last button drawn is `action`'s: while the mouse is on it, the units it names are ringed on the board.
     void note_hover(const core::GameState& gs, const core::GameAction& action);
+    // D-190 part 38: the units `offered` lets the side set up by hand from off the board, as rows; the clicked one's action.
+    [[nodiscard]] std::optional<core::GameAction> draw_arrivals(const core::GameState& gs,
+                                                                const std::vector<core::GameAction>& offered);
     void sync_cards(const GameSession& session);
     void sync(const GameSession& session);  // rebuild the editors when the game moves on
     std::optional<core::GameAction> draw_mission_picks(const GameSession& session);  // M133 (D-135)
@@ -192,6 +199,7 @@ private:
     std::optional<EffectChoice> hovered_effect_;          // M97 (D-099)
     bool undo_step_available_ = false;  // D-039
     bool undo_step_requested_ = false;
+    std::optional<core::UnitId> sheet_requested_;
     bool cancel_requested_ = false;  // D-041
     bool quiet_requested_ = false;   // D-282
     std::optional<MoveCard> dragged_card_;
