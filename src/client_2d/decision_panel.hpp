@@ -125,6 +125,8 @@ public:
     [[nodiscard]] std::optional<core::UnitId> hovered_reaction_unit() const noexcept { return hovered_reaction_unit_; }
     // D-190 part 27: the units the action button under the mouse names (last frame), for the board's rings.
     [[nodiscard]] const std::vector<core::UnitId>& hovered_units() const noexcept { return hovered_units_; }
+    // Once the board has drawn them: a panel that isn't drawn (a dice card in its place) leaves no ring behind.
+    void clear_hovered_units() noexcept { hovered_units_.clear(); }
     // D-099 (M97): the enemy unit and the model of the selection button under the mouse (last frame), for the board.
     [[nodiscard]] const std::optional<EffectChoice>& hovered_effect() const noexcept { return hovered_effect_; }
 

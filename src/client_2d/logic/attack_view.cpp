@@ -202,7 +202,16 @@ std::optional<core::SightLine> SightLines::between(const core::GameState& state,
     const auto it = std::find_if(kept_.begin(), kept_.end(),
                                  [&](const Kept& k) { return k.model == model && k.target == target; });
     if (it != kept_.end() && it->from == m->position && it->targets == targets) return it->line;
-    Kept k{model, target, m->position, std::move(targets), core::clear_sight_line(state, *m, *t)};
+    std::optional<core::SightLine> found = core::clear_sight_line(state, *m, *t);
+    // The models it saw are casualties of these attacks and the rest are out of its sight: the shots were still made
+    // along the line it had, so that stays, not one through a wall to a model it never saw.
+    if (!found && it != kept_.end() && it->from == m->position &&
+        std::all_of(targets.begin(), targets.end(), [&](const core::Position& p) {
+            return std::find(it->targets.begin(), it->targets.end(), p) != it->targets.end();
+        })) {
+        found = it->line;
+    }
+    Kept k{model, target, m->position, std::move(targets), found};
     const std::optional<core::SightLine> line = k.line;
     if (it != kept_.end()) {
         *it = std::move(k);
