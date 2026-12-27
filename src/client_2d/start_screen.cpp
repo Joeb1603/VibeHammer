@@ -9,6 +9,7 @@
 #include <cstdint>
 
 #include "casualty_order.hpp"
+#include "theme.hpp"
 
 namespace wh40k::client {
 namespace {
@@ -148,10 +149,10 @@ StartRequest StartScreen::draw(AppSettings& s, const StartContext& ctx) {
 void StartScreen::draw_play(AppSettings& s, const StartContext& ctx, StartRequest& out) {
     ImGui::SeparatorText("Play");
     if (big_button("Play hotseat")) out = StartRequest{StartRequest::Kind::Play, GameMode::Hotseat, {}};
-    ImGui::SetItemTooltip("Two players at one computer, each acting when the panel names their side.");
+    app::theme::item_tooltip("Two players at one computer, each acting when the panel names their side.");
     ImGui::Spacing();
     if (big_button("Play vs bot")) out = StartRequest{StartRequest::Kind::Play, GameMode::VsBot, {}};
-    ImGui::SetItemTooltip("You play one side, the bot plays the other.");
+    app::theme::item_tooltip("You play one side, the bot plays the other.");
     ImGui::AlignTextToFramePadding();
     ImGui::TextDisabled("You play:");
     for (const core::Side side : {core::Side::A, core::Side::B}) {
@@ -161,18 +162,18 @@ void StartScreen::draw_play(AppSettings& s, const StartContext& ctx, StartReques
     }
     ImGui::Spacing();
     if (big_button("Watch bot vs bot")) out = StartRequest{StartRequest::Kind::Play, GameMode::BotVsBot, {}};
-    ImGui::SetItemTooltip("The bot plays both sides.");
+    app::theme::item_tooltip("The bot plays both sides.");
     ImGui::Spacing();
     // M75 (D-082): the army builder.
     if (big_button("Custom battle...")) out.kind = StartRequest::Kind::CustomBattle;
-    ImGui::SetItemTooltip("Build both armies from any faction (or import a New Recruit or BattleScribe roster), pick "
+    app::theme::item_tooltip("Build both armies from any faction (or import a New Recruit or BattleScribe roster), pick "
                           "the battle size and the mission, then play them hotseat, against the bot or bot vs bot.");
 
     ImGui::SeparatorText("Resume or watch");
     ImGui::BeginDisabled(!ctx.save_exists);
     if (big_button("Continue saved game")) out.kind = StartRequest::Kind::ContinueSaved;
     ImGui::EndDisabled();
-    ImGui::SetItemTooltip("%s", ctx.save_exists ? ("Load " + ctx.save_label).c_str()
+    app::theme::item_tooltip("%s", ctx.save_exists ? ("Load " + ctx.save_label).c_str()
                                                 : ("No saved game yet (" + ctx.save_label + ")").c_str());
     ImGui::Spacing();
     ImGui::BeginDisabled(replays_.empty());
@@ -208,7 +209,7 @@ void StartScreen::draw_options(AppSettings& s, const StartContext& /*ctx*/) {
     }
     // D-185 (the playability review's item 1): on by default, as the army builder's box.
     ImGui::Checkbox("Army rules", &s.army_rules);
-    ImGui::SetItemTooltip("Play the scenario's armies with their army rules: the factions' army rules, detachment rules, "
+    app::theme::item_tooltip("Play the scenario's armies with their army rules: the factions' army rules, detachment rules, "
                           "enhancements, stratagems and datasheet and wargear abilities. A scenario whose armies "
                           "aren't stock army lists plays without them.");
     ImGui::AlignTextToFramePadding();
@@ -222,32 +223,32 @@ void StartScreen::draw_options(AppSettings& s, const StartContext& /*ctx*/) {
     ImGui::SetNextItemWidth(em * 8.0f);
     ImGui::InputScalar("##seed", ImGuiDataType_U64, &s.seed);
     ImGui::EndDisabled();
-    ImGui::SetItemTooltip("Random: each new game gets a random seed. Fixed: every new game uses this seed.");
+    app::theme::item_tooltip("Random: each new game gets a random seed. Fixed: every new game uses this seed.");
 
     ImGui::SeparatorText("Bot");
     // D-085 (M85): one bot, so no level to choose.
     constexpr BotSpeed kSpeeds[] = {BotSpeed::Slow, BotSpeed::Normal, BotSpeed::Fast, BotSpeed::Instant};
     ImGui::SetNextItemWidth(field);
     enum_combo("Speed", s.bot_speed, kSpeeds, &bot_speed_name);
-    ImGui::SetItemTooltip("How long the bot pauses between its actions, so you can follow them.");
+    app::theme::item_tooltip("How long the bot pauses between its actions, so you can follow them.");
 
     ImGui::SeparatorText("Playing");
     ImGui::Checkbox("Show dice pop-ups", &s.show_dice);
-    ImGui::SetItemTooltip("Show each dice roll in a pop-up. On: you make your own rolls with its Roll button. Off: "
+    app::theme::item_tooltip("Show each dice roll in a pop-up. On: you make your own rolls with its Roll button. Off: "
                           "your rolls are made for you, as the bot's always are.");
     ImGui::Checkbox("Wait for me on the bot's dice", &s.wait_on_bot_dice);
-    ImGui::SetItemTooltip("Against the bot, each of its rolls stays on screen until you press Continue (Enter or "
+    app::theme::item_tooltip("Against the bot, each of its rolls stays on screen until you press Continue (Enter or "
                           "Space), so you can see what it rolled; also with the dice pop-ups off. Off: its dice go on "
                           "by themselves at the bot's speed.");
     ImGui::Checkbox("Explain each of the bot's phases", &s.phase_notices);  // D-181 (item 5)
-    ImGui::SetItemTooltip("At the start of each of the bot's phases, a short note on what happens in it and what you may "
+    app::theme::item_tooltip("At the start of each of the bot's phases, a short note on what happens in it and what you may "
                           "be asked to roll, with OK.");
     ImGui::Checkbox("Skip steps with nothing to do", &s.skip_empty_steps);
-    ImGui::SetItemTooltip("When ending the step or passing is the only thing a side can do, do it for them.");
+    app::theme::item_tooltip("When ending the step or passing is the only thing a side can do, do it for them.");
     ImGui::Checkbox("Fix illegal moves", &s.fix_moves);
-    ImGui::SetItemTooltip("A model dropped where it can't go goes to the nearest spot it can, shown while dragging.");
+    app::theme::item_tooltip("A model dropped where it can't go goes to the nearest spot it can, shown while dragging.");
     ImGui::Checkbox("Allocate damage automatically", &s.auto_allocate);
-    ImGui::SetItemTooltip("The defending side's allocation order and casualty order take their defaults. The default "
+    app::theme::item_tooltip("The defending side's allocation order and casualty order take their defaults. The default "
                           "casualty order: %s", kDefaultCasualtyOrderText);
     ImGui::Checkbox("Warn before ending shooting with shots left", &s.warn_end_shooting);
     // D-038: the scale changes only when the slider is let go, so the slider doesn't resize under the mouse.

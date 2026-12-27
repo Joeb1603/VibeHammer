@@ -224,10 +224,10 @@ void stat_boxes(const std::vector<DatasheetStatRow>& rows) {
         if (ImGui::IsItemHovered()) {
             const float over = ImGui::GetIO().MousePos.x - at.x - names_w;
             if (over < 0.0f) {
-                ImGui::SetTooltip("%d \u00d7 %s, base %s", r.count, r.model_type.c_str(), r.base.c_str());
+                theme::tooltip("%d \u00d7 %s, base %s", r.count, r.model_type.c_str(), r.base.c_str());
             } else {
                 const auto k = std::min(kStats.size() - 1, static_cast<std::size_t>(over / cell));
-                ImGui::SetTooltip("%s", kStats[k].help);
+                theme::tooltip("%s", kStats[k].help);
             }
         }
         // The boxes touch: one table.

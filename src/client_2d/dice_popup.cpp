@@ -339,7 +339,7 @@ void draw_working_table(const WorkingTable& t, const std::string& words) {
         }
         ImGui::EndTable();
     }
-    if (!words.empty()) ImGui::SetItemTooltip("%s", words.c_str());
+    if (!words.empty()) app::theme::item_tooltip("%s", words.c_str());
 }
 
 void draw_matchup(const Matchup& m, const CardPlacement& placement) {
@@ -502,7 +502,7 @@ void begin_card_window(Rectangle area, float ui_scale, const DiceCard& card, Loo
                                           : (card.roller == core::Side::A ? "Side A rolls" : "Side B rolls"));
         ImGui::SameLine();
         ImGui::TextColored(theme::kTextDim, "%s", counter.c_str());
-        if (!card.rule.empty()) ImGui::SetItemTooltip("Rule %s", card.rule.c_str());
+        if (!card.rule.empty()) app::theme::item_tooltip("Rule %s", card.rule.c_str());
     }
     if (card.matchup) {
         namespace theme = app::theme;

@@ -59,6 +59,11 @@ bool quiet_button(const char* label, const ImVec2& size);
 // The same with its key in a chip ("Reset  Z"); the chip is left out where the button is too narrow for it.
 bool quiet_button(const std::string& label, const char* key, const ImVec2& size);
 
+// The text tooltips of every screen, in place of ImGui's: wrapped, and in the action panel (the window's right half) they
+// open to its left, over the board, so they neither run off the window nor cover the buttons under the item.
+void item_tooltip(const char* fmt, ...) IM_FMTARGS(1);  // the last item's, while it is hovered
+void tooltip(const char* fmt, ...) IM_FMTARGS(1);       // now
+
 // Upper case (ASCII), for the small labels.
 [[nodiscard]] std::string upper(std::string text);
 

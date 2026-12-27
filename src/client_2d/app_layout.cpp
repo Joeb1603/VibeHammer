@@ -199,7 +199,7 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
             chips->AddText(ImVec2(a.x + em * 0.45f, a.y + (size.y - ImGui::GetTextLineHeight()) * 0.5f),
                            ImGui::GetColorU32(ink), c.text.c_str());
             ImGui::Dummy(size);
-            if (!c.why.empty()) ImGui::SetItemTooltip("%s", c.why.c_str());
+            if (!c.why.empty()) theme::item_tooltip("%s", c.why.c_str());
         }
         ImGui::Spacing();
     }
@@ -382,7 +382,7 @@ void App::draw_command_plan() {
             ImGui::Dummy(ImVec2(chip, t.y + 3.0f * s));
         }
         ImGui::EndGroup();
-        if (!item.note.empty()) ImGui::SetItemTooltip("%s", item.note.c_str());  // when it scores, and what it counts now
+        if (!item.note.empty()) theme::item_tooltip("%s", item.note.c_str());  // when it scores, and what it counts now
         if (!item.closest.empty()) ImGui::TextColored(theme::kTextDim, "%s", item.closest.c_str());
         ImGui::PopTextWrapPos();
         ImGui::Unindent(box + 10.0f * s);
@@ -648,7 +648,7 @@ void App::draw_top_bar_end(float controls_x) {
         ImGui::SetCursorPos(ImVec2(cp_start, y));
         // D-190 part 28: a click opens the stratagem drawer, as S does.
         if (ImGui::InvisibleButton("##cp", ImVec2(x - cp_start, h))) toggle_stratagems();
-        ImGui::SetItemTooltip("Command points: %s %d, %s %d.%s", side_name(core::Side::A).c_str(), s.command_points[0],
+        theme::item_tooltip("Command points: %s %d, %s %d.%s", side_name(core::Side::A).c_str(), s.command_points[0],
                               side_name(core::Side::B).c_str(), s.command_points[1],
                               s.army_rules ? " Click for the stratagems (S)." : "");
         if (s.army_rules && ImGui::IsItemHovered()) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
@@ -675,18 +675,18 @@ void App::draw_top_bar_end(float controls_x) {
     if (playing) {
         ImGui::SetCursorPos(ImVec2(right - icon * 2.0f - em * 0.5f, iy));
         if (icon_button("##undo", BarIcon::Undo, icon, can_undo_now())) undo_last();  // D-039
-        ImGui::SetItemTooltip("Undo your last action (a whole drag or button), and anything done automatically after "
+        theme::item_tooltip("Undo your last action (a whole drag or button), and anything done automatically after "
                               "it (Ctrl+Z).");
     }
     ImGui::SetCursorPos(ImVec2(right - icon, iy));
     if (icon_button("##menubutton", BarIcon::Menu, icon, true)) ImGui::OpenPopup("##menu");
-    ImGui::SetItemTooltip("Menu: settings, pause the bots, new game, save and load, replays.");
+    theme::item_tooltip("Menu: settings, pause the bots, new game, save and load, replays.");
     menu_open_ = ImGui::BeginPopup("##menu");  // D-281: read by handle_keys next frame
     if (menu_open_) {
         if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();  // D-281: Esc closes the Menu
         ImGui::PushTextWrapPos(em * 26.0f);
         if (ImGui::Selectable("Settings...", settings_open_)) settings_open_ = !settings_open_;
-        ImGui::SetItemTooltip("The rings on the board, the dice pop-ups, stratagems, automatic answers and the UI "
+        theme::item_tooltip("The rings on the board, the dice pop-ups, stratagems, automatic answers and the UI "
                               "scale.");
         draw_bot_pause();
         ImGui::Separator();
@@ -840,7 +840,7 @@ void App::draw_menu_footer() {
         if (theme::quiet_button(melee ? "Split attacks..." : "Split fire...", ImVec2(split_w, height))) {
             picked = menu_[*custom];
         }
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("Choose each model's weapon and target.");
+        if (ImGui::IsItemHovered()) theme::tooltip("Choose each model's weapon and target.");
         ImGui::SameLine(0.0f, gap);
     }
     const bool can_fire = menu_focus_ && *menu_focus_ < menu_.size();
@@ -849,7 +849,7 @@ void App::draw_menu_footer() {
     ImGui::EndDisabled();
     if (can_fire && ImGui::IsItemHovered()) {
         const MenuEntry& e = menu_[*menu_focus_];
-        ImGui::SetTooltip("%s", (e.short_label.empty() ? e.label : e.short_label).c_str());
+        theme::tooltip("%s", (e.short_label.empty() ? e.label : e.short_label).c_str());
     }
     // D-185 (item 9): Space is the panel's, unless a card, notice or question answers it (as DecisionPanel::set_keys).
     const bool keys = !waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ &&
@@ -1338,7 +1338,7 @@ void App::draw_next_bar() {
                 y += ImGui::GetTextLineHeight();
             }
             ImGui::Dummy(ImVec2(room, ImGui::GetFrameHeight()));
-            ImGui::SetItemTooltip("%s", (lead + bold + (bold.empty() ? "" : " ") + what).c_str());
+            theme::item_tooltip("%s", (lead + bold + (bold.empty() ? "" : " ") + what).c_str());
             ImGui::SameLine();
         }
     }
@@ -1461,11 +1461,11 @@ void App::draw_sidebar() {
         bool cut = false;
         const std::string shown = fit_one_line(line, std::max(10.0f, right - ImGui::GetCursorPosX()), &cut);
         ImGui::TextColored(show_status ? theme::kAmber : theme::kText, "%s", shown.c_str());
-        if (cut) ImGui::SetItemTooltip("%s", line.c_str());
+        if (cut) theme::item_tooltip("%s", line.c_str());
     }
     ImGui::SetCursorPos(ImVec2(ImGui::GetContentRegionMax().x - key_w, y - em * 0.15f));
     if (ImGui::Button("L", ImVec2(key_w, 0.0f))) log_window_ = !log_window_;
-    ImGui::SetItemTooltip("The battle log (L).");
+    theme::item_tooltip("The battle log (L).");
 }
 
 void App::draw_turn_story() {
@@ -1712,7 +1712,7 @@ void App::draw_decision_cards(bool floating) {
 
 void App::draw_toolbar() {
     if (ImGui::Button("Main menu")) leave_game(Leave::MainMenu);  // M38: this game is discarded
-    ImGui::SetItemTooltip("Back to the start screen. Asks first if you have played since the game was last saved.");
+    theme::item_tooltip("Back to the start screen. Asks first if you have played since the game was last saved.");
     ImGui::SameLine();
     if (ImGui::Button("New game")) leave_game(Leave::NewGame);
     // D-185 (the playability review's items 2 and 9): Save beside the game buttons, with its key, and the controls.
@@ -1720,11 +1720,11 @@ void App::draw_toolbar() {
     if (mode_ == Mode::Play && session_.has_value()) {
         ImGui::SameLine();
         if (ImGui::Button("Save")) save_game();
-        ImGui::SetItemTooltip("Save this game (Ctrl+S). Files has more.");
+        theme::item_tooltip("Save this game (Ctrl+S). Files has more.");
     }
     ImGui::SameLine();
     if (ImGui::Button("Controls")) controls_open_ = !controls_open_;
-    ImGui::SetItemTooltip("Controls: the mouse and the keys (F1).");
+    theme::item_tooltip("Controls: the mouse and the keys (F1).");
 }
 
 bool App::can_undo_now() const {
@@ -1802,7 +1802,7 @@ void App::draw_mission_info(const core::GameState& s, bool in_tooltip) {
         if (in_tooltip) {
             ImGui::TextDisabled("%s", text.c_str());
         } else {
-            ImGui::SetItemTooltip("%s", text.c_str());
+            theme::item_tooltip("%s", text.c_str());
         }
     };
     if (const std::optional<std::string> dep = deployment_text(s)) {  // M118 (D-120): the deployment map
@@ -1859,7 +1859,7 @@ void App::draw_points_and_terrain(const core::GameState& s, bool in_tooltip) {
         if (in_tooltip) {  // nothing in a tooltip can be hovered: the explanation a dim line under it
             ImGui::TextDisabled("%s", help);
         } else {
-            ImGui::SetItemTooltip("%s", help);
+            theme::item_tooltip("%s", help);
         }
         ImGui::Spacing();
     }
@@ -1966,7 +1966,7 @@ void App::draw_army(const core::GameState& s, core::Side side) {
     if (const std::vector<std::string> lines = reserves_lines(s, side); !lines.empty()) {
         ImGui::Spacing();
         theme::section("IN STRATEGIC RESERVES");
-        ImGui::SetItemTooltip("%s (%s)", strategic_reserves_help().summary.c_str(), strategic_reserves_help().rule.c_str());
+        theme::item_tooltip("%s (%s)", strategic_reserves_help().summary.c_str(), strategic_reserves_help().rule.c_str());
         for (const std::string& line : lines) {
             ImGui::Bullet();
             ImGui::TextWrapped("%s", line.c_str());
@@ -1979,7 +1979,7 @@ void App::draw_army(const core::GameState& s, core::Side side) {
     if (const std::vector<std::string> lines = embarked_lines(s, side); !lines.empty()) {
         ImGui::Spacing();
         theme::section("EMBARKED");
-        ImGui::SetItemTooltip("%s (%s)", transports_help().summary.c_str(), transports_help().rule.c_str());
+        theme::item_tooltip("%s (%s)", transports_help().summary.c_str(), transports_help().rule.c_str());
         for (const std::string& line : lines) {
             ImGui::Bullet();
             ImGui::TextWrapped("%s", line.c_str());  // a long line wraps at the panel's width
@@ -1991,7 +1991,7 @@ void App::draw_bot_pause() {
     if (mode_ == Mode::Play && (bot_sides_[0] || bot_sides_[1])) {  // M48 (D-059): the bot block, near the top
         bool paused = watch_.paused();
         if (ImGui::Checkbox("Pause the bots (P)", &paused)) watch_.set_paused(paused);  // client state, not saved
-        ImGui::SetItemTooltip("The bots stop before their next action; their dice wait for a click. Unpaused, "
+        theme::item_tooltip("The bots stop before their next action; their dice wait for a click. Unpaused, "
                               "the bot's dice pop-ups roll and continue by themselves (a click on the pop-up or "
                               "the board skips the wait). Step (in the bar above the board, key N) still does "
                               "one action. Not kept between games.");
@@ -2013,18 +2013,18 @@ void App::draw_play_options() {
         if (!settings_.show_dice) dice_.clear();  // D-033
         sync_auto_answers();                      // D-095: with them off, your rolls are made for you
     }
-    ImGui::SetItemTooltip("Show each dice roll in a pop-up. On: you make your own rolls with its Roll button. "
+    theme::item_tooltip("Show each dice roll in a pop-up. On: you make your own rolls with its Roll button. "
                           "Off: your rolls are made for you, as the bot's always are.");
     if (ImGui::Checkbox("Wait for me on the bot's dice", &settings_.wait_on_bot_dice) &&
         !settings_.wait_on_bot_dice && !settings_.show_dice) {
         dice_.clear();  // D-158: nothing else shows a card now
     }
-    ImGui::SetItemTooltip("Against the bot, each of its rolls stays on screen until you press Continue (Enter or "
+    theme::item_tooltip("Against the bot, each of its rolls stays on screen until you press Continue (Enter or "
                           "Space), so you can see what it rolled; also with the dice pop-ups off. Off: its dice go "
                           "on by themselves at the bot's speed.");
     if (ImGui::Checkbox("Offer stratagems", &settings_.offer_stratagems)) sync_auto_answers();  // D-096
     // M182a (D-201, M183's check): every core stratagem the setting covers, and the army rules' own uses.
-    ImGui::SetItemTooltip("Ask you whenever you can use a stratagem: Command Re-roll just after one of your rolls, "
+    theme::item_tooltip("Ask you whenever you can use a stratagem: Command Re-roll just after one of your rolls, "
                           "Insane Bravery just before a battle-shock roll (15.02, 15.04); in your turn, Explosives "
                           "when you pick a unit to shoot, Crushing Impact just after a charge move (15.05, 15.06) and "
                           "Epic Challenge just after one of your CHARACTER units is selected to fight (15.03); in your "
@@ -2035,18 +2035,18 @@ void App::draw_play_options() {
                           "you can choose to use. Off: you are never asked, those rules aren't used, and you keep "
                           "your CP.");
     if (ImGui::Checkbox("Skip steps with nothing to do", &settings_.skip_empty_steps) && settings_.skip_empty_steps) auto_actions_as_group();
-    ImGui::SetItemTooltip("When ending the step or passing is the only thing a side can do, do it for them.");
+    theme::item_tooltip("When ending the step or passing is the only thing a side can do, do it for them.");
     ImGui::Checkbox("Fix illegal moves", &settings_.fix_moves);  // D-052
-    ImGui::SetItemTooltip("A model dropped where it can't go (too far, off the battlefield, on a model, into an "
+    theme::item_tooltip("A model dropped where it can't go (too far, off the battlefield, on a model, into an "
                           "enemy model, not closer) goes to the nearest spot it can, shown while dragging. "
                           "Ending within Engagement Range is left for Commit to check.");
     if (ImGui::Checkbox("Allocate damage automatically", &settings_.auto_allocate) && settings_.auto_allocate) auto_actions_as_group();
     // M47: on its own checkbox (it followed the bot block, so with a bot it was on the last bot checkbox).
-    ImGui::SetItemTooltip("The defending side's allocation order and casualty order take their defaults (05.03, "
+    theme::item_tooltip("The defending side's allocation order and casualty order take their defaults (05.03, "
                           "05.04) instead of asking. The default casualty order: %s",
                           kDefaultCasualtyOrderText);
     ImGui::Checkbox("Warn before ending shooting with shots left", &settings_.warn_end_shooting);
-    ImGui::SetItemTooltip("Ask before ending the Shooting phase while a unit still has a target it can shoot.");
+    theme::item_tooltip("Ask before ending the Shooting phase while a unit still has a target it can shoot.");
 }
 
 void App::draw_view_controls() {
@@ -2066,7 +2066,7 @@ void App::draw_view_controls() {
     ImGui::SetNextItemWidth(ImGui::GetFontSize() * 8.0f);
     ImGui::InputScalar("Seed of a new game", ImGuiDataType_U64, &settings_.seed);
     ImGui::Checkbox("Fixed seed", &settings_.fixed_seed);  // D-038
-    ImGui::SetItemTooltip("Off: each new game gets a random seed. On: new games use the seed in the box.");
+    theme::item_tooltip("Off: each new game gets a random seed. On: new games use the seed in the box.");
     if (mode_ == Mode::Play && session_) {
         ImGui::TextDisabled("This game's seed: %llu", static_cast<unsigned long long>(session_->seed()));
     }

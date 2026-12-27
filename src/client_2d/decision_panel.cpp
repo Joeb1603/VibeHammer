@@ -206,7 +206,7 @@ void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pic
                             ImGui::GetColorU32(theme::kText), shown.c_str(), nullptr, wrap);
                 if (row.hover() != nullptr && *row.hover() && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
                     if (const std::string text = (*row.hover())(labels[i]); !text.empty()) {
-                        ImGui::SetTooltip("%s", text.c_str());
+                        app::theme::tooltip("%s", text.c_str());
                     }
                 }
                 ImGui::PopID();
@@ -288,7 +288,7 @@ bool primary_button(const std::string& label, bool keyed, const char* tooltip = 
     const bool pressed = ImGui::Button((keyed ? label + "   [Space]" : label).c_str(),
                                        ImVec2(ImGui::GetContentRegionAvail().x, ImGui::GetFrameHeight() * 1.5f));
     if (keyed) ImGui::PopStyleColor(5);
-    if (tooltip != nullptr) ImGui::SetItemTooltip("%s", tooltip);
+    if (tooltip != nullptr) app::theme::item_tooltip("%s", tooltip);
     return pressed;
 }
 
@@ -436,7 +436,7 @@ void DecisionPanel::draw_pinned_main() {
             g_pin_side_clicked = side.label;
             g_pin_clicked_step = g_pin_step;
         }
-        if (!side.tooltip.empty()) ImGui::SetItemTooltip("%s", side.tooltip.c_str());
+        if (!side.tooltip.empty()) app::theme::item_tooltip("%s", side.tooltip.c_str());
         ImGui::SameLine(0.0f, gap);
     }
     const float main_w = width - static_cast<float>(n) * (side_w + gap);
@@ -592,7 +592,7 @@ std::optional<core::GameAction> DecisionPanel::draw_reaction(const GameSession& 
             chosen = StratagemPicks::decline();
             quiet_requested_ = true;
         }
-        ImGui::SetItemTooltip("Decline, and decline this offer by itself for the rest of this phase.");
+        app::theme::item_tooltip("Decline, and decline this offer by itself for the rest of this phase.");
     }
     const bool ready = ImGui::GetTime() - reaction_since_ > 0.5;
     const std::string price =
@@ -673,7 +673,9 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
     if (fight_order_) {
         std::vector<core::UnitId> pickable;
         for (const auto& f : fighters_) pickable.push_back(f.first);
-        if (const auto unit = draw_fight_order(gs, *fight_order_, pickable)) return {fighters_.at(*unit)};
+        const UnitRows rows = draw_fight_order(gs, *fight_order_, pickable);
+        if (rows.hovered) hovered_units_ = {*rows.hovered};
+        if (rows.clicked) return {fighters_.at(*rows.clicked)};
     }
     if (reaction_) {
         if (auto a = draw_reaction(session)) return {*a};
@@ -711,7 +713,7 @@ std::vector<core::GameAction> DecisionPanel::draw_move(const GameSession& sessio
     ImGui::Spacing();
     ImGui::Spacing();
     theme::section("CHECKS AS YOU DRAG");
-    for (const MoveCheck& c : card.checks) draw_check(c);
+    for (const MoveCheck& c : dragged_card_ ? dragged_card_->checks : card.checks) draw_check(c);
     if (!auto_move_message_.empty()) {
         ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
         ImGui::TextWrapped("%s", auto_move_message_.c_str());
@@ -1038,11 +1040,11 @@ std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSess
         ImGui::BeginDisabled(problem.has_value());
         if (row.button(label)) chosen = action;
         ImGui::EndDisabled();
-        if (problem) ImGui::SetItemTooltip("%s", problem->c_str());
+        if (problem) app::theme::item_tooltip("%s", problem->c_str());
     };
     if (secondary) {
         offer("Use Tactical missions", MissionPicks::tactical());
-        ImGui::SetItemTooltip("Draw two cards at the start of each of your Command phases (from %zu cards).",
+        app::theme::item_tooltip("Draw two cards at the start of each of your Command phases (from %zu cards).",
                               missions_.deck_names().size());
         if (const std::optional<core::GameAction> fixed = missions_.fixed_choice()) {
             offer(action_label(gs, *fixed), *fixed);
@@ -1054,7 +1056,7 @@ std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSess
     } else {
         const core::GameAction pick = missions_.selection();
         offer("Select these (" + std::to_string(missions_.picked_count()) + ")", pick);
-        ImGui::SetItemTooltip("%s", action_label(gs, pick).c_str());
+        app::theme::item_tooltip("%s", action_label(gs, pick).c_str());
     }
     ImGui::EndTable();
     return chosen;
@@ -1190,26 +1192,26 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
                 use != nullptr && use->stratagem == core::Stratagem::Explosives) {
                 if (ImGui::IsItemHovered()) hovered_reaction_unit_ = use->unit;
                 // M182a (D-201, M183's check): with the range a record sets (D-189).
-                ImGui::SetItemTooltip("%s", explosives_tooltip(gs, use->unit).c_str());
+                app::theme::item_tooltip("%s", explosives_tooltip(gs, use->unit).c_str());
             }
             // M149 (D-151): a faction stratagem at the Shoot step (Let the Galaxy Burn): its unit outlined while
             // hovered, its card in words (D-135).
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && !core::is_core_stratagem(use->stratagem)) {
                 if (ImGui::IsItemHovered()) hovered_reaction_unit_ = use->unit;
-                ImGui::SetItemTooltip("%s", stratagem_card_line(gs, use->stratagem).c_str());
+                app::theme::item_tooltip("%s", stratagem_card_line(gs, use->stratagem).c_str());
             }
             // M108 (D-110): a Start action button at the Shoot step: its unit outlined while hovered, the card on hover.
             if (const auto* start = std::get_if<core::action::StartAction>(&steps[i]);
                 start != nullptr && start->action < gs.actions.size()) {
                 if (ImGui::IsItemHovered()) hovered_reaction_unit_ = start->unit;
-                ImGui::SetItemTooltip("%s", action_help(gs.actions[start->action]).summary.c_str());
+                app::theme::item_tooltip("%s", action_help(gs.actions[start->action]).summary.c_str());
             }
             ImGui::PopID();
         }
     }
     if (!charges_.empty()) {  // D-190 part 25: before a charge, who can and how likely each is
-        const ChargeRows rows = draw_charge_chances(gs, charges_, charger_);
+        const UnitRows rows = draw_charge_chances(gs, charges_, charger_);
         if (rows.hovered) hovered_reaction_unit_ = rows.hovered;
         if (rows.clicked) charger_ = charger_ == rows.clicked ? std::nullopt : rows.clicked;
         if (charger_ && !hovered_reaction_unit_) hovered_reaction_unit_ = charger_;  // the picked one stays ringed
@@ -1331,11 +1333,11 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     ButtonRow row(&hover_);
     if (choices.auto_place) {
         if (row.button("Auto-place this unit")) request = DeployRequest::AutoPlace;
-        ImGui::SetItemTooltip("Set it up where the engine proposes: Auto-place's spot (D-079), or the first legal spot "
+        app::theme::item_tooltip("Set it up where the engine proposes: Auto-place's spot (D-079), or the first legal spot "
                               "it finds when that is taken (D-081).");
     }
     if (row.button("Reset")) request = DeployRequest::Reset;
-    ImGui::SetItemTooltip("Put it back where it started: the engine's proposal, when it has one.");
+    app::theme::item_tooltip("Put it back where it started: the engine's proposal, when it has one.");
     // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now.
     const int models = static_cast<int>(plan.models().size());
     for (int r = 1; r <= std::min(4, models); ++r) {
@@ -1346,7 +1348,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
             request = DeployRequest::Ranks;
             deploy_ranks_ = r;
         }
-        ImGui::SetItemTooltip("Set the unit out in %d %s where it stands, then drag it into place.", r,
+        app::theme::item_tooltip("Set the unit out in %d %s where it stands, then drag it into place.", r,
                               r == 1 ? "line" : "ranks");
         ImGui::PopID();
     }
@@ -1358,12 +1360,12 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
         return request;
     }
     if (row.button("Auto-place the rest")) request = DeployRequest::AutoPlaceRest;
-    ImGui::SetItemTooltip("Set up each of your units still to place where the engine proposes, one at a time whenever "
+    app::theme::item_tooltip("Set up each of your units still to place where the engine proposes, one at a time whenever "
                           "it is your turn to set one up (the sides still alternate). A unit with no legal spot is left "
                           "to you. Undo stops it.");
     if (choices.cannot_set_up) {
         if (row.button("Can't be set up")) request = DeployRequest::CannotSetUp;
-        ImGui::SetItemTooltip("%s", cannot_set_up_text(gs, plan.unit()).c_str());
+        app::theme::item_tooltip("%s", cannot_set_up_text(gs, plan.unit()).c_str());
     }
     ImGui::EndTable();
     return request;

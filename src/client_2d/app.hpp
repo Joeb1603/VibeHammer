@@ -876,6 +876,7 @@ private:
     void draw_rolling(const DiceCard& card, const char* window_hint = nullptr);
 
     void draw_decision();
+    void sync_dragged_card();
 
     // M76 (D-082 part 2): the action bar while a human places a unit; every button's game change goes through submit.
     void draw_deploy_decision();
@@ -986,6 +987,8 @@ private:
     Summaries summaries_ = Summaries::load(kRepoRoot);  // D-181 section 10
     bool hover_set_ = false;
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
+    std::optional<std::pair<PositionOverrides, FacingOverrides>> dragged_to_;  // what the dragged move's card was made for
+    double dragged_at_ = 0.0;                                                  // and when
     SightLines preview_sight_;          // D-190 part 27: the hovered choice's shots, kept while nothing moves
     // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.
     std::tuple<int, int, int> phase_seen_{-1, -1, -1};

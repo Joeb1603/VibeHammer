@@ -212,7 +212,7 @@ void App::draw_selection_and_moves() {
     draw_drag_preview(gs);
 }
 
-// Look A (D-190): a weapon choice hovered in the click menu, drawn before it is picked: a line from each model that
+// Look A (D-190): a weapon choice of the click menu (hovered, else the one Fire makes), drawn before it is picked: a line from each model that
 // would attack to the closest model it can see of its target, amber at the unit clicked and the enemy's colour at any
 // other, with that other target ringed (the review's finding 5: the rest of the unit can fire elsewhere).
 std::optional<core::SightLine> App::shot_line(const core::GameState& gs, core::ModelId model, core::UnitId target,
@@ -241,11 +241,13 @@ void App::draw_fire_preview(const core::GameState& gs) {
         draw_firing_lines(gs);
         return;
     }
-    if (!menu_hovered_ || *menu_hovered_ >= menu_.size()) {
+    // The choice under the mouse, else the one Fire makes.
+    const std::optional<std::size_t> shown = menu_hovered_ ? menu_hovered_ : menu_focus_;
+    if (!shown || *shown >= menu_.size()) {
         preview_sight_.clear();  // kept for one look at the menu: models move between two
         return;
     }
-    const MenuEntry& entry = menu_[*menu_hovered_];
+    const MenuEntry& entry = menu_[*shown];
     if (entry.cancel) return;
     const std::vector<FireLine> lines = fire_lines(gs, entry.action);
     if (lines.empty()) return;
@@ -325,7 +327,9 @@ void App::draw_highlights(const core::GameState& gs) {
 }
 
 void App::draw_target_line(const core::GameState& gs) {
-    // D-029: while picking a target, a line from the acting unit to the cursor.
+    // D-029: while picking a target, a line from the acting unit to the cursor; once one is picked, the lines of sight of
+    // the choice (draw_fire_preview) take its place: this one can cross a wall.
+    if (menu_focus_ && *menu_focus_ < menu_.size()) return;
     if (board_.picking_target() && board_.actor()) {
         if (const core::Unit* u = gs.find_unit(*board_.actor()); u != nullptr && !u->models.empty()) {
             float x = 0, y = 0;

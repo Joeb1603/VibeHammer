@@ -612,6 +612,45 @@ TEST(D190_MoveCard, TheChecksAreCoresReasonsSortedByWhatTheyAreAbout) {
     EXPECT_GT(bad, 0u);
 }
 
+// D-190 part 30: the card while a model is dragged is the one it has once the model is let go there.
+TEST(D190_MoveCard, TheChecksFollowTheDrag) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t compared = 0;
+    for (std::size_t f = 1; f < t.size(); ++f) {
+        const GameState& before = t.frame(f - 1).state;
+        const GameState& after = t.frame(f).state;
+        if (!before.flow.move || !after.flow.move || before.flow.move->paths == after.flow.move->paths) continue;
+        for (const ModelPath& p : after.flow.move->paths) {
+            const auto was = std::find_if(before.flow.move->paths.begin(), before.flow.move->paths.end(),
+                                          [&](const ModelPath& x) { return x.model == p.model; });
+            const std::size_t points = was != before.flow.move->paths.end() ? was->points.size() : 1;
+            if (p.points.size() != points + 1 || !p.facings.empty()) continue;  // moved now, in one straight line
+            EXPECT_EQ(move_card(before, {{p.model, p.points.back()}}), move_card(after)) << "frame " << f;
+            ++compared;
+        }
+    }
+    EXPECT_GT(compared, 10u);
+}
+
+// ... and it says what core would refuse: too far.
+TEST(D190_MoveCard, ADragTooFarIsCrossed) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        if (!gs.flow.move || !gs.flow.move->paths.empty() || !move_card(gs)) continue;
+        const Model& m = gs.find_unit(gs.flow.move->unit)->models.front();
+        const Position far_off{m.position.x + 700.0f, m.position.y, 0.0f};
+        const std::optional<MoveCard> card = move_card(gs, {{m.id, far_off}});
+        ASSERT_TRUE(card);
+        EXPECT_EQ(card->checks.front().state, CheckState::Bad);
+        EXPECT_FALSE(card->checks.front().detail.empty());
+        return;
+    }
+    FAIL() << "no move";
+}
+
 // The move's worth reads who would hold each objective where the models stand now, not the control stored as the last
 // phase ended (14.02): a unit moved onto an objective its side doesn't hold yet is told it scores.
 TEST(D190_MoveCard, MovingOntoAnObjectiveScoresBeforeThePhaseEnds_1402) {

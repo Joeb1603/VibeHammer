@@ -321,7 +321,7 @@ void App::draw_firing_plan() {
         }
         ImGui::Unindent(em * 0.8f);
         ImGui::EndGroup();
-        if (cast != f->forecasts.end()) ImGui::SetItemTooltip("%s", forecast_text(*cast).c_str());
+        if (cast != f->forecasts.end()) theme::item_tooltip("%s", forecast_text(*cast).c_str());
         ImGui::Separator();
     }
     draw_firing_deck(*plan);
@@ -339,7 +339,7 @@ void App::draw_firing_foot() {
     const float hold_w = std::round(width * 0.38f);
     const bool keys = firing_keys();
     const bool back = theme::quiet_button("Back", ImVec2(back_w, height));
-    if (ImGui::IsItemHovered()) ImGui::SetTooltip("Back to picking a target (Esc).");
+    if (ImGui::IsItemHovered()) theme::tooltip("Back to picking a target (Esc).");
     ImGui::SameLine(0.0f, gap);
     const FiringRow* row = f->row < f->view.rows.size() ? &f->view.rows[f->row] : nullptr;
     const bool can_hold = row != nullptr && row->target.has_value();

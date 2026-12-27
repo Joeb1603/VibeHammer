@@ -357,7 +357,7 @@ void App::draw_phase_notice() {
     ImGui::Spacing();
     bool keep = settings_.phase_notices;
     if (ImGui::Checkbox("Show this each phase", &keep)) settings_.phase_notices = keep;
-    ImGui::SetItemTooltip("Show this at the start of each of the bot's phases.");
+    theme::item_tooltip("Show this at the start of each of the bot's phases.");
 }
 
 ShownCard App::shown_card() const {

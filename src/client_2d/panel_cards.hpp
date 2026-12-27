@@ -40,16 +40,15 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
                       const std::optional<core::TwoD6>& dice, const std::string& risk);
 // Before any charge is declared: each unit that can, its closest target, what it needs and the chance; `picked`: the one
 // chosen to charge.
-struct ChargeRows {
+struct UnitRows {
     std::optional<core::UnitId> clicked;
     std::optional<core::UnitId> hovered;  // the unit whose row is under the mouse
 };
-ChargeRows draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards,
+UnitRows draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards,
                                std::optional<core::UnitId> picked);
 
-// `pickable`: the units whose rows answer a click; returns the one clicked.
-std::optional<core::UnitId> draw_fight_order(const core::GameState& gs, const FightOrder& order,
-                                             const std::vector<core::UnitId>& pickable);
+// `pickable`: the units whose rows answer a click; any row's unit is `hovered`, to ring it on the board.
+UnitRows draw_fight_order(const core::GameState& gs, const FightOrder& order, const std::vector<core::UnitId>& pickable);
 
 // Which offer of the window is picked (of its offers, then of that offer's units).
 struct ReactionPick {
