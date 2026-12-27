@@ -135,6 +135,26 @@ TEST(D293_MissionActions, CleanseIsStartedOnAnObjectiveHeld) {
     EXPECT_FALSE(std::holds_alternative<action::StartAction>(older.decide(gs, Side::A).action));
 }
 
+// 16.01: a unit that starts an action can't shoot until the end of the turn: the action has to be worth more than that.
+TEST(D293_MissionActions, AnActionWorthLessThanTheShootingItGivesUpIsNotStarted) {
+    GameState gs = fixture();
+    activate(gs, "cleanse.json");
+    const UnitId a = units_of(gs, Side::A)[0];
+    hold(gs, a, open_objectives(gs).front());
+    MoveWeights w;
+    w.mission_actions = 0.02;  // the action's VP all but worthless
+    analysis::OddsCache cache;
+    // Nothing to shoot at: whatever the action is worth, it is more.
+    EXPECT_NE(start_of(decide_mission_action(cache, gs, Side::A, legal_actions(gs, Side::A), 1, w)), nullptr);
+    const Position at = gs.find_unit(a)->models.front().position;
+    put(gs, units_of(gs, Side::B)[0], Position{at.x, at.y + in(8.0f), 0.0f});
+    const std::vector<GameAction> legal = legal_actions(gs, Side::A);
+    EXPECT_EQ(start_of(decide_mission_action(cache, gs, Side::A, legal, 1, w)), nullptr);
+    // Worth more than the volley, it is started all the same.
+    w.mission_actions = 20.0;
+    EXPECT_NE(start_of(decide_mission_action(cache, gs, Side::A, legal, 1, w)), nullptr);
+}
+
 // Cleanse scores 2 VP for one objective and 5 for two: each of two units able to do it is worth half of the five.
 TEST(D293_MissionActions, AnActionManyUnitsCanStartIsWorthItsShareOfTheSet) {
     GameState gs = fixture();

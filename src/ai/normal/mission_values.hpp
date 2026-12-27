@@ -93,13 +93,4 @@ private:
     std::array<int, 6> forecast() const;
 };
 
-// D-293 (MoveWeights::card_reach): where one of our units could stand at the end of our next turn to score our active
-// cards then: a grid of spots over the battlefield, each with the VP our cards gain with the unit gathered about it,
-// everything else as in `origin`, over the unit standing where it is. Only the spots that gain; none in our last turn.
-struct CardSpot {
-    core::Position at;
-    double vp = 0.0;
-};
-[[nodiscard]] std::vector<CardSpot> card_spots(const core::GameState& origin, const core::Unit& us);
-
 }  // namespace wh40k::ai::normal

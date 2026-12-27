@@ -1799,14 +1799,15 @@ From the user's playtest of 2026-12-26 ("in general the bots just dont seem to b
 secondary cards properly, value objectives over the whole game, get melee units charging more. The coordinator's
 thread, bot, arena and tests only.
 
-**Scope.** Three `MoveWeights` keys: `discard_cards` (a Tactical card that scores nothing now or next turn is discarded
-for the End of Turn step's 1CP; off, it measured weaker), `kill_cards` (what the cards score for destroying an enemy unit, core's read-only
-`kill_values`, counts in the shooting aim and the charges) and `charge_aggression` (the charge decisions weigh our own
-losses x (1 - aggression), as the move score has since M156). The second fix is read, not changed (D-293 section 4).
+**Scope.** First `kill_cards` (what the cards score for destroying an enemy unit, core's read-only `kill_values`, counts in
+the shooting aim and the charges) and `charge_aggression` (the charge decisions weigh our own losses as the move score
+does); discarding dead cards was tried and dropped. Then, by the user's measure of the same night (the VP the bot scores,
+not its win rate) and D-294's failing scenarios, in the coordinator's order: the mission's actions (`mission_actions`),
+the charges it passed up and the weakly held centre (`mission_aggression`, `mission_charge`), home under attack (read, not
+changed) and moving units to score the secondary cards held.
 
-**Done when:** the user's game replayed with the keys at 0 and at their defaults and the differences read; the arena
-guard over the matrix paired by seed against the current bot on each side, and the user's matchup, not clearly weaker
-or slower (D-186's standard); `wh40k::test::without_d293` for older pins; the full `ctest` green.
+**Done when:** the VP gained a turn on D-294's tuning scenarios is up by more than twice the error, the held-out ones agree,
+and one run of full games over the matrix confirms it; `wh40k::test::without_d293` for older pins; the full `ctest` green.
 
 ### M226: the Imperial Knights' texts with no new form (D-256)
 

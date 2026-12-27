@@ -80,3 +80,13 @@ TEST(D186_ShooterCharge, TheHavocsKeepShootingAndTheReasonSaysSo) {
     EXPECT_NE(r->reason.find("Havocs"), std::string::npos) << r->reason;
     EXPECT_EQ(r->reason.find("no unit can declare a charge"), std::string::npos) << r->reason;
 }
+
+// D-293: in the last battle round there is no next turn to keep shooting in, so nothing is kept back for it.
+TEST(D293_ShooterCharge, NoUnitIsKeptBackToShootInTheLastBattleRound) {
+    GameState gs = havocs_at_charge();
+    gs.flow.battle_round = gs.battle_rounds;
+    analysis::OddsCache cache;
+    const std::optional<PolicyResult> r = decide_charge(cache, gs, Side::A, legal_actions(gs, Side::A), 1, MoveWeights{});
+    ASSERT_TRUE(r.has_value());
+    EXPECT_EQ(r->reason.find("keeps shooting"), std::string::npos) << r->reason;
+}

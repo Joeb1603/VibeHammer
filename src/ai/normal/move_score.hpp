@@ -356,10 +356,6 @@ struct MoveWeights {
     // counts the objective a charge ends on. At 0 the same weights as any other game.
     double mission_aggression = 1.0;
     double mission_charge = 1.0;
-    // D-293, 0 or more: the move score's card_reach term: the best spot our active cards would pay for at the end of our
-    // next turn or later (normal/mission_values.hpp's card_spots), its VP x the VP rate x card_reach, x 0.6 per turn of
-    // walking left to it beyond the next one; at 0 only the cards that this turn's end scores draw a unit.
-    double card_reach = 0.0;
 };
 
 // D-293: `given` as the bot plays it in `state` (mission_aggression and mission_charge applied).
@@ -622,8 +618,6 @@ public:
     // D-182 (card_positions): the cards' VP for where the unit ends, and its rate in shares (null: off, or no card reads
     // where a unit stands).
     [[nodiscard]] CardPositions* card_positions() noexcept { return card_positions_ ? &*card_positions_ : nullptr; }
-    // D-293 (card_reach): the term of the unit ending with its models at `ends`, in shares (0: off, or no spot).
-    [[nodiscard]] double card_reach_term(std::span<const core::Position> ends, double survive) const;
     [[nodiscard]] double card_rate() const noexcept { return card_rate_; }
     // D-293 (mission_actions): the actions open to the unit where it ends, and their VP rate in shares (null: off).
     [[nodiscard]] ActionPositions* action_positions() noexcept { return action_positions_ ? &*action_positions_ : nullptr; }
@@ -798,7 +792,6 @@ private:
     std::optional<ObjectiveOutlook> objectives_;
     bool area_spots_ = false;
     std::optional<CardPositions> card_positions_;  // D-182
-    std::vector<CardSpot> card_spots_;             // D-293
     std::optional<ActionPositions> action_positions_;  // D-293
     double action_rate_ = 0.0;
     double card_rate_ = 0.0;
