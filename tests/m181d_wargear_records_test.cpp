@@ -330,8 +330,14 @@ TEST(AR_HaywireMine, TheWolfScoutsMineIsTheDatasheetAbilitysTwoEffectsAsWargear)
     EXPECT_EQ(mine.key.kind, RuleKind::WargearAbility);
     EXPECT_EQ(mine.key.entry, "Haywire Mine");
     ASSERT_EQ(mine.effects.size(), ability.effects.size());
-    EXPECT_EQ(read_json_file(repo_root() / "data/rules/imperium_space_wolves/haywire_mine_wolf_scouts.json").at("effects"),
-              read_json_file(repo_root() / "data/rules/imperium_space_marines/haywire_mine.json").at("effects"));
+    // "within 6\" of this unit": a wargear ability is its bearer's alone, so its selections are measured "from": "unit"
+    // (the datasheet ability is every model's already). Nothing else differs.
+    Json effects = read_json_file(repo_root() / "data/rules/imperium_space_wolves/haywire_mine_wolf_scouts.json").at("effects");
+    for (std::size_t i = 0; i < effects.size(); ++i) {
+        EXPECT_EQ(std::get<RecordSelect>(mine.effects[i].steps.at(0)).from, RecordFrom::Unit);
+        EXPECT_EQ(effects[i]["do"][0]["select"].erase("from"), 1u);
+    }
+    EXPECT_EQ(effects, read_json_file(repo_root() / "data/rules/imperium_space_marines/haywire_mine.json").at("effects"));
 }
 
 TEST(AR_BlessedWardings, ASixPlusInvulnerableSaveForTheUnitWhileLeading) {

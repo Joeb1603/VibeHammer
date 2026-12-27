@@ -874,6 +874,17 @@ bool counted_in_reserves_by_record(const ArmyList& list, std::size_t i, const Da
            record_reserves(list.units[carrier_of(list, i)].unit_file, resolve, *faction) == std::optional<bool>(false);
 }
 
+// M181d (D-203): the list with the reserves flag set on each unit a counted record starts in Strategic Reserves (Drop Pod
+// Assault), so the auto-layout keeps no room for it and the scenario places it there; its passengers go with it (D-113).
+ArmyList with_record_reserves(ArmyList list, const DatasheetResolver& resolve, const Faction& faction) {
+    for (std::size_t i = 0; i < list.units.size(); ++i) {
+        if (carrier_of(list, i) == i && counted_in_reserves_by_record(list, i, resolve, &faction)) {
+            list.units[i].reserves = true;
+        }
+    }
+    return list;
+}
+
 // M110 (D-112) / M139 (D-141): the points of the units in strategic reserves, each with its enhancement's when `faction`
 // is given (a format-2 list's, D-076). M168b (D-175): a format-2 list's unit that starts in Strategic Reserves
 // uncounted (Aerial Seeding), with the units embarked within it, is not counted.
@@ -1433,7 +1444,9 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
         for (ArmyProblem& p : inclusion_problems(list, *catalogue, parts, own, unit_costs)) out.push_back(std::move(p));
     }
     if (clean_units && !list.units.empty()) {
-        const ZoneLayout layout = layout_zone(formed_footprints(list, sheets), custom_field(), custom_zone(Side::A));
+        const ArmyList placed = with_record_reserves(list, resolve, faction);  // M181d (D-203): a Drop Pod needs no room
+        const ZoneLayout layout =
+            layout_zone(formed_footprints(placed, sheets), custom_field(), custom_zone(Side::A));
         if (!layout.fits()) out.push_back({std::nullopt, layout.problem});
     }
     return out;
@@ -1811,13 +1824,14 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
     std::vector<std::string> names;
     bool any_reserves_in_battle = false;  // M110 (D-112)
     for (const Side side : {Side::A, Side::B}) {
-        const ArmyList& list = side == Side::A ? a : b;
+        const ArmyList& given = side == Side::A ? a : b;
         const std::string sname = side == Side::A ? "A" : "B";
-        const Faction* faction = find_faction(factions, list.faction);
-        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + list.faction + "'");
-        if (const auto p = army_problems(list, *faction, resolve); !p.empty()) {
+        const Faction* faction = find_faction(factions, given.faction);
+        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + given.faction + "'");
+        if (const auto p = army_problems(given, *faction, resolve); !p.empty()) {
             throw DataError("custom battle: side " + sname + ": " + p.front().reason);
         }
+        const ArmyList list = with_record_reserves(given, resolve, *faction);  // M181d (D-203): Drop Pod Assault
         const DeploymentZone zone = custom_zone(side);
         std::vector<Datasheet> sheets;
         for (const ArmyUnit& u : list.units) sheets.push_back(resolve(u.unit_file));
@@ -1840,9 +1854,6 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                 if (list.units[f.front()].embarked_in) continue;  // M111 (D-113): embarked, not set up
                 slot_of[f.front()] = next++;
             }
-        }
-        for (std::size_t i = 0; i < list.units.size() && !any_reserves; ++i) {
-            any_reserves = counted_in_reserves_by_record(list, i, resolve, faction);  // M181d (D-203)
         }
         any_reserves_in_battle = any_reserves_in_battle || any_reserves;
         Json units = Json::array();
@@ -1928,13 +1939,14 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
     std::vector<std::string> names;
     bool any_reserves = false;  // M110 (D-112)
     for (const Side side : {Side::A, Side::B}) {
-        const ArmyList& list = side == Side::A ? a : b;
+        const ArmyList& given = side == Side::A ? a : b;
         const std::string sname = side == Side::A ? "A" : "B";
-        const Faction* faction = find_faction(factions, list.faction);
-        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + list.faction + "'");
-        if (const auto p = army_problems(list, *faction, resolve); !p.empty()) {
+        const Faction* faction = find_faction(factions, given.faction);
+        if (faction == nullptr) throw DataError("custom battle: D-079: side " + sname + ": unknown faction '" + given.faction + "'");
+        if (const auto p = army_problems(given, *faction, resolve); !p.empty()) {
             throw DataError("custom battle: side " + sname + ": " + p.front().reason);
         }
+        const ArmyList list = with_record_reserves(given, resolve, *faction);  // M181d (D-203): Drop Pod Assault
         // M139 (D-141): the Companion's step 1: a format-2 roster plays a disposition its detachments give. M157 (D-163):
         // not for the arena's stock lists on the matrix (the pairing's disposition overrides the roster's).
         if (const auto p = pack.disposition_free[side_index(side)]
@@ -1964,8 +1976,6 @@ Json mission_pack_battle_scenario(const ArmyList& a, const ArmyList& b, const st
                 unit["reserves"] = true;  // D-112 (20.01)
                 any_reserves = true;
             }
-            // M181d (D-203): a unit a record starts in Strategic Reserves, counted toward 20.01's limit (Drop Pod Assault)
-            any_reserves = any_reserves || counted_in_reserves_by_record(list, i, resolve, faction);
             units.push_back(std::move(unit));
         }
         const std::string name = list.name.empty() ? faction->name : list.name;

@@ -292,6 +292,40 @@ TEST(AR_DropPodAssault, AListsDropPodCountsTowardTheReservesLimitWithoutItsFlag)
     EXPECT_TRUE(in_reserves);
 }
 
+TEST(AR_DropPodAssault, AListsDropPodsNeedNoRoomInTheDeploymentZone) {
+    // D-079, 20.01: six 190 mm Drop Pods don't fit a 44"x12" zone, and none of them is set up there: they start in
+    // Strategic Reserves, flagged or not, with their passengers.
+    const std::string pod_file = "data/units/imperium_space_marines/drop_pod.json";
+    const std::string squad_file = "data/units/imperium_space_marines/intercessor_squad.json";
+    ArmyList l = list_with({});
+    const std::optional<ArmyUnit> pod = default_unit(factions().resolve(pod_file), pod_file);
+    const std::optional<ArmyUnit> squad = default_unit(factions().resolve(squad_file), squad_file);
+    ASSERT_TRUE(pod && squad);
+    for (int i = 0; i < 6; ++i) {
+        ArmyUnit passengers = *squad;
+        passengers.embarked_in = l.units.size();
+        l.units.push_back(*pod);
+        l.units.push_back(passengers);
+    }
+    const Faction* sm = find_faction(factions().all, kSM);
+    ASSERT_NE(sm, nullptr);
+    for (const ArmyProblem& p : army_problems(l, *sm, factions().resolve)) {
+        EXPECT_EQ(p.reason.find("does not fit"), std::string::npos) << p.reason;
+        EXPECT_EQ(p.reason.rfind("20.01", 0), std::string::npos) << p.reason;
+    }
+    ASSERT_TRUE(army_problems(l, *sm, factions().resolve).empty());
+    const Json scenario =
+        custom_battle_scenario(l, tyranids_strike_force(), Side::A, factions().all, factions().resolve);
+    int pods = 0;
+    for (const Json& u : scenario.at("sides").at("A").at("units")) {
+        if (u.at("unit_file") != pod_file) continue;
+        ++pods;
+        EXPECT_TRUE(u.at("reserves"));
+        EXPECT_FALSE(u.contains("formation"));
+    }
+    EXPECT_EQ(pods, 6);
+}
+
 TEST(AR_DeploymentComplete, NoUnitEmbarksWithinTheDropPod) {
     EXPECT_TRUE(std::holds_alternative<RecordNoEmbark>(sm_record("deployment_complete").effects.at(0).blocks.at(0)));
     const RuleRecord t = sm_record("transport_drop_pod");
