@@ -1373,20 +1373,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     const bool pressed = primary_button("Place here", true);
     if (!problems.empty()) {
         g_pin_disabled = true;
-        g_pin_tooltip = "It can't be set up here yet:";
-        std::vector<std::pair<std::string, int>> reasons;  // each once, with how many models it is said of
-        for (const core::SetUpProblem& p : problems) {
-            const std::string text = plain_text(p.reason);
-            const auto it = std::find_if(reasons.begin(), reasons.end(), [&](const auto& r) { return r.first == text; });
-            if (it == reasons.end()) {
-                reasons.emplace_back(text, 1);
-            } else {
-                ++it->second;
-            }
-        }
-        for (const auto& [text, n] : reasons) {
-            g_pin_tooltip += "\n\u2022 " + text + (n > 1 ? " (\u00d7" + std::to_string(n) + ")" : std::string());
-        }
+        g_pin_tooltip = "It can't be set up here yet: every check above must be ticked.";
     } else if (pressed || primary_key(keys_)) {
         request = DeployRequest::Place;
     }
