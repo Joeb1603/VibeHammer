@@ -692,7 +692,9 @@ Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledg
 D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
 (Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
 weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
-Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance).
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance); four hull kits' footprints (the
+Leman Russ, Baneblade, Chimera and Taurox, awaiting the user's spot-check) and the fetch tool's sixth list-building pass
+(twelve infantry datasheets).
 M186 wrote the Necrons detachments' texts with no new case (D-212): 69 records in
 `data/rules/necrons/` (the four army rules left, and eleven detachments' rules, stratagems and enhancements; each tested
 as `AR_<Rule>`, `D212_Survey`), and `load_rule_records` reads a record file whole (content after its JSON refused, the

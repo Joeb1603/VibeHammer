@@ -1637,7 +1637,10 @@ the coverage report rather than merging it.
    chassis, Taurox; the rest stay data absences), list building for the 16 that load without it, the fetch tool reading
    the BSData profile types it skips for every faction (PF1: "Orders", "Hero of Hades Hive", Necrons' "C'tan Powers"
    and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
-   Crucible's newly keyed rows.
+   Crucible's newly keyed rows. ✅ Done: D-231, in three pull requests.
+   - Results: four hull kits (Leman Russ, Baneblade, Chimera, Taurox) from forum measurements, for the user's
+     spot-check; 13 of the 16 have list building (the Bullgryn Squad by M181d; the Crucible's three stay out); PF1 for
+     every faction; 35 records for the keys this added to finished catalogues; the survey's row 261 added.
 3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
    - Acceptance: every Orders form read strictly with its refusals and played on test-only records (`D232_*`,
      `tests/data/rules/d232_*.json`), the JSON round trips, each form worded without raw JSON (`M153_Cards`,
@@ -1865,7 +1868,8 @@ profile types the fetch tool skipped, for every faction, with profiles inside in
 reason for each key it adds to a finished catalogue (done: D-231 sections 1-4); (2) the footprints of the hulls with a
 source and the X5 links (done: D-231 section 5); (3) list building for the infantry datasheets, a sixth pass on M181d's
 fifth (D-231 section 7).
-Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged, full `ctest`, the coverage reports regenerated.
+Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged but for a key this brings in (row 261), full `ctest`,
+the coverage reports regenerated.
 
 ### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)
 
