@@ -70,14 +70,32 @@ std::optional<FightOrder> fight_order(const core::GameState& state, std::optiona
         if (u.id == now || u.models.empty() || !core::eligible_to_fight(state, u)) continue;
         (core::is_fights_first_unit(state, u) ? first : rest).push_back(&u);
     }
+    // D-020: a pass can't stall the Fights First step, so in the Remaining Combats step every eligible unit is a
+    // candidate, the passer's Fights First ones too. Once a unit chosen in the sequence has fought, 12.04 returns to the
+    // Fights First step while any such unit is eligible.
+    const bool returns = now && !state.flow.fight->forced;
+    if (!first_step && !returns) {
+        rest.insert(rest.begin(), first.begin(), first.end());
+        first.clear();
+    }
     const std::vector<const core::Unit*>& step = first.empty() ? rest : first;
     const bool next_has = std::any_of(step.begin(), step.end(), [&](const core::Unit* u) { return u->side == next; });
     if (!next_has) next = core::opponent(next);  // 12.04: the other player goes on alone
+    // 15.12 Counteroffensive: its unit must be the next one its player selects (D-097; it lapses if it can't fight).
+    std::optional<core::UnitId> must;
+    if (seq.next_to_fight) {
+        for (const core::Unit* u : step) {
+            const bool can = !core::fight_type_problem(state, *u, core::FightType::Normal) ||
+                             !core::fight_type_problem(state, *u, core::FightType::Overrun);
+            if (u->id == *seq.next_to_fight && u->side == next && can) must = u->id;
+        }
+    }
+    const auto is_next = [&](const core::Unit& u) { return u.side == next && (!must || *must == u.id); };
     std::string next_names;
     int next_count = 0;
     for (const bool picking : {true, false}) {
         for (const core::Unit* u : step) {
-            if ((u->side == next) != picking) continue;
+            if (is_next(*u) != picking) continue;
             if (picking) {
                 next_names += (next_count++ == 0 ? "" : ", ") + unit_display_name(state, u->id);
                 add(*u, FightTurn::Next, picks(u->side) + (now ? " next" : " now"));
