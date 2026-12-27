@@ -8,6 +8,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <random>
 
 #include "app.hpp"
 #include "casualty_order.hpp"
@@ -41,13 +42,24 @@ std::string day_label(fs::file_time_type t) {
            std::to_string(static_cast<int>(ymd.year()));
 }
 
-template <typename E, std::size_t N>
-void enum_combo(const char* label, E& value, const E (&values)[N], const char* (*name)(E)) {
-    if (!ImGui::BeginCombo(label, name(value))) return;
-    for (const E v : values) {
-        if (ImGui::Selectable(name(v), v == value)) value = v;
-    }
-    ImGui::EndCombo();
+constexpr const char* kRandomHelp = "A random legal army of this faction at the battle size, new each time.";
+
+// A row of the settings with its choice on the right, as theme::toggle's rows: the name, a line under it, and the cursor
+// left where a control `width` wide goes. End it with end_setting(its result).
+float begin_setting(const char* name, float width) {
+    const float em = ImGui::GetFontSize();
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float w = ImGui::GetContentRegionAvail().x;
+    const float h = std::round(em * 2.9f);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->AddText(ImVec2(at.x, at.y + (h - em) * 0.5f), theme::ink(theme::kText), name);
+    dl->AddLine(ImVec2(at.x, at.y + h), ImVec2(at.x + w, at.y + h), theme::ink(theme::kLine, 0.6f));
+    ImGui::SetCursorScreenPos(ImVec2(at.x + w - width, at.y + (h - em * 2.1f) * 0.5f));
+    return at.y + h;
+}
+void end_setting(float bottom, float left) {
+    ImGui::SetCursorScreenPos(ImVec2(left, bottom));
+    ImGui::Dummy(ImVec2(0.0f, 0.0f));
 }
 
 // Opens a card: a bordered child on the panel colour. End it with end_card.
@@ -132,22 +144,24 @@ void StartScreen::refresh(const fs::path& data_root, const fs::path& save) {
     save_summary_ = save_summary(save);
     note_.clear();
     views_.reset();
-    replays_ = list_replays(data_root);
-    // The exported games too (the client's export folder, "replays/", beside the examples in tests/replays).
-    for (std::string& r : list_json_files(data_root, "replays")) replays_.push_back(std::move(r));
-    // Look A (D-190, part 4): the newest first, so a game just saved is at the top rather than among the examples.
-    std::vector<std::pair<fs::file_time_type, std::string>> dated;
-    for (const std::string& r : replays_) {
+    data_root_ = data_root;
+    replay_cards_.clear();
+    // The player's own games (the client's export folder, "replays/"), the newest first, then the examples in
+    // tests/replays: an installed copy gives those all one date, so by name.
+    std::vector<std::pair<fs::file_time_type, std::string>> own;
+    for (const std::string& r : list_json_files(data_root, "replays")) {
         std::error_code ec;
         const fs::file_time_type t = fs::last_write_time(resolve_data_path(data_root, r), ec);
-        dated.emplace_back(ec ? fs::file_time_type::min() : t, r);
+        own.emplace_back(ec ? fs::file_time_type::min() : t, r);
     }
-    std::stable_sort(dated.begin(), dated.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    std::stable_sort(own.begin(), own.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    replays_.clear();
     replay_dates_.clear();
-    for (std::size_t i = 0; i < dated.size(); ++i) {
-        replays_[i] = dated[i].second;
-        replay_dates_.push_back(day_label(dated[i].first));
+    for (const auto& [time, r] : own) {
+        replays_.push_back(r);
+        replay_dates_.push_back(day_label(time));
     }
+    for (std::string& r : list_replays(data_root)) replays_.push_back(std::move(r));
     // Keep the chosen replay; the first time, the full game.
     const std::string want = selected.empty() ? "tests/replays/m11_full_game.json" : selected;
     const auto it = std::find(replays_.begin(), replays_.end(), want);
@@ -176,7 +190,7 @@ StartRequest StartScreen::draw(AppSettings& s, const StartContext& ctx) {
     StartRequest out;
     const ImGuiIO& io = ImGui::GetIO();
     const float em = ImGui::GetFontSize();
-    const float rail = std::clamp(io.DisplaySize.x * 0.25f, em * 15.0f, em * 26.0f);
+    const float rail = std::clamp(io.DisplaySize.x * 0.25f, em * 15.0f, em * 28.0f);
     // A scroll bar where the window is too small for the UI scale, so the last row (Start battle, Quit) stays in reach.
     constexpr ImGuiWindowFlags kFlags = ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize |
                                         ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoMove |
@@ -240,13 +254,13 @@ void StartScreen::draw_rail(const StartContext& ctx, float width, StartRequest& 
     const float height = ImGui::GetWindowHeight();
     dl->AddLine(ImVec2(width - 1.0f, 0.0f), ImVec2(width - 1.0f, height), theme::ink(theme::kLine));
     ImGui::SetCursorPos(ImVec2(pad, em * 3.0f));
-    theme::wordmark(2.5f);
+    theme::wordmark(3.2f);
     ImGui::SetCursorPosX(pad);
     ImGui::TextColored(theme::kTextDim, "11th edition rules engine");
     theme::item_tooltip("Version %s", ctx.version.c_str());
 
     ImGui::SetCursorPosY(ImGui::GetCursorPosY() + em * 2.0f);
-    const float row = em * 3.1f;
+    const float row = em * 3.6f;
     // A row of the rail: true when clicked. Its note stands on the right, in the dim colour.
     const auto item = [&](const char* name, const std::string& note, bool selected, bool enabled, bool quiet) {
         ImGui::SetCursorPosX(0.0f);
@@ -258,7 +272,7 @@ void StartScreen::draw_rail(const StartContext& ctx, float width, StartRequest& 
         if (selected || over) dl->AddRectFilled(at, ImVec2(at.x + width - 1.0f, at.y + row), theme::ink(theme::kRaised));
         if (selected) dl->AddRectFilled(at, ImVec2(at.x + em * 0.22f, at.y + row), theme::ink(theme::kAmber));
         {
-            const theme::FontScope font(theme::fonts().heading, 1.4f);
+            const theme::FontScope font(theme::fonts().heading, 1.6f);
             const float h = ImGui::GetFontSize();
             const ImVec4& colour = !enabled ? theme::kLine : quiet && !selected && !over ? theme::kTextDim : theme::kText;
             dl->AddText(ImVec2(at.x + pad, at.y + (row - h) * 0.5f), theme::ink(colour), name);
@@ -385,7 +399,7 @@ void StartScreen::draw_new_battle(AppSettings& s, const StartContext& ctx, Start
     const float foot_y = lower_y + lower + gap + message;
     const float start_w = em * 12.5f;
     const float edit_w = em * 7.5f;
-    const std::string line = problem ? plain_first(*problem) : "Both lists are legal";
+    const std::string line = problem ? problem_line(*problem) : "Both lists are legal";
     const float line_room = w - start_w - edit_w - em * 4.0f;
     const std::string shown = app::fit_one_line(line, line_room);
     const float line_x = left + w - start_w - edit_w - em * 2.4f - ImGui::CalcTextSize(shown.c_str()).x;
@@ -402,10 +416,9 @@ void StartScreen::draw_new_battle(AppSettings& s, const StartContext& ctx, Start
     if (theme::quiet_button("Edit lists", ImVec2(edit_w, foot))) out.kind = StartRequest::Kind::CustomBattle;
     ImGui::SetCursorPos(ImVec2(left + w - start_w, foot_y));
     if (page_action("Start battle", !problem, start_w)) out.kind = StartRequest::Kind::StartBattle;
-    if (problem) theme::item_tooltip("%s", problem->c_str());
     if (!note_.empty()) {
         ImGui::SetCursorPos(ImVec2(left, foot_y - message - gap * 0.5f));
-        ImGui::TextColored(theme::kBad, "%s", app::fit_one_line(plain_first(note_), w).c_str());
+        ImGui::TextColored(note_refused_ ? theme::kBad : theme::kText, "%s", app::fit_one_line(problem_line(note_), w).c_str());
         theme::item_tooltip("%s", note_.c_str());
     }
     ImGui::SetCursorPos(ImVec2(left, foot_y - message - gap * 0.5f));  // the start's own message, drawn by the caller
@@ -482,10 +495,27 @@ void StartScreen::draw_army(ArmyBuilder& b, Side side, AppSettings& s, const ImV
             ImGui::EndTooltip();
         }
     } else if (card.rows.empty()) {
-        ImGui::TextColored(theme::kTextDim, "No units yet: Change \u203a, Edit in the army builder.");
+        // A faction without a saved list: an army to play at once, or the builder.
+        ImGui::TextColored(theme::kTextDim, "No saved list of this faction yet.");
+        ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
+        if (theme::quiet_button("Random army", ImVec2(em * 9.0f, em * 2.4f))) take_random(b, side);
+        theme::item_tooltip("%s", kRandomHelp);
+        ImGui::SameLine();
+        if (theme::quiet_button("Build one", ImVec2(em * 7.5f, em * 2.4f))) out.kind = StartRequest::Kind::CustomBattle;
     }
     end_card();
     ImGui::PopID();
+}
+
+void StartScreen::note(const std::optional<std::string>& refusal) {
+    note_ = refusal.value_or(std::string());
+    note_refused_ = refusal.has_value();
+}
+
+void StartScreen::take_random(ArmyBuilder& b, Side side) {
+    // Which army comes is chance alone; the seed is no part of a game's dice.
+    std::random_device device;
+    note(b.random_list(side, device()));
 }
 
 void StartScreen::draw_change(ArmyBuilder& b, Side side, AppSettings& s, StartRequest& out) {
@@ -493,23 +523,30 @@ void StartScreen::draw_change(ArmyBuilder& b, Side side, AppSettings& s, StartRe
     ImGui::SetNextWindowSizeConstraints(ImVec2(em * 25.0f, 0.0f), ImVec2(em * 34.0f, em * 30.0f));
     if (!ImGui::BeginPopup("change")) return;
     if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();
-    const auto refused = [&](const std::optional<std::string>& refusal) { note_ = refusal.value_or(std::string()); };
     if (b.play_mode() == GameMode::VsBot && s.human_side != side) {
         if (ImGui::Selectable("Play this side")) s.human_side = side;
         ImGui::Separator();
     }
     if (ImGui::Selectable("Edit in the army builder")) out.kind = StartRequest::Kind::CustomBattle;
+    if (ImGui::Selectable("Random army")) take_random(b, side);
+    theme::item_tooltip("%s", kRandomHelp);
     theme::section("LISTS");
     const std::vector<ArmyFile> files = b.army_files(side);
     if (files.empty()) ImGui::TextColored(theme::kTextDim, "No saved list of this faction");
     for (const ArmyFile& f : files) {
         ImGui::PushID(f.path.c_str());
-        // The file beside the name: a faction's stock lists for the two battle sizes have the same name.
-        theme::text_right(file_label(f.path), ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x,
-                   ImGui::GetCursorScreenPos().y, theme::kTextDim);
+        // Its battle size and points beside the name: a faction's stock lists for the two sizes have the same name.
+        const ImVec2 at = ImGui::GetCursorScreenPos();
+        const float end = at.x + ImGui::GetContentRegionAvail().x;
         if (ImGui::Selectable(f.name.c_str(), b.source(side) == f.path)) {
-            refused(b.load(side, resolve_data_path(b.data_root(), f.path)));
+            const core::BattleSize before = b.battle_size();
+            const core::ArmyList other = b.list(core::opponent(side));
+            note(b.load(side, resolve_data_path(b.data_root(), f.path)));
+            // A roster brings its battle size with it (25.03: both armies'), so say what else changed.
+            if (!note_refused_) note_ = size_change_note(b, before, side, other);
         }
+        theme::item_tooltip("%s", f.path.c_str());
+        theme::text_right(b.file_note(f), end, at.y, theme::kTextDim);
         ImGui::PopID();
     }
     theme::section("FACTION");
@@ -520,8 +557,8 @@ void StartScreen::draw_change(ArmyBuilder& b, Side side, AppSettings& s, StartRe
             ImGui::SeparatorText(alliance.empty() ? "Other" : alliance.c_str());
         }
         if (f.chapter) ImGui::Indent(em * 1.2f);
-        if (ImGui::Selectable(f.name.c_str(), f.id == b.list(side).faction)) refused(b.set_faction(side, f.id));
-        theme::item_tooltip("%s%s", f.stock ? "Has stock lists." : "Starts on an empty roster, to build in the army builder.",
+        if (ImGui::Selectable(f.name.c_str(), f.id == b.list(side).faction)) note(b.set_faction(side, f.id));
+        theme::item_tooltip("%s%s", f.stock ? "Has stock lists." : "No saved list: take a random army, or build one.",
                             b.list(core::opponent(side)).faction == f.id ? " The other side plays it: the two armies swap."
                                                                          : "");
         if (f.chapter) ImGui::Unindent(em * 1.2f);
@@ -576,7 +613,7 @@ void StartScreen::draw_mission(ArmyBuilder& b, const ImVec2& size) {
                 if (theme::link("##shuffle", "Shuffle", theme::kAmber)) {
                     // Another of the matchup's layouts; which one doesn't matter to the game's dice.
                     const std::size_t turn = 1 + static_cast<std::size_t>(ImGui::GetFrameCount()) % (n - 1);
-                    note_ = b.set_pack_layout((at.value_or(0) + turn) % n).value_or(std::string());
+                    note(b.set_pack_layout((at.value_or(0) + turn) % n));
                 }
             }
         }
@@ -589,7 +626,7 @@ void StartScreen::draw_mission_change(ArmyBuilder& b) {
     const float em = ImGui::GetFontSize();
     if (!ImGui::BeginPopup("mission")) return;
     if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();
-    const auto refused = [&](const std::optional<std::string>& refusal) { note_ = refusal.value_or(std::string()); };
+    const auto refused = [&](const std::optional<std::string>& refusal) { note(refusal); };
     ImGui::BeginDisabled(!b.pack_available());
     if (ImGui::RadioButton("Mission pack", b.mission_pack().has_value())) refused(b.use_mission_pack());
     ImGui::EndDisabled();
@@ -710,21 +747,50 @@ void StartScreen::draw_scenarios(AppSettings& s, StartRequest& out) {
 void StartScreen::draw_replays(StartRequest& out) {
     const float em = ImGui::GetFontSize();
     theme::heading("Watch a replay", 2.3f);
-    ImGui::TextColored(theme::kTextDim, "Games you exported and the examples, the newest first.");
+    ImGui::TextColored(theme::kTextDim, "Your exported games, the newest first, then the examples.");
     ImGui::Dummy(ImVec2(0.0f, em * 0.8f));
     const float w = std::min(ImGui::GetContentRegionAvail().x, em * 62.0f);
     bool watch = false;
     ImGui::BeginChild("##replays", ImVec2(w, -em * 4.6f));
+    const std::size_t own = replay_dates_.size();  // the player's come first, each with its day
+    ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
     for (std::size_t i = 0; i < replays_.size(); ++i) {
+        if (i == 0 || i == own) {
+            if (i > 0) ImGui::Dummy(ImVec2(0.0f, em * 0.8f));
+            theme::section(i < own ? "YOUR GAMES" : "EXAMPLES");
+        }
         const ImVec2 at = ImGui::GetCursorScreenPos();
         const float row_w = ImGui::GetContentRegionAvail().x;
-        const std::string label = file_label(replays_[i]) + "##" + replays_[i];
-        if (ImGui::Selectable(label.c_str(), i == replay_index_, ImGuiSelectableFlags_AllowDoubleClick)) {
+        const float row_h = std::round(em * 2.0f);
+        const bool pressed = ImGui::Selectable(("##" + replays_[i]).c_str(), i == replay_index_,
+                                               ImGuiSelectableFlags_AllowDoubleClick, ImVec2(0.0f, row_h));
+        if (pressed) {
             replay_index_ = i;
             watch = ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
         }
-        if (i < replay_dates_.size()) theme::text_right(replay_dates_[i], at.x + row_w - em * 0.4f, at.y, theme::kTextDim);
+        if (!ImGui::IsItemVisible()) continue;  // a replay is read only once its row is shown
+        auto found = replay_cards_.find(replays_[i]);
+        if (found == replay_cards_.end()) {
+            found = replay_cards_.emplace(replays_[i], replay_card(data_root_, replays_[i])).first;
+        }
+        const ReplayCard& card = found->second;
+        theme::item_tooltip("%s%s%s", replays_[i].c_str(), card.about.empty() ? "" : "\n", card.about.c_str());
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const float y = at.y + (row_h - em) * 0.5f;
+        const float state_x = at.x + row_w * 0.42f;
+        const float topic_x = at.x + row_w * 0.68f;
+        const float right = at.x + row_w - em * 0.4f;
+        const std::string day = i < own ? replay_dates_[i] : std::string();
+        const float day_w = day.empty() ? 0.0f : ImGui::CalcTextSize(day.c_str()).x + em;
+        dl->AddText(ImVec2(at.x + em * 0.4f, y), theme::ink(theme::kText),
+                    app::fit_one_line(card.title, state_x - at.x - em * 1.2f).c_str());
+        dl->AddText(ImVec2(state_x, y), theme::ink(theme::kTextDim),
+                    app::fit_one_line(card.state, topic_x - state_x - em * 0.8f).c_str());
+        dl->AddText(ImVec2(topic_x, y), theme::ink(theme::kTextDim),
+                    app::fit_one_line(card.topic, right - day_w - topic_x).c_str());
+        if (!day.empty()) theme::text_right(day, right, y, theme::kTextDim);
     }
+    ImGui::PopStyleVar();
     ImGui::EndChild();
     ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
     if ((page_action("Watch", !replays_.empty(), em * 14.0f) || watch) && replay_index_ < replays_.size()) {
@@ -734,7 +800,6 @@ void StartScreen::draw_replays(StartRequest& out) {
 
 void StartScreen::draw_settings(AppSettings& s) {
     const float em = ImGui::GetFontSize();
-    const float field = em * 13.0f;
     theme::heading("Settings", 2.3f);
     ImGui::Dummy(ImVec2(0.0f, em * 0.8f));
     ImGui::BeginChild("##settings", ImVec2(std::min(ImGui::GetContentRegionAvail().x, em * 46.0f), 0.0f));
@@ -751,32 +816,53 @@ void StartScreen::draw_settings(AppSettings& s) {
     theme::toggle("Allocate damage automatically", "", s.auto_allocate, casualties.c_str());
     theme::toggle("Warn before ending shooting with shots left", "", s.warn_end_shooting,
            "Asks once more when you end the step while a unit could still shoot.");
-    ImGui::PopStyleVar();
-    ImGui::Dummy(ImVec2(0.0f, em * 0.8f));
+    const float left = ImGui::GetCursorScreenPos().x;
     // D-085 (M85): one bot, so no level to choose.
     constexpr BotSpeed kSpeeds[] = {BotSpeed::Slow, BotSpeed::Normal, BotSpeed::Fast, BotSpeed::Instant};
-    ImGui::SetNextItemWidth(field);
-    enum_combo("Bot speed", s.bot_speed, kSpeeds, &bot_speed_name);
-    theme::item_tooltip("How long the bot pauses between its actions, so you can follow them.");
-    // D-038: the scale changes only when the slider is let go, so the slider doesn't resize under the mouse.
-    if (!scale_active_) scale_percent_ = static_cast<int>(std::lround(s.ui_scale * 100.0f));
-    ImGui::SetNextItemWidth(field);
-    ImGui::SliderInt("UI scale", &scale_percent_, static_cast<int>(kMinUiScale * 100.0f),
-                     static_cast<int>(kMaxUiScale * 100.0f), "%d%%");
-    scale_active_ = ImGui::IsItemActive();
-    if (ImGui::IsItemDeactivatedAfterEdit()) s.ui_scale = static_cast<float>(scale_percent_) / 100.0f;
-    ImGui::AlignTextToFramePadding();
-    ImGui::TextUnformatted("Dice seed:");
-    ImGui::SameLine();
-    if (ImGui::RadioButton("Random", !s.fixed_seed)) s.fixed_seed = false;
-    ImGui::SameLine();
-    if (ImGui::RadioButton("Fixed", s.fixed_seed)) s.fixed_seed = true;
-    ImGui::SameLine();
-    ImGui::BeginDisabled(!s.fixed_seed);
-    ImGui::SetNextItemWidth(em * 8.0f);
-    ImGui::InputScalar("##seed", ImGuiDataType_U64, &s.seed);
-    ImGui::EndDisabled();
-    theme::item_tooltip("Random: each new game gets a random seed. Fixed: every new game uses this seed.");
+    float width = 0.0f;
+    for (const BotSpeed v : kSpeeds) width += theme::segment_width(bot_speed_name(v));
+    float bottom = begin_setting("Bot speed", width);
+    for (const BotSpeed v : kSpeeds) {
+        if (theme::segment(bot_speed_name(v), s.bot_speed == v, v == kSpeeds[0])) s.bot_speed = v;
+        theme::item_tooltip("How long the bot pauses between its actions, so you can follow them.");
+    }
+    end_setting(bottom, left);
+    // The scale in steps of 5% (D-038: it changes only on a click, never under a dragged slider).
+    const int percent = static_cast<int>(std::lround(s.ui_scale * 100.0f));
+    const std::string shown = std::to_string(percent) + "%";
+    const float value_w = em * 4.0f;
+    bottom = begin_setting("UI scale", theme::segment_width("-") + value_w + theme::segment_width("+"));
+    int wanted = percent;
+    if (theme::segment("-", false, true)) wanted = (percent - 1) / 5 * 5;
+    theme::item_tooltip("Smaller");
+    ImGui::SameLine(0.0f, 0.0f);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const ImVec2 text = ImGui::CalcTextSize(shown.c_str());
+    ImGui::GetWindowDrawList()->AddText(ImVec2(at.x + (value_w - text.x) * 0.5f, at.y + (em * 2.1f - text.y) * 0.5f),
+                                        theme::ink(theme::kText), shown.c_str());
+    ImGui::Dummy(ImVec2(value_w, em * 2.1f));
+    if (theme::segment("+", false, false)) wanted = percent / 5 * 5 + 5;
+    theme::item_tooltip("Larger");
+    if (wanted != percent) s.ui_scale = std::clamp(static_cast<float>(wanted) / 100.0f, kMinUiScale, kMaxUiScale);
+    end_setting(bottom, left);
+    const float seed_w = em * 8.0f;
+    constexpr const char* kSeedHelp = "Random: each new game gets a random seed. Fixed: every new game uses this seed.";
+    bottom = begin_setting("Dice seed", theme::segment_width("Random") + theme::segment_width("Fixed") +
+                                            (s.fixed_seed ? seed_w + em * 0.6f : 0.0f));
+    if (s.fixed_seed) {
+        ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(em * 0.5f, em * 0.55f));
+        ImGui::SetNextItemWidth(seed_w);
+        ImGui::InputScalar("##seed", ImGuiDataType_U64, &s.seed);
+        ImGui::PopStyleVar();
+        theme::item_tooltip("%s", kSeedHelp);
+        ImGui::SameLine(0.0f, em * 0.6f);
+    }
+    if (theme::segment("Random", !s.fixed_seed, true)) s.fixed_seed = false;
+    theme::item_tooltip("%s", kSeedHelp);
+    if (theme::segment("Fixed", s.fixed_seed, false)) s.fixed_seed = true;
+    theme::item_tooltip("%s", kSeedHelp);
+    end_setting(bottom, left);
+    ImGui::PopStyleVar();
     ImGui::EndChild();
 }
 

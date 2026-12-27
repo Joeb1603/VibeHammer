@@ -13,6 +13,7 @@
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
+#include "core/data/random_roster.hpp"
 #include "core/data/rules_inventory.hpp"
 #include "core/model/unit_ability.hpp"
 #include "datasheet_view.hpp"
@@ -902,6 +903,24 @@ void ArmyBuilder::reset_to_stock(Side side) {
     if (selected_side_ == side) selected_unit_.reset();
 }
 
+std::optional<std::string> ArmyBuilder::random_list(Side side, std::uint64_t seed) {
+    core::ArmyList drawn;
+    try {
+        drawn = core::random_roster_army(faction(side), resolve_, seed, battle_size_);
+    } catch (const std::exception& e) {
+        return "no random army of " + faction(side).name + ": " + e.what();
+    }
+    const std::size_t i = core::side_index(side);
+    armies_[i] = std::move(drawn);
+    armies_[i].name = "Random " + faction(side).name;
+    source_[i].clear();
+    reports_[i].reset();
+    touched(side);
+    sync_pack_disposition(side);
+    if (selected_side_ == side) selected_unit_.reset();
+    return std::nullopt;
+}
+
 std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
     fs::path file = path;
     std::error_code ec;
@@ -1211,8 +1230,24 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
     return out;
 }
 
+const std::string& ArmyBuilder::file_note(const ArmyFile& file) const {
+    const auto [it, fresh] = file_notes_.try_emplace(file.path);
+    if (!fresh) return it->second;
+    try {
+        const core::ArmyList l = core::load_army(data_root_ / file.path);
+        const core::Faction* f = faction_of(l.faction);
+        if (f == nullptr) return it->second;
+        const std::string points = std::to_string(core::army_points(l, *f, resolve_));
+        it->second = l.roster ? std::string(core::battle_size_name(l.battle_size)) + " \u00b7 " + points : points + " points";
+    } catch (const std::exception&) {
+        // Unreadable: the name alone.
+    }
+    return it->second;
+}
+
 void ArmyBuilder::refresh_files() {
     files_.clear();
+    file_notes_.clear();
     for (const auto& [dir, stock] : {std::pair{std::string("data/armies"), true}, std::pair{std::string("armies"), false}}) {
         for (const std::string& path : list_json_files(data_root_, dir)) {
             try {

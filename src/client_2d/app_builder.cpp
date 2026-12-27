@@ -10,6 +10,15 @@ bool App::ensure_builder() {
         builder_.emplace(kRepoRoot, true);  // D-185 (item 1): the stock rosters
         give_mission(*builder_);  // D-084 (M86)
         builder_->apply(settings_.custom_battle);
+        if (!settings_.first_battle_set) {
+            // D-190 part 35: the first battle offered is the mockup's, against the bot on the mission pack (a battle set
+            // up before is kept).
+            if (settings_.custom_battle == CustomBattleSettings{}) {
+                builder_->set_play_mode(GameMode::VsBot);
+                if (builder_->pack_available()) (void)builder_->use_mission_pack();
+            }
+            settings_.first_battle_set = true;
+        }
         builder_->set_army_rules(settings_.army_rules);  // D-190 part 32: one switch for every new game
         return true;
     } catch (const std::exception& e) {

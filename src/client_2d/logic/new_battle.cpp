@@ -1,6 +1,8 @@
 #include "new_battle.hpp"
 
 #include <algorithm>
+#include <array>
+#include <cctype>
 #include <cstddef>
 #include <exception>
 
@@ -107,6 +109,76 @@ std::string save_summary(const std::filesystem::path& file) {
     } catch (const std::exception&) {
         return {};
     }
+}
+
+ReplayCard replay_card(const std::filesystem::path& root, const std::string& file) {
+    ReplayCard card;
+    std::string stem = std::filesystem::path(file).stem().string();
+    card.title = stem;
+    // "m89_cover_bot_game" -> "Cover bot game": an example's milestone means nothing to a player.
+    const std::size_t bar = stem.find('_');
+    if (bar != std::string::npos && bar > 1 && stem[0] == 'm' && std::isdigit(static_cast<unsigned char>(stem[1])) != 0) {
+        stem.erase(0, bar + 1);
+    }
+    std::replace(stem.begin(), stem.end(), '_', ' ');
+    if (!stem.empty()) stem[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(stem[0])));
+    card.topic = stem;
+    try {
+        const nlohmann::json replay = core::read_json_file(resolve_data_path(root, file));
+        card.about = replay.value("description", std::string());
+        std::array<std::string, 2> names{"Side A", "Side B"};
+        const nlohmann::json& initial = replay.at("initial");
+        if (initial.contains("state")) {
+            const nlohmann::json& sides = initial.at("state").at("sides");
+            for (std::size_t i = 0; i < 2; ++i) names[i] = sides.at(i).at("name").get<std::string>();
+        } else {
+            names = scenario_info(resolve_data_path(root, initial.at("scenario").get<std::string>())).sides;
+        }
+        for (std::string& n : names) {  // "Tyranids (showcase)"
+            if (const std::size_t at = n.find(" ("); at != std::string::npos && at > 0) n.erase(at);
+        }
+        card.title = names[0] + " vs " + names[1];
+        const nlohmann::json expect = replay.value("expect", nlohmann::json::object());
+        const std::string stage = expect.value("stage", std::string());
+        const int round = expect.value("battle_round", 0);
+        if (stage == "GameOver") {
+            const auto result = expect.find("result");
+            const bool won = result != expect.end() && result->is_object() && result->contains("winner") &&
+                             result->at("winner").is_string();
+            card.state = won ? "Finished, " + names[result->at("winner").get<std::string>() == "A" ? 0 : 1] + " won"
+                             : "Finished, a draw";
+        } else if (!stage.empty()) {
+            card.state = round < 1 ? "Deployment" : "Round " + std::to_string(round);
+        }
+    } catch (const std::exception&) {
+        // Unreadable: what was found so far.
+    }
+    return card;
+}
+
+std::string problem_line(const std::string& problem) {
+    std::string text = plain_first(problem);
+    const std::size_t open = text.rfind(" (");
+    if (open == std::string::npos || open == 0 || text.back() != ')') return text;
+    const std::string cite = text.substr(open + 2, text.size() - open - 3);
+    const auto digit = [](char c) { return std::isdigit(static_cast<unsigned char>(c)) != 0; };
+    const bool decision = cite.rfind("D-", 0) == 0 && std::all_of(cite.begin() + 2, cite.end(), digit);
+    const bool rule = cite.size() >= 5 && cite.find('.') != std::string::npos &&
+                      std::all_of(cite.begin(), cite.end(), [&](char c) { return digit(c) || c == '.'; });
+    if (decision || rule) text.erase(open);
+    return text;
+}
+
+std::string size_change_note(const ArmyBuilder& builder, core::BattleSize before, Side loaded,
+                             const core::ArmyList& other) {
+    if (builder.battle_size() == before) return {};
+    const std::string size(core::battle_size_name(builder.battle_size()));
+    const Side opposite = core::opponent(loaded);
+    std::string note = "Now " + std::string(size.front() == 'I' ? "an " : "a ") + size + " battle (" +
+                       std::to_string(core::battle_size_points(builder.battle_size())) + " points).";
+    const std::string name = builder.faction(opposite).name;
+    if (builder.list(opposite).units != other.units) return note + " " + name + " changed to their " + size + " list.";
+    return note + " " + name + " kept their list.";
 }
 
 }  // namespace wh40k::client
