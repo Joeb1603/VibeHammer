@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2299-bed9-3e-2b60",
+    "name": "Horsemasters",
+    "hash": "fnv1a64:1e8601fdabe1dae0"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "eligible": {
+            "shoot": [
+              "fell_back"
+            ],
+            "charge": [
+              "fell_back"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

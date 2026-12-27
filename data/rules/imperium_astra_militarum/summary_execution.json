@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a979-5b21-dc69-b949",
+    "name": "Summary Execution",
+    "hash": "fnv1a64:1e3d9fd98ebc0d17"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "limit": "once_per_battle_round",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ASTRA MILITARUM",
+                "INFANTRY"
+              ],
+              "battle_shocked": true,
+              "within_in": 12,
+              "models": {
+                "at_least": 2
+              }
+            },
+            "count": 1
+          }
+        },
+        {
+          "destroy_model": {
+            "models": {},
+            "units": "selected"
+          }
+        },
+        {
+          "end_battle_shock": "selected"
+        }
+      ]
+    }
+  ]
+}

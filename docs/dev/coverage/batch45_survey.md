@@ -9,14 +9,14 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | M200 | 3 | 3 | 3 |
 | M201 | 10 | 28 | 10 |
 | M205 | 60 | 60 | 60 |
-| M206 | 51 | 52 | 51 |
+| M206 | 50 | 51 | 50 |
 | M207 | 48 | 54 | 2 |
-| M208 | 32 | 32 | 0 |
+| M208 | 33 | 33 | 0 |
 | M209 | 50 | 78 | 34 |
 | M210 | 7 | 7 | 0 |
-| all | 261 | 314 | 160 |
+| all | 261 | 314 | 159 |
 
-"Need no new case": no case of M202, M203, M204 or M210 (an X case is no engine work). Texts needing a case of each engine milestone (a text can need several): M202 48, M203 30, M204 19; the long tail (M210) 7.
+"Need no new case": no case of M202, M203, M204 or M210 (an X case is no engine work). Texts needing a case of each engine milestone (a text can need several): M202 48, M203 30, M204 20; the long tail (M210) 7.
 
 ## The cases
 
@@ -39,7 +39,7 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | DD1 | M204 | death | 24.08 Deadly Demise changed: it triggers on 3+ or 4+ instead of 6 (its own, or a model a named weapon destroyed), or a rule's own roll replaces it | 3 |
 | FD1 | M204 | transport | transport counts: a model taking 2 spaces counted as 2 models for 24.14 Firing Deck; +1 OC for every 3 models embarked; a non-INFANTRY model embarking as INFANTRY and taking N spaces | 4 |
 | AR1 | M204 | roll | rolls for units: a roll for each unit of a filter with at most N successes by battle size (Incursion 2, Strike Force 3, Onslaught 4); a pool of one D6 per model of the unit suffering it; rolls for the target and every unit within 3" of it, their mortal wounds once the model has finished its attacks | 3 |
-| EM1 | M204 | transport | transports beyond D-189: a rule's embark of its unit or TARGET, unengaged, every model within 3" of a TRANSPORT of a filter (18.02's distance; D-189's step takes "wholly within N"" of the rule's own TRANSPORT) at the end of a phase or a turn, or before a charge move (the charging unit then selects new targets: HASTY EXTRACTION); a passenger's own permission to disembark after its TRANSPORT Advanced (it counts as having made a Normal move and cannot charge: Vanguard Honours; D-189's permissions are the TRANSPORT's); an objective kept while the bearer's unit or the TRANSPORT it is embarked within is in range (Bold Leadership: D-187's secure step from the TRANSPORT) | 5 |
+| EM1 | M204 | transport | transports beyond D-189: a rule's embark of its unit or TARGET, unengaged, every model within 3" of a TRANSPORT of a filter (18.02's distance; D-189's step takes "wholly within N"" of the rule's own TRANSPORT) at the end of a phase or a turn, or before a charge move (the charging unit then selects new targets: HASTY EXTRACTION); a passenger's own permission to disembark after its TRANSPORT Advanced (it counts as having made a Normal move and cannot charge: Vanguard Honours; D-189's permissions are the TRANSPORT's); an objective kept while the bearer's unit or the TRANSPORT it is embarked within is in range (Bold Leadership: D-187's secure step from the TRANSPORT); a disembark of one or more units embarked within the rule's TRANSPORT (Airborne Insertion, at the end of the opponent's Movement phase: D-189's step disembarks the rule's own unit; M206, D-236) | 6 |
 | RS1 | M204 | reserves | a set-up from Reserves wholly within N" of a battlefield edge (instead of 20.03's 6") and more than N" from every enemy unit | 1 |
 | LA1 | M210 | long tail | Loyal Protector: a model joining a COMMAND SQUAD unit at the start of the Declare Battle Formations step (its Starting Strength increased, 3 transport spaces, never the Warlord, no Enhancements; destroyed if it cannot join) | 2 |
 | LA2 | M210 | long tail | Unit Composition: up to two Leader units attached to one bodyguard unit (at most one COMMAND SQUAD), made separate units with their original Starting Strengths when the bodyguard unit is destroyed (19.01, 19.02) | 1 |
@@ -64,7 +64,7 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | 4 | army rule |  | Signal Flares | 2 | in part | none | M206 | also the Designation Force's detachment rule of the same text (2 keys): a selection in the Shooting phase, +3" detection range (D-168) |
 | 5 | army rule |  | Unit Composition | 1 | in part | LA2 | M210 |  |
 | 6 | army rule |  | Voice Of Command | 1 | in part | OR1 OR2 | M207 | the army rule: the six Orders and the issuing |
-| 7 | datasheet ability |  | Airborne Insertion | 1 | in part | none | M206 | a rule's disembark at the end of the opponent's Movement phase (M174b) |
+| 7 | datasheet ability |  | Airborne Insertion | 1 | in part | EM1 | M208 | the disembark of units embarked within the rule's TRANSPORT at the end of the opponent's Movement phase (D-189's step disembarks the rule's own unit; moved from M206, D-236) |
 | 8 | datasheet ability |  | Aquiline Prow | 1 | in part | none | M206 |  |
 | 9 | datasheet ability |  | Bring it Down! | 1 | whole | none | M206 |  |
 | 10 | datasheet ability |  | Brutal Disciplinarian | 1 | in part | none | M206 | two texts (Commissar Graves 24" and visible; on foot 12"): destroy_model and end_battle_shock (D-174, D-165) |

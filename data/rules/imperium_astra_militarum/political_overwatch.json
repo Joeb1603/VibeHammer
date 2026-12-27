@@ -1,0 +1,52 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a979-5b21-dc69-b949",
+    "name": "Political Overwatch",
+    "hash": "fnv1a64:2f887fc52df38ba4"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "models": {
+        "keywords": [
+          "OFFICER"
+        ],
+        "not_keywords": [
+          "COMMISSAR"
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "battle_shock",
+            "dice": "one"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "models": {
+        "types": [
+          "Cadian Commander",
+          "Catachan Commander",
+          "Ibram Gaunt",
+          "Lord Commissar",
+          "Tempestor Prime"
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "battle_shock",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

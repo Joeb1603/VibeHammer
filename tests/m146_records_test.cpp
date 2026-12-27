@@ -133,9 +133,10 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // Militarum detachments); M185 (D-211): 7 more (the Necrons rows of the datasheets' data, and Dispersion Shield, the
     // wargear ability its list building brings in); M221 (D-251): 6 more (the Acastus Knights' Sunderer of Fortresses,
     // Damaged and Bastion of Firepower, twice each); M188 (D-214): 11 more (Reanimation Protocols and heals); M181d part 2
-    // (D-203): 7 more (the Drop Pod's three rules and the wargear abilities of the datasheets it gives list building)
-    ASSERT_EQ(records.records.size(), 1627u);
-    ASSERT_EQ(records.files.size(), 1627u);
+    // (D-203): 7 more (the Drop Pod's three rules and the wargear abilities of the datasheets it gives list building);
+    // M206 (D-236): 51 more (the Astra Militarum army rules' and datasheet abilities' records)
+    ASSERT_EQ(records.records.size(), 1678u);
+    ASSERT_EQ(records.files.size(), 1678u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

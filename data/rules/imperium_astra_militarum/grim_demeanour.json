@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ade0-fa44-d4cf-4fc8",
+    "name": "Grim Demeanour",
+    "hash": "fnv1a64:e234d5ec50389fc9"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_starting"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "strength": "below_half"
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

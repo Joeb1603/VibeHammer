@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d624-2be1-87a3-41ca",
+    "name": "Using Commissar Graves",
+    "hash": "fnv1a64:d505a98261eb5437"
+  },
+  "muster": {
+    "name": "Using Commissar Graves",
+    "at_most": [
+      {
+        "units": {
+          "keywords": [
+            "COMMISSAR GRAVES"
+          ]
+        },
+        "count": 1
+      }
+    ]
+  }
+}

@@ -196,7 +196,7 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
     // has list building.
     EXPECT_EQ(survey().at("rows").size(), 261u);
     EXPECT_EQ(keys, 314);
-    EXPECT_EQ(no_case, 108);
+    EXPECT_EQ(no_case, 107);
     EXPECT_EQ(by_source, (std::map<std::string, int>{{"hades_profile", 3},
                                                      {"inventory", 182},
                                                      {"orders_profile", 13},
@@ -211,12 +211,12 @@ TEST(D230_Survey, TheTotalsOfTheDecision) {
     EXPECT_EQ(by_record, (std::map<std::string, int>{{"M200", 3},
                                                      {"M201", 10},
                                                      {"M205", 60},
-                                                     {"M206", 51},
+                                                     {"M206", 50},
                                                      {"M207", 48},
-                                                     {"M208", 32},
+                                                     {"M208", 33},
                                                      {"M209", 50},
                                                      {"M210", 7}}));
-    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M202", 48}, {"M203", 30}, {"M204", 19}}));
+    EXPECT_EQ(by_engine, (std::map<std::string, int>{{"M202", 48}, {"M203", 30}, {"M204", 20}}));
 }
 
 TEST(D230_Survey, TheRowsOfTheDatasheetsThatDontLoadAreTheirFilesTexts) {

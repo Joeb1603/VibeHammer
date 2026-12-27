@@ -4,9 +4,9 @@
   "totals": {
     "rules": 11821,
     "engine": 749,
-    "record": 7270,
-    "hand_written": 417,
-    "not_applied": 2877,
+    "record": 7335,
+    "hand_written": 422,
+    "not_applied": 2807,
     "not_in_play": 508,
     "stale": 0,
     "not_selectable": 4398,
@@ -39146,16 +39146,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 5,
-          "hand_written": 2,
-          "not_applied": 7,
+          "record": 6,
+          "hand_written": 3,
+          "not_applied": 5,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 23,
+          "record": 39,
           "hand_written": 1,
-          "not_applied": 121,
+          "not_applied": 105,
           "not_in_play": 4
         },
         "wargear_ability": {
@@ -39301,8 +39301,8 @@
             "name": "Signal Flares"
           },
           "name": "Signal Flares",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Scout Sentinels",
             "Krieg Combat Engineers",
@@ -39388,8 +39388,8 @@
             "name": "Assault"
           },
           "name": "Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Catachan Command Squad"
           ]
@@ -40926,8 +40926,8 @@
             "name": "Mobile Hunter-killers"
           },
           "name": "Mobile Hunter-killers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Armoured Sentinels"
           ]
@@ -40940,8 +40940,8 @@
             "name": "Horsemasters"
           },
           "name": "Horsemasters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Attilan Rough Riders"
           ]
@@ -41157,8 +41157,8 @@
             "name": "Senior Officer"
           },
           "name": "Senior Officer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan"
           ]
@@ -41171,8 +41171,8 @@
             "name": "Get Back in the Fight"
           },
           "name": "Get Back in the Fight",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan"
           ]
@@ -41199,8 +41199,8 @@
             "name": "Cadia Stands!"
           },
           "name": "Cadia Stands!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Command Squad"
           ]
@@ -41258,8 +41258,8 @@
             "name": "Shock Troops"
           },
           "name": "Shock Troops",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Shock Troops"
           ]
@@ -41314,8 +41314,8 @@
             "name": "Grim Demeanour"
           },
           "name": "Grim Demeanour",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Korps of Krieg"
           ]
@@ -41400,8 +41400,8 @@
             "name": "Covering Fire"
           },
           "name": "Covering Fire",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Heavy Weapons Squad"
           ]
@@ -41752,8 +41752,8 @@
             "name": "Psychic Barrier (Psychic)"
           },
           "name": "Psychic Barrier (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Primaris Psyker"
           ]
@@ -41766,8 +41766,8 @@
             "name": "Malign Wardings (Psychic)"
           },
           "name": "Malign Wardings (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Primaris Psyker"
           ]
@@ -41780,8 +41780,8 @@
             "name": "Daring Recon"
           },
           "name": "Daring Recon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Scout Sentinels"
           ]
@@ -41961,8 +41961,8 @@
             "name": "Screening Line"
           },
           "name": "Screening Line",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Riders"
           ]
@@ -42486,8 +42486,8 @@
             "name": "Gung-ho Command"
           },
           "name": "Gung-ho Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Command Squad"
           ]
@@ -42559,8 +42559,8 @@
             "name": "Grenadiers"
           },
           "name": "Grenadiers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Combat Engineers"
           ]
@@ -42616,8 +42616,8 @@
             "name": "Bring it Down!"
           },
           "name": "Bring it Down!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Heavy Weapons Squad"
           ]
@@ -42911,8 +42911,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Valkyrie"
           ]
@@ -62991,16 +62991,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 5,
-          "hand_written": 4,
-          "not_applied": 6,
+          "record": 7,
+          "hand_written": 5,
+          "not_applied": 3,
           "not_in_play": 3
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 105,
-          "hand_written": 3,
-          "not_applied": 127,
+          "record": 150,
+          "hand_written": 4,
+          "not_applied": 81,
           "not_in_play": 20
         },
         "wargear_ability": {
@@ -63013,15 +63013,15 @@
         "detachment_rule": {
           "engine": 1,
           "record": 4,
-          "hand_written": 1,
-          "not_applied": 10,
+          "hand_written": 2,
+          "not_applied": 9,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 19,
+          "record": 20,
           "hand_written": 0,
-          "not_applied": 19,
+          "not_applied": 18,
           "not_in_play": 0
         },
         "stratagem": {
@@ -63124,8 +63124,8 @@
             "name": "Ogryn Bodyguard"
           },
           "name": "Ogryn Bodyguard",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nork Deddog",
             "Ogryn Bodyguard"
@@ -63138,8 +63138,8 @@
             "name": "Signal Flares"
           },
           "name": "Signal Flares",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Scout Sentinels",
             "Tempestus Aquilons",
@@ -63169,8 +63169,8 @@
             "name": "Assault"
           },
           "name": "Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Catachan Command Squad"
           ]
@@ -63553,8 +63553,8 @@
             "name": "Signal Flares"
           },
           "name": "Signal Flares",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written"
         },
         {
           "hash": "fnv1a64:d1ad98f15fc457d8",
@@ -64191,8 +64191,8 @@
             "name": "Mobile Hunter-killers"
           },
           "name": "Mobile Hunter-killers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Armoured Sentinels"
           ]
@@ -64220,8 +64220,8 @@
             "name": "Horsemasters"
           },
           "name": "Horsemasters",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Attilan Rough Riders"
           ]
@@ -64434,8 +64434,8 @@
             "name": "Wall of Muscle"
           },
           "name": "Wall of Muscle",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Bullgryn Squad"
           ]
@@ -64495,8 +64495,8 @@
             "name": "Senior Officer"
           },
           "name": "Senior Officer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan"
           ]
@@ -64509,8 +64509,8 @@
             "name": "Get Back in the Fight"
           },
           "name": "Get Back in the Fight",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan"
           ]
@@ -64576,8 +64576,8 @@
             "name": "Cadia Stands!"
           },
           "name": "Cadia Stands!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Command Squad"
           ]
@@ -64635,8 +64635,8 @@
             "name": "Shock Troops"
           },
           "name": "Shock Troops",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Shock Troops"
           ]
@@ -64693,8 +64693,8 @@
             "name": "Summary Execution"
           },
           "name": "Summary Execution",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar"
           ]
@@ -64707,8 +64707,8 @@
             "name": "Political Overwatch"
           },
           "name": "Political Overwatch",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar"
           ]
@@ -64735,8 +64735,8 @@
             "name": "Grim Demeanour"
           },
           "name": "Grim Demeanour",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Korps of Krieg"
           ]
@@ -64835,8 +64835,8 @@
             "name": "Covert Stealth Team"
           },
           "name": "Covert Stealth Team",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gaunt’s Ghosts"
           ]
@@ -64849,8 +64849,8 @@
             "name": "Tanith Camo-cloaks"
           },
           "name": "Tanith Camo-cloaks",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gaunt’s Ghosts"
           ]
@@ -64934,8 +64934,8 @@
             "name": "Covering Fire"
           },
           "name": "Covering Fire",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Heavy Weapons Squad"
           ]
@@ -65303,8 +65303,8 @@
             "name": "The Lord Solar"
           },
           "name": "The Lord Solar",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Solar Leontus"
           ]
@@ -65317,8 +65317,8 @@
             "name": "The Collegiate Astrolex"
           },
           "name": "The Collegiate Astrolex",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Solar Leontus"
           ]
@@ -65331,8 +65331,8 @@
             "name": "Supreme Commander"
           },
           "name": "Supreme Commander",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Lord Solar Leontus"
           ]
@@ -65387,8 +65387,8 @@
             "name": "Tempestor Prime"
           },
           "name": "Tempestor Prime",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Militarum Tempestus Command Squad"
           ]
@@ -65479,8 +65479,8 @@
             "name": "Thunderous Head-butt"
           },
           "name": "Thunderous Head-butt",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nork Deddog"
           ]
@@ -65549,8 +65549,8 @@
             "name": "Point-blank Barrage"
           },
           "name": "Point-blank Barrage",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ogryn Squad"
           ]
@@ -65563,8 +65563,8 @@
             "name": "Psychic Barrier (Psychic)"
           },
           "name": "Psychic Barrier (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Primaris Psyker"
           ]
@@ -65577,8 +65577,8 @@
             "name": "Malign Wardings (Psychic)"
           },
           "name": "Malign Wardings (Psychic)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Primaris Psyker"
           ]
@@ -65591,8 +65591,8 @@
             "name": "Vengeance for the Omnissiah"
           },
           "name": "Vengeance for the Omnissiah",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Enginseer"
           ]
@@ -65605,8 +65605,8 @@
             "name": "Omnissiah’s Blessing"
           },
           "name": "Omnissiah’s Blessing",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Enginseer"
           ]
@@ -65619,8 +65619,8 @@
             "name": "Enginseer"
           },
           "name": "Enginseer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tech-Priest Enginseer"
           ]
@@ -65633,8 +65633,8 @@
             "name": "Daring Recon"
           },
           "name": "Daring Recon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Scout Sentinels"
           ]
@@ -65690,8 +65690,8 @@
             "name": "Like Fighting a Shadow"
           },
           "name": "Like Fighting a Shadow",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sly Marbo"
           ]
@@ -65704,8 +65704,8 @@
             "name": "One-man Army"
           },
           "name": "One-man Army",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Sly Marbo"
           ]
@@ -65843,8 +65843,8 @@
             "name": "Storm Troopers"
           },
           "name": "Storm Troopers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tempestus Scions"
           ]
@@ -65900,8 +65900,8 @@
             "name": "Tactical Genius"
           },
           "name": "Tactical Genius",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ursula Creed"
           ]
@@ -65928,8 +65928,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Valkyrie"
           ]
@@ -66027,8 +66027,8 @@
             "name": "Screening Line"
           },
           "name": "Screening Line",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Death Riders"
           ]
@@ -66055,8 +66055,8 @@
             "name": "Damaged: 1-5 Wounds Remaining"
           },
           "name": "Damaged: 1-5 Wounds Remaining",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Avenger Strike Fighter"
           ]
@@ -66097,8 +66097,8 @@
             "name": "Precision Drop"
           },
           "name": "Precision Drop",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Tempestus Aquilons"
           ]
@@ -66125,8 +66125,8 @@
             "name": "Shoot Sharp and Scarper"
           },
           "name": "Shoot Sharp and Scarper",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ratlings"
           ]
@@ -66167,8 +66167,8 @@
             "name": "Leading the Charge"
           },
           "name": "Leading the Charge",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Marshal Dreir"
           ]
@@ -66298,8 +66298,8 @@
             "name": "Gung-ho Command"
           },
           "name": "Gung-ho Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Command Squad"
           ]
@@ -66371,8 +66371,8 @@
             "name": "Holy Piety"
           },
           "name": "Holy Piety",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ministorum Priest"
           ]
@@ -66385,8 +66385,8 @@
             "name": "War Hymns"
           },
           "name": "War Hymns",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ministorum Priest"
           ]
@@ -66399,8 +66399,8 @@
             "name": "Grenadiers"
           },
           "name": "Grenadiers",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Combat Engineers"
           ]
@@ -66456,8 +66456,8 @@
             "name": "Bring it Down!"
           },
           "name": "Bring it Down!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Heavy Weapons Squad"
           ]
@@ -66540,8 +66540,8 @@
             "name": "Brutal Disciplinarian"
           },
           "name": "Brutal Disciplinarian",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves"
           ]
@@ -66582,8 +66582,8 @@
             "name": "Aquiline Prow"
           },
           "name": "Aquiline Prow",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves"
           ]
@@ -66596,8 +66596,8 @@
             "name": "Brutal Disciplinarian"
           },
           "name": "Brutal Disciplinarian",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves on Foot"
           ]
@@ -66624,8 +66624,8 @@
             "name": "Icon of Discipline"
           },
           "name": "Icon of Discipline",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves on Foot"
           ]
@@ -66638,8 +66638,8 @@
             "name": "Using Commissar Graves"
           },
           "name": "Using Commissar Graves",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves on Foot"
           ]
@@ -66652,8 +66652,8 @@
             "name": "Will of Iron"
           },
           "name": "Will of Iron",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Yarrick"
           ]
@@ -69263,8 +69263,8 @@
             "name": "Engine Speaker"
           },
           "name": "Engine Speaker",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:61f49e9d07f96908",
@@ -160422,8 +160422,8 @@
         "army_rule": {
           "engine": 0,
           "record": 0,
-          "hand_written": 2,
-          "not_applied": 10,
+          "hand_written": 3,
+          "not_applied": 9,
           "not_in_play": 1
         },
         "datasheet_ability": {
@@ -160522,8 +160522,8 @@
             "name": "Assault"
           },
           "name": "Assault",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-153: by its record and a hand-written rule",
+          "status": "hand_written",
           "units": [
             "Commander in Coldstar Battlesuit"
           ]

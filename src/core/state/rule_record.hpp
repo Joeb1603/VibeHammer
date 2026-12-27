@@ -1382,7 +1382,7 @@ struct RecordOn {
     // Guerrilla Honours' "if the bearer is on the battlefield"); ends_any_move's "units" and "moves" (the moving unit's
     // filter and its move types: Tripwires' Normal, Advance, Charge or Fall Back moves in any phase) and "from": "unit"
     // (the units' "within_in" measured from every model of the rule's unit, an attached one whole, 19.01: "within 8" of
-    // the bearer's unit").
+    // the bearer's unit"). M206 (D-236): an ends_move trigger's "from": "unit" too (Screening Line).
     bool on_battlefield_itself = false;
     bool from_unit = false;
     // M202 (D-232, OR1): an army rule's (a detachment rule's) "holders": filter: the trigger is heard by each unit of its
@@ -1943,13 +1943,16 @@ struct RecordActivate {
 // a model with none would regain nothing); with "once_each", none an entry of this rule in force (its side's, its "for")
 // selected ("Each model can only be selected for this ability once per turn"). The effect's "selected" is that model's
 // unit and that model alone (RuleResolution::selected_models): a heal's "units": "selected" heals it, a "selected"
-// effect's blocks and grants hold for it ("that model has the CRYPTEK keyword").
+// effect's blocks and grants hold for it ("that model has the CRYPTEK keyword"). "as" names the selection (M206, D-236):
+// a later rule's `{"select": {"units": {"selected": N, ...}, "count": "all"}}` then selects that model's unit and that
+// model alone (Engine Speaker: "add 3\" to the Move characteristic of the selected VEHICLE model").
 struct RecordSelectModel {
     RecordUnitFilter units;
     int within_in = 0;
     std::optional<RecordUnitFilter> from;
     bool lost_wounds = false;
     bool once_each = false;
+    std::string as;
     friend bool operator==(const RecordSelectModel&, const RecordSelectModel&) = default;
 };
 
@@ -2067,6 +2070,9 @@ struct RecordEffect {
     // source unit): M158's unit state and "on_battlefield" (true: "while this model is on the battlefield").
     std::optional<RecordUnitFilter> while_unit;
     bool while_on_battlefield = false;
+    // M206 (D-236): "from": "unit": its positional parts measured from every model of the rule's unit, an attached one
+    // whole (19.01: "this unit is within range of an objective": Cadia Stands!), not from the rule's own models alone.
+    bool while_from_unit = false;
     // M158 (D-164): "models": the effect's blocks hold only for the unit's models of this filter (CHARACTER, Bodyguard,
     // DAMNED models: W3); a read for the whole unit holds when one of its models is of it.
     std::optional<RecordUnitFilter> models;

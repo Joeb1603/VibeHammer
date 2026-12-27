@@ -286,18 +286,20 @@ bool move_ended_near(const GameState& state, const RecordAttachment& a, const Re
     if (!o.moves.empty() && (!t.move || !contains(o.moves, *t.move))) return false;
     // M179 (D-196, F2): "an enemy unit that was engaged with this unit ends a fall-back move".
     if (o.fell_back_from && !contains(t.left, holder->id)) return false;
+    // M206 (D-236): "from": "unit": measured from every model of the rule's unit.
+    const std::vector<ModelId> own = o.from_unit ? std::vector<ModelId>{} : a.models;
     // M203 (D-233, CN4; Codex on PR 204): wholly within N" of the rule's models, or disembarked from its TRANSPORT, as
     // measured_from reads them.
     if (o.units->wholly_within_in > 0 || o.units->disembarked_from) {
         RecordUnitFilter m203;
         m203.wholly_within_in = o.units->wholly_within_in;
         m203.disembarked_from = o.units->disembarked_from;
-        if (!measured_from(state, m203, *holder, a.models, *moved, nullptr)) return false;
+        if (!measured_from(state, m203, *holder, own, *moved, nullptr)) return false;
     }
     if (o.units->within_in == 0) return true;
     const float range = inches_to_mm(static_cast<float>(o.units->within_in));
     return std::any_of(holder->models.begin(), holder->models.end(), [&](const Model& m) {
-        if (!a.models.empty() && !contains(a.models, m.id)) return false;
+        if (!own.empty() && !contains(own, m.id)) return false;
         const std::optional<float> d = model_distance_to_unit(pose_of(m), *moved);
         return d && within(*d, range);
     });
@@ -939,6 +941,7 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         // M151 (D-153): the choice's name. M168 (D-174, Codex on PR 125): the name the effect's choice and selection
         // keep (one, checked at load): an unnamed step leaves it (Feed the Swarm's choice after its "regenerated").
         if (const auto* s = std::get_if<RecordSelect>(&st); s != nullptr && !s->as.empty()) name = s->as;
+        if (const auto* m = std::get_if<RecordSelectModel>(&st); m != nullptr && !m->as.empty()) name = m->as;  // M206
         if (const auto* c = std::get_if<RecordChoose>(&st); c != nullptr && !c->as.empty()) name = c->as;
     }
     // M188 (D-214, SM1): a model selected once each keeps an entry (the models it selected) for the effect's "for".
@@ -1662,7 +1665,11 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             } else if (is_unit_trigger(t.kind)) {
                 if (!t.unit) continue;
                 const Unit* u = state.find_unit(*t.unit);
-                if (u == nullptr || is_destroyed(*u)) continue;
+                // M206 (D-236): a model_destroyed trigger of a unit with no model left (its last, or one lost with it) is
+                // heard by a friendly unit's rule alone (friend_lost_model below).
+                const bool wiped_out = t.kind == RecordTrigger::ModelDestroyed && u != nullptr && is_destroyed(*u);
+                if (u == nullptr || (is_destroyed(*u) && !wiped_out)) continue;
+                if (wiped_out && (holder == nullptr || holder->id == u->id)) continue;
                 if (holder != nullptr ? holder->id != u->id : u->side != a.side) {
                     // M167 (D-173): an enemy unit selected to fight, where the trigger names enemy units ("each time an
                     // enemy unit within Engagement Range of this unit is selected to fight": Mischief Makers), is the
@@ -1698,8 +1705,28 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     const bool friend_targeted = t.kind == RecordTrigger::Targeted && holder != nullptr &&
                                                  u->side == a.side && o.units &&
                                                  o.units->friendly == std::optional<bool>(true);
-                    if (!enemy_fights && !enemy_shot && !friend_used && !killed_self && !friend_targeted) continue;
+                    // M206 (D-236): "if a friendly ... VEHICLE model is destroyed within 12\" of this model" (Vengeance
+                    // for the Omnissiah): the rule's unit hears another friendly unit lose a model (its last too, and
+                    // each lost with it), measured to where the model was (05.04.06), about that unit.
+                    const bool friend_lost_model = t.kind == RecordTrigger::ModelDestroyed && holder != nullptr &&
+                                                   u->side == a.side && o.units &&
+                                                   o.units->friendly == std::optional<bool>(true);
+                    if (!enemy_fights && !enemy_shot && !friend_used && !killed_self && !friend_targeted &&
+                        !friend_lost_model) {
+                        continue;
+                    }
                     r.about = u->id;
+                    if (friend_lost_model) {
+                        if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
+                        if (measures(*o.units) &&
+                            (!t.victim || !measured_from(state, *o.units, *holder, a.models, *u, &*t.victim))) {
+                            continue;
+                        }
+                        r.unit = holder->id;
+                        if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
+                        rest(std::move(r));
+                        continue;
+                    }
                     if (killed_self) {
                         if (!record_unit_matches(state, *o.units, a.side, *u)) continue;
                         const auto victim = std::find_if(t.destroyed.begin(), t.destroyed.end(), [&](const AttackVictim& v) {
@@ -2096,6 +2123,18 @@ std::vector<UnitId> window_hit(const GameState& state, const Trigger& t) {
 
 }  // namespace
 
+namespace {
+
+// M206 (D-236): a model_destroyed trigger of a unit with no model left: no stratagem's moment (D-165: its last model's
+// is `destroyed`), only a friendly unit's rule hears it.
+bool model_of_wiped_out_unit(const GameState& state, const Trigger& t) {
+    if (t.kind != RecordTrigger::ModelDestroyed || !t.unit) return false;
+    const Unit* u = state.find_unit(*t.unit);
+    return u != nullptr && is_destroyed(*u);
+}
+
+}  // namespace
+
 bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     if (!records_in_play(state)) return false;
     const std::vector<TriggeredRule> found = triggered_rules(state, t);
@@ -2104,7 +2143,7 @@ bool fire_trigger(GameState& state, const Trigger& t, Events&, bool front) {
     // M150 (D-152): a redeploy's trigger (before the battle) opens no window.
     // M164 (D-170): a rule's use opens one only for an optional rule it triggers (Unholy Bloodshed).
     const bool window = t.kind != RecordTrigger::Deployed &&
-                        (t.kind != RecordTrigger::RuleUsed ||
+                        ((t.kind != RecordTrigger::RuleUsed && !model_of_wiped_out_unit(state, t)) ||
                          std::any_of(found.begin(), found.end(),
                                      [&state](const TriggeredRule& r) { return effect_of(state, r).optional; }));
     bool stratagem = false;
@@ -2341,9 +2380,10 @@ void model_destroyed_triggers(GameState& state, const Unit& before, const Model&
         state.flow.attack->destroyed.push_back(AttackVictim{before.id, model});  // "if those attacks destroyed ..."
     }
     // M159 (D-165, own decision): every model but the last: a unit these casualties leave with no model is destroyed
-    // (its models' deaths are D-150's `destroyed`), for a rule and a stratagem alike.
+    // (its models' deaths are D-150's `destroyed`), for a rule and a stratagem alike. M206 (D-236): but a friendly unit's
+    // rule about "a friendly ... model" hears every one (triggered_rules).
     const Unit* now = state.find_unit(before.id);
-    if (now != nullptr && !is_destroyed(*now) && trigger_in_play(state, RecordTrigger::ModelDestroyed)) {
+    if (now != nullptr && trigger_in_play(state, RecordTrigger::ModelDestroyed)) {
         Trigger t;
         t.kind = RecordTrigger::ModelDestroyed;
         t.unit = before.id;
@@ -4091,6 +4131,26 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
     select_rule_units(state, side, a.units, events);
 }
 
+namespace {
+
+// M206 (D-236): the models a select_model step selected under the name a select step's filter reads ("selected": N; with
+// "own", the rule's own unit's selection), in the units it selects: none unless every such entry selected a model.
+std::vector<ModelId> named_selection_models(const GameState& state, const TriggeredRule& rule, const RecordSelect& sel,
+                                            const std::vector<UnitId>& units) {
+    std::vector<ModelId> out;
+    if (sel.units.selected.empty()) return out;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.side != rule.side || x.name != sel.units.selected) continue;
+        if (sel.units.own && x.unit != rule.unit) continue;
+        if (std::none_of(units.begin(), units.end(), [&](UnitId u) { return contains(x.selected, u); })) continue;
+        if (x.selected_models.empty()) return {};  // a selection of units: each unit whole
+        out.insert(out.end(), x.selected_models.begin(), x.selected_models.end());
+    }
+    return out;
+}
+
+}  // namespace
+
 void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& units, Events& events) {
     RuleResolution& res = running(state);
     const RecordSelect& sel = std::get<RecordSelect>(effect_of(state, res.rule).steps.at(res.step));
@@ -4100,8 +4160,11 @@ void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& u
     // and the core abilities it grants are written into their models.
     const bool for_selected = e.who == RecordWho::Selected;
     std::optional<std::uint32_t> chosen;
+    // M206 (D-236): the units of another rule's named selection of a model ("the selected VEHICLE model"): that model.
+    res.selected_models = named_selection_models(state, res.rule, sel, units);
     if (ActiveRuleEffect* x = entry_of(state, res.rule); x != nullptr && (!sel.as.empty() || for_selected)) {
         x->selected = units;
+        x->selected_models = res.selected_models;
         chosen = x->option;
         share_once(state, res.rule, *x);  // M203 (D-233, ST3)
     }

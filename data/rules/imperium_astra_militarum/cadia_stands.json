@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4d28-f2a7-67c1-eb2e",
+    "name": "Cadia Stands!",
+    "hash": "fnv1a64:407b4f8d44569949"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "from": "unit",
+        "objective": "any",
+        "any_of": [
+          {
+            "keywords": [
+              "OFFICER"
+            ]
+          },
+          {
+            "models": {
+              "contains": [
+                "Cadian Commander"
+              ]
+            }
+          }
+        ]
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "battle_shock",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

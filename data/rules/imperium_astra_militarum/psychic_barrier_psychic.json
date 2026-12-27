@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4ad0-e988-a513-9530",
+    "name": "Psychic Barrier (Psychic)",
+    "hash": "fnv1a64:59074262dfd6fd93"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "opponent"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "roll": {
+            "table": [
+              {
+                "from": 1,
+                "to": 1,
+                "do": [
+                  {
+                    "mortal_wounds": {
+                      "dice": "D3",
+                      "psychic": true
+                    }
+                  }
+                ]
+              },
+              {
+                "from": 2,
+                "to": 6,
+                "do": [
+                  {
+                    "modify": {
+                      "value": "InSv",
+                      "set": 4
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

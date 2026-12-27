@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "f556-a33d-dc90-d6fc",
+    "name": "Enginseer",
+    "hash": "fnv1a64:7e5059bf3d40846c"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "near": {
+          "within_in": 3,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ASTRA MILITARUM",
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Lone Operative"
+          }
+        }
+      ]
+    }
+  ]
+}

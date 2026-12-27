@@ -1,0 +1,42 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Signal Flares",
+    "hash": "fnv1a64:388cabfb38c54541"
+  },
+  "any_army_faction": true,
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "decision": "optional",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "visible": true,
+              "within_in": 12
+            },
+            "count": 1,
+            "once_each": true,
+            "as": "designated",
+            "from": "unit"
+          }
+        },
+        {
+          "modify": {
+            "value": "detection",
+            "add": 3
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -591,7 +591,15 @@ std::string when_words(const Json& when) {
     if (on == "deadly_demise") {  // M168 (D-174): before a destroyed model's Deadly Demise roll (24.08)
         return just + " after a model in " + a_unit(units) + " is destroyed, before its Deadly Demise roll (24.08)";
     }
-    if (on == "model_destroyed") return "Each time a model in this " + units + " is destroyed";
+    if (on == "model_destroyed") {
+        // M206 (D-236): another friendly unit's, measured from the rule's models (Vengeance for the Omnissiah).
+        if (when.contains("units") && when.at("units").is_object() &&
+            when.at("units").value("side", std::string()) == "friendly") {
+            return "Each time a model in " + a_unit(units) + (when.at("units").contains("within_in") ? " of this model" : "") +
+                   " is destroyed";
+        }
+        return "Each time a model in this " + units + " is destroyed";
+    }
     if (on == "set_up") {
         std::string how;
         for (const Json& h : when.value("how", Json::array())) {

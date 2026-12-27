@@ -876,7 +876,9 @@ bool while_holds(const GameState& s, const RecordEffect& e, Side side, const Uni
                                      [&own](const Model& m) { return contains(own, m.id); })) {
         return false;
     }
-    return !e.while_unit || unit_matches(s, *e.while_unit, side, *own_unit, own);
+    // M206 (D-236): "from": "unit": measured from the whole unit.
+    return !e.while_unit ||
+           unit_matches(s, *e.while_unit, side, *own_unit, e.while_from_unit ? std::vector<ModelId>{} : own);
 }
 
 // M158 (D-164, W3): the effect's "models": only for those models (a read for the whole unit: one of them).

@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "a9d-55c1-3d24-fa25",
+    "name": "The Collegiate Astrolex",
+    "hash": "fnv1a64:7b694636b2803f31"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "deployed"
+      },
+      "who": "army",
+      "do": [
+        {
+          "redeploy": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ASTRA MILITARUM"
+              ]
+            },
+            "up_to": 3,
+            "reserves": true
+          }
+        }
+      ]
+    }
+  ]
+}

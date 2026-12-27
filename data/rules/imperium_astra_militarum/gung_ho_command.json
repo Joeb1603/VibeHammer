@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "7d22-9fb6-a7e0-c21b",
+    "name": "Gung-ho Command",
+    "hash": "fnv1a64:de618831c5a992b3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "any_of": [
+          {
+            "keywords": [
+              "OFFICER"
+            ]
+          },
+          {
+            "models": {
+              "contains": [
+                "Catachan Commander"
+              ]
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Assault",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
