@@ -65,6 +65,7 @@ from __future__ import annotations
 
 import argparse
 import contextlib
+import copy
 import datetime as dt
 import difflib
 import io
@@ -421,9 +422,10 @@ CORRECTION_KINDS = ("weapon_keywords", "drop_model", "enhancement_points", "enha
                     "datasheet_keywords", "hidden_for_catalogues",   # M157 (D-163): keywords, a link's catalogues
                     "add_model_types",   # M168b (D-175): model types a rule adds in play, missing from BSData
                     "drop_links", "rule_name", "unit_characteristic",   # M172 (D-179)
-                    "model_name", "add_enhancements")   # M185 (D-211)
+                    "model_name", "add_enhancements",   # M185 (D-211)
+                    "add_datasheet")   # M221 (D-251): a model of a unit given a datasheet of its own
 TREE_KINDS = ("weapon_keywords", "drop_model", "datasheet_keywords", "hidden_for_catalogues", "drop_links", "rule_name",
-              "unit_characteristic", "model_name")
+              "unit_characteristic", "model_name", "add_datasheet")
 LIST_KINDS = ("datasheet_keywords", "hidden_for_catalogues")   # M157 (D-163): `expect` and `value` are lists of names
 
 
@@ -439,8 +441,10 @@ class Corrections:
                 raise ValueError(f"correction {c['id']}: unknown kind '{c['kind']}'")
             if not c["sources"] or not all(isinstance(s, str) and s.strip() for s in c["sources"]):
                 raise ValueError(f"correction {c['id']}: every correction cites a source")
-            if c["kind"] == "drop_model" and "unit" not in c:
-                raise ValueError(f"correction {c['id']}: drop_model names its unit")
+            if c["kind"] in ("drop_model", "add_datasheet") and "unit" not in c:
+                raise ValueError(f"correction {c['id']}: {c['kind']} names its unit")
+            if c["kind"] == "add_datasheet":
+                check_added_datasheet(c)
             if c["kind"] in LIST_KINDS and not all(
                     isinstance(v, list) and v and all(isinstance(x, str) and x for x in v)
                     for v in (c["expect"], c["value"])):
@@ -505,6 +509,18 @@ def check_added_model_types(c: dict) -> None:
             raise ValueError(f"correction {c['id']}: an added model type has a name, min 0, max 0, stats and a base")
     if "wargear" in v and [w.get("model_type") for w in v["wargear"]] != [m["name"] for m in v["model_types"]]:
         raise ValueError(f"correction {c['id']}: \"wargear\" has one entry per added model type, in order")
+
+
+def check_added_datasheet(c: dict) -> None:
+    """M221 (D-251): an add_datasheet correction's form: `id` the Unit profile of a model of the unit `unit` (its id
+    is the model's drop_model correction's), `expect` the model's name, `value` {"keywords": [...], "base": "..."}: the
+    datasheet's category names in order (as datasheet_keywords names them) and that profile's Base."""
+    v = c["value"]
+    if not (isinstance(c["expect"], str) and c["expect"] and isinstance(v, dict) and set(v) == {"keywords", "base"}
+            and isinstance(v["base"], str) and v["base"] and isinstance(v["keywords"], list) and v["keywords"]
+            and all(isinstance(x, str) and x for x in v["keywords"])):
+        raise ValueError(f"correction {c['id']}: add_datasheet expects the model's name and adds \"keywords\" (a list "
+                         "of names) and \"base\"")
 
 
 def correct_datasheet(corrections: "Corrections | None", entry_id: str, data: dict | None) -> None:
@@ -585,16 +601,24 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
     - drop_model: a model entry (`id`) removed from its unit (`unit`); `expect` is the model's name. A unit left with
       one model type takes that model's categories as its own, as a one-model entry has them (Canis Rex's VEHICLE,
       WALKER, TITANIC, TOWERING).
-    - datasheet_keywords (M157, D-163): a datasheet entry's own category links (`id`: the entry), by name in order
+    - datasheet_keywords (M157, D-163): a datasheet entry's own category links (`id`: the entry; M221, D-251: a
+      detachment's too, its tag), by name in order
       ("Faction: X" for a faction keyword, as BSData names them); a name the entry lacks is linked to the category of
       that name.
     - hidden_for_catalogues (M157, D-163): the primary catalogues a link's "hidden" modifier names (`id`: the link;
-      `catalogue_condition_group`), by catalogue id in order; each condition keeps the first one's form."""
+      `catalogue_condition_group`), by catalogue id in order; each condition keeps the first one's form.
+    - add_datasheet (M221, D-251): a model of a unit given a datasheet of its own (`add_datasheet`)."""
     if not corrections.of_kind(*TREE_KINDS):
         return
     by_id: dict[str, tuple[dict, list | None]] = {}
     for node in nodes.values():
         _walk_with_parents(node, None, by_id)
+    added = []   # M221 (D-251): each add_datasheet's model, copied before drop_model removes it from its unit
+    for c in corrections.of_kind("add_datasheet"):
+        unit_ = by_id.get(c["unit"], (None, None))[0]
+        models = [m for m in raw_models(unit_ or {}) if any(p.get("id") == c["id"] for p in m.get("profiles", []))]
+        if len(models) == 1:
+            added.append((c, {k: v for k, v in copy.deepcopy(models[0]).items() if k != "constraints"}))
     for c in corrections.of_kind("weapon_keywords"):
         hit = by_id.get(c["id"])
         if hit is None:
@@ -659,6 +683,8 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
         chars_ = [ch for ch in hit[0].get("characteristics", []) if ch.get("name") == c["characteristic"]]
         if corrections.check(c, chars_[0].get("$text", "") if chars_ else None):
             chars_[0]["$text"] = c["value"]
+    for c, model in added:
+        add_datasheet(nodes, c, model, corrections)
     for c in corrections.of_kind("hidden_for_catalogues"):
         hit = by_id.get(c["id"])
         if hit is None:
@@ -668,6 +694,37 @@ def apply_tree_corrections(nodes: dict[str, dict], corrections: Corrections) -> 
             continue
         form = group["conditions"][0]
         group["conditions"] = [{**form, "childId": cid} for cid in c["value"]]
+
+
+def add_datasheet(nodes: dict[str, dict], c: dict, model: dict, corrections: Corrections) -> None:
+    """M221 (D-251): add_datasheet: the model of a unit whose Unit profile is `id` (`model`, copied as the catalogues
+    were loaded) becomes a datasheet of its own, a top-level entry of the catalogue that defines the unit, with the
+    model entry's id (Sir Hekhtur, whom drop_model takes out of Canis Rex's unit): its category links set by name in
+    order (a name it lacks linked to the category of that name, as datasheet_keywords does) and that profile's Base
+    set; its constraints (its count in the unit) dropped. No catalogue offers it: the fetch tool writes it
+    (CatalogueSet.added) for a rule to set up in play."""
+    if not corrections.check(c, model.get("name")):
+        return
+    home = next((n for n in nodes.values()
+                 if any(e.get("id") == c["unit"] for e in n.get("sharedSelectionEntries", []))), None)
+    if home is None:
+        corrections.status[c["id"]] = {"status": "stale", "found": "no top-level unit"}
+        return
+    by_name = {l.get("name"): l for l in model.get("categoryLinks", []) or []}
+    category_ids = category_ids_by_name(nodes)
+    missing = [n for n in c["value"]["keywords"] if n not in by_name and n not in category_ids]
+    if missing:
+        raise ValueError(f"correction {c['id']}: no category named {missing}")
+    model["categoryLinks"] = [by_name[n] if n in by_name else
+                              {"name": n, "id": f"{c['id']}:{category_ids[n]}", "primary": False,
+                               "targetId": category_ids[n]} for n in c["value"]["keywords"]]
+    bases = [ch for p in model.get("profiles", []) if p.get("id") == c["id"]
+             for ch in p.get("characteristics", []) if ch.get("name") == "Base"]
+    if len(bases) != 1:
+        raise ValueError(f"correction {c['id']}: the profile has no Base")
+    bases[0]["$text"] = c["value"]["base"]
+    home["sharedSelectionEntries"].append(model)
+    corrections.status[c["id"]]["datasheet"] = model["id"]
 
 
 def drop_links(nodes: dict[str, dict], by_id: dict, c: dict, corrections: Corrections) -> None:
@@ -942,6 +999,22 @@ def fallback_unit_profile(idx: Index, model: dict, unit: dict | None, siblings: 
     return None
 
 
+def hidden_unless_attached(node: dict) -> bool:
+    """M201 (D-231): X5. A link BSData hides until a unit is attached ("hidden" set to true while the unit has fewer
+    than 1 association of a kind: the COMMAND SQUADs' Feel No Pain 4+, shown only once an Ogryn Bodyguard has joined as
+    its Loyal Protector): no unit is attached to a datasheet (D-105), so it is hidden. Only a modifier whose every
+    condition counts associations is read; any other stays as before."""
+    for m in node.get("modifiers", []) or []:
+        conds = m.get("conditions", []) or []
+        if (m.get("field") != "hidden" or m.get("type") != "set" or str(m.get("value")).lower() != "true" or not conds
+                or m.get("conditionGroups") or m.get("repeats")):
+            continue
+        if all(c.get("field") == "associations" and c.get("type") in COMPARISONS for c in conds) and \
+                all(COMPARISONS[c["type"]](0, float(c.get("value", 0))) for c in conds):
+            return True
+    return False
+
+
 def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wargear: bool,
                          carried: bool = False) -> None:
     """M136 (D-138): the abilities a model type's own entry or one of its wargear entries carries (BSData's Abilities
@@ -957,7 +1030,8 @@ def note_entry_abilities(idx: Index, entry: dict, model_name: str, out: list, wa
         tgt = idx.deref(link)
         # A weapon's rule links explain its keywords ([PISTOL], [HAZARDOUS]): not abilities of the model.
         if tgt.get("typeName") == "Abilities" or (link.get("type") == "rule" and tgt is not link and not weapon):
-            found.append({**tgt, "name": tgt.get("name", link.get("name")), "hidden": link.get("hidden") or tgt.get("hidden")})
+            found.append({**tgt, "name": tgt.get("name", link.get("name")),
+                          "hidden": link.get("hidden") or tgt.get("hidden") or hidden_unless_attached(link)})
     for p in found:
         if p.get("hidden"):
             continue
@@ -3579,6 +3653,10 @@ class CatalogueSet:
         # M144 (D-146): the corrections over BSData (the shipped table unless given), the datasheets' applied here
         self.corrections = shipped_corrections() if corrections is None else corrections
         apply_tree_corrections(self.nodes, self.corrections)
+        # M221 (D-251): the datasheets add_datasheet made, written though no catalogue offers them
+        self.added: set[str] = {self.corrections.status[c["id"]]["datasheet"]
+                                for c in self.corrections.of_kind("add_datasheet")
+                                if self.corrections.status[c["id"]]["status"] == "applied"}
         self.defined_in: dict[str, str] = {}    # top-level entry id -> the stem whose file defines it
         for stem, node in self.nodes.items():
             for e in node.get("sharedSelectionEntries", []) + node.get("selectionEntries", []):
@@ -3717,7 +3795,7 @@ def convert_all(cs: CatalogueSet, sha: str, fetched: str, root: Path = ROOT, log
     `root`. Returns the run: {"datasheets": {id: record}, "catalogues": {stem: [offered records]}}."""
     offers = {stem: cs.offered(stem) for stem in cs.nodes if stem != cs.game_system}
     wanted = {o["id"] for lst in offers.values() for o in lst if o["entry"] is not None and
-              exclusion(o["link"], o["entry"]) is None}
+              exclusion(o["link"], o["entry"]) is None} | getattr(cs, "added", set())   # M221 (D-251)
     paths = assign_paths(cs, wanted)
     contexts: dict[str, tuple[list[dict], Index]] = {}
     records: dict[str, dict] = {}
@@ -4133,6 +4211,10 @@ def data_absence(problem: str, notes: list[str]) -> str | None:
         return "no sourced footprint: BSData gives no base size (17.02, D-117, D-138)"
     if "missing field 'T'" in problem and any("has a missing max, base or profile" in n for n in notes):
         return "a model type with no Unit profile in BSData (D-138)"
+    # M201 (D-231): a ranged weapon BSData gives no numeric Range ("N/A": the Deathstrike's missile, which targets a
+    # marker, M210).
+    if "ranged weapon needs a numeric range_in" in problem:
+        return "a ranged weapon with no numeric Range in BSData (D-231: M210)"
     return None
 
 

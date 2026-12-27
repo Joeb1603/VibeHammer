@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d233-test-0018",
+    "name": "Barrage",
+    "hash": "fnv1a64:d233000000000018"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "abilities": [
+                "Indirect Fire"
+              ],
+              "hit": true
+            },
+            "count": "all",
+            "as": "barraged"
+          }
+        }
+      ]
+    }
+  ]
+}

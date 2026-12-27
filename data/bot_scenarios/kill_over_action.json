@@ -1,0 +1,15 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "A kill worth more than an action",
+  "asks": "On the last turn the Legionaries can do the primary card's action on the south centre, or destroy a weak unit that stands on an objective, a last wounded Genestealer the closest of them, for Overwhelming Force and No Prisoners. Do they take a kill?",
+  "set": "tuning",
+  "position": "data/bot_scenarios/positions/meh_r5A.json",
+  "bot": "A",
+  "remove": [1, 2, 3, 7, 9, 10, 11, 12, 13],
+  "move": [{"unit": 4, "to_in": [19.6, 27.5]}, {"unit": 6, "to_in": [24.5, 34]}],
+  "hand": ["Overwhelming Force", "No Prisoners"],
+  "opponent": {"style": "stay"},
+  "turns": 0,
+  "checks": [{"scores": "Overwhelming Force"}]
+}

@@ -138,6 +138,7 @@ add_executable(wh40k_tests
     m180_records_test.cpp
     m181_records_test.cpp
     m181b_records_test.cpp
+    m203_records_test.cpp
     m226_records_test.cpp
     m181c_datasheets_test.cpp
     m184_batch44_test.cpp
@@ -150,8 +151,10 @@ add_executable(wh40k_tests
     m187_necrons_abilities_5_test.cpp
     m200_batch45_test.cpp
     m201_profile_types_test.cpp
+    m202_orders_test.cpp
     m205_records_test.cpp
     m220_batch46_test.cpp
+    m221_knights_data_test.cpp
     m225_records_test.cpp
     m181d_records_test.cpp
     m181d_wargear_records_test.cpp

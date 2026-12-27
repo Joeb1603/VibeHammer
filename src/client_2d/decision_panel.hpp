@@ -22,6 +22,7 @@
 #include "core/engine/actions.hpp"
 #include "melee_plan.hpp"
 #include "mission_picks.hpp"
+#include "move_card.hpp"
 #include "reroll_picks.hpp"
 #include "retarget_picks.hpp"
 #include "stratagem_picks.hpp"
@@ -44,6 +45,14 @@ public:
     // board; cleared before each frame's panel.
     [[nodiscard]] static const std::string& last_headline();
     static void clear_headline();
+    static void set_headline(std::string text);
+    // Look A (D-190, the layout pass): the amber main action the panel named this frame, drawn at the action panel's
+    // foot (a click is answered the next frame, by the decision that named the same label); whether there was one last
+    // frame (the panel keeps room for it).
+    static void draw_pinned_main();
+    // The keys of the actions pinned this frame, each with what it does in lower case ("Space", "confirm move").
+    [[nodiscard]] static std::vector<std::pair<std::string, std::string>> pinned_keys();
+    [[nodiscard]] static bool pinned_last_frame();
     std::vector<core::GameAction> draw(const GameSession& session, std::optional<core::ModelId> selected_model,
                                        BoardInteraction* board = nullptr);
     // Forget the editors: call when the session is replaced (new game, load) or rebuilt (undo), so the next
@@ -115,6 +124,8 @@ private:
     std::optional<core::GameAction> draw_melee_editor(const GameSession& session, const core::action::Fight& tmpl,
                                                       std::optional<core::ModelId> selected_model);
     void draw_melee_grid(const core::GameState& gs, MeleePlan& plan, std::optional<core::ModelId> selected_model);
+    // D-190 part 23: a move in progress: its checks, and Reset / Auto-place / Confirm at the panel's foot.
+    std::vector<core::GameAction> draw_move(const GameSession& session, const MoveCard& card);
     void sync(const GameSession& session);  // rebuild the editors when the game moves on
     std::optional<core::GameAction> draw_mission_picks(const GameSession& session);  // M133 (D-135)
 
@@ -136,6 +147,7 @@ private:
     bool undo_step_requested_ = false;
     bool cancel_requested_ = false;  // D-041
     bool quiet_requested_ = false;   // D-282
+    std::optional<MoveCard> move_card_;  // the pending move's, at the synced step
     std::string auto_move_message_;   // D-050: why the last Auto move found nothing (until the next step)
 };
 

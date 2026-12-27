@@ -46,7 +46,9 @@ ShotPlan::ShotPlan(const core::GameState& base, core::UnitId unit, core::Shootin
     // (D-175), so the plan offers only that unit.
     std::optional<core::UnitId> only;
     if (base.pending) {
-        if (const auto* r = std::get_if<core::decision::RuleShoot>(&base.pending->kind); r != nullptr && r->unit == unit) {
+        // M203 (D-233, ST3): one at any target names its own unit (no restriction).
+        if (const auto* r = std::get_if<core::decision::RuleShoot>(&base.pending->kind);
+            r != nullptr && r->unit == unit && r->target != unit) {
             only = r->target;
         }
     }

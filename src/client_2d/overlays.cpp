@@ -7,13 +7,13 @@ namespace wh40k::client {
 
 Color ring_color(RingKind kind) {
     switch (kind) {
-        case RingKind::MoveRange: return Color{110, 190, 255, 200};
-        case RingKind::Engagement: return Color{230, 60, 60, 190};
-        case RingKind::Coherency: return Color{120, 220, 120, 190};
-        case RingKind::WeaponRange: return Color{240, 200, 80, 160};
+        case RingKind::MoveRange: return Color{91, 147, 211, 200};
+        case RingKind::Engagement: return Color{208, 88, 60, 90};
+        case RingKind::Coherency: return Color{125, 189, 116, 120};
+        case RingKind::WeaponRange: return Color{227, 166, 60, 130};
         case RingKind::ChargeDistance: return Color{200, 120, 240, 170};
         case RingKind::KeepAway: return Color{255, 140, 40, 180};  // M106 (D-108)
-        case RingKind::Aura: return Color{80, 230, 210, 150};      // M153 (D-155)
+        case RingKind::Aura: return Color{80, 200, 185, 80};      // M153 (D-155)
     }
     return WHITE;
 }

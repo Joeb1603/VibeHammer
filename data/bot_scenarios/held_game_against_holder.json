@@ -1,0 +1,12 @@
+{
+  "format": 1,
+  "kind": "vibehammer-bot-scenario",
+  "name": "Another battle against a player who sits on objectives",
+  "asks": "From round 2 of Joe's other game to the end.",
+  "set": "held_out",
+  "position": "data/bot_scenarios/positions/gg_r2A.json",
+  "bot": "A",
+  "opponent": {"style": "hold", "actions": true},
+  "turns": 0,
+  "checks": []
+}

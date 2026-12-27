@@ -6,7 +6,8 @@ namespace wh40k::client::app {
 
 void App::draw_aura_marks() {
     if (auras_.empty()) return;
-    const Color colour = ring_color(RingKind::Aura);
+    Color colour = ring_color(RingKind::Aura);
+    colour.a = 200;  // the ring's own colour is faint: a small dot in it wouldn't show on a base
     for (const core::Unit& u : state().units) {
         if (!in_an_aura(auras_, u.id)) continue;
         for (const core::Model& m : u.models) {
@@ -27,27 +28,52 @@ void App::draw_ring_tooltip(const core::Position& at) {
     for (std::string& line : mission_tooltip(state(), at)) objectives.push_back(std::move(line));  // M133 (D-135)
     const std::vector<std::string> auras = aura_tooltip(state(), auras_, at);  // M153 (D-155)
     if (kinds.empty() && terrain.empty() && objectives.empty() && auras.empty()) return;
+    // The review of 2026-12-26 (D-190 part 23): the board is read, not covered. Resting on it says in one dim line what
+    // is there; the rules behind it show only while Alt is held.
+    if (!ImGui::GetIO().KeyAlt) {
+        std::string what;
+        const auto add = [&what](std::string line) {
+            line = plain_text(line);
+            if (const std::size_t colon = line.find(": "); colon != std::string::npos) line.resize(colon);
+            if (line.empty() || what.find(line) != std::string::npos) return;
+            what += (what.empty() ? "" : " \u00b7 ") + line;
+        };
+        for (const std::string& line : objectives) {
+            if (line.rfind("  ", 0) != 0) add(line);
+        }
+        if (!terrain.empty()) add(terrain.front());
+        for (const std::string& line : auras) {
+            if (line.rfind("  ", 0) != 0) add(line);
+        }
+        if (what.empty()) return;  // only a range ring: nothing by default
+        ImGui::BeginTooltip();
+        ImGui::TextUnformatted(what.c_str());
+        ImGui::SameLine();
+        ImGui::TextDisabled("Alt: rules");
+        ImGui::EndTooltip();
+        return;
+    }
     ImGui::BeginTooltip();
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
     for (const RingKind k : kinds) {
         ImGui::TextColored(to_imvec(ring_color(k)), "%s", std::string(ring_name(k)).c_str());
-        ImGui::TextUnformatted(std::string(ring_meaning(k)).c_str());
+        ImGui::TextUnformatted(plain_text(std::string(ring_meaning(k))).c_str());
     }
     for (const std::string& line : auras) {  // M153 (D-155): each aura's name, what it does and who is in it
         if (line.rfind("  ", 0) == 0) {
-            ImGui::TextUnformatted(line.c_str());
+            ImGui::TextUnformatted(plain_text(line).c_str());
         } else {
-            ImGui::TextColored(to_imvec(ring_color(RingKind::Aura)), "%s", line.c_str());
+            ImGui::TextColored(to_imvec(ring_color(RingKind::Aura)), "%s", plain_text(line).c_str());
         }
     }
     for (const std::string& line : objectives) {
-        ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", line.c_str());
+        ImGui::TextColored(ImVec4(0.95f, 0.85f, 0.45f, 1.0f), "%s", plain_text(line).c_str());
     }
     for (std::size_t i = 0; i < terrain.size(); ++i) {
         if (i == 0 || terrain[i].rfind("  ", 0) != 0) {
-            ImGui::TextColored(ImVec4(0.85f, 0.8f, 0.6f, 1.0f), "%s", terrain[i].c_str());
+            ImGui::TextColored(ImVec4(0.85f, 0.8f, 0.6f, 1.0f), "%s", plain_text(terrain[i]).c_str());
         } else {
-            ImGui::TextUnformatted(terrain[i].c_str());
+            ImGui::TextUnformatted(plain_text(terrain[i]).c_str());
         }
     }
     ImGui::PopTextWrapPos();

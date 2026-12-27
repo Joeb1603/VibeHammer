@@ -659,12 +659,24 @@ abilities with no new form: 53 records in `data/rules/necrons/` from D-210's dra
 with its survey and design (D-230, approved by the coordinator): the 260 texts left (the inventory's, the 31 unloaded
 hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record milestone
 (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202), and the
-Crucible's three records. M205 wrote the eleven detachments' records (D-235): 60 texts today's blocks express
+Crucible's three records. M202 added Astra Militarum's Orders (D-232, beside D-180's doctrines, not doctrines): an Order
+is a record effect `{"order": name, "do": [blocks]}` that holds for a unit while the Order affects it, an OFFICER's
+`"order_allowance"` the Orders it can issue each battle round and to which units, the step `"issue_order"` its player's
+choice of an OFFICER, an Order and a unit ("issue no more Orders" last), and blocks that widen the count, range, units
+and Orders, issue an Order to other units too, and set a unit's Orders at once, how long they last and which come with
+them; no shipped record uses them until M207 (tests on `tests/data/rules/d232_*.json`), so every game plays as before;
+the bot issues the Order that fits what each unit is about to do (`orders`, on); saves and replays keep format 9.
+M205 wrote the eleven detachments' records (D-235): 60 texts today's blocks express
 (`data/rules/imperium_astra_militarum/`, each tested as `AR_<Rule>`), no new form. M220 surveyed batch 4.6, the
 Knights (D-250): 186 texts of the Imperial Knights and Chaos
 Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases
 (Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each
-built once. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
+built once. M221 gave the Knights their data (D-251): the
+four Acastus Knights load on a sourced hull footprint (awaiting the user's spot-check), with records for the texts they
+bring into the finished catalogues; Sir Hekhtur has a datasheet of his own (the correction kind `add_datasheet`: a
+unit's model made a top-level datasheet, written though no catalogue offers it); and corrections for the Chaos
+Magaera's faction keyword, two bearers, Hunting Warpack's WAR DOGS tag, the Tech-Priests' Feel No Pain and the Knight
+Defender's Bondsman name. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
 `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
@@ -685,7 +697,17 @@ transport forms (`TransportCapacity::units`, a capacity of units; `also`, a seco
 `TransportLoad`; a capacity's keyword may be a datasheet's name, app 02.01.01), the Transcendent C'tan's enhancement bar
 as a datasheet ability's muster part (`"no_enhancements"`, `unit_no_enhancements`), the corrections `model_name` and
 `add_enhancements` (Pantheon of Woe's four bindings from Wahapedia), TRIARCH on the Triarch Praetorians, and the six
-records of its rows. M188 wrote Reanimation Protocols and heals (D-214): 11 records
+records of its rows.
+M203 (batch 4.5, D-233) added conditions, attacks and stratagems to the record format: cover from named models (a screen),
+a unit that was charged, disembarked from this TRANSPORT, with a model of W N+, wholly within N" of an edge or of
+units, by its WARLORD's keywords or the stratagems that targeted it this phase; ends_any_move by move type measured
+from the whole unit; attacks within half range (always, by a block), with or without cover, of a fixed D, or of a
+model whose closest eligible target is the unit; close quarters for every ranged weapon or by ability; a combined
+TARGET (`"also"`), an effect's steps once for all its targets, only one target, stratagems on a Battle-shocked unit,
+a rule's shooting at the selected unit or any target with some models and weapons; OC modified instead of 0; a rule
+granted by another; a muster selection of any number or exactly N; no shipped record uses them (tests on
+`tests/data/rules/d233_*.json`), so every game plays as before; saves and replays keep format 9.
+M188 wrote Reanimation Protocols and heals (D-214): 11 records
 in `data/rules/necrons/` (the army rule, REANIMATION CRYPTS, ENDLESS SERVITUDE, POTENTIALITY SYPHON, SYNERGISTIC
 EMPOWERMENT, Technomancer, Their Number is Legion, Nanoscarab Reanimation Beam, Matter Absorption, Recursive Reanimation,
 Nanoscarab Projector), each tested in play as `AR_<Rule>`, with the forms they needed: an activation (a triggered effect's
@@ -742,6 +764,7 @@ data/missions/matrix.json the mission pack: its mission file, each disposition's
 data/rules/<catalogue>/*.json  the army rules' records, hand-written: structure only, with the source key and its text's
                           hash (M146, D-148)
 data/factions.json        the custom battles' factions and their datasheets (D-079)
+data/bot_scenarios/*.json  the bot's test scenarios and, in positions/, the game states they start from (D-294)
 data/fonts/               the client's fonts (Barlow, Barlow Condensed, JetBrains Mono; SIL OFL 1.1, licences beside them; D-190)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
                           Strike Force (M116, D-118)
@@ -762,7 +785,8 @@ src/tools/                wh40k_datasheet_check: the engine's verdict on datashe
 src/client_2d/            wh40k_client_2d: raylib + Dear ImGui executable (hotseat play + replay viewer)
   app.hpp, app_*.cpp      the window's App class (app.hpp) and its methods by area; main.cpp only starts it
   logic/                  wh40k_client_logic: the client's raylib-free code (GameSession, editors) (D-024)
-src/ai/                   wh40k_ai: the bot opponent, headless (D-054); wh40k_bot_arena exe (bot vs bot stats)
+src/ai/                   wh40k_ai: the bot opponent, headless (D-054); wh40k_bot_arena exe (bot vs bot stats); wh40k_bot_scenarios exe
+                          (set positions against a hard-coded opponent, D-294)
 tests/                    wh40k_tests: GoogleTest for wh40k_core, run via CTest
   client/                 wh40k_client_tests: GoogleTest for wh40k_client_logic
   ai/                     wh40k_ai_tests: GoogleTest for wh40k_ai
@@ -1462,6 +1486,27 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`select_model_candidates`, `select_rule_model`; `ActiveRuleEffect::selected_models`, read by `entry_holds`, the heal
   and `write_core_grants`); each checked by `check_activations` (`core/state/rule_record.cpp`). A rule that activates,
   changes or hears an activation is one of these forms, never code keyed on a rule's name.
+- M202's forms (D-232): an Order's definition (`RecordEffect::order`, `order_to`), the blocks `RecordOrders`
+  (`OrderBlockKind`: allowance, count, range, eligible, also with `RecordOrderAlso`, at once, lasting, with, share) and
+  the step `RecordIssueOrder` (`core/state/rule_record.hpp`; `check_order_parts`), `RuleRecord::orders`, the WHEN's
+  `"holders"` and the filter parts `"order"` / `"order_any"`; the queries in `core/rules/orders.hpp` (`side_orders`,
+  `find_order`, `unit_orders`, `affected_by_order`, `order_issues`, `order_also`, `order_count`, `orders_left`,
+  `orders_in_play`), the engine's in `engine/orders.cpp` (`make_order_active`, `record_issued_order`, the battle-shock
+  end) and the step in `triggered_rules.cpp` (one `ChooseRuleOption` per Order, then `SelectRuleTargets::or_none` for
+  the other units); `GameState::orders_issued` counts each battle round's Orders (written only when set); the bot's
+  `ai/normal/orders.hpp`. An Order is data, never an Order's name in code; an Order is not a doctrine.
+- M203's forms (D-233): the parsers `m203_*` at the end of `core/state/rule_record.cpp` (each takes its keys off a
+  copy and hands the rest on: the older key lists stay as they were), `RecordScreen` (`record_screen_cover` in
+  `core/rules/stratagem_targets.hpp`, read in `make_weapon_selections`; cover only), `RecordHalfRange`, `RecordOnlyTarget` (`record_only_targets`, `only_target_problem`),
+  `RecordShockedTarget`, `RecordCloseQuarters`' `every_ranged` / `abilities` / `penalty_kept`, `RecordGrant::rule`
+  (`granted_rule_index`, `grant_rules` in `core/data/record_attachments.cpp`), `RecordTarget::also`,
+  `RecordEffect::steps_once` (`share_once`), `RecordShootStep`'s `at` / `models` / `weapons` (`rule_shooting_allows`,
+  `RuleShooting::any_target`), the filter parts `wholly_within_in`, `disembarked_from`, `warlord`,
+  `stratagems_this_phase` and `models`' `wounds_at_least`, the attack's `half_range`, `cover`, `damage` and
+  `against: closest` (`AttackFacts`, passed to `record_weapon_attacks` and the roll rules), and the state
+  `UnitTurnFlags::was_charged` / `disembarked_from`, `UnitPhaseFlags::stratagems` (each recorded only while a record
+  reads it: `RuleRecord::reads_*`, JSON omitted when unset). A new condition, attack fact or TARGET part is one of
+  these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
@@ -1538,7 +1583,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`wh40k_client_tests`) and screenshots under `xvfb-run`; the client's flags are in `docs/dev/client_flags.md`.
   A full game by mouse still needs a manual run on Windows.
 - Bot strength is measured with the Release `wh40k_bot_arena`. Its flags, the bot scenarios and the "identity set"
-  that bot changes must keep (proved with `--per-game`) are in `docs/dev/bot_arena.md`.
+  that bot changes must keep (proved with `--per-game`) are in `docs/dev/bot_arena.md`. Since D-294 a bot change is tried
+  first on the test scenarios (`wh40k_bot_scenarios`, `docs/dev/bot_scenarios.md`): VP against a hard-coded opponent, with
+  a held-out set that is never tuned on.
 - Don't add dependencies beyond those listed without asking.
 - Don't edit `data/units/**/*.json` by hand. Re-run the fetch tool, or put overrides in the scenario file.
 - Never commit the PDF or `rules-summary.txt`. They are gitignored on purpose (Games Workshop copyright).

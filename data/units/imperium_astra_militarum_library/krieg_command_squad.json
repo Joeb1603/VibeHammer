@@ -107,13 +107,6 @@
       ]
     },
     {
-      "name": "Feel No Pain 4+",
-      "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. ",
-      "model_types": [
-        "Lord Commissar"
-      ]
-    },
-    {
       "name": "Alchemyk Counteragents",
       "text": "The bearer's unit has the Feel No Pain 6+ ability against mortal wounds.",
       "wargear": "Alchemyk Counteragents",

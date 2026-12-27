@@ -559,6 +559,9 @@ TEST(Serialization, EveryEventKindRoundTrips) {
         event::DoctrineActive{"Combat Doctrines", Side::A, UnitId{3}, "assault", true},                       // M173
         event::ObjectiveStateChanged{"MORTIS SNARES", Side::B, 2, "North", "snared", true},                    // M174
         event::ChargeTargetsCleared{"Combat Embarkation", UnitId{7}, Side::B},                                 // M181b
+        event::OrderIssued{"Voice of Command", Side::A, UnitId{2}, ModelId{6}, "Take Aim!", {UnitId{1}, UnitId{3}},
+                           false},                                                                            // M202
+        event::OrderEnded{Side::A, UnitId{1}, "Move! Move! Move!", true},                                      // M202
     };
     ASSERT_EQ(all.size(), std::variant_size_v<GameEvent::Variant>);
     for (const auto& e : all) {
