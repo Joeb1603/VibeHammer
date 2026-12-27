@@ -704,17 +704,17 @@ std::vector<EffectLine> hit_modifier_lines(std::span<const core::WeaponSelection
         return n == selections.size() ? std::string() : " (" + std::to_string(n) + " of " + models(selections.size()) + ")";
     };
     if (const std::size_t n = with(core::HitModifierRule::CloseQuartersMonster); n > 0) {
-        out.push_back({"Close-quarters shooting by a MONSTER/VEHICLE: -1 to hit (10.06)" + of(n), EffectKind::Active});
+        out.push_back({"Close-quarters shooting by a MONSTER/VEHICLE: -1 to hit (10.06)" + of(n), EffectKind::Hurts});
     }
     if (const std::size_t n = with(core::HitModifierRule::EngagedMonsterTarget); n > 0) {
-        out.push_back({"Engaged MONSTER/VEHICLE target: -1 to hit (17.03)" + of(n), EffectKind::Active});
+        out.push_back({"Engaged MONSTER/VEHICLE target: -1 to hit (17.03)" + of(n), EffectKind::Hurts});
     }
     if (const std::size_t n = with(core::HitModifierRule::Damaged); n > 0) {  // M117 (D-119)
-        out.push_back({"Damaged attacker: -1 to hit (24.39)" + of(n), EffectKind::Active});
+        out.push_back({"Damaged attacker: -1 to hit (24.39)" + of(n), EffectKind::Hurts});
     }
     if (const int capped = core::cap_hit_wound_modifier(net); capped != net) {
         const auto sign = [](int v) { return (v > 0 ? "+" : "") + std::to_string(v); };
-        out.push_back({"Net " + sign(net) + " to hit, capped at " + sign(capped) + " (D-011)", EffectKind::Active});
+        out.push_back({"Net " + sign(net) + " to hit, capped at " + sign(capped) + " (D-011)", net < 0 ? EffectKind::Hurts : EffectKind::Active});
     }
     return out;
 }
@@ -730,7 +730,7 @@ std::vector<EffectLine> cover_lines(std::span<const core::WeaponSelection> selec
                        std::to_string(*skill) + "+ worsened to " + std::to_string(*skill + 1) +
                        (stealth ? "+ (24.33, 13.08)" : "+ (13.08)");
     if (n != selections.size()) text += " (" + std::to_string(n) + " of " + models(selections.size()) + ")";
-    return {EffectLine{text, EffectKind::Active}};
+    return {EffectLine{text, EffectKind::Hurts}};
 }
 
 HelpEntry benefit_of_cover_help() {

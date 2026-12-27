@@ -7,6 +7,7 @@ namespace wh40k::client {
 ImVec4 effect_colour(EffectKind kind) {
     switch (kind) {
         case EffectKind::Active: return ImVec4(0.45f, 0.9f, 0.45f, 1.0f);
+        case EffectKind::Hurts: return ImVec4(0.93f, 0.52f, 0.40f, 1.0f);
         case EffectKind::Inactive: return ImVec4(1.0f, 0.4f, 0.4f, 1.0f);
         case EffectKind::Info: return ImVec4(0.9f, 0.9f, 0.9f, 1.0f);
         case EffectKind::NotInGame: return ImVec4(1.0f, 0.6f, 0.3f, 1.0f);

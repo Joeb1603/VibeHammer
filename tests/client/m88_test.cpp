@@ -135,7 +135,7 @@ TEST(M88_Shoot, TheCoverLineSaysWhatBsTheAttacksNeed) {
     const std::vector<EffectLine> all = cover_lines(sels, 3);
     ASSERT_EQ(all.size(), 1u);
     EXPECT_EQ(all[0].text, "Benefit of cover: BS 3+ worsened to 4+ (13.08)");
-    EXPECT_EQ(all[0].kind, EffectKind::Active);
+    EXPECT_EQ(all[0].kind, EffectKind::Hurts);
     sels[1].benefit_of_cover = false;
     EXPECT_EQ(cover_lines(sels, 4)[0].text, "Benefit of cover: BS 4+ worsened to 5+ (13.08) (1 of 2 models)");
     EXPECT_TRUE(cover_lines(sels, std::nullopt).empty());  // [TORRENT]
