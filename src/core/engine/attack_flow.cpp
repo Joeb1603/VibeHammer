@@ -219,18 +219,10 @@ void start_pool(GameState& state, std::size_t index, const WoundSplit& split) {
     // M161 (D-167, G3): with the Sv and InSv against the batch's type of attacks.
     const WeaponKind kind = f.context.type == AttackType::Fighting ? WeaponKind::Melee : WeaponKind::Ranged;
     // M174 (D-187, SV1): and whether they are Psychic Attacks (22.03), and the attacking model (the batch's first).
-    SaveAgainst against{kind, false, {}, {}};
-    if (records_in_play(state) && !f.batches[index].selections.empty()) {
-        const WeaponSelection& sel = f.selections[f.batches[index].selections.front()];
-        const WeaponProfile& profile = selected_profile(state, sel);
-        against.psychic = std::any_of(profile.abilities.begin(), profile.abilities.end(), [](const WeaponAbility& a) {
-            return std::holds_alternative<ability::Psychic>(a);
-        });
-        against.attacker_unit = f.attacker.v;
-        against.attacker_model = sel.attacker.v;
-        // M203 (D-233, AT3): the batch's D, where it is fixed ("an attack with a Damage characteristic of 1").
-        if (f.batches[index].profile.damage.is_fixed()) against.damage = f.batches[index].profile.damage.fixed_value();
-    }
+    const std::vector<std::size_t>& selections = f.batches[index].selections;
+    const SaveAgainst against = selections.empty() ? SaveAgainst{kind, false, {}, {}}
+                                                   : save_against(state, f.attacker, f.selections[selections.front()],
+                                                                  f.batches[index].profile, kind);
     BatchInProgress b{index, split.saves, create_allocation_groups(state, target, against), std::nullopt, std::nullopt};
     b.devastating = split.devastating;
     b.mortal = split.saves == 0;  // no normal damage to resolve first: straight to the mortal wounds (06.02)

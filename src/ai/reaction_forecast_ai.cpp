@@ -42,7 +42,10 @@ std::optional<client::ReactionSide> read_attacks(const core::GameState& state, c
     out.ap = v.armour_penetration.value;
     out.hit_modifier = v.hit.net;
     out.wound_modifier = v.wound.net;
-    const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(state, *unit, kind);
+    const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(
+        state, *unit,
+        core::save_against(state, core::find_unit_of_model(state, first->attacker)->id, *first,
+                           core::to_attack_profile(v), kind));
     if (!groups.empty()) {
         for (int d = 2; d <= 6 && !out.save; ++d) {
             if (core::check_save_roll(d, groups.front(), out.ap).outcome != core::SaveOutcome::InflictsDamage) out.save = d;
@@ -52,9 +55,11 @@ std::optional<client::ReactionSide> read_attacks(const core::GameState& state, c
     cache.set_records(analysis::records_view(state, 1.0));
     const std::vector<analysis::TargetOutcome> outcomes =
         analysis::evaluate_selections(cache, state, at_target, flow.context);
-    for (const analysis::TargetOutcome& o : outcomes) {
-        if (o.target == target) out.models_lost += o.outcome.models_destroyed;
-    }
+    // Attacks the target saves against differently (a psychic weapon beside others) have no one answer: no comparison.
+    const auto at = std::find_if(outcomes.begin(), outcomes.end(),
+                                 [&](const analysis::TargetOutcome& o) { return o.target == target; });
+    if (at == outcomes.end()) return std::nullopt;
+    out.models_lost = at->outcome.models_destroyed;
     return out;
 }
 
