@@ -1873,6 +1873,25 @@ std::optional<std::string> record_move_step_problem(const GameState& state, cons
     return aircraft_move_problem(unit, "fall-back");
 }
 
+namespace {
+
+// M204 (D-234, FD1): `m` of `unit`'s records as a modifier: N for each `per_embarked` models embarked within this
+// TRANSPORT, rounding down (none: no modifier); otherwise the modifier itself.
+void push_characteristic(const GameState& state, const Unit& unit, const RecordModify& m, std::uint32_t ri,
+                         RecordValueEffects& out) {
+    Modifier x = sourced(m.modifier, ri);
+    if (m.per_embarked > 0) {
+        int models = 0;
+        for (const Unit* e : embarked_units(state, unit.id)) models += static_cast<int>(e->models.size());
+        const int times = models / m.per_embarked;
+        if (times == 0) return;
+        x.amount = DiceExpr::fixed(m.modifier.amount.fixed_value() * times);
+    }
+    out.modifiers.push_back(x);
+}
+
+}  // namespace
+
 RecordValueEffects record_characteristic_effects(const GameState& state, const Unit& unit, const Model& model,
                                                  ModifiedValue value, std::optional<WeaponKind> attack) {
     if (attack) return record_characteristic_effects(state, unit, model, value, SaveAgainst{*attack, false, {}, {}});
@@ -1895,7 +1914,7 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
             }
             // M203 (D-233, MD1): "instead of changing it to 0": only while the unit is Battle-shocked.
             if (m->instead_of_battle_shock && !unit.battle_shocked) return;
-            out.modifiers.push_back(sourced(m->modifier, ri));
+            push_characteristic(state, unit, *m, ri, out);
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
             if (std::find(ig->values.begin(), ig->values.end(), value) != ig->values.end()) out.ignore.detrimental = true;
         }
@@ -1937,18 +1956,7 @@ RecordValueEffects record_characteristic_effects(const GameState& state, const U
                 (attacking == nullptr || !model_holds(state, *m->attacks.attacker, unit.side, *attacker, *attacking))) {
                 return;
             }
-            if (m->per_embarked > 0) {
-                // M204 (D-234, FD1): N for each `per_embarked` models embarked within this TRANSPORT (rounding down).
-                int models = 0;
-                for (const Unit* e : embarked_units(state, unit.id)) models += static_cast<int>(e->models.size());
-                const int times = models / m->per_embarked;
-                if (times == 0) return;
-                Modifier x = sourced(m->modifier, ri);
-                x.amount = DiceExpr::fixed(m->modifier.amount.fixed_value() * times);
-                out.modifiers.push_back(x);
-                return;
-            }
-            out.modifiers.push_back(sourced(m->modifier, ri));
+            push_characteristic(state, unit, *m, ri, out);
         } else if (const auto* ig = std::get_if<RecordIgnoreModifiers>(&b)) {
             if (std::find(ig->values.begin(), ig->values.end(), value) != ig->values.end()) out.ignore.detrimental = true;
         }

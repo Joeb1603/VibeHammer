@@ -542,6 +542,20 @@ TEST(D234_TransportSpaces, OcPerThreeModelsEmbarked) {
     const Unit& t0 = *without.gs.find_unit(without.rhino);
     const int base = model_objective_control(without.gs, t0, t0.models.front()).value;
     EXPECT_EQ(model_objective_control(with.gs, t, t.models.front()).value, base + 1);  // five embarked: once
+    // Six embarked: twice; two or none: not at all.
+    const auto embarked = [&](std::size_t models) {
+        GameState gs = with.gs;
+        std::vector<Model>& m = gs.embarked.at(0).unit.models;
+        while (m.size() < models) m.push_back(m.back());
+        m.resize(models, m.front());
+        if (models == 0) gs.embarked.clear();
+        const Unit& u = *gs.find_unit(with.rhino);
+        return model_objective_control(gs, u, u.models.front()).value;
+    };
+    EXPECT_EQ(embarked(6), base + 2);
+    EXPECT_EQ(embarked(3), base + 1);
+    EXPECT_EQ(embarked(2), base);
+    EXPECT_EQ(embarked(0), base);
 }
 
 // ---- EM1 ----
