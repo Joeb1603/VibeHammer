@@ -983,6 +983,13 @@ std::vector<TargetOutcome> evaluate_melee(OddsCache& cache, const core::GameStat
     return evaluate_batches(cache, state, batches);
 }
 
+std::vector<TargetOutcome> evaluate_selections(OddsCache& cache, const core::GameState& state,
+                                               std::span<const core::WeaponSelection> selections,
+                                               const core::AttackContext& context) {
+    const auto batches = core::gather_attack_batches(state, selections, context);
+    return evaluate_batches(cache, state, batches);
+}
+
 std::vector<ShotOptionSet> shot_option_sets(const core::GameState& state, const core::Unit& shooter) {
     std::vector<ShotOptionSet> out;
     for (const core::ShootingType type : core::eligible_shooting_types(state, shooter)) {

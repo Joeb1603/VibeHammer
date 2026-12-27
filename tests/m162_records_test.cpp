@@ -955,6 +955,17 @@ TEST(AR_ReaversHaste, OneTargetOnAnObjectiveReachesFurtherForTheWholeSet) {
     in_force(gs, "REAVERS’ HASTE", l);
     Unit& on = unit_with(gs, Side::B, "Hive Tyrant");
     Unit& off = unit_with(gs, Side::B, "Termagants");
+    // Both within a charge of it, the Termagants clear of the objective under the Hive Tyrant.
+    const Position from = gs.find_unit(l)->models.front().position;
+    const auto move_to = [](Unit& unit, Position to) {
+        const Position by{to.x - unit.models.front().position.x, to.y - unit.models.front().position.y};
+        for (Model& m : unit.models) {
+            m.position.x += by.x;
+            m.position.y += by.y;
+        }
+    };
+    move_to(on, Position{from.x, from.y + inches_to_mm(9.0f)});
+    move_to(off, Position{from.x + inches_to_mm(8.0f), from.y + inches_to_mm(7.0f)});
     Mission mission;
     mission.objectives.push_back(wh40k::test::objective_area("Under the Tyrant", on.models.front().position, 3.0f));
     gs.mission = mission;
@@ -967,8 +978,35 @@ TEST(AR_ReaversHaste, OneTargetOnAnObjectiveReachesFurtherForTheWholeSet) {
     EXPECT_EQ(charge_reach_in(gs, u, {on.id, off.id}), 8);
     const int far = std::max(static_cast<int>(std::ceil((*unit_distance(u, on) - EPS_MM) / MM_PER_INCH)),
                              static_cast<int>(std::ceil((*unit_distance(u, off) - EPS_MM) / MM_PER_INCH)));
-    EXPECT_EQ(charge_roll_needed(gs, u, {on.id, off.id}), std::max(2, far - 1));
+    ASSERT_LE(far, 12);
+    ASSERT_GT(far, 3);
+    EXPECT_EQ(charge_roll_needed(gs, u, {on.id, off.id}), far - 1);
     EXPECT_FALSE(charge_roll_needed(gs, u, {}).has_value());
+}
+
+// 15.11 Into the Fray caps the roll at 6 before 21.03's 2" come off: no roll of such a charge goes further than 4".
+TEST(R11_04_ChargeRollNeeded, IntoTheFrayIsCappedBeforeTheSkies) {
+    GameState gs = at(battle("Renegade Raiders", {legionaries()}, {hive_tyrant()}), Stage::StartOfChargePhase, Side::A);
+    Unit& u = *gs.find_unit(id_of(gs, Side::A, "Aspiring Champion"));
+    Unit& target = unit_with(gs, Side::B, "Hive Tyrant");
+    // The target straight above the unit's first model, 4.9" away: moved off, then closed in on.
+    target.models.front().position = Position{u.models.front().position.x, u.models.front().position.y + 1000.0f};
+    for (int i = 0; i < 4000 && *unit_distance(u, target) > inches_to_mm(4.9f); ++i) {
+        target.models.front().position.y -= 0.5f;
+    }
+    const std::vector<UnitId> at_target{target.id};
+    ASSERT_GT(*unit_distance(u, target), inches_to_mm(4.5f));
+    ASSERT_LE(*unit_distance(u, target), inches_to_mm(5.0f));
+    EXPECT_EQ(charge_roll_needed(gs, u, at_target), 5);
+    ChargeInProgress charge;
+    charge.unit = u.id;
+    gs.flow.charge = charge;
+    gs.flow.charge->take_to_the_skies = true;
+    EXPECT_EQ(charge_roll_needed(gs, u, at_target), 7);
+    gs.flow.charge->heroic = StratagemMode::IntoTheFray;
+    EXPECT_EQ(charge_roll_needed(gs, u, at_target), 13);  // no roll: 6 less 2 is 4
+    gs.flow.charge->take_to_the_skies = false;
+    EXPECT_EQ(charge_roll_needed(gs, u, at_target), 5);
 }
 
 TEST(AR_RuinousRaid, OnlyAUnitThatDisembarkedThisTurn) {
