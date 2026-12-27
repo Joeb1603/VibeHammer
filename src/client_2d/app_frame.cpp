@@ -64,16 +64,19 @@ void App::frame() {
             emphasised = h->unit->id;
         }
     }
-    // M76 (D-082 part 2): the zone of a human setting a unit up is highlighted.
+    // M76 (D-082 part 2): the zone of a human setting a unit up is highlighted. D-190 part 38: only where it is the zone
+    // the unit goes in (the deployment, 24.31's set-up before the battle); an arrival lights up where it may stand.
     const std::optional<core::Side> zone =
-        deploying_human() ? std::optional<core::Side>(session_->pending()->side) : std::nullopt;
+        deploying_human() && state().flow.battle_round == 0 ? std::optional<core::Side>(session_->pending()->side)
+                                                            : std::nullopt;
+    const PlacingView placing = placing_view();
     if (!board_.custom_shot()) firing_.reset();  // D-190 part 29: the next plan opens with its own tab and row
     draw_board(
         state(), camera_, [this](core::UnitId id) { return board_.greyed(id); }, emphasised, ui_scale(),
         [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone,
         board_area(),
         mode_ == Mode::Play && session_ && !bot_deciding() ? panel_.named_areas(*session_) : std::vector<std::size_t>{},
-        firing_plan_shown() ? firing_words() : std::vector<std::pair<core::UnitId, std::string>>{});
+        firing_plan_shown() ? firing_words() : std::vector<std::pair<core::UnitId, std::string>>{}, placing);
     draw_plan_marks();  // Look A part 11 (D-190)
     std::vector<Ring> rings = plan_overlays(state(), selected_model_, overlays_);
     // M106 (D-108): placing a unit with Infiltrators by hand: the part of the battlefield more than 8" from the
@@ -87,14 +90,10 @@ void App::frame() {
         }
         if (overlays_.engagement) rings.insert(rings.end(), infiltrators->rings.begin(), infiltrators->rings.end());
     }
-    // M110 (D-112): an ingress move by hand: the 6" strips along the edges it may stand in (cut at the opponent's
-    // zone before battle round 3; the whole battlefield with Deep Strike), and 8" round each enemy model (20.04).
+    // M110 (D-112): an ingress move by hand: 8" round each enemy model (20.04); where it may stand is lit by draw_board.
     const std::optional<IngressView> ingress =
         deploying_human() && deploy_plan_ ? ingress_view(state(), deploy_plan_->unit()) : std::nullopt;
     if (ingress) {
-        for (const core::Rect& r : ingress->open) {
-            DrawRectangleRec(camera_.to_screen(r), ColorAlpha(side_color(session_->pending()->side), 0.10f));
-        }
         rings.insert(rings.end(), ingress->rings.begin(), ingress->rings.end());
     }
     // M111 (D-113): a disembark set up by hand: the circle its models stay wholly within (3" or 6" round the

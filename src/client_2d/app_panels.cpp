@@ -198,6 +198,7 @@ void App::draw_decision() {
         undo_last();
         return;
     }
+    if (const std::optional<core::UnitId> sheet = panel_.take_sheet_request()) open_sheet(*sheet);
     if (start_reserves_placement(actions)) return;  // M110 (D-112): an ingress move by hand
     if (panel_.take_cancel_request()) clear_selection();  // D-041
     if (panel_.take_quiet_request()) {  // D-282

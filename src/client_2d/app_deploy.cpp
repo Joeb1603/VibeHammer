@@ -29,6 +29,28 @@ bool App::deploying_human() const {
            core::find_embarked(session_->state(), deploy_plan_->unit()) != nullptr;
 }
 
+PlacingView App::placing_view() {
+    PlacingView out;
+    if (!deploying_human() || !deploy_plan_) {
+        arrival_key_.reset();
+        arrival_area_.clear();
+        return out;
+    }
+    out.side = session_->pending()->side;
+    if (const std::optional<DeployPlan> shown = deploy_preview()) {
+        for (const DeployPlan::Placed& p : shown->models()) out.bases.push_back(p.pose());
+    }
+    // Measured once a step and unit: it looks at every quarter inch of the battlefield.
+    const std::tuple<std::size_t, std::uint64_t, std::uint32_t> key{session_->history().size(), generation_,
+                                                                   deploy_plan_->unit().v};
+    if (arrival_key_ != key) {
+        arrival_area_ = arrival_area(state(), deploy_plan_->unit());
+        arrival_key_ = key;
+    }
+    out.lit = arrival_area_;
+    return out;
+}
+
 bool App::start_reserves_placement(const std::vector<core::GameAction>& actions) {
     if (actions.size() != 1 || !session_) return false;
     const auto* d = std::get_if<core::action::DeployUnit>(&actions.front());

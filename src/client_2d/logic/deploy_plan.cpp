@@ -396,12 +396,71 @@ std::optional<IngressView> ingress_view(const core::GameState& state, core::Unit
     return v;
 }
 
-std::vector<std::string> reserves_lines(const core::GameState& state, core::Side side) {
-    std::vector<std::string> out;
+std::vector<core::Rect> arrival_area(const core::GameState& state, core::UnitId unit) {
+    std::vector<core::Rect> out;
+    if (state.flow.stage == core::Stage::PreBattle) return out;
+    const std::optional<core::IngressArea> area = core::ingress_area(state, unit);
+    if (!area) return out;
+    const core::Rect& f = area->field;
+    const core::RegionRef zone = core::zone_of(state, core::opponent(area->side));
+    const auto in_enemy_zone = [&](const core::Position& p) {
+        if (zone.geometry == nullptr) {
+            const core::Rect& z = area->enemy_zone;
+            return p.x > z.min_x && p.x < z.max_x && p.y > z.min_y && p.y < z.max_y;
+        }
+        return std::any_of(zone.geometry->inside.begin(), zone.geometry->inside.end(), [&](const core::TerrainShape& s) {
+            const std::vector<core::Position>& v = s.vertices;  // convex, counter-clockwise
+            for (std::size_t i = 0; i < v.size(); ++i) {
+                const core::Position& a = v[i];
+                const core::Position& b = v[(i + 1) % v.size()];
+                if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0.0f) return false;
+            }
+            return !v.empty();
+        });
+    };
+    const float cell = core::inches_to_mm(0.25f);
+    const int columns = static_cast<int>(std::lround((f.max_x - f.min_x) / cell));
+    const int rows = static_cast<int>(std::lround((f.max_y - f.min_y) / cell));
+    std::vector<const core::PosedModel*> close;
+    for (int row = 0; row < rows; ++row) {
+        const float y0 = f.min_y + static_cast<float>(row) * cell;
+        const float y = y0 + 0.5f * cell;
+        close.clear();
+        for (const core::PosedModel& m : area->enemy_models) {
+            const float reach = area->keep_away_mm + 0.5f * std::max(m.base.diameter_mm, m.base.length_mm);
+            if (std::abs(m.position.y - y) <= reach) close.push_back(&m);
+        }
+        int from = -1;  // the first column of the strip being built
+        for (int column = 0; column <= columns; ++column) {
+            bool free = column < columns;
+            if (free) {
+                const core::Position p{f.min_x + (static_cast<float>(column) + 0.5f) * cell, y, 0.0f};
+                if (!area->deep_strike) {
+                    const float edge = std::min({p.x - f.min_x, f.max_x - p.x, p.y - f.min_y, f.max_y - p.y});
+                    free = edge < area->edge_mm && !(area->enemy_zone_barred && in_enemy_zone(p));
+                }
+                const core::BasePose point{p, core::Base{core::BaseShape::Round, 0.0f, 0.0f}, 0.0f};
+                free = free && std::none_of(close.begin(), close.end(), [&](const core::PosedModel* m) {
+                    return core::base_distance(m->pose(), point) <= area->keep_away_mm;
+                });
+            }
+            if (free && from < 0) from = column;
+            if (!free && from >= 0) {
+                out.push_back(core::Rect{f.min_x + static_cast<float>(from) * cell, y0,
+                                         f.min_x + static_cast<float>(column) * cell, y0 + cell});
+                from = -1;
+            }
+        }
+    }
+    return out;
+}
+
+std::vector<ReserveLine> reserves_lines(const core::GameState& state, core::Side side) {
+    std::vector<ReserveLine> out;
     for (const core::Unit& u : state.reserves) {
         if (u.side != side) continue;
-        out.push_back(unit_display_name(state, u.id) + " (" + std::to_string(u.id.v) + "): " + models_and_points_text(u) +
-                      (core::has_deep_strike(u) ? ", Deep Strike" : ""));
+        out.push_back({u.id, unit_display_name(state, u.id) + ": " + models_and_points_text(u) +
+                                 (core::has_deep_strike(u) ? ", Deep Strike" : "")});
     }
     return out;
 }
