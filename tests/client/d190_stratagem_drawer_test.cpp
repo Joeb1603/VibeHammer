@@ -188,6 +188,32 @@ TEST(D190_StratagemDrawer, AtItsMomentARefusedOneSaysWhy_1501) {
     EXPECT_GT(refused, 0);
 }
 
+// The same after a roll: Command Re-roll on a unit already targeted this phase, while the window is open for its player.
+TEST(D190_StratagemDrawer, AfterARollARefusedCommandRerollSaysWhy_1501) {
+    const Timeline t = game("m151_army_rules");
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    int refused = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        const std::optional<WindowInfo> w = window_info(gs);
+        if (!w || w->timing != WindowTiming::AfterRoll || !w->unit) continue;
+        const auto row_of = [&](const GameState& s) {
+            for (const StratagemRow& r : stratagem_list(s, w->side)) {
+                if (r.stratagem == Stratagem::CommandReroll) return r;
+            }
+            return StratagemRow{};
+        };
+        if (!row_of(gs).usable) continue;
+        gs.stratagems[side_index(w->side)].targeted_this_phase.push_back(*w->unit);
+        const StratagemRow r = row_of(gs);
+        ++refused;
+        EXPECT_FALSE(r.usable);
+        EXPECT_TRUE(r.refused) << r.why;
+        EXPECT_NE(r.why.find("already been targeted"), std::string::npos) << r.why;
+    }
+    EXPECT_GT(refused, 0);
+}
+
 TEST(D190_StratagemDrawer, EmptyWithArmyRulesOff) {
     const Timeline t = game("m97_stratagems");
     ASSERT_TRUE(t.error().empty()) << t.error();
