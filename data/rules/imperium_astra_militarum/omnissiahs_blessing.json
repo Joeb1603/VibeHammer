@@ -16,16 +16,15 @@
       "for": "until_your_next_command_phase",
       "do": [
         {
-          "select": {
+          "select_model": {
             "units": {
               "side": "friendly",
               "keywords": [
                 "ASTRA MILITARUM",
                 "VEHICLE"
-              ],
-              "within_in": 3
+              ]
             },
-            "count": 1,
+            "within_in": 3,
             "once_each": true,
             "as": "omnissiahs_blessing"
           }
@@ -33,7 +32,8 @@
         {
           "heal": {
             "dice": "D3",
-            "units": "selected"
+            "units": "selected",
+            "one_model": true
           }
         },
         {

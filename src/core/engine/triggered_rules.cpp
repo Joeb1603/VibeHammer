@@ -939,6 +939,7 @@ void begin_effect(GameState& state, const TriggeredRule& r, const RecordEffect& 
         // M151 (D-153): the choice's name. M168 (D-174, Codex on PR 125): the name the effect's choice and selection
         // keep (one, checked at load): an unnamed step leaves it (Feed the Swarm's choice after its "regenerated").
         if (const auto* s = std::get_if<RecordSelect>(&st); s != nullptr && !s->as.empty()) name = s->as;
+        if (const auto* m = std::get_if<RecordSelectModel>(&st); m != nullptr && !m->as.empty()) name = m->as;  // M206
         if (const auto* c = std::get_if<RecordChoose>(&st); c != nullptr && !c->as.empty()) name = c->as;
     }
     // M188 (D-214, SM1): a model selected once each keeps an entry (the models it selected) for the effect's "for".
@@ -4111,6 +4112,26 @@ void apply_details(GameState& state, Side side, const action::SelectRuleTargets&
     select_rule_units(state, side, a.units, events);
 }
 
+namespace {
+
+// M206 (D-236): the models a select_model step selected under the name a select step's filter reads ("selected": N; with
+// "own", the rule's own unit's selection), in the units it selects: none unless every such entry selected a model.
+std::vector<ModelId> named_selection_models(const GameState& state, const TriggeredRule& rule, const RecordSelect& sel,
+                                            const std::vector<UnitId>& units) {
+    std::vector<ModelId> out;
+    if (sel.units.selected.empty()) return out;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.side != rule.side || x.name != sel.units.selected) continue;
+        if (sel.units.own && x.unit != rule.unit) continue;
+        if (std::none_of(units.begin(), units.end(), [&](UnitId u) { return contains(x.selected, u); })) continue;
+        if (x.selected_models.empty()) return {};  // a selection of units: each unit whole
+        out.insert(out.end(), x.selected_models.begin(), x.selected_models.end());
+    }
+    return out;
+}
+
+}  // namespace
+
 void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& units, Events& events) {
     RuleResolution& res = running(state);
     const RecordSelect& sel = std::get<RecordSelect>(effect_of(state, res.rule).steps.at(res.step));
@@ -4120,8 +4141,11 @@ void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& u
     // and the core abilities it grants are written into their models.
     const bool for_selected = e.who == RecordWho::Selected;
     std::optional<std::uint32_t> chosen;
+    // M206 (D-236): the units of another rule's named selection of a model ("the selected VEHICLE model"): that model.
+    res.selected_models = named_selection_models(state, res.rule, sel, units);
     if (ActiveRuleEffect* x = entry_of(state, res.rule); x != nullptr && (!sel.as.empty() || for_selected)) {
         x->selected = units;
+        x->selected_models = res.selected_models;
         chosen = x->option;
         share_once(state, res.rule, *x);  // M203 (D-233, ST3)
     }

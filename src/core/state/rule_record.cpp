@@ -3685,9 +3685,9 @@ RecordStep activate_step(const Json& b, const std::string& at) {
 }
 
 // M188 (D-214, SM1): "select_model": {"units": filter, "within_in": N, "from": filter, "lost_wounds": true,
-// "once_each": true}.
+// "once_each": true, "as": name} (the name: M206, D-236).
 RecordStep select_model_step(const Json& b, const std::string& at) {
-    only_keys(b, {"units", "within_in", "from", "lost_wounds", "once_each"}, at);
+    only_keys(b, {"units", "within_in", "from", "lost_wounds", "once_each", "as"}, at);
     RecordSelectModel x;
     if (!b.contains("units")) fail(at, "D-214: a model selected is of \"units\" (\"side\": \"friendly\", keywords)");
     x.units = unit_filter(b.at("units"), at + " units");
@@ -3708,6 +3708,10 @@ RecordStep select_model_step(const Json& b, const std::string& at) {
     }
     x.lost_wounds = b.contains("lost_wounds");
     x.once_each = b.contains("once_each");
+    if (b.contains("as")) {
+        x.as = text(b, "as", at);
+        if (x.as.empty()) fail(at, "D-236: a selection's \"as\" is a name");
+    }
     return x;
 }
 
@@ -5720,6 +5724,7 @@ void check_one_name(const RecordEffect& e, const std::string& where) {
     for (const RecordStep& st : e.steps) {
         std::string as;
         if (const auto* s = std::get_if<RecordSelect>(&st)) as = s->as;
+        if (const auto* m = std::get_if<RecordSelectModel>(&st)) as = m->as;  // M206 (D-236)
         if (const auto* c = std::get_if<RecordChoose>(&st)) as = c->as;
         if (as.empty()) continue;
         if (!named.empty() && as != named) {

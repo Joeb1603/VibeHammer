@@ -5,6 +5,7 @@
     "name": "Signal Flares",
     "hash": "fnv1a64:388cabfb38c54541"
   },
+  "any_army_faction": true,
   "effects": [
     {
       "when": {
@@ -24,6 +25,7 @@
               "within_in": 12
             },
             "count": 1,
+            "once_each": true,
             "as": "designated"
           }
         },

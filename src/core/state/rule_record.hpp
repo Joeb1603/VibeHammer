@@ -1943,13 +1943,16 @@ struct RecordActivate {
 // a model with none would regain nothing); with "once_each", none an entry of this rule in force (its side's, its "for")
 // selected ("Each model can only be selected for this ability once per turn"). The effect's "selected" is that model's
 // unit and that model alone (RuleResolution::selected_models): a heal's "units": "selected" heals it, a "selected"
-// effect's blocks and grants hold for it ("that model has the CRYPTEK keyword").
+// effect's blocks and grants hold for it ("that model has the CRYPTEK keyword"). "as" names the selection (M206, D-236):
+// a later rule's `{"select": {"units": {"selected": N, ...}, "count": "all"}}` then selects that model's unit and that
+// model alone (Engine Speaker: "add 3\" to the Move characteristic of the selected VEHICLE model").
 struct RecordSelectModel {
     RecordUnitFilter units;
     int within_in = 0;
     std::optional<RecordUnitFilter> from;
     bool lost_wounds = false;
     bool once_each = false;
+    std::string as;
     friend bool operator==(const RecordSelectModel&, const RecordSelectModel&) = default;
 };
 

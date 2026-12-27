@@ -85,6 +85,9 @@ TEST(D209_Cards, EachConditionTheRecordHoldsIsWorded) {
          {"Each time you target an ADEPTUS ASTARTES BATTLELINE unit from your army within 12\" of this model"}},
         {"imperium_agents_of_the_imperium/reign_of_confusion.json",
          {"Each time your opponent targets an enemy unit within 12\" of this model with a Stratagem"}},
+        // M206 (D-236): another friendly unit's model destroyed, measured from the rule's model.
+        {"imperium_astra_militarum/vengeance_for_the_omnissiah.json",
+         {"Each time a model in an ASTRA MILITARUM VEHICLE unit from your army within 12\" of this model is destroyed"}},
         // G13: a stratagem effect's own trigger.
         {"imperium_space_marines/mortis_snares.json",
          {"Each time an enemy unit that is within range of a snared objective marker ends a move: roll one D6"}},

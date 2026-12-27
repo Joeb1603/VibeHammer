@@ -616,43 +616,126 @@ TEST(AR_VengeanceForTheOmnissiah, AFriendlyVehicleModelDestroyedWithinTwelveInch
     EXPECT_TRUE(triggered_effects(now, t, rec).empty());
 }
 
-// Engine Speaker: each time the bearer uses Omnissiah's Blessing, the selected VEHICLE has +3" M until the start of the
-// next Command phase.
-TEST(AR_EngineSpeaker, OmnissiahsBlessingsVehicleMovesThreeInchesFurther) {
-    // "the selected VEHICLE model": the bearer's own Omnissiah's Blessing selection ("own"), not another Enginseer's.
+namespace {
+
+// An Enginseer (the bearer of Engine Speaker, or not) within 3" of both models of a Scout Sentinels unit, the second
+// having lost 2 wounds, up to its Omnissiah's Blessing's choice of a model.
+GameState blessing_offered(bool engine_speaker) {
+    Json enginseer = am("tech_priest_enginseer", 20.0f);
+    if (engine_speaker) {
+        enginseer["enhancement"] = Json{{"name", "Engine Speaker"}, {"model", "Tech-Priest Enginseer"}};
+        enginseer["detachment"] = "Steel Hammer";
+    }
+    Json sentinels = am("scout_sentinels", 30.0f);
+    sentinels["models"][0]["count"] = 2;
+    GameState gs = battle({enginseer, sentinels}, {termagants()}, "Steel Hammer");
+    Unit& s = unit_with(gs, Side::A, "Scout Sentinel");
+    row_at(s, 20.0f, 13.0f);
+    s.models.at(1).wounds_remaining -= 2;
+    const Position a = s.models.at(0).position;
+    const Position b = s.models.at(1).position;
+    unit_with(gs, Side::A, "Tech-Priest Enginseer").models.front().position = Position{(a.x + b.x) / 2.0f, a.y - in(3.0f)};
+    gs.first_turn = Side::A;
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A); });
+    return gs;
+}
+
+}  // namespace
+
+// Omnissiah's Blessing: "select one friendly ASTRA MILITARUM VEHICLE model within 3\" of this model": that model alone
+// regains lost wounds and has the 4+ invulnerable save, not the unit's other model.
+TEST(AR_OmnissiahsBlessing, TheSelectedModelAloneIsBlessed) {
+    GameState gs = blessing_offered(false);
+    const UnitId id = unit_with(gs, Side::A, "Scout Sentinel").id;
+    const float before = model_move(gs, *gs.find_unit(id), gs.find_unit(id)->models.at(1)).value_mm;
+    const int lost = gs.find_unit(id)->models.at(1).wounds_remaining;
+    ASSERT_EQ(std::get<decision::ChooseRuleOption>(gs.pending->kind).options, 2u);  // each model of the unit
+    paced(gs, action::ChooseRuleOption{1});
+    drive(gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
+    const Unit& s = *gs.find_unit(id);
+    EXPECT_GT(s.models.at(1).wounds_remaining, lost);
+    EXPECT_EQ(model_invuln_save(gs, s, s.models.at(1)).value, 4);
+    EXPECT_NE(model_invuln_save(gs, s, s.models.at(0)).value, 4);
+    EXPECT_NEAR(model_move(gs, s, s.models.at(1)).value_mm, before, 0.01f);  // without Engine Speaker, no Move bonus
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);
+}
+
+// Engine Speaker: each time the bearer uses Omnissiah's Blessing, "the selected VEHICLE model" has +3" M until the start
+// of the next Command phase, not its unit's other model.
+TEST(AR_EngineSpeaker, TheBlessedModelAloneMovesThreeInchesFurther) {
+    // The bearer's own Omnissiah's Blessing selection ("own"), not another Enginseer's.
     const RuleRecord r = parse_rule_record(record_json("engine_speaker"), "engine_speaker");
     const auto& sel = std::get<RecordSelect>(r.effects.at(0).steps.at(0));
     EXPECT_TRUE(sel.units.own);
     EXPECT_EQ(sel.units.selected, "omnissiahs_blessing");
-    Json enginseer = am("tech_priest_enginseer", 20.0f);
-    enginseer["enhancement"] = Json{{"name", "Engine Speaker"}, {"model", "Tech-Priest Enginseer"}};
-    enginseer["detachment"] = "Steel Hammer";
-    GameState gs = battle({enginseer, am("scout_sentinels", 30.0f)}, {termagants()}, "Steel Hammer");
-    const UnitId sentinels = unit_with(gs, Side::A, "Scout Sentinel").id;
-    row_at(unit_with(gs, Side::A, "Tech-Priest Enginseer"), 20.0f, 10.0f);
-    row_at(unit_with(gs, Side::A, "Scout Sentinel"), 20.0f, 12.5f);
-    const float before = model_move(gs, *gs.find_unit(sentinels), gs.find_unit(sentinels)->models.front()).value_mm;
+    GameState gs = blessing_offered(true);
+    const UnitId id = unit_with(gs, Side::A, "Scout Sentinel").id;
+    const float before = model_move(gs, *gs.find_unit(id), gs.find_unit(id)->models.at(1)).value_mm;
+    paced(gs, action::ChooseRuleOption{1});
+    drive(gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
+    const Unit& s = *gs.find_unit(id);
+    EXPECT_NEAR(model_move(gs, s, s.models.at(1)).value_mm, before + in(3.0f), 0.01f);
+    EXPECT_NEAR(model_move(gs, s, s.models.at(0)).value_mm, before, 0.01f);
+    EXPECT_EQ(model_invuln_save(gs, s, s.models.at(1)).value, 4);
+}
+
+// M206 (D-236): "as" names a selected model; an empty name is refused.
+TEST(D236_Forms, ASelectedModelsNameIsNotEmpty) {
+    Json j = record_json("omnissiahs_blessing");
+    const RuleRecord r = parse_rule_record(j, "blessing");
+    EXPECT_EQ(std::get<RecordSelectModel>(r.effects.at(0).steps.at(0)).as, "omnissiahs_blessing");
+    j["effects"][0]["do"][0]["select_model"]["as"] = "";
+    EXPECT_THROW((void)parse_rule_record(j, "blessing"), std::runtime_error);
+}
+
+// "While a unit is designated, that unit has +3\" detection range": a state, so two units with Signal Flares never give
+// one enemy unit +3" twice.
+TEST(AR_SignalFlares, AUnitDesignatedTwiceStillHasThreeInchesOnly) {
+    GameState gs = battle({am("scout_sentinels", 15.0f), am("scout_sentinels", 40.0f)});
+    const std::uint32_t rec = record_index(gs, "Signal Flares");
+    std::vector<UnitId> sentinels;
+    for (const Unit& u : gs.units) {
+        if (u.side == Side::A) sentinels.push_back(u.id);
+    }
+    ASSERT_EQ(sentinels.size(), 2u);
+    const UnitId target = unit_with(gs, Side::B, "Termagants").id;
+    row_at(*gs.find_unit(sentinels[0]), 15.0f, 10.0f);
+    row_at(*gs.find_unit(sentinels[1]), 25.0f, 10.0f);
+    row_at(*gs.find_unit(target), 20.0f, 18.0f);
     gs.first_turn = Side::A;
     start_game_paced(gs);
-    drive(gs, [](const GameState& g) { return deciding<decision::SelectRuleTargets>(g, Side::A); });
-    paced(gs, action::SelectRuleTargets{{sentinels}});
-    drive(gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
-    const Unit& s = *gs.find_unit(sentinels);
-    EXPECT_NEAR(model_move(gs, s, s.models.front()).value_mm, before + in(3.0f), 0.01f);
-    // Without the enhancement, no Move bonus.
-    GameState plain = battle({am("tech_priest_enginseer", 20.0f), am("scout_sentinels", 30.0f)}, {termagants()}, "Steel Hammer");
-    const UnitId s2 = unit_with(plain, Side::A, "Scout Sentinel").id;
-    row_at(unit_with(plain, Side::A, "Tech-Priest Enginseer"), 20.0f, 10.0f);
-    row_at(unit_with(plain, Side::A, "Scout Sentinel"), 20.0f, 12.5f);
-    plain.first_turn = Side::A;
-    start_game_paced(plain);
-    drive(plain, [](const GameState& g) { return deciding<decision::SelectRuleTargets>(g, Side::A); });
-    paced(plain, action::SelectRuleTargets{{s2}});
-    drive(plain, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
-    const Unit& p = *plain.find_unit(s2);
-    EXPECT_NEAR(model_move(plain, p, p.models.front()).value_mm, before, 0.01f);
-    // Omnissiah's Blessing: the selected VEHICLE has a 4+ invulnerable save.
-    EXPECT_EQ(model_invuln_save(plain, p, p.models.front()).value, 4);
+    const auto offered = [rec](const GameState& g) { return rule_offer(g, Side::A, rec, 0).has_value(); };
+    drive(gs, offered);
+    paced(gs, *rule_offer(gs, Side::A, rec, 0));
+    // Every further use the rules allow is made, until the units are selected to shoot.
+    drive(gs, [&](const GameState& g) { return offered(g) || deciding<decision::Shoot>(g, Side::A); });
+    for (int i = 0; i < 4 && offered(gs); ++i) {
+        paced(gs, *rule_offer(gs, Side::A, rec, 0));
+        drive(gs, [&](const GameState& g) { return offered(g) || deciding<decision::Shoot>(g, Side::A); });
+    }
+    const Unit& t = *gs.find_unit(target);
+    EXPECT_EQ(record_characteristic_effects(gs, t, t.models.front(), ModifiedValue::DetectionRange).modifiers.size(), 1u);
+}
+
+// Signal Flares is the datasheet's own ability (BSData links it as a shared rule): 22.02 doesn't hold it to an ASTRA
+// MILITARUM army, so a Genestealer Cults army's Scout Sentinels have it.
+TEST(AR_SignalFlares, HoldsInAGenestealerCultsArmyToo) {
+    const Json sentinels = am("scout_sentinels", 20.0f);
+    const std::string gsc = "genestealer_cults";
+    const Faction* f = find_faction(factions().all, gsc);
+    ASSERT_NE(f, nullptr);
+    ArmyList list{"M206", gsc, {army_unit(sentinels)}, BattleSize::StrikeForce, std::nullopt};
+    list.roster = ArmyRoster{army_faction_keywords(*f->loaded.data).front(), {"Brood Brother Auxilia"},
+                             available_dispositions(*f->loaded.data, std::vector<std::string>{"Brood Brother Auxilia"}).front(),
+                             std::nullopt};
+    Json scenario = small_battle({sentinels}, {termagants()});
+    add_army_rules(scenario, list, tyranids_strike_force(), factions().all, factions().resolve);
+    const GameState gs = build(scenario);
+    const std::optional<std::uint32_t> rec = find_record(gs, "Signal Flares");
+    ASSERT_TRUE(rec.has_value());
+    EXPECT_TRUE(std::any_of(gs.army_rules->attachments.begin(), gs.army_rules->attachments.end(),
+                            [&](const RecordAttachment& a) { return a.record == *rec && a.side == Side::A; }));
 }
 
 // Leading the Charge: once Dreir's unit ends a charge move, its melee weapons have [DEVASTATING WOUNDS] this turn.

@@ -719,9 +719,10 @@ Nanoscarab Projector), each tested in play as `AR_<Rule>`, with the forms they n
 re-roll, an optional use), an activation in Strategic Reserves, a heal of the mortal wounds inflicted and a model
 selected (`select_model`); saves and replays keep format 9.
 M206 wrote the Astra Militarum army rules' and datasheet abilities' records (D-236): 51 records in
-`data/rules/imperium_astra_militarum/` for 50 texts (the Engine Speaker too), each tested as `AR_<Rule>`, with two
+`data/rules/imperium_astra_militarum/` for 50 texts (the Engine Speaker too), each tested as `AR_<Rule>`, with three
 forms: a triggered core ability of the rule's unit for its entry's lifetime (Covert Stealth Team's Deep Strike) and a
-`model_destroyed` rule of friendly units measured to where the model was (Vengeance for the Omnissiah); Airborne
+`model_destroyed` rule of friendly units measured to where the model was (Vengeance for the Omnissiah), and a selected
+model's name (`select_model`'s `"as"`: Omnissiah's Blessing, read by Engine Speaker); Airborne
 Insertion moved to M208 (EM1). The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1519,8 +1520,9 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
 - M206's forms (D-236): a triggered core ability granted to `"who": "unit"` for any lifetime of its entry but the
   battle (`check_triggered` in `core/state/rule_record.cpp`; written and removed with the entry), and a `model_destroyed`
   WHEN's friendly `"units"` (`on_of`; `triggered_rules`' `friend_lost_model`, measured from the rule's models to the
-  destroyed model where it was). A model's OFFICER keyword BSData puts on the model entry isn't read yet: a record reads
-  OFFICER as the keyword or the COMMAND SQUAD model types (D-236 section 4).
+  destroyed model where it was), and `RecordSelectModel::as` (a select step reading that name keeps the model selected:
+  `named_selection_models` in `engine/triggered_rules.cpp`). A model's OFFICER keyword BSData puts on the model entry
+  isn't read yet: a record reads OFFICER as the keyword or the COMMAND SQUAD model types (D-236 section 4).
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of
