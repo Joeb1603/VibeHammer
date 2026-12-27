@@ -1863,8 +1863,8 @@ Questoris left for M228 (it reads Sacristan Pledge's use, an M228 row).
 Scope by the batch's design (M200, section 3 and section 5's M201 row), in three pull requests: (1) PF1, the BSData
 profile types the fetch tool skipped, for every faction, with profiles inside info groups, and a record or a stated
 reason for each key it adds to a finished catalogue (done: D-231 sections 1-4); (2) the footprints of the hulls with a
-source and the X5 links (done: D-231 section 5); (3) list building for the infantry datasheets, a fifth pass on M181d's
-fourth (D-231 section 7).
+source and the X5 links (done: D-231 section 5); (3) list building for the infantry datasheets, a sixth pass on M181d's
+fifth (D-231 section 7).
 Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged, full `ctest`, the coverage reports regenerated.
 
 ### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)
