@@ -134,7 +134,7 @@ void one_line(const std::string& text, float right, ImVec4 colour, const std::st
             ImGui::EndTooltip();
         }
     } else if (cut) {
-        ImGui::SetItemTooltip("%s", text.c_str());
+        app::theme::item_tooltip("%s", text.c_str());
     }
 }
 
@@ -221,7 +221,7 @@ void card_block(const CardVpView& c, std::optional<int> now) {
         }
         card_tooltip(c, now);
         right_text(total, right, c.total > 0 ? theme::kBone : theme::kTextDim, y, 0.85f);
-        ImGui::SetItemTooltip("Scored so far by this card.");
+        app::theme::item_tooltip("Scored so far by this card.");
     }
     // A card whose every way to score comes later (at the end of their turn, say), or that is over, is its name alone, its
     // moment on the right of it: nothing to do now (D-190 part 24: the column stays short enough for the armies).
@@ -231,7 +231,7 @@ void card_block(const CardVpView& c, std::optional<int> now) {
         ImGui::Dummy(ImVec2(0.0f, em * 0.1f));
         const float y = ImGui::GetCursorPosY();
         status_box(r.status);
-        ImGui::SetItemTooltip("%s", status_words(r.status));
+        app::theme::item_tooltip("%s", status_words(r.status));
         ImGui::SameLine(0.0f, em * 0.5f);
         const float x = ImGui::GetCursorPosX();
         const std::string vp = r.vp > 0 ? (r.status == RowStatus::Scored ? "" : "+") + std::to_string(r.vp)
@@ -288,7 +288,7 @@ void side_cards(const SideMissionView& s, const std::vector<CardForecast>& forec
         ImGui::TextColored(theme::kTextDim, "%s", mode.c_str());
     }
     if (s.secondary_hidden) {
-        ImGui::SetItemTooltip("Step 6: each player chooses Fixed or Tactical missions secretly; both choices are revealed "
+        app::theme::item_tooltip("Step 6: each player chooses Fixed or Tactical missions secretly; both choices are revealed "
                               "together once both have chosen.");
     }
     for (const CardVpView& c : s.secondaries) {

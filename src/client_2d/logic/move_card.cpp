@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <array>
 #include <cstdio>
+#include <iterator>
 #include <vector>
 
 #include "core/engine/engine.hpp"
@@ -11,6 +12,7 @@
 #include "core/geometry/path.hpp"
 #include "core/rules/scoring_forecast.hpp"
 #include "core/state/objectives.hpp"
+#include "core/state/queries.hpp"
 #include "dice_cards.hpp"
 #include "mission_view.hpp"
 #include "move_plan.hpp"
@@ -82,9 +84,51 @@ int forecast_of(core::GameState state, core::Side side) {
     return core::forecast_vp(state, side, points);
 }
 
+// `state` with the models at `to` (and `facings`), as if they had just been moved there in a straight line.
+core::GameState with_models_at(core::GameState state, const PositionOverrides& to, const FacingOverrides& facings) {
+    core::MoveInProgress& mv = *state.flow.move;
+    core::Unit* unit = state.find_unit(mv.unit);
+    for (core::Model& m : unit->models) {
+        const auto there = std::find_if(to.begin(), to.end(), [&](const auto& x) { return x.first == m.id; });
+        if (there == to.end()) continue;
+        const auto turned = std::find_if(facings.begin(), facings.end(), [&](const auto& x) { return x.first == m.id; });
+        auto path = std::find_if(mv.paths.begin(), mv.paths.end(), [&](const core::ModelPath& p) { return p.model == m.id; });
+        if (path == mv.paths.end()) {
+            mv.paths.push_back(core::ModelPath{m.id, {m.position}});
+            path = std::prev(mv.paths.end());
+        }
+        path->points.push_back(there->second);
+        path->facings.clear();  // the card reads how far a model has gone, not how it turned
+        m.position = there->second;
+        if (turned != facings.end()) m.facing_deg = turned->second;
+    }
+    return state;
+}
+
+std::optional<MoveCard> card_of(const core::GameState& state, const std::string& refused);
+
 }  // namespace
 
-std::optional<MoveCard> move_card(const core::GameState& state) {
+std::optional<MoveCard> move_card(const core::GameState& state, const PositionOverrides& to, const FacingOverrides& facings) {
+    if (to.empty()) return card_of(state, {});
+    if (!state.flow.move || state.find_unit(state.flow.move->unit) == nullptr) return std::nullopt;
+    // One model dragged: core may refuse the way there (through a model or a wall, 03.01), not only the place.
+    std::string refused;
+    if (to.size() == 1) {
+        const auto& [model, place] = to.front();
+        const core::Model* m = core::find_model(state, model);
+        const float facing = !facings.empty() ? facings.front().second : m != nullptr ? m->facing_deg : 0.0f;
+        const std::optional<Ruler> r = ruler(state, model, place);
+        const core::ValidationResult ok =
+            core::validate_action(state, core::active_side(state), turned_drop(state, model, place, facing).action);
+        if (!ok.ok() && !(r && r->over)) refused = sentence(plain_text(ok.reasons.front()));
+    }
+    return card_of(with_models_at(state, to, facings), refused);
+}
+
+namespace {
+
+std::optional<MoveCard> card_of(const core::GameState& state, const std::string& refused) {
     if (!state.flow.move || !state.pending || !std::holds_alternative<core::decision::MoveModels>(state.pending->kind)) {
         return std::nullopt;
     }
@@ -109,7 +153,13 @@ std::optional<MoveCard> move_card(const core::GameState& state) {
             high = high ? std::max(*high, *max) : *max;
         }
     }
-    for (const core::ModelPath& p : mv.paths) furthest = std::max(furthest, core::path_length(p.points));
+    bool over = false;  // only while dragging: core refuses such a move
+    for (const core::ModelPath& p : mv.paths) {
+        const float gone = core::path_length(p.points);
+        furthest = std::max(furthest, gone);
+        const std::optional<float> max = core::max_move_distance_mm(state, p.model);
+        over = over || (max && core::more_than(gone, *max));
+    }
     std::string limit;
     if (low && high) limit = core::more_than(*high, *low) ? inches(*low) + " to " + inches(*high) : inches(*high);
     card.line = std::to_string(unit->models.size()) + " of " + std::to_string(unit->starting_strength) + " models";
@@ -124,7 +174,7 @@ std::optional<MoveCard> move_card(const core::GameState& state) {
     // Core's reasons sorted under the check each is about: the unit's coherency (03.03), a base on another base or in a
     // wall (03.01), and the rest: what this kind of move asks of its end.
     std::string coherency;
-    std::string clear;
+    std::string clear = refused;
     std::string ending;
     for (const std::string& p : card.problems) {
         std::string& slot = starts_with(p, "03.03") ? coherency : starts_with(p, "03.01") ? clear : ending;
@@ -135,7 +185,8 @@ std::optional<MoveCard> move_card(const core::GameState& state) {
         card.checks.push_back({s, std::move(text), s == CheckState::Bad ? std::move(problem) : std::string()});
     };
     if (!limit.empty()) {
-        check("Every model within " + limit + (card.started ? " (furthest " + inches(furthest) + ")" : std::string()), "");
+        check("Every model within " + limit + (card.started ? " (furthest " + inches(furthest) + ")" : std::string()),
+              over ? "Too far: it can't go there." : "");
     }
     check("The unit stays together (2\")", coherency);
     check("No model on another, or in a wall", clear);
@@ -143,7 +194,7 @@ std::optional<MoveCard> move_card(const core::GameState& state) {
 
     // What the move is worth: this side's cards were the turn to end now, against the same with the unit back where it
     // started. Only in the unit's own turn: a reaction's move isn't planned for the end of this turn.
-    if (card.started && card.problems.empty() && core::turn_side(state) == unit->side && state.mission &&
+    if (card.started && card.problems.empty() && refused.empty() && !over && core::turn_side(state) == unit->side && state.mission &&
         !state.mission->cards.empty()) {
         core::GameState before = state;
         core::Unit* back = before.find_unit(mv.unit);
@@ -164,5 +215,7 @@ std::optional<MoveCard> move_card(const core::GameState& state) {
     }
     return card;
 }
+
+}  // namespace
 
 }  // namespace wh40k::client

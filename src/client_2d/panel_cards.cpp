@@ -224,9 +224,9 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
     }
 }
 
-ChargeRows draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards,
+UnitRows draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards,
                                std::optional<core::UnitId> picked) {
-    ChargeRows out;
+    UnitRows out;
     if (cards.empty()) return out;
     gap();
     theme::section("WHO CAN CHARGE");
@@ -249,16 +249,15 @@ ChargeRows draw_charge_chances(const core::GameState& gs, const std::vector<Char
         }
         if (over) {
             out.hovered = c.unit;
-            ImGui::SetTooltip("%s away: 2D6 must roll %d or more. Click to pick this unit.", o.distance.c_str(), o.needed);
+            app::theme::tooltip("%s away: 2D6 must roll %d or more. Click to pick this unit.", o.distance.c_str(), o.needed);
         }
     }
     rule();
     return out;
 }
 
-std::optional<core::UnitId> draw_fight_order(const core::GameState& gs, const FightOrder& order,
-                                             const std::vector<core::UnitId>& pickable) {
-    std::optional<core::UnitId> picked;
+UnitRows draw_fight_order(const core::GameState& gs, const FightOrder& order, const std::vector<core::UnitId>& pickable) {
+    UnitRows out;
     const float em = ImGui::GetFontSize();
     theme::section("FIGHT ORDER");
     // A big fight's list is kept short: the last to fight, everyone who can be picked next, the first who wait.
@@ -304,14 +303,15 @@ std::optional<core::UnitId> draw_fight_order(const core::GameState& gs, const Fi
         dl->AddText(ImVec2(right - note_w, ty), ImGui::GetColorU32(theme::kTextDim), r.note.c_str());
         if (std::find(pickable.begin(), pickable.end(), r.unit) != pickable.end()) {
             ImGui::PushID(static_cast<int>(r.unit.v));
-            if (ImGui::InvisibleButton("##fight", ImVec2(right - p.x, h))) picked = r.unit;
+            if (ImGui::InvisibleButton("##fight", ImVec2(right - p.x, h))) out.clicked = r.unit;
             ImGui::PopID();
             if (ImGui::IsItemHovered()) dl->AddRect(p, ImVec2(right, p.y + h), ImGui::GetColorU32(theme::kAmber));
         } else {
             ImGui::Dummy(ImVec2(right - p.x, h));
         }
+        if (ImGui::IsItemHovered()) out.hovered = r.unit;
         if (ImGui::IsItemHovered() && ImGui::CalcTextSize(r.name.c_str()).x > right - note_w - em * 0.4f - name_x) {
-            ImGui::SetTooltip("%s", r.name.c_str());
+            app::theme::tooltip("%s", r.name.c_str());
         }
     }
     if (hidden > 0) dim_text("and " + std::to_string(hidden) + " more");
@@ -323,7 +323,7 @@ std::optional<core::UnitId> draw_fight_order(const core::GameState& gs, const Fi
         ImGui::TextWrapped("%s", order.after.c_str());
     }
     gap();
-    return picked;
+    return out;
 }
 
 ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& card,
@@ -379,7 +379,7 @@ ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& 
                 if (pick_row(o.choice_names[k], picked == here)) out.clicked = here;
                 if (ImGui::IsItemHovered()) {
                     out.hovered = o.choices[k].unit;
-                    if (!o.effect.empty()) ImGui::SetTooltip("%s", o.effect.c_str());
+                    if (!o.effect.empty()) app::theme::tooltip("%s", o.effect.c_str());
                 }
                 ImGui::PopID();
             }

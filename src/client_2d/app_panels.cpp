@@ -115,6 +115,22 @@ void App::draw_rolling(const DiceCard& card, const char* window_hint) {
     ImGui::TextWrapped("%s", hint.c_str());
 }
 
+void App::sync_dragged_card() {
+    // D-190 part 30: the move's checks as they would be were the models let go here, made again when they have moved on,
+    // at most every 0.1 s (they forecast the VP twice).
+    if (!drag_ || !state().flow.move) {
+        dragged_to_.reset();
+        panel_.set_dragged_card(std::nullopt);
+        return;
+    }
+    const std::pair<PositionOverrides, FacingOverrides> to{drag_overrides(), drag_facings()};
+    const double now = GetTime();
+    if (dragged_to_ == to || (dragged_to_ && now - dragged_at_ < 0.1)) return;
+    dragged_to_ = to;
+    dragged_at_ = now;
+    panel_.set_dragged_card(move_card(state(), to.first, to.second));
+}
+
 void App::draw_decision() {
     if (deploying_human() && deploy_plan_) {  // M76 (D-082 part 2): placing a unit by hand
         draw_deploy_decision();
@@ -129,6 +145,7 @@ void App::draw_decision() {
                     !drag_);  // part 23: Space, Z and A don't end or change a move while a model is held
     panel_.set_esc(!menu_open_ && !settings_focused_ && !esc_used_);
     panel_.set_you(human_side());
+    sync_dragged_card();
     const std::vector<core::GameAction> actions = panel_.draw(*session_, selected_model_, &board_);
     if (panel_.take_undo_step_request()) {
         undo_last();
@@ -285,7 +302,7 @@ void App::draw_leave_warning() {
         leave = session_ && !would_lose_play(*session_, kept_steps_);  // a failed save stays (the status says why)
         leaving_.reset();
     }
-    ImGui::SetItemTooltip("Saves to %s first.", save_path_);
+    theme::item_tooltip("Saves to %s first.", save_path_);
     ImGui::SameLine();
     if (ImGui::Button("Leave without saving")) leave = true;
     ImGui::SameLine();
@@ -355,7 +372,7 @@ void App::draw_reasons(float width) {
         ImGui::Bullet();
         ImGui::SameLine();
         ImGui::TextUnformatted(sentence(plain_text(r)).c_str());
-        if (ImGui::IsItemHovered()) ImGui::SetTooltip("%s", r.c_str());
+        if (ImGui::IsItemHovered()) theme::tooltip("%s", r.c_str());
     }
     ImGui::PopTextWrapPos();
     ImGui::End();
@@ -677,7 +694,7 @@ void App::draw_logs() {
         }
         ImGui::PopStyleVar();
         ImGui::PopStyleColor(3);
-        if (!filter) ImGui::SetItemTooltip("Every step the game took, with the bot's notes, oldest first.");
+        if (!filter) theme::item_tooltip("Every step the game took, with the bot's notes, oldest first.");
     }
     ImGui::BeginChild("##log_lines");
     if (log_filter_) {

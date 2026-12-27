@@ -75,6 +75,8 @@ public:
     void reset() { synced_step_.reset(); }
     // D-039: offer "Undo last step" next to Commit / Reset in the next draw; whether it was clicked (once).
     void set_undo_step_available(bool available) noexcept { undo_step_available_ = available; }
+    // D-190 part 30: the move's card were the models dragged now let go; nullopt while none is.
+    void set_dragged_card(std::optional<MoveCard> card) { dragged_card_ = std::move(card); }
     // D-181 section 10: where a button's hover summary comes from (a stratagem's, a rule's).
     void set_hover(std::function<std::string(std::string_view)> hover) { hover_ = std::move(hover); }
     // D-041: the Cancel button for picking a shooting target was clicked (once); the app clears its selection.
@@ -184,6 +186,7 @@ private:
     bool undo_step_requested_ = false;
     bool cancel_requested_ = false;  // D-041
     bool quiet_requested_ = false;   // D-282
+    std::optional<MoveCard> dragged_card_;
     std::optional<MoveCard> move_card_;  // the pending move's, at the synced step
     // D-190 part 25: the charge, fight order and reaction cards, at the synced step.
     bool esc_ = true;

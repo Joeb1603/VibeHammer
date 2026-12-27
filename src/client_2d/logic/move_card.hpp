@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "core/state/game_state.hpp"
+#include "overlay_plan.hpp"
 
 namespace wh40k::client {
 
@@ -38,7 +39,9 @@ struct MoveCard {
     friend bool operator==(const MoveCard&, const MoveCard&) = default;
 };
 
-// The move being made (a pending MoveModels decision); nullopt otherwise.
-[[nodiscard]] std::optional<MoveCard> move_card(const core::GameState& state);
+// The move being made (a pending MoveModels decision); nullopt otherwise. `to`, `facings`: where the models being dragged
+// would be dropped now: the card as it would be were they let go there.
+[[nodiscard]] std::optional<MoveCard> move_card(const core::GameState& state, const PositionOverrides& to = {},
+                                                const FacingOverrides& facings = {});
 
 }  // namespace wh40k::client

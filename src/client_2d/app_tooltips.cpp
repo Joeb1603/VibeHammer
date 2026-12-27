@@ -326,7 +326,7 @@ void App::draw_not_set_up(const core::GameState& s) {
                 if (ImGui::Selectable(text.c_str(), deploy_plan_ && deploy_plan_->unit() == u.id)) {
                     choose_deploy_unit(u.id);
                 }
-                ImGui::SetItemTooltip("Place %s (unit %u) by hand.", unit_display_name(s, u.id).c_str(), u.id.v);
+                theme::item_tooltip("Place %s (unit %u) by hand.", unit_display_name(s, u.id).c_str(), u.id.v);
                 ImGui::PopID();
             } else {
                 ImGui::TextDisabled("%s", text.c_str());

@@ -113,7 +113,7 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
             if (second && !wide) ImGui::SameLine(0.0f, gap);
             if (theme::quiet_button(fit_one_line(u.label, room - em).c_str(), ImVec2(wide ? room : half, tall))) chosen = u.action;
             hover(u);
-            if (wide) ImGui::SetItemTooltip("%s", u.label.c_str());
+            if (wide) theme::item_tooltip("%s", u.label.c_str());
             second = !wide && !second;
             ImGui::PopID();
         }
