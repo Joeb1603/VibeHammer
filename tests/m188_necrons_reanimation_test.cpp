@@ -406,6 +406,78 @@ TEST(AR_NanoscarabProjector, DecliningLeavesItForTheNextActivation) {
     EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
 }
 
+TEST(AR_NanoscarabProjector, EachBearerHasItsOwnUse) {
+    // Two Canoptek Macrocytes units, both within 3" of the Immortals and the first alone within 3" of the Warriors: "Once
+    // per battle round ... the bearer can use this ability" is each bearer's own (no aura ability: 22.01).
+    GameState gs = army({immortals(), warriors(), macrocytes(), macrocytes(40.0f)});
+    Unit& im = unit_with(gs, Side::A, "Immortal");
+    row_at(im, 10, 10);
+    destroy(im, 4);
+    Unit& w = unit_with(gs, Side::A, "Warrior w/ gauss flayer");
+    row_at(w, 10, 12.5f, +1);
+    destroy(w, 4);
+    std::vector<Unit*> bearers;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A && u.name == "Canoptek Macrocytes") bearers.push_back(&u);
+    }
+    ASSERT_EQ(bearers.size(), 2u);
+    row_at(*bearers[0], 20, 10);
+    row_at(*bearers[1], 20, 7.5f);
+    const std::uint32_t first = bearers[0]->id.v;
+    const std::uint32_t second = bearers[1]->id.v;
+    const std::uint32_t projector = record_index(gs, "Nanoscarab Projector");
+    const auto uses = [&](const GameState& g) {
+        std::vector<std::uint32_t> units;
+        for (const RuleUse& u : g.rule_uses) {
+            if (u.record == projector) units.push_back(u.unit.value().v);
+        }
+        return units;
+    };
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A) || rule_roll(g); });
+    // The Immortals' activation: each bearer is asked, named by its unit.
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A));
+    EXPECT_EQ(option_label(gs, 1),
+              "Use Nanoscarab Projector of Canoptek Macrocytes (unit " + std::to_string(first) + ") (1 additional wound)");
+    paced(gs, action::ChooseRuleOption{0});
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A));
+    EXPECT_EQ(option_label(gs, 1),
+              "Use Nanoscarab Projector of Canoptek Macrocytes (unit " + std::to_string(second) + ") (1 additional wound)");
+    paced(gs, action::ChooseRuleOption{1});
+    EXPECT_EQ(uses(gs), std::vector<std::uint32_t>{second});
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
+    const Json saved = gs;  // both answers kept until the roll
+    EXPECT_EQ(saved.get<GameState>(), gs);
+    roll(gs, {1});
+    EXPECT_EQ(return_all(gs), 2);
+    // The Warriors' activation: the first bearer's use is unspent by the second's.
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << describe(gs, *gs.pending);
+    EXPECT_EQ(choice(gs).unit, std::optional<UnitId>(unit_with(gs, Side::A, "Warrior w/ gauss flayer").id));
+    paced(gs, action::ChooseRuleOption{1});
+    EXPECT_EQ(uses(gs), (std::vector<std::uint32_t>{second, first}));
+    ASSERT_TRUE(rule_roll(gs));  // the second is spent, and out of range
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3+1");
+}
+
+TEST(AR_NanoscarabProjector, BothBearersCanAddToOneActivation) {
+    GameState gs = army({immortals(), macrocytes(), macrocytes(40.0f)});
+    Unit& im = unit_with(gs, Side::A, "Immortal");
+    row_at(im, 10, 10);
+    destroy(im, 4);
+    float y = 12.5f;
+    for (Unit& u : gs.units) {
+        if (u.side == Side::A && u.name == "Canoptek Macrocytes") row_at(u, 20, y), y -= 5.0f;
+    }
+    start_game_paced(gs);
+    play_until(gs, [](const GameState& g) { return deciding<decision::ChooseRuleOption>(g, Side::A) || rule_roll(g); });
+    paced(gs, action::ChooseRuleOption{1});
+    ASSERT_TRUE(deciding<decision::ChooseRuleOption>(gs, Side::A)) << describe(gs, *gs.pending);
+    paced(gs, action::ChooseRuleOption{1});
+    ASSERT_TRUE(rule_roll(gs));
+    EXPECT_EQ(roll_dice_info(gs)->expression, "D3+2");
+}
+
 TEST(AR_NanoscarabProjector, NotForAUnitMoreThan3InchesFromTheBearer) {
     GameState gs = beside_projector();
     row_at(unit_with(gs, Side::A, "Canoptek Macrocyte w/ atomiser beam"), 40, 10);
@@ -851,7 +923,7 @@ TEST(D214_OnActivation, ChangesAnActivationsHealByDiceANumberOrAReRoll) {  // RP
     EXPECT_PRED2(has, refused_edit("recursive_reanimation",
                                  [](Json& j) { j["effects"][0]["do"].push_back(j["effects"][0]["do"][0]); }),
                     "\"on_activation\" is a passive effect's one block");
-    // An optional change adds wounds (Nanoscarab Projector's); its once-per limit is counted for its side.
+    // An optional change adds wounds (Nanoscarab Projector's); its once-per limit is counted for each bearer.
     EXPECT_PRED2(has, refused_edit("nanoscarab_projector",
                                  [](Json& j) { j["effects"][0]["do"][0]["on_activation"] = {{"name", "Reanimation Protocols"}, {"heal", "D3"}}; }),
                     "an optional change to an activation adds wounds");
@@ -931,7 +1003,7 @@ TEST(D214_State, EveryNewFieldRoundTrips) {
     running.rule.activation_add = 1;
     running.selected_models = {ModelId{4}};
     running.inflicted = 3;
-    running.activation_asked = {2};
+    running.activation_asked = {{2, std::nullopt}, {2, UnitId{7}}};
     running.activation_added = 1;
     gs.flow.rule_running = running;
     const Json j = gs;

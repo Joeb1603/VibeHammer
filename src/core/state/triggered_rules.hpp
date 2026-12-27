@@ -37,6 +37,14 @@ struct QueuedRule {
     friend bool operator==(const QueuedRule&, const QueuedRule&) = default;
 };
 
+// M188 (D-214, RP2): an optional change to an activation its player has answered: its record and the unit of the bearer
+// asked (none: the army's), since each bearer's use is its own. JSON "unit", omitted when absent.
+struct ActivationAsked {
+    std::uint32_t record = 0;
+    std::optional<UnitId> unit;
+    friend bool operator==(const ActivationAsked&, const ActivationAsked&) = default;
+};
+
 // The triggered rule being resolved: its steps in order (RecordEffect::steps), each a decision of its player's or a
 // roll (D-095).
 struct RuleResolution {
@@ -96,9 +104,9 @@ struct RuleResolution {
     // set inflicted (HL1: a heal "dice": "mortal_wounds" reads them). Each omitted from JSON when unset.
     std::vector<ModelId> selected_models;
     int inflicted = 0;
-    // M188 (D-214, RP2): an activation's heal: the records of the optional changes its player has answered (used or
-    // not) and the wounds the used ones add. Each omitted from JSON when unset.
-    std::vector<std::uint32_t> activation_asked;
+    // M188 (D-214, RP2): an activation's heal: the optional changes its player has answered (used or not) and the wounds
+    // the used ones add. Each omitted from JSON when unset.
+    std::vector<ActivationAsked> activation_asked;
     int activation_added = 0;
     // M202 (D-232, OR2): an issue_order step's Orders issued so far, and the Order being issued: its officer model (none:
     // the unit's own, "by": "unit") and name once chosen (ChooseRuleOption), then the unit first issued it, waiting for

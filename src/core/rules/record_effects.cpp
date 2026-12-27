@@ -1035,6 +1035,40 @@ bool always_in_aura(const GameState& s, const ArmyRulesState& ar, Side side, con
     return false;
 }
 
+// 22.01: the aura of effect `e` of `r` (attachment `a`'s record, side `side`) reaches `unit` (and `model`) from `su`, the
+// unit holding `a`'s models: its conditions on that source and its range (never the "units" filter: aura_holds's).
+bool aura_reaches_from(const GameState& s, const ArmyRulesState& ar, const RuleRecord& r, Side side, const RecordEffect& e,
+                       const RecordAttachment& a, const Unit& su, const Unit& unit, const Model* model,
+                       const std::vector<std::string>* not_from, GrantMemo& memo) {
+    const RecordAura& aura = e.aura;
+    // M168 (D-174): not from a unit with a keyword of `not_from` (read first, its keywords as written: a source's
+    // conditional keywords are not read here).
+    if (not_from != nullptr && std::any_of(not_from->begin(), not_from->end(),
+                                           [&su](const std::string& k) { return record_keyword(su, k); })) {
+        return false;
+    }
+    if (!while_holds(s, e, side, &su, a.models)) return false;  // M158 (D-164): on the source unit
+    // M177 (D-193): "from": "unit" holds while one of the rule's own models (an enhancement's bearer) is in it.
+    if (aura.from_unit && !any_source_in(su, a)) return false;
+    for (const Model& m : su.models) {
+        // M177 (D-193): "from": "unit" measures from every model of the unit.
+        if (!aura.from_unit && !a.models.empty() && !contains(a.models, m.id)) continue;
+        if (aura.from && !model_matches(*aura.from, su, m)) {
+            // D-184: a source only by a conditional keyword (Neurocytes' SYNAPSE while within Synapse Range) is
+            // read after the range, which is cheaper: the same answer (both pure), far fewer conditions read.
+            if (!has_conditional_keyword(su)) continue;
+            if (source_reaches(s, ar, r, side, aura, su, m, unit, model) &&
+                model_holds(s, *aura.from, side, su, m, &memo)) {
+                return true;
+            }
+            continue;
+        }
+        if (aura.from && !model_holds(s, *aura.from, side, su, m)) continue;
+        if (source_reaches(s, ar, r, side, aura, su, m, unit, model)) return true;
+    }
+    return false;
+}
+
 // 22.01: `unit` (and `model`; nullptr: the unit as a whole) is within range of the aura of effect `e` of record `ri`
 // (side `side`).
 bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, Side side, const RecordEffect& e,
@@ -1048,32 +1082,7 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
     if (unit.side == side && always_in_aura(s, ar, side, r.key.name, unit)) return true;
     GrantMemo memo;  // D-184: a source unit's conditional keywords read once
     const auto reaches_from = [&](const RecordAttachment& a, const Unit& su) {
-        // M168 (D-174): not from a unit with a keyword of `not_from` (read first, its keywords as written: a source's
-        // conditional keywords are not read here).
-        if (not_from != nullptr && std::any_of(not_from->begin(), not_from->end(),
-                                               [&su](const std::string& k) { return record_keyword(su, k); })) {
-            return false;
-        }
-        if (!while_holds(s, e, side, &su, a.models)) return false;  // M158 (D-164): on the source unit
-        // M177 (D-193): "from": "unit" holds while one of the rule's own models (an enhancement's bearer) is in it.
-        if (aura.from_unit && !any_source_in(su, a)) return false;
-        for (const Model& m : su.models) {
-            // M177 (D-193): "from": "unit" measures from every model of the unit.
-            if (!aura.from_unit && !a.models.empty() && !contains(a.models, m.id)) continue;
-            if (aura.from && !model_matches(*aura.from, su, m)) {
-                // D-184: a source only by a conditional keyword (Neurocytes' SYNAPSE while within Synapse Range) is
-                // read after the range, which is cheaper: the same answer (both pure), far fewer conditions read.
-                if (!has_conditional_keyword(su)) continue;
-                if (source_reaches(s, ar, r, side, aura, su, m, unit, model) &&
-                    model_holds(s, *aura.from, side, su, m, &memo)) {
-                    return true;
-                }
-                continue;
-            }
-            if (aura.from && !model_holds(s, *aura.from, side, su, m)) continue;
-            if (source_reaches(s, ar, r, side, aura, su, m, unit, model)) return true;
-        }
-        return false;
+        return aura_reaches_from(s, ar, r, side, e, a, su, unit, model, not_from, memo);
     };
     for (const RecordAttachment& a : ar.attachments) {
         if (a.record != ri || a.side != side) continue;
@@ -1106,6 +1115,30 @@ bool aura_holds(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, 
         }
     }
     return false;
+}
+
+// M188 (D-214, RP2): the attachments of record `ri` (side `side`) through which its passive effect `e` holds for `unit`, by
+// the unit their models are in (none: the army's), each once in attachment order: "the bearer can use this ability" is
+// each bearer's own use (01.03.01). None found though it holds (always_in_aura, a range given by another record): the
+// army's.
+std::vector<std::optional<UnitId>> effect_sources(const GameState& s, const ArmyRulesState& ar, std::uint32_t ri, Side side,
+                                                  const RecordEffect& e, const Unit& unit) {
+    std::vector<std::optional<UnitId>> out;
+    const bool on_field = s.find_unit(unit.id) != nullptr;
+    GrantMemo memo;
+    for (const RecordAttachment& a : ar.attachments) {
+        if (a.record != ri || a.side != side || std::find(out.begin(), out.end(), a.unit) != out.end()) continue;
+        if (e.when != RecordWhen::Aura) {
+            if (own_effect_holds(s, e, a, unit, nullptr)) out.push_back(a.unit);
+            continue;
+        }
+        const Unit* su = battlefield_holder(s, a, unit, on_field);
+        if (su != nullptr && aura_reaches_from(s, ar, ar.records[ri], side, e, a, *su, unit, nullptr, nullptr, memo)) {
+            out.push_back(a.unit);
+        }
+    }
+    if (out.empty()) out.emplace_back();
+    return out;
 }
 
 // M148 (D-150): block `bi` of `e` holds with option `chosen` (0-based; none: no option chosen, or a passive effect).
@@ -1670,8 +1703,9 @@ ActivationChanges activation_changes(const GameState& state, const Unit& unit, s
         const auto* x = std::get_if<RecordOnActivation>(&e.blocks.front());
         if (x == nullptr || x->name != name) return;
         if (e.optional) {
-            const ActivationOption o{ri, ei, x->add};
-            if (std::find(out.optional.begin(), out.optional.end(), o) == out.optional.end()) out.optional.push_back(o);
+            for (const std::optional<UnitId>& source : effect_sources(state, *ar, ri, owner, e, unit)) {
+                out.optional.push_back(ActivationOption{ri, ei, x->add, source});
+            }
             return;
         }
         if (!x->heal.is_fixed()) {
@@ -1699,11 +1733,12 @@ std::optional<ActivationOption> pending_activation_option(const GameState& state
     if (u == nullptr) u = find_in_reserves(state, *res.rule.unit);
     if (u == nullptr) return std::nullopt;
     for (const ActivationOption& o : activation_changes(state, *u, def.activation).optional) {
-        if (std::find(res.activation_asked.begin(), res.activation_asked.end(), o.record) != res.activation_asked.end()) {
+        if (std::find(res.activation_asked.begin(), res.activation_asked.end(), ActivationAsked{o.record, o.source}) !=
+            res.activation_asked.end()) {
             continue;
         }
         const bool spent = std::any_of(state.rule_uses.begin(), state.rule_uses.end(), [&](const RuleUse& x) {
-            return x.record == o.record && x.effect == o.effect && x.side == u->side && !x.unit && !x.option;
+            return x.record == o.record && x.effect == o.effect && x.side == u->side && x.unit == o.source && !x.option;
         });
         if (!spent) return o;
     }
@@ -2021,7 +2056,17 @@ std::string rule_option_label(const GameState& state, std::uint32_t record, std:
             !res->started) {
             // M188 (D-214, RP2): an optional change's use before the roll.
             if (const std::optional<ActivationOption> o = pending_activation_option(state)) {
-                const std::string n = record_name(state, o->record);
+                std::string n = record_name(state, o->record);
+                // Several bearers are asked one after the other: each named by its unit.
+                const Unit* subject = res->rule.unit ? state.find_unit(*res->rule.unit) : nullptr;
+                if (o->source && subject != nullptr) {
+                    const std::vector<ActivationOption> all = activation_changes(state, *subject, e.activation).optional;
+                    const auto same = [&o](const ActivationOption& x) { return x.record == o->record && x.effect == o->effect; };
+                    const Unit* bearer = state.find_unit(*o->source);
+                    if (bearer != nullptr && std::count_if(all.begin(), all.end(), same) > 1) {
+                        n += " of " + bearer->name + " (unit " + std::to_string(bearer->id.v) + ")";
+                    }
+                }
                 return option == 0 ? "Don't use " + n
                                    : "Use " + n + " (" + std::to_string(o->add) + " additional wound" +
                                          (o->add == 1 ? "" : "s") + ")";

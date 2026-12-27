@@ -1490,6 +1490,15 @@ void from_json(const Json& j, QueuedRule& v) {
     j.at("rule").get_to(v.rule);
     v.after_shooting = j.value("after_shooting", false);  // M168 (D-174)
 }
+void to_json(Json& j, const ActivationAsked& v) {  // M188 (D-214)
+    j = Json{{"record", v.record}};
+    if (v.unit) j["unit"] = *v.unit;
+}
+void from_json(const Json& j, ActivationAsked& v) {
+    j.at("record").get_to(v.record);
+    v.unit.reset();
+    if (const auto it = j.find("unit"); it != j.end()) v.unit = it->get<UnitId>();
+}
 void to_json(Json& j, const RuleResolution& v) {
     j = Json{{"rule", v.rule}, {"step", v.step}};
     if (v.started) j["started"] = true;
@@ -1565,7 +1574,7 @@ void from_json(const Json& j, RuleResolution& v) {
     v.state_objectives = j.value("state_objectives", std::vector<std::uint32_t>{});  // M174 (D-187)
     v.selected_models = j.value("selected_models", std::vector<ModelId>{});  // M188 (D-214)
     v.inflicted = j.value("inflicted", 0);
-    v.activation_asked = j.value("activation_asked", std::vector<std::uint32_t>{});
+    v.activation_asked = j.value("activation_asked", std::vector<ActivationAsked>{});
     v.activation_added = j.value("activation_added", 0);
     v.orders_issued = j.value("orders_issued", 0);  // M202 (D-232)
     v.order_officer.reset();

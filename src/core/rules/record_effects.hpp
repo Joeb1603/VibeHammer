@@ -376,12 +376,14 @@ struct ActivationRef {
 // M188 (D-214, RP2): what the "on_activation" blocks of activation `name` that hold for `unit` (its own side's rules:
 // its own, while led, in an aura) change in its heal: the dice added, the number added to its roll, whether its dice can
 // be re-rolled, and the records that change it (in record order, once each).
-// An optional change (its player's use, "decision": "optional", within its once-per limit, counted for its side as an
-// aura holds once for its side: own decision, D-214) is listed apart, its addition counted only once used.
+// An optional change (its player's use, "decision": "optional", within its once-per limit) is listed apart, its addition
+// counted only once used: once for each unit its rule is attached to (`source`; none: the army's) from which it holds,
+// since "the bearer can use this ability" is each bearer's own use (01.03.01; the PR's review).
 struct ActivationOption {
     std::uint32_t record = 0;
     std::uint32_t effect = 0;
     int add = 0;
+    std::optional<UnitId> source;
     friend bool operator==(const ActivationOption&, const ActivationOption&) = default;
 };
 struct ActivationChanges {

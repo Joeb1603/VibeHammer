@@ -369,16 +369,16 @@ void choose_heal_option(GameState& state, std::uint32_t option, Events& events) 
     events.push_back(event::RuleOptionChosen{record_name(state, res.rule.record), res.rule.side, res.rule.unit, option,
                                              rule_option_label(state, res.rule.record, res.rule.effect, option)});
     if (!res.started) {
-        // An optional change's use (option 1) or not (0), before the roll: counted against its limit for its side.
+        // An optional change's use (option 1) or not (0), before the roll: counted against its limit for its bearer's unit.
         const std::optional<ActivationOption> o = pending_activation_option(state);
         if (!o) return;
-        res.activation_asked.push_back(o->record);
+        res.activation_asked.push_back(ActivationAsked{o->record, o->source});
         if (option == 0) return;
         const RecordEffect& e = state.army_rules->records.at(o->record).effects.at(o->effect);
         // Counted only against a once-per limit (01.03.01): a use without one is never spent (no RuleUse, which
         // end_rule_uses would never clear and pending_activation_option would read as spent for the battle).
         if (e.limit != RuleLimit::None) {
-            state.rule_uses.push_back(RuleUse{o->record, o->effect, res.rule.side, std::nullopt, e.limit});
+            state.rule_uses.push_back(RuleUse{o->record, o->effect, res.rule.side, o->source, e.limit});
         }
         res.activation_added += o->add;
         events.push_back(event::RuleUsed{record_name(state, o->record), res.rule.side, res.rule.unit});
