@@ -82,6 +82,7 @@ private:
     std::shared_ptr<analysis::TerrainSight> sight_;
     std::vector<core::Position> last_ends_;
     double last_vp_ = 0.0;
+    std::vector<std::size_t> from_;  // the objectives it is within range of now
     std::vector<std::size_t> actions_;  // the ones a unit of ours could start this turn
     // By action and subject, and by what the cards read of the end: who controls each objective, and what each side would
     // score as this turn ends.

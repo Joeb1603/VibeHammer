@@ -250,6 +250,37 @@ TEST(D293_MissionActions, AUnitThatHasMovedTakesItsActionFirst) {
     EXPECT_DOUBLE_EQ(positions.vp(ends_at(gs.mission->objectives[o[1]].centre)), 3.0);
 }
 
+// 14.02: a unit that moves from one objective to another no longer controls the first, so a card that scores both isn't
+// counted on, and with 5 VP left the action is worth its own 2.
+TEST(D293_MissionActions, TheObjectiveLeftIsNoLongerHeld) {
+    GameState gs = fixture();
+    activate(gs, "cleanse.json");
+    activate(gs, "secure_no_mans_land.json");
+    gs.mission->vp_caps.secondary = VpCap{};
+    gs.mission->vp_caps.secondary.battle = 5;
+    const UnitId a = units_of(gs, Side::A)[0];
+    const std::vector<std::size_t> open = open_objectives(gs);
+    ASSERT_GE(open.size(), 2u);
+    bool two = false;
+    for (const std::size_t from : open) {
+        for (const std::size_t to : open) {
+            if (to == from) continue;
+            GameState there = gs;
+            hold(there, a, from);
+            GameState moved = there;
+            put(moved, a, gs.mission->objectives[to].centre);
+            std::vector<Position> ends;
+            for (const Model& m : moved.find_unit(a)->models) ends.push_back(m.position);
+            const double left = ActionPositions(there, *there.find_unit(a)).vp(ends);
+            // As if it had never held the first.
+            GameState never = gs;
+            EXPECT_DOUBLE_EQ(left, ActionPositions(never, *never.find_unit(a)).vp(ends));
+            two = two || left >= 2.0;
+        }
+    }
+    EXPECT_TRUE(two);
+}
+
 // A unit that has moved but whose shooting is worth more than the action leaves it open to the next one.
 TEST(D293_MissionActions, AUnitThatWillShootLeavesItsActionOpen) {
     GameState gs = fixture();

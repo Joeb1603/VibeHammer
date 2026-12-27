@@ -31,13 +31,11 @@ using Start = core::action::StartAction;
 constexpr double kWorth = 1e-6;
 constexpr int kMostSharing = 3;  // the units a set of one action is counted over
 
-// The controller of each objective within `unit`'s range as it would be determined at the end of the phase where the
+// The controller of the objective as it would be determined at the end of the phase where the
 // models now stand (14.02: equal levels, neither player; 14.03: a secured one stays its owner's until beaten).
-void redetermine_control(GameState& s, const core::Unit& unit) {
-    for (const std::size_t i : core::objectives_in_range(s, unit)) {
-        core::ObjectiveArea& area = s.mission->objectives[i];
-        area.controller = core::determine_control(area, core::level_of_control(s, area), true).controller;
-    }
+void redetermine_control(GameState& s, std::size_t objective) {
+    core::ObjectiveArea& area = s.mission->objectives[objective];
+    area.controller = core::determine_control(area, core::level_of_control(s, area), true).controller;
 }
 
 core::Position centre_of(const std::vector<core::Position>& at) {
@@ -349,10 +347,11 @@ ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us,
     for (const core::Unit& u : s.units) {
         if (u.side == us.side && u.id != us.id && u.phase_flags.selected_to_move && !u.models.empty()) moved.push_back(u.id);
     }
-    // What they moved onto is controlled as the phase will end (14.02), or an action that completes only on an objective
-    // its unit controls would look closed to them and open to `us`.
-    for (const core::UnitId id : moved) redetermine_control(s, *s.find_unit(id));
-    if (!moved.empty()) values_.refresh();
+    // Every objective is controlled as the phase will end (14.02): what they moved onto, or an action that completes only
+    // on an objective its unit controls would look closed to them and open to `us`; and what they left.
+    for (std::size_t i = 0; i < s.mission->objectives.size(); ++i) redetermine_control(s, i);
+    values_.refresh();
+    from_ = core::objectives_in_range(s, *s.find_unit(unit_));
     for (const core::UnitId id : moved) {
         std::optional<Start> best;
         double most = kWorth;
@@ -418,7 +417,9 @@ double ActionPositions::vp(std::span<const core::Position> ends) {
     }
     std::vector<std::optional<Side>> control;
     for (const core::ObjectiveArea& o : s.mission->objectives) control.push_back(o.controller);
-    redetermine_control(s, *u);
+    // What the end reaches and what it leaves.
+    for (const std::size_t i : core::objectives_in_range(s, *u)) redetermine_control(s, i);
+    for (const std::size_t i : from_) redetermine_control(s, i);
     double best = 0.0;
     std::optional<End> here;  // worked out only for an end an action can start from
     const auto key_of = [&](std::size_t a, const std::optional<core::MissionSubject>& subject) {
