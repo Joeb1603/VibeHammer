@@ -937,6 +937,7 @@ void to_json(Json& j, const FightOnDeathEntry& v) {
     j = Json{{"unit", v.unit}, {"model", v.model}, {"on", v.on}};
     if (v.roll) j["roll"] = *v.roll;
     if (v.with_unit) j["with_unit"] = true;  // D-191: omitted when false
+    if (v.demise_need != 6) j["demise_need"] = v.demise_need;  // M204 (D-234, DD1)
     if (v.shoot) {  // M204 (D-234, SD1): omitted when false
         j["shoot"] = true;
         j["record"] = v.record;
@@ -959,6 +960,8 @@ void from_json(const Json& j, FightOnDeathEntry& v) {
     v.at_destroyer = j.value("at_destroyer", false);
     v.normal_only = j.value("normal_only", false);
     v.had_shot = j.value("had_shot", false);
+    v.demise_need = j.value("demise_need", 6);
+    if (v.demise_need < 1 || v.demise_need > 6) throw DataError("state JSON: D-234: a deadly demise's success is 1-6: " + j.dump());
 }
 
 void to_json(Json& j, const DeadlyDemiseInProgress& v) {

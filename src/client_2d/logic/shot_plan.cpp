@@ -299,4 +299,16 @@ std::vector<core::FiringDeckWeapon> toggle_firing_deck(std::vector<core::FiringD
     return selected;
 }
 
+std::vector<core::FiringDeckWeapon> toggle_firing_deck(const core::GameState& state, core::UnitId transport,
+                                                       std::vector<core::FiringDeckWeapon> selected,
+                                                       const core::FiringDeckWeapon& option, int x) {
+    const core::Unit* t = state.find_unit(transport);
+    std::vector<core::FiringDeckWeapon> after = toggle_firing_deck(selected, option, x);
+    if (t == nullptr || std::find(after.begin(), after.end(), option) == after.end()) return after;
+    int counted = 0;
+    for (const core::FiringDeckWeapon& f : after) counted += core::firing_deck_weight(state, *t, f.model);
+    if (counted > x) std::erase(after, option);  // no room for it
+    return after;
+}
+
 }  // namespace wh40k::client

@@ -334,8 +334,23 @@ void model_destroyed(GameState& state, const Unit& before, ModelId model, Events
     model_removed(state, before, *m, events);
 }
 
+// M204 (D-234, DD1): the success of `model`'s Deadly Demise D6 as it is destroyed now: its own rules, and those of the
+// weapon whose attacks are being resolved.
+int destroyed_demise_need(const GameState& state, const Unit& before, const Model& model) {
+    if (!records_in_play(state)) return kDeadlyDemiseSuccess;
+    std::optional<UnitId> attacker;
+    std::string weapon;
+    if (const std::optional<AttackFlow>& f = state.flow.attack) {
+        attacker = f->attacker;
+        if (f->current && f->current->batch < f->batches.size() && !f->batches[f->current->batch].selections.empty()) {
+            weapon = selected_profile_name(state, f->attacker, f->selections[f->batches[f->current->batch].selections.front()]);
+        }
+    }
+    return record_deadly_demise_need(state, before, model, attacker, weapon);
+}
+
 // The rules a destroyed model's removal from play resolves (18.03's emergency disembarks, then 24.08).
-void model_removed(GameState& state, const Unit& before, const Model& model, Events& events) {
+void model_removed(GameState& state, const Unit& before, const Model& model, Events& events, int need) {
     const Model* m = &model;
     // 18.03: a TRANSPORT model destroyed: each unit embarked within it owes an emergency disembark move (18.05), made
     // before this model's deadly demise (24.08: "after the units embarked within it ... have made their emergency
@@ -350,18 +365,9 @@ void model_removed(GameState& state, const Unit& before, const Model& model, Eve
     }
     DeadlyDemiseInProgress e{before.id, *m};
     if (instances.size() == 1) e.x = instances.front();  // otherwise selected on a 6 (24.02)
-    if (records_in_play(state)) {
-        // M204 (D-234, DD1): a rule's "on a N+ instead" (its own, or the destroying weapon's).
-        std::optional<UnitId> attacker;
-        std::string weapon;
-        if (const std::optional<AttackFlow>& f = state.flow.attack) {
-            attacker = f->attacker;
-            if (f->current && f->current->batch < f->batches.size() && !f->batches[f->current->batch].selections.empty()) {
-                weapon = selected_profile_name(state, f->attacker, f->selections[f->batches[f->current->batch].selections.front()]);
-            }
-        }
-        e.need = record_deadly_demise_need(state, before, *m, attacker, weapon);
-    }
+    // M204 (D-234, DD1): a rule's "on a N+ instead" (its own, or the destroying weapon's), or the success kept when the
+    // model was destroyed (a model kept in play first).
+    e.need = std::min(need, destroyed_demise_need(state, before, *m));
     state.flow.deadly_demises.push_back(std::move(e));
 }
 
@@ -382,7 +388,9 @@ bool queue_fight_on_death(GameState& state, const Unit& before, const Model& mod
     // model, so a bearer's rule ("this_model") holds for its own death.
     const std::optional<RecordFightOnDeathInForce> rule = record_fight_on_death(state, before, by_melee, &model);
     if (!rule) return false;
-    state.flow.fights_on_death.push_back(FightOnDeathEntry{before.id, model, rule->on, std::nullopt, rule->with_unit});
+    FightOnDeathEntry e{before.id, model, rule->on, std::nullopt, rule->with_unit};
+    e.demise_need = destroyed_demise_need(state, before, model);  // M204 (D-234, DD1): the weapon is known only now
+    state.flow.fights_on_death.push_back(std::move(e));
     return true;
 }
 
@@ -404,6 +412,7 @@ bool queue_shoot_on_death(GameState& state, const Unit& before, const Model& mod
     e.destroyer = f->attacker;
     e.at_destroyer = rule->at_destroyer;
     e.normal_only = rule->normal_only;
+    e.demise_need = destroyed_demise_need(state, before, model);
     state.flow.fights_on_death.push_back(std::move(e));
     return true;
 }
@@ -434,7 +443,7 @@ void describe_fight_on_death_roll(const GameState& state, RollDiceInfo& info) {
     info.dice = 1;
     info.model = e.model.id;
     info.need = e.on;
-    info.rule = fight_on_death_rule(state, e.unit, e.model);
+    info.rule = e.shoot ? record_name(state, e.record) : fight_on_death_rule(state, e.unit, e.model);  // D-234
 }
 
 void make_fight_on_death_roll(GameState& state, DiceSource& dice, Events& events) {
@@ -450,12 +459,12 @@ void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& 
     const bool stays = !rolled || roll >= e.on;  // M159 (D-165, T13): with no roll it stays
     if (rolled) {
         const std::string rule = e.shoot ? record_name(state, e.record) : fight_on_death_rule(state, e.unit, e.model);
-        events.push_back(event::FightOnDeathRolled{rule, e.unit, e.model.id, roll, e.on, stays});
+        events.push_back(event::FightOnDeathRolled{rule, e.unit, e.model.id, roll, e.on, stays, e.shoot});
     }
     Unit* u = state.find_unit(e.unit);
     if (u == nullptr) return;
     if (!stays) {
-        model_removed(state, *u, e.model, events);  // removed from play now
+        model_removed(state, *u, e.model, events, e.demise_need);  // removed from play now
         return;
     }
     // "do not remove it from play": back in its unit, which fights after the attacking unit (app 05.04.05's "fight
@@ -489,7 +498,7 @@ void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& 
         RuleShooting shoot;
         shoot.record = e.record;
         shoot.unit = e.unit;
-        shoot.target = e.destroyer;
+        shoot.target = e.at_destroyer ? e.destroyer : e.unit;  // any target names its own unit (D-233, RecordShootAt::Any)
         shoot.normal_only = e.normal_only;
         shoot.models = {e.model.id};
         shoot.any_target = !e.at_destroyer;
@@ -513,9 +522,17 @@ void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& 
 void remove_fighting_dead(GameState& state, UnitId unit, Events& events) {
     auto& dead = state.flow.fighting_dead;
     if (std::none_of(dead.begin(), dead.end(), [unit](const FightOnDeathEntry& x) { return x.unit == unit; })) return;
+    // M204 (D-234, SD1): a model another rule of its unit still lets shoot (a unit under two such rules) stays until then.
+    const auto still_to_shoot = [&state, unit](const FightOnDeathEntry& x) {
+        const auto& next = state.flow.rule_shooters_next;
+        return x.shoot && std::any_of(next.begin(), next.end(), [&](const RuleShooting& r) {
+                   return r.unit == unit && r.record == x.record &&
+                          std::find(r.models.begin(), r.models.end(), x.model.id) != r.models.end();
+               });
+    };
     std::vector<FightOnDeathEntry> removed;
     for (auto it = dead.begin(); it != dead.end();) {
-        if (it->unit == unit) {
+        if (it->unit == unit && !still_to_shoot(*it)) {
             removed.push_back(*it);
             it = dead.erase(it);
         } else {
@@ -532,12 +549,17 @@ void remove_fighting_dead(GameState& state, UnitId unit, Events& events) {
         if (it == u->models.end()) continue;  // destroyed again meanwhile (removed then)
         const Model model = *it;
         u->models.erase(it);
-        events.push_back(event::FightingDeadRemoved{unit, model.id});
-        model_removed(state, before, model, events);
+        events.push_back(event::FightingDeadRemoved{unit, model.id, x.shoot});
+        model_removed(state, before, model, events, x.demise_need);
+    }
+    // Only the models shoot: the next ones do too, although the unit was selected to shoot for these.
+    if (std::any_of(dead.begin(), dead.end(), [unit](const FightOnDeathEntry& x) { return x.unit == unit && x.shoot; })) {
+        u->phase_flags.selected_to_shoot = false;
     }
 }
 
 void remove_all_fighting_dead(GameState& state, Events& events) {
+    state.flow.rule_shooters_next.clear();  // M204 (D-234): the phase is over (none is left waiting then)
     while (!state.flow.fighting_dead.empty()) remove_fighting_dead(state, state.flow.fighting_dead.front().unit, events);
 }
 
@@ -598,7 +620,7 @@ void deadly_demise_progress(GameState& state, Events& events) {
         e.roll = kDeadlyDemiseSuccess;
         e.units = units_within_six(state, e.model);
         fill_fixed_mortal_wounds(e);
-        events.push_back(event::DeadlyDemiseRolled{e.unit, e.model.id, *e.roll, e.units});
+        events.push_back(event::DeadlyDemiseRolled{e.unit, e.model.id, *e.roll, e.units, demise_need(e)});
         return;
     }
     if (!both_sides_have_models(state)) {
@@ -623,7 +645,7 @@ void make_deadly_demise_roll(GameState& state, RollKind roll, DiceSource& dice, 
             e.units = units_within_six(state, e.model);
             fill_fixed_mortal_wounds(e);
         }
-        events.push_back(event::DeadlyDemiseRolled{e.unit, e.model.id, *e.roll, e.units});
+        events.push_back(event::DeadlyDemiseRolled{e.unit, e.model.id, *e.roll, e.units, demise_need(e)});
         return;
     }
     if (roll == RollKind::DeadlyDemiseWounds) {

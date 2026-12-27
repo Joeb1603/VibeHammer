@@ -447,6 +447,7 @@ struct DeadlyDemiseRolled {
     ModelId model;
     int roll = 0;
     std::vector<UnitId> units;
+    int need = 6;  // M204 (D-234): the D6's success (a rule's "on a N+ instead"); JSON omitted when 6
     friend bool operator==(const DeadlyDemiseRolled&, const DeadlyDemiseRolled&) = default;
 };
 // M104 (D-106): 24.02 for 24.08: the controlling player selected the instance that applies (or it was the only one).
@@ -858,6 +859,7 @@ struct FightOnDeathRolled {
     int roll = 0;
     int on = 4;
     bool stays = false;
+    bool shoots = false;  // M204 (D-234): a shoot on death: it stays to shoot; JSON omitted when false
     friend bool operator==(const FightOnDeathRolled&, const FightOnDeathRolled&) = default;
 };
 // M151 (D-153): app 05.04.05: a destroyed model that stayed to fight is removed from play (its unit has fought, or the
@@ -865,6 +867,7 @@ struct FightOnDeathRolled {
 struct FightingDeadRemoved {
     UnitId unit;
     ModelId model;
+    bool shot = false;  // M204 (D-234): a shoot on death's model; JSON omitted when false
     friend bool operator==(const FightingDeadRemoved&, const FightingDeadRemoved&) = default;
 };
 // M160 (D-166, R1): a rule (`rule`, a record's name) removes `unit` from the battlefield and places it into strategic

@@ -737,9 +737,11 @@ void later_event_to_json(Json& j, const T& e) {
         j["roll"] = e.roll;
         j["on"] = e.on;
         if (e.stays) j["stays"] = true;
+        if (e.shoots) j["shoots"] = true;  // D-234
     } else if constexpr (std::is_same_v<T, FightingDeadRemoved>) {
         j["unit"] = e.unit;  // D-153 (app 05.04.05)
         j["model"] = e.model;
+        if (e.shot) j["shot"] = true;  // D-234
     } else if constexpr (std::is_same_v<T, UnitPlacedInReserves>) {
         j["unit"] = e.unit;  // D-166 (20.02)
         j["side"] = e.side;
@@ -945,6 +947,7 @@ void later_event_to_json(Json& j, const T& e) {
         j["model"] = e.model;
         j["roll"] = e.roll;
         j["units"] = e.units;
+        if (e.need != 6) j["need"] = e.need;  // D-234
     } else if constexpr (std::is_same_v<T, DeadlyDemiseSelected>) {
         j["unit"] = e.unit;  // 24.02 (D-106)
         j["model"] = e.model;
@@ -1391,9 +1394,10 @@ bool later_event_from_json(const Json& j, const std::string& kind, GameEvent& v)
                         j.at("wounds_remaining").get<int>()};  // D-151
     } else if (kind == "FightOnDeathRolled") {
         v = FightOnDeathRolled{j.at("name").get<std::string>(), j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
-                               j.at("roll").get<int>(), j.at("on").get<int>(), j.value("stays", false)};  // D-153
+                               j.at("roll").get<int>(), j.at("on").get<int>(), j.value("stays", false),
+                               j.value("shoots", false)};  // D-153
     } else if (kind == "FightingDeadRemoved") {
-        v = FightingDeadRemoved{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>()};  // D-153
+        v = FightingDeadRemoved{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.value("shot", false)};  // D-153
     } else if (kind == "UnitPlacedInReserves") {
         v = UnitPlacedInReserves{j.at("unit").get<UnitId>(), j.at("side").get<Side>(), j.at("name").get<std::string>()};  // D-166
     } else if (kind == "UnitAddedToArmy") {  // D-175
@@ -1670,7 +1674,7 @@ void from_json(const Json& j, GameEvent& v) {
         v = e;
     } else if (kind == "DeadlyDemiseRolled") {
         v = DeadlyDemiseRolled{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(), j.at("roll").get<int>(),
-                               j.at("units").get<std::vector<UnitId>>()};  // D-106
+                               j.at("units").get<std::vector<UnitId>>(), j.value("need", 6)};  // D-106, D-234
     } else if (kind == "DeadlyDemiseSelected") {
         v = DeadlyDemiseSelected{j.at("unit").get<UnitId>(), j.at("model").get<ModelId>(),
                                  j.at("x").get<DiceExpr>()};  // D-106

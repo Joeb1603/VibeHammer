@@ -1163,10 +1163,12 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         DiceCard card{roll_label(core::RollKind::DeadlyDemise),
                                       "Model " + std::to_string(e.model.v) + " of " + unit_name(state, e.unit) +
                                           " is destroyed",
-                                      "On a 6, each unit within 6\" suffers its Deadly Demise mortal wounds", "",
+                                      "On a " + std::to_string(e.need) + (e.need < 6 ? "+" : "") +
+                                          ", each unit within 6\" suffers its Deadly Demise mortal wounds",
+                                      "",
                                       "24.08", side_of(state, e.unit, core::Side::A),
-                                      {DieFace{e.roll, e.roll >= 6, false, false}}};
-                        if (e.roll < 6) {
+                                      {DieFace{e.roll, e.roll >= e.need, false, false}}};  // M204 (D-234): a rule's N+
+                        if (e.roll < e.need) {
                             card.result = "No deadly demise";
                         } else if (e.units.empty()) {
                             card.result = "A deadly demise, but no unit is within 6\"";
@@ -1183,10 +1185,12 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                         DiceCard card{roll_label(core::RollKind::FightOnDeath),
                                       e.rule + ": model " + std::to_string(e.model.v) + " of " + unit_name(state, e.unit) +
                                           " is destroyed",
-                                      "On a " + std::to_string(e.on) + "+ it fights with its unit before it is removed",
+                                      "On a " + std::to_string(e.on) +
+                                          (e.shoots ? "+ it shoots before it is removed"  // M204 (D-234)
+                                                    : "+ it fights with its unit before it is removed"),
                                       "", "05.04.05", side_of(state, e.unit, core::Side::A),
                                       {DieFace{e.roll, e.stays, false, false}}};
-                        card.result = e.stays ? "It fights before it is removed" : "It is removed";
+                        card.result = !e.stays ? "It is removed" : e.shoots ? "It shoots before it is removed" : "It fights before it is removed";
                         identify(card, core::RollKind::FightOnDeath, e.unit);
                         cards.push_back(card);
                     } else if constexpr (std::is_same_v<T, ev::DeadlyDemiseWoundsRolled>) {
@@ -1438,7 +1442,8 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::DeadlyDemise:  // M104 (D-106): 24.08
             card.purpose = (info->model ? "Model " + std::to_string(info->model->v) + " of " : std::string()) + unit +
                            " is destroyed";
-            card.need = "On a 6, each unit within 6\" suffers its Deadly Demise mortal wounds";
+            card.need = "On a " + std::to_string(info->need.value_or(6)) + (info->need.value_or(6) < 6 ? "+" : "") +  // M204 (D-234): a rule's N+
+                        ", each unit within 6\" suffers its Deadly Demise mortal wounds";
             break;
         case core::RollKind::DeadlyDemiseWounds:  // M104 (D-106): 24.08's random X
             card.purpose = "Deadly Demise " + info->expression + " of " + unit;
@@ -1519,7 +1524,10 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
                            unit + " is destroyed";
             // M182a (D-201, M183's check): a rule "with_unit" (M175, D-191) keeps the model with its unit, which is not
             // made to fight next; it is removed once its unit has fought or at the end of the phase.
-            if (!state.flow.fights_on_death.empty() && state.flow.fights_on_death.front().with_unit) {
+            if (!state.flow.fights_on_death.empty() && state.flow.fights_on_death.front().shoot) {  // M204 (D-234)
+                card.need = "One D6: on a " + need + " it is not removed yet: it can shoot now that the attacking unit's "
+                            "attacks are resolved, and is then removed";
+            } else if (!state.flow.fights_on_death.empty() && state.flow.fights_on_death.front().with_unit) {
                 card.need = "One D6: on a " + need + " it is not removed yet: it can fight when its unit fights, and is "
                             "removed once its unit has fought or at the end of the phase";
             } else {
@@ -1530,12 +1538,22 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
             card.purpose = info->rule + ": " + unit + "'s move distance";
             card.need = info->expression + ": the distance in inches it can move instead of 3\"";
             break;
-        case core::RollKind::SetBackUp:  // M168b (D-175): Chirurgeon, Delightful Agonies
+        case core::RollKind::SetBackUp: {  // M168b (D-175): Chirurgeon, Delightful Agonies
             card.purpose = info->rule + ": " + (info->model ? "model " + std::to_string(info->model->v) + " of " : std::string()) +
                            unit + " was destroyed";
-            card.need = "One D6: on a " + need + " it is set back up with its full wounds, as close as possible to where " +
-                        "it was destroyed";
+            std::string wounds = "its full wounds";
+            if (!state.flow.set_back_ups.empty()) {  // M176 (D-192): N wounds; M204 (D-234): D3
+                const core::SetBackUpEntry& s = state.flow.set_back_ups.front();
+                if (s.wounds_dice) {
+                    wounds = core::to_string(*s.wounds_dice) + " wounds (rolled with it)";
+                } else if (s.wounds != 0) {
+                    wounds = std::to_string(s.wounds) + (s.wounds == 1 ? " wound" : " wounds");
+                }
+            }
+            card.need = "One D6: on a " + need + " it is set back up with " + wounds +
+                        ", as close as possible to where it was destroyed";
             break;
+        }
     }
     return card;
 }

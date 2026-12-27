@@ -24,6 +24,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/rules/characteristics.hpp"
 #include "core/rules/record_effects.hpp"
+#include "core/serialization/engine_json.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/game_state.hpp"
 #include "core/state/queries.hpp"
@@ -375,6 +376,119 @@ TEST(D234_ShootOnDeath, EachUnitsKeptModelShootsInTurn) {
     EXPECT_FALSE(gs.find_unit(second)->phase_flags.selected_to_shoot);
     EXPECT_TRUE(gs.flow.fighting_dead.empty());
     EXPECT_TRUE(gs.flow.rule_shooters_next.empty());
+}
+
+// "It can shoot": at any target, which the decision says by naming its own unit (D-233's convention), so that the client
+// and the bot offer every target.
+TEST(D234_ShootOnDeath, AnyTargetIsNamedByItsOwnUnit) {
+    Battle b = battle({A("d234_final_duty")});
+    GameState& gs = b.gs;
+    gs.flow.stage = Stage::Shoot;
+    gs.flow.battle_round = 1;
+    gs.flow.turn_in_round = 1;
+    AttackFlow f;
+    f.attacker = b.gants;
+    gs.flow.attack = f;
+    const Unit before = *gs.find_unit(b.legion);
+    gs.find_unit(b.legion)->models.pop_back();
+    ASSERT_TRUE(detail::queue_fight_on_death(gs, before, before.models.back()));
+    gs.flow.attack.reset();
+    RollDiceInfo info;
+    detail::describe_fight_on_death_roll(gs, info);
+    EXPECT_EQ(info.rule, "d234_final_duty");
+    std::vector<GameEvent> events;
+    detail::settle_fight_on_death(gs, 5, events);
+    const std::optional<PendingDecision> d = detail::rule_shoot_decision(gs);
+    ASSERT_TRUE(d.has_value());
+    EXPECT_EQ(std::get<decision::RuleShoot>(d->kind).target, b.legion);
+    ASSERT_EQ(events_of<event::FightOnDeathRolled>(events).size(), 1u);
+    EXPECT_TRUE(events_of<event::FightOnDeathRolled>(events).front().shoots);
+}
+
+// A unit under two shoot-on-death rules (an attached unit's gunner and officer): each rule's model shoots; the first
+// one's removal leaves the other in play.
+TEST(D234_ShootOnDeath, TwoRulesOfOneUnitEachLetTheirModelShoot) {
+    Battle b = battle({A("d234_final_duty"), A("d234_officer")});
+    GameState& gs = b.gs;
+    gs.flow.stage = Stage::Shoot;
+    gs.flow.battle_round = 1;
+    gs.flow.turn_in_round = 1;
+    Unit& u = *gs.find_unit(b.legion);
+    const Model gunner = u.models[3];
+    const Model officer = u.models[4];
+    u.models.resize(3);
+    const auto entry = [&](const Model& m, const std::string& rule) {
+        FightOnDeathEntry e{b.legion, m, 2, std::nullopt, false};
+        e.shoot = true;
+        e.record = record_index(gs, rule);
+        e.destroyer = b.gants;
+        return e;
+    };
+    gs.flow.fights_on_death = {entry(gunner, "d234_final_duty"), entry(officer, "d234_officer")};
+    std::vector<GameEvent> events;
+    detail::settle_fight_on_death(gs, 5, events);
+    detail::settle_fight_on_death(gs, 5, events);
+    ASSERT_EQ(gs.flow.rule_shooters_next.size(), 1u);
+    gs.pending = detail::rule_shoot_decision(gs);
+    (void)apply_action(gs, Side::A, action::DeclineRuleShooting{b.legion});
+    EXPECT_EQ(find_model(*gs.find_unit(b.legion), gunner.id), nullptr);
+    ASSERT_NE(find_model(*gs.find_unit(b.legion), officer.id), nullptr);
+    ASSERT_TRUE(gs.pending.has_value());
+    ASSERT_TRUE(std::holds_alternative<decision::RuleShoot>(gs.pending->kind));
+    EXPECT_EQ(gs.flow.rule_shooter->models, std::vector<ModelId>{officer.id});
+    (void)apply_action(gs, Side::A, action::DeclineRuleShooting{b.legion});
+    EXPECT_EQ(find_model(*gs.find_unit(b.legion), officer.id), nullptr);
+    EXPECT_TRUE(gs.flow.fighting_dead.empty());
+}
+
+// The destroying weapon's "on a 3+ instead" holds for a model kept in play (or rolled for) first, whose Deadly Demise
+// comes only once the attacks are over.
+TEST(D234_DeadlyDemise, TheWeaponsSuccessIsKeptUntilTheModelIsRemoved) {
+    Battle b = battle({}, {helbrute()});
+    GameState& gs = b.gs;
+    const UnitId h = unit_with(gs, Side::A, "Helbrute").id;
+    FightOnDeathEntry e{h, gs.find_unit(h)->models.front(), 4, std::nullopt, false};
+    e.demise_need = 3;
+    gs.find_unit(h)->models.clear();
+    gs.flow.fights_on_death.push_back(e);
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);
+    std::vector<GameEvent> events;
+    detail::settle_fight_on_death(gs, 1, events);
+    ASSERT_EQ(gs.flow.deadly_demises.size(), 1u);
+    EXPECT_EQ(gs.flow.deadly_demises.front().need, 3);
+    ScriptedDice dice{3};
+    detail::make_deadly_demise_roll(gs, RollKind::DeadlyDemise, dice, events);
+    const auto rolled = events_of<event::DeadlyDemiseRolled>(events);
+    ASSERT_EQ(rolled.size(), 1u);
+    EXPECT_EQ(rolled.front().need, 3);
+    EXPECT_EQ(Json(GameEvent{rolled.front()}).get<GameEvent>(), GameEvent{rolled.front()});
+}
+
+// And it is read from the batch being resolved as the model is destroyed.
+TEST(D234_DeadlyDemise, TheWeaponIsReadAsTheModelIsDestroyed) {
+    Battle b = battle({A("d234_obliteration", {"Havocs"})}, {havocs()});
+    GameState& gs = b.gs;
+    const Unit& h = unit_with(gs, Side::A, "Havoc Champion");
+    const Unit before = *gs.find_unit(b.gants);
+    WeaponSelection sel;
+    sel.attacker = h.models.back().id;
+    sel.target = b.gants;
+    for (std::size_t w = 0; w < h.models.back().weapons.size(); ++w) {
+        if (h.models.back().weapons[w].name == "Havoc lascannon") sel.weapon_index = w;
+    }
+    AttackBatch batch;
+    batch.target = b.gants;
+    batch.selections = {0};
+    AttackFlow f;
+    f.attacker = h.id;
+    f.selections = {sel};
+    f.batches = {batch};
+    f.current.emplace();
+    f.current->batch = 0;
+    gs.flow.attack = f;
+    EXPECT_EQ(detail::destroyed_demise_need(gs, before, before.models.front()), 3);
+    gs.flow.attack.reset();
+    EXPECT_EQ(detail::destroyed_demise_need(gs, before, before.models.front()), 6);
 }
 
 TEST(D234_SetBackUp, WithD3WoundsRemaining) {
