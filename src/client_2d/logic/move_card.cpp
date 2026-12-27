@@ -67,6 +67,13 @@ std::string ending_text(const core::GameState& state, const core::MoveInProgress
 
 bool starts_with(const std::string& s, const char* prefix) { return s.rfind(prefix, 0) == 0; }
 
+// A reason against moving a model that is about where this kind of move lets it end (closer to a charge target, a pile-in
+// target, a surge target: 11.04, 12.03, 12.08, 21.02, D-166, D-175), not about what is in its way.
+bool about_the_end(const std::string& reason) {
+    constexpr std::array<const char*, 6> kRules{"11.04", "12.03", "12.08", "21.02", "D-166", "D-175"};
+    return std::any_of(kRules.begin(), kRules.end(), [&](const char* rule) { return starts_with(reason, rule); });
+}
+
 // The VP `side`'s active cards would score were the turn to end now (core's forecast, D-136), on a copy whose
 // objectives are controlled by who stands on them now: the state's own control is only checked as a phase ends
 // (14.02), so without this a move onto or off an objective would change nothing.
@@ -105,30 +112,32 @@ core::GameState with_models_at(core::GameState state, const PositionOverrides& t
     return state;
 }
 
-std::optional<MoveCard> card_of(const core::GameState& state, const std::string& refused);
+// `refused`: core's reasons against the way a dragged model would go there.
+std::optional<MoveCard> card_of(const core::GameState& state, const std::vector<std::string>& refused);
 
 }  // namespace
 
 std::optional<MoveCard> move_card(const core::GameState& state, const PositionOverrides& to, const FacingOverrides& facings) {
     if (to.empty()) return card_of(state, {});
-    if (!state.flow.move || state.find_unit(state.flow.move->unit) == nullptr) return std::nullopt;
+    if (!state.pending || !state.flow.move || state.find_unit(state.flow.move->unit) == nullptr) return std::nullopt;
     // One model dragged: core may refuse the way there (through a model or a wall, 03.01), not only the place.
-    std::string refused;
+    std::vector<std::string> refused;
     if (to.size() == 1) {
         const auto& [model, place] = to.front();
         const core::Model* m = core::find_model(state, model);
         const float facing = !facings.empty() ? facings.front().second : m != nullptr ? m->facing_deg : 0.0f;
         const std::optional<Ruler> r = ruler(state, model, place);
-        const core::ValidationResult ok =
-            core::validate_action(state, core::active_side(state), turned_drop(state, model, place, facing).action);
-        if (!ok.ok() && !(r && r->over)) refused = sentence(plain_text(ok.reasons.front()));
+        // The side the decision waits for, not 01.03's active one: a scout move of the second player's (24.32).
+        core::ValidationResult ok =
+            core::validate_action(state, state.pending->side, turned_drop(state, model, place, facing).action);
+        if (!ok.ok() && !(r && r->over)) refused = std::move(ok.reasons);
     }
     return card_of(with_models_at(state, to, facings), refused);
 }
 
 namespace {
 
-std::optional<MoveCard> card_of(const core::GameState& state, const std::string& refused) {
+std::optional<MoveCard> card_of(const core::GameState& state, const std::vector<std::string>& refused) {
     if (!state.flow.move || !state.pending || !std::holds_alternative<core::decision::MoveModels>(state.pending->kind)) {
         return std::nullopt;
     }
@@ -174,8 +183,12 @@ std::optional<MoveCard> card_of(const core::GameState& state, const std::string&
     // Core's reasons sorted under the check each is about: the unit's coherency (03.03), a base on another base or in a
     // wall (03.01), and the rest: what this kind of move asks of its end.
     std::string coherency;
-    std::string clear = refused;
+    std::string clear;
     std::string ending;
+    for (const std::string& p : refused) {  // the way there, but for what each moved model's end has to be ("closer to ...")
+        std::string& slot = about_the_end(p) ? ending : clear;
+        if (slot.empty()) slot = sentence(plain_text(p));
+    }
     for (const std::string& p : card.problems) {
         std::string& slot = starts_with(p, "03.03") ? coherency : starts_with(p, "03.01") ? clear : ending;
         if (slot.empty()) slot = sentence(plain_text(p));

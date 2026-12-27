@@ -443,9 +443,11 @@ void App::sync_board() {
     board_ = mode_ == Mode::Play && session_->pending() ? BoardInteraction(session_->state(), session_->legal_offered())
                                                          : BoardInteraction();
     if (keep_aim_) {  // D-190 part 30: a stratagem used from the drawer with a target picked
-        const auto [shooter, target] = *keep_aim_;
+        const auto [shooter, target, kept_in] = *keep_aim_;
         keep_aim_.reset();
-        if (const ClickResult r = board_.aim_again(session_->state(), shooter, target); !r.menu.empty()) {
+        const bool same_game = mode_ == Mode::Play && session_ && kept_in == generation_;
+        if (const ClickResult r = same_game ? board_.aim_again(session_->state(), shooter, target) : ClickResult{};
+            !r.menu.empty()) {
             selected_unit_ = shooter.unit;
             menu_unit_ = target;
             apply(r);

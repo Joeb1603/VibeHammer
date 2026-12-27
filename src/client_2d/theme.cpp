@@ -6,6 +6,8 @@
 #include <string>
 #include <system_error>
 
+#include <imgui_internal.h>  // BeginTooltipEx: a text tooltip in place of an earlier one, as ImGui::SetTooltip
+
 namespace wh40k::client::app::theme {
 
 namespace fs = std::filesystem;
@@ -14,8 +16,26 @@ namespace {
 
 Fonts g_fonts;  // the client's one atlas (ImGui's own state is global too)
 
+// Where the next tooltip opens, for an item of the action panel: to the panel's left (theme.hpp).
+void place_tooltip() {
+    const ImGuiViewport* screen = ImGui::GetMainViewport();
+    const ImVec2 panel = ImGui::GetWindowPos();
+    if (panel.x <= screen->Pos.x + screen->Size.x * 0.5f) return;
+    // Down from the item, or up from it in the lower half: its height isn't known yet. An item scrolled partly out of
+    // view starts or ends outside the window: from the window's edge then (ImGui keeps a placed window where it is put).
+    const bool item = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+    const float first = screen->Pos.y;
+    const float last = screen->Pos.y + screen->Size.y;
+    const float top = std::clamp(item ? ImGui::GetItemRectMin().y : ImGui::GetMousePos().y, first, last);
+    const float bottom = std::clamp(item ? ImGui::GetItemRectMax().y : ImGui::GetMousePos().y, first, last);
+    const bool down = top < screen->Pos.y + screen->Size.y * 0.5f;
+    ImGui::SetNextWindowPos(ImVec2(panel.x - ImGui::GetFontSize() * 0.5f, down ? top : bottom), ImGuiCond_Always,
+                            ImVec2(1.0f, down ? 0.0f : 1.0f));
+}
+
 void show_tooltip(const char* fmt, va_list args) {
-    if (!begin_tooltip()) return;
+    place_tooltip();
+    if (!ImGui::BeginTooltipEx(ImGuiTooltipFlags_OverridePrevious, ImGuiWindowFlags_None)) return;
     ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + ImGui::GetFontSize() * 24.0f);
     ImGui::TextV(fmt, args);
     ImGui::PopTextWrapPos();
@@ -31,17 +51,7 @@ ImFont* add_font(const fs::path& file, float size) {
 }  // namespace
 
 bool begin_tooltip() {
-    const ImGuiViewport* screen = ImGui::GetMainViewport();
-    const ImVec2 panel = ImGui::GetWindowPos();
-    if (panel.x > screen->Pos.x + screen->Size.x * 0.5f) {
-        // Down from the item, or up from it in the lower half: its height isn't known yet.
-        const bool item = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
-        const float top = item ? ImGui::GetItemRectMin().y : ImGui::GetMousePos().y;
-        const float bottom = item ? ImGui::GetItemRectMax().y : ImGui::GetMousePos().y;
-        const bool down = top < screen->Pos.y + screen->Size.y * 0.5f;
-        ImGui::SetNextWindowPos(ImVec2(panel.x - ImGui::GetFontSize() * 0.5f, down ? top : bottom), ImGuiCond_Always,
-                                ImVec2(1.0f, down ? 0.0f : 1.0f));
-    }
+    place_tooltip();
     return ImGui::BeginTooltip();
 }
 

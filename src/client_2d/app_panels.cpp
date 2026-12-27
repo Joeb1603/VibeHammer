@@ -118,7 +118,10 @@ void App::draw_rolling(const DiceCard& card, const char* window_hint) {
 void App::sync_dragged_card() {
     // D-190 part 30: the move's checks as they would be were the models let go here, made again when they have moved on,
     // at most every 0.1 s (they forecast the VP twice).
-    if (!drag_ || !state().flow.move) {
+    // A press that hasn't moved or turned the model is still a click (release): it changes nothing.
+    const bool dragging = drag_ && (drag_->scripted || drag_->turned() ||
+                                    distance_px(drag_->grab_screen, GetMousePosition()) >= kDragThresholdPx * ui_scale());
+    if (!dragging || !state().flow.move) {
         dragged_to_.reset();
         panel_.set_dragged_card(std::nullopt);
         return;
