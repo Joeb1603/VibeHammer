@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "d234-test-0018",
+    "hash": "fnv1a64:d234000000000018"
+  },
+  "cp": 1,
+  "when": {
+    "on": "selects_charge_targets",
+    "phase": "charge",
+    "player": "opponent",
+    "units": {
+      "side": "enemy"
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "HERETIC ASTARTES",
+        "INFANTRY"
+      ]
+    },
+    "charge_target": true,
+    "unengaged": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "embark": {
+            "within_in": 3,
+            "transports": {
+              "keywords": [
+                "HERETIC ASTARTES"
+              ]
+            },
+            "new_charge_targets": true
+          }
+        }
+      ]
+    }
+  ]
+}

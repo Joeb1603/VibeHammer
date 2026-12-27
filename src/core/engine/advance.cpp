@@ -70,6 +70,7 @@ void end_game(GameState& state, std::optional<Side> winner, std::string reason, 
     state.flow.set_back_ups.clear();  // D-175
     state.flow.phase_end_rules_waiting = false;
     state.flow.rule_shooter.reset();
+    state.flow.rule_shooters_next.clear();  // D-234
     end_firing_deck(state);
     state.pending.reset();
     events.push_back(event::GameOver{winner, std::move(reason), std::move(points), vp});
@@ -274,6 +275,11 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
         if (state.flow.stage == Stage::GameOver || state.flow.stage == Stage::NotStarted) {
             return;
         }
+        if (!state.flow.rule_shooter && !state.flow.rule_shooters_next.empty() && !state.flow.attack) {
+            // M204 (D-234, SD1): the next unit a rule lets shoot, the one before it done.
+            state.flow.rule_shooter = std::move(state.flow.rule_shooters_next.front());
+            state.flow.rule_shooters_next.erase(state.flow.rule_shooters_next.begin());
+        }
         if (state.flow.window) {
             // D-096: an open window waits for its side first; nothing else moves on until it closes.
             state.pending = window_decision(state);
@@ -426,6 +432,12 @@ void advance(GameState& state, DiceSource& dice, Events& events) {
             }
             next_stage(state, dice, events);
             continue;
+        }
+        if (state.flow.embark_clears_charge) {
+            // M204 (D-234, EM1): a charge target's embark as the charge's targets were selected (HASTY EXTRACTION),
+            // before the charging unit moves.
+            state.pending = embark_decision(state);
+            return;
         }
         if (state.flow.attack) {
             if (auto d = attack_decision(state)) {

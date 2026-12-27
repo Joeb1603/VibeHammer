@@ -2562,6 +2562,7 @@ namespace {
 // do (D-237: until the shooting or the surge move their rule allowed is made).
 std::vector<QueuedRule>::const_iterator next_queued(const FlowState& f) {
     const bool waits = f.snap_shooter.has_value() || f.deferred_shooting.has_value() || f.rule_shooter.has_value() ||
+                       !f.rule_shooters_next.empty() ||  // M204 (D-234)
                        std::any_of(f.surges.begin(), f.surges.end(), [](const SurgeOffer& o) { return o.step; });
     const auto first = std::find_if(f.rule_queue.begin(), f.rule_queue.end(),
                                     [waits](const QueuedRule& q) { return !(q.after_shooting && waits); });
@@ -2673,7 +2674,7 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
             // M203 (D-233, ST3): a "models" filter none of the unit's models meets: no model can shoot (an empty
             // RuleShooting::models would read as every model).
             if (!shoot->models || !r.models.empty()) {
-                state.flow.rule_shooter = r;
+                allow_rule_shooting(state, std::move(r));  // M204 (D-234): after another rule's unit still to shoot
                 windows_wait_for_rule(state.flow);  // M207 (D-237)
             }
         }
@@ -3478,6 +3479,8 @@ bool reads_about(const RecordEffect& e) {
                     return x.units == RecordUnits::Trigger;
                 } else if constexpr (std::is_same_v<T, RecordMoveStep>) {
                     return x.toward_trigger;  // M160 (D-166, M4)
+                } else if constexpr (std::is_same_v<T, RecordEmbarkStep>) {
+                    return x.new_charge_targets;  // M204 (D-234, EM1): "that enemy unit can then select new charge targets"
                 } else if constexpr (std::is_same_v<T, RecordShootStep>) {
                     return true;  // D-175: "it must target only that enemy unit" (D-189: a stratagem's too; Codex on PR 150)
                 } else {

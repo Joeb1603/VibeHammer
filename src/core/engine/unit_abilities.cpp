@@ -469,9 +469,21 @@ void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& 
     if (e.shoot) {
         // M204 (D-234, SD1): it shoots once the attacking unit's attacks are resolved (its unit's RuleShoot, those models
         // only; with several, one shooting together), then it is removed (remove_fighting_dead).
-        std::optional<RuleShooting>& r = state.flow.rule_shooter;
-        if (r && r->unit == e.unit && r->record == e.record && !r->models.empty()) {
-            r->models.push_back(e.model.id);
+        // The model shoots, whether or not its unit has been selected to shoot this phase (in its own turn, or by an
+        // earlier shoot on death): the unit's flag is put back once the model is removed.
+        FightOnDeathEntry& kept = state.flow.fighting_dead.back();
+        const auto earlier = std::find_if(state.flow.fighting_dead.begin(), state.flow.fighting_dead.end() - 1,
+                                          [&e](const FightOnDeathEntry& x) { return x.shoot && x.unit == e.unit; });
+        kept.had_shot = earlier != state.flow.fighting_dead.end() - 1 ? earlier->had_shot : u->phase_flags.selected_to_shoot;
+        u->phase_flags.selected_to_shoot = false;
+        const auto same = [&e](const RuleShooting& r) { return r.unit == e.unit && r.record == e.record && !r.models.empty(); };
+        if (state.flow.rule_shooter && same(*state.flow.rule_shooter)) {
+            state.flow.rule_shooter->models.push_back(e.model.id);
+            return;
+        }
+        auto& next = state.flow.rule_shooters_next;
+        if (const auto it = std::find_if(next.begin(), next.end(), same); it != next.end()) {
+            it->models.push_back(e.model.id);
             return;
         }
         RuleShooting shoot;
@@ -481,7 +493,7 @@ void settle_fight_on_death(GameState& state, std::optional<int> rolled, Events& 
         shoot.normal_only = e.normal_only;
         shoot.models = {e.model.id};
         shoot.any_target = !e.at_destroyer;
-        r = std::move(shoot);
+        allow_rule_shooting(state, std::move(shoot));
         return;
     }
     // M175 (D-191, F2): "When your unit has fought, or at the end of the phase (whichever comes first), that model is
@@ -514,6 +526,7 @@ void remove_fighting_dead(GameState& state, UnitId unit, Events& events) {
     Unit* u = state.find_unit(unit);
     if (u == nullptr) return;
     for (const FightOnDeathEntry& x : removed) {
+        if (x.shoot) u->phase_flags.selected_to_shoot = x.had_shot;  // M204 (D-234, SD1): only the model shot
         const Unit before = *u;
         const auto it = std::find_if(u->models.begin(), u->models.end(), [&x](const Model& m) { return m.id == x.model.id; });
         if (it == u->models.end()) continue;  // destroyed again meanwhile (removed then)

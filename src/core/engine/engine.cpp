@@ -315,6 +315,9 @@ std::optional<PendingDecision> compute_decision(const GameState& state) {
     if (detail::surge_offer_pending(state)) {
         if (auto d = detail::surge_decision(state)) return d;  // D-115: a surge move offered (21.01)
     }
+    if (state.flow.embark_clears_charge) {
+        return detail::embark_decision(state);  // D-234: a charge target embarks before the charging unit moves
+    }
     if (state.flow.attack) {
         return detail::attack_decision(state);
     }

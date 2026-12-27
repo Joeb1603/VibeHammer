@@ -150,7 +150,7 @@ const std::vector<std::string> kRecords{"d234_unstable",  "d234_obliteration", "
                                         "d234_officer",   "d234_tough",        "d234_embarking", "d234_compact",
                                         "d234_rapid_strike", "d234_vanguard",  "d234_imposing",  "d234_barrage",
                                         "d234_minefield", "d234_manoeuvrist",  "d234_bold",      "d234_demolition",
-                                        "d234_spiteful"};
+                                        "d234_spiteful",  "d234_hasty"};
 
 }  // namespace
 
@@ -332,6 +332,51 @@ TEST(D234_ShootOnDeath, OnlyInTheOpponentsShootingPhaseWhereTheRuleSaysSo) {
     EXPECT_TRUE(gs.flow.rule_shooter->normal_only);
 }
 
+// Two units' models kept in play by the same attacks each shoot, one unit after the other; and a model shoots although its
+// unit had been selected to shoot this phase, whose flag is put back once it is removed.
+TEST(D234_ShootOnDeath, EachUnitsKeptModelShootsInTurn) {
+    Battle b = battle({A("d234_final_duty")}, {legionaries(45.0f)});
+    GameState& gs = b.gs;
+    const auto other = std::find_if(gs.units.begin(), gs.units.end(),
+                                    [&b](const Unit& u) { return u.side == Side::A && u.id != b.legion; });
+    ASSERT_NE(other, gs.units.end());
+    const UnitId second = other->id;
+    row_at(*gs.find_unit(second), 28, 24);
+    gs.flow.stage = Stage::Shoot;
+    gs.flow.battle_round = 1;
+    gs.flow.turn_in_round = 1;  // side B's turn
+    gs.find_unit(b.legion)->phase_flags.selected_to_shoot = true;
+    AttackFlow f;
+    f.attacker = b.gants;
+    gs.flow.attack = f;
+    for (const UnitId id : {b.legion, second}) {
+        const Unit before = *gs.find_unit(id);
+        gs.find_unit(id)->models.pop_back();
+        ASSERT_TRUE(detail::queue_fight_on_death(gs, before, before.models.back()));
+    }
+    gs.flow.attack.reset();
+    std::vector<GameEvent> events;
+    detail::settle_fight_on_death(gs, 5, events);
+    detail::settle_fight_on_death(gs, 5, events);
+    ASSERT_TRUE(gs.flow.rule_shooter.has_value());
+    EXPECT_EQ(gs.flow.rule_shooter->unit, b.legion);
+    ASSERT_EQ(gs.flow.rule_shooters_next.size(), 1u);
+    EXPECT_EQ(gs.flow.rule_shooters_next.front().unit, second);
+    EXPECT_EQ(Json(gs).get<GameState>(), gs);
+    gs.pending = detail::rule_shoot_decision(gs);
+    ASSERT_TRUE(gs.pending.has_value());
+    (void)apply_action(gs, Side::A, action::DeclineRuleShooting{b.legion});
+    EXPECT_TRUE(gs.find_unit(b.legion)->phase_flags.selected_to_shoot);
+    ASSERT_TRUE(gs.pending.has_value());
+    const auto* next = std::get_if<decision::RuleShoot>(&gs.pending->kind);
+    ASSERT_NE(next, nullptr);
+    EXPECT_EQ(next->unit, second);
+    (void)apply_action(gs, Side::A, action::DeclineRuleShooting{second});
+    EXPECT_FALSE(gs.find_unit(second)->phase_flags.selected_to_shoot);
+    EXPECT_TRUE(gs.flow.fighting_dead.empty());
+    EXPECT_TRUE(gs.flow.rule_shooters_next.empty());
+}
+
 TEST(D234_SetBackUp, WithD3WoundsRemaining) {
     Battle b = battle({A("d234_tough")});
     GameState& gs = b.gs;
@@ -427,7 +472,70 @@ TEST(D234_Embark, WithinThreeInchesOfATransportOfTheFilter) {
     EXPECT_NE(far->find("within 3"), std::string::npos) << *far;
 }
 
+// A charge target that embarks as the charge's targets were selected: asked before the charging unit moves, which then
+// selects new charge targets.
+TEST(D234_Embark, AChargeTargetEmbarksBeforeTheChargingUnitMovesAndItSelectsNewTargets) {
+    Battle b = battle({A("d234_hasty", {})}, {rhino(10.0f), embarked_in(legionaries(), 1)});
+    GameState& gs = b.gs;
+    const UnitId t = unit_with(gs, Side::A, "Chaos Rhino").id;
+    Unit& l = *gs.find_unit(b.legion);
+    const Position centre = at(30, 14);
+    gs.find_unit(t)->models.front().position = centre;
+    const Base& hull = gs.find_unit(t)->models.front().base;
+    const float radius = std::max(hull.diameter_mm, hull.length_mm) / 2.0f + inches_to_mm(1.5f);
+    for (std::size_t k = 0; k < l.models.size(); ++k) {
+        l.models[k].position = point_around(centre, radius, 72.0 * static_cast<double>(k));
+    }
+    row_at(*gs.find_unit(b.gants), 26, 23, +1);
+    gs.flow.stage = Stage::Charge;
+    gs.flow.battle_round = 1;
+    gs.flow.turn_in_round = 1;  // side B's turn
+    gs.command_points = {3, 3};
+    gs.pending = compute_decision(gs);
+    ScriptedDice dice{{6, 6}};
+    (void)apply_action_paced(gs, Side::B, action::DeclareCharge{b.gants}, dice);
+    for (int i = 0; i < 10 && gs.pending && !std::holds_alternative<decision::SelectChargeTargets>(gs.pending->kind); ++i) {
+        (void)apply_action_paced(gs, gs.pending->side, neutral_action(gs), dice);
+    }
+    ASSERT_TRUE(std::holds_alternative<decision::SelectChargeTargets>(gs.pending->kind)) << describe(gs, *gs.pending);
+    (void)apply_action_paced(gs, Side::B, action::StartChargeMove{b.gants, {b.legion}}, dice);
+    ASSERT_TRUE(window_pending(gs)) << describe(gs, *gs.pending);
+    std::optional<GameAction> use;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        if (std::holds_alternative<action::UseStratagem>(a)) use = a;
+    }
+    ASSERT_TRUE(use.has_value());
+    (void)apply_action_paced(gs, Side::A, *use, dice);
+    ASSERT_TRUE(std::holds_alternative<decision::Embark>(gs.pending->kind)) << describe(gs, *gs.pending);
+    EXPECT_EQ(compute_decision(gs), gs.pending);
+    GameState declined = gs;
+    (void)apply_action_paced(declined, Side::A, action::DeclineEmbark{b.legion}, dice);
+    EXPECT_TRUE(std::holds_alternative<decision::MoveModels>(declined.pending->kind)) << describe(declined, *declined.pending);
+    (void)apply_action_paced(gs, Side::A, action::Embark{b.legion, t}, dice);
+    EXPECT_NE(find_embarked(gs, b.legion), nullptr);
+    ASSERT_TRUE(std::holds_alternative<decision::SelectChargeTargets>(gs.pending->kind)) << describe(gs, *gs.pending);
+    EXPECT_TRUE(validate_action(gs, Side::B, action::StartChargeMove{b.gants, {t}}).ok());
+}
+
 // ---- RS1 ----
+
+TEST(D234_Ingress, TheProposedSetUpReachesTheWiderEdge) {
+    for (const bool rule : {false, true}) {
+        Battle b = battle(rule ? std::vector<Rec>{A("d234_imposing")} : std::vector<Rec>{}, {helbrute()});
+        GameState& gs = b.gs;
+        // A hull 7.1" across in strategic reserves: no spot wholly within 6" of an edge.
+        const auto it = std::find_if(gs.units.begin(), gs.units.end(), [&](const Unit& u) { return u.id == b.legion; });
+        gs.reserves.push_back(*it);
+        gs.units.erase(it);
+        Unit& hull = gs.reserves.front();
+        hull.models.resize(1);
+        hull.models.front().base = Base{BaseShape::Oval, 180.0f, 240.0f};
+        gs.flow.stage = Stage::MoveUnits;
+        gs.flow.battle_round = 2;
+        gs.flow.turn_in_round = 0;
+        EXPECT_EQ(propose_set_up(gs, b.legion).has_value(), rule);
+    }
+}
 
 TEST(D234_Ingress, WhollyWithin8InchesOfAnEdgeAndMoreThan6FromEnemies) {
     Battle b = battle({A("d234_imposing")});
