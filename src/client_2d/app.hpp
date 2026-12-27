@@ -245,6 +245,7 @@ public:
 
     void open_builder();
 
+    void start_custom_battle();  // the builder's battle: the bots' own steps, then the new game
     void draw_builder();
 
     // D-034's datasheet window for a unit of the builder (built as a one-unit battle).
