@@ -1557,7 +1557,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
             // heard by its unit while that unit is of the filter (it holds the rule itself).
             if (by_holder ? !o.holders.has_value() : (o.holders.has_value() && !a.unit)) continue;
             if (o.holders) {
+                // M207 (D-237): an OFFICER that can issue Orders embarked too (VOX-RELAY: Voice Of Command).
                 const Unit* h = a.unit ? state.find_unit(*a.unit) : nullptr;
+                if (h == nullptr && a.unit && embarked_officer(state, e, *a.unit)) h = find_unit_anywhere(state, *a.unit);
                 if (h == nullptr || !record_unit_matches(state, *o.holders, a.side, *h)) continue;
             }
             if (!phase_matches(o.phase, state.flow.stage) || !player_matches(o.player, a.side, turn)) continue;
@@ -1996,13 +1998,15 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
         if (std::none_of(fx.begin(), fx.end(), [](const RecordEffect& e) { return e.trigger && e.trigger->holders; })) {
             continue;
         }
-        for (const Unit& u : state.units) {
-            if (u.side != a.side || is_destroyed(u)) continue;
+        const auto hold = [&](const Unit& u) {
+            if (u.side != a.side || is_destroyed(u)) return;
             RecordAttachment each = a;
             each.unit = u.id;
             each.models.clear();
             hear(each, true);
-        }
+        };
+        for (const Unit& u : state.units) hold(u);
+        for (const EmbarkedUnit& in : state.embarked) hold(in.unit);  // M207 (D-237): those embarked_officer lets issue
     }
     // M174 (D-187, OB1): a stratagem's reactions, heard while an objective is in a state one of its uses made: an enemy
     // unit (of its trigger's units) ending a move within range of it.
@@ -2541,6 +2545,20 @@ bool targeted_rule_first(const GameState& state) {
 }
 }  // namespace
 
+namespace {
+
+// The queued rule or window that comes next. M168 (D-174, Codex on PR 125): a stratagem's price kept aside until the
+// shooting it allows is done (Brutal Example's Bodyguard model after Fire Overwatch's snap shots) waits, as M207's windows
+// do (D-237: until the shooting or the surge move their rule allowed is made).
+std::vector<QueuedRule>::const_iterator next_queued(const FlowState& f) {
+    const bool waits = f.snap_shooter.has_value() || f.deferred_shooting.has_value() || f.rule_shooter.has_value() ||
+                       std::any_of(f.surges.begin(), f.surges.end(), [](const SurgeOffer& o) { return o.step; });
+    return std::find_if(f.rule_queue.begin(), f.rule_queue.end(),
+                        [waits](const QueuedRule& q) { return !(q.after_shooting && waits); });
+}
+
+}  // namespace
+
 bool triggered_rules_pending(const GameState& state) {
     // M150 (D-152): a rule's move is made through the movement sub-machine first (its rule then goes on). M160 (D-166,
     // M4): its Fall Back move too.
@@ -2549,10 +2567,19 @@ bool triggered_rules_pending(const GameState& state) {
     // 05.04.04: the rules wait for the attacking unit's attacks; M168b (D-175, Codex review): but for those triggered as
     // its remaining attacks select new targets (04.03.03), queued at the front: they come before those attacks.
     if (state.flow.attack) return targeted_rule_first(state);
-    return !state.flow.rule_queue.empty() || state.flow.deferred_shooting.has_value();
+    // M207 (D-237): a window set aside for a rule whose unit now shoots or makes its surge move waits for it.
+    return next_queued(state.flow) != state.flow.rule_queue.end() || state.flow.deferred_shooting.has_value();
 }
 
 namespace {
+
+// M207 (D-237): the shooting or the surge move a rule's step allows is made before a window set aside for that rule opens
+// again (Counterstrategist, in the End of Movement window: the unit shoots, then Fire Overwatch may be offered).
+void windows_wait_for_rule(FlowState& f) {
+    for (QueuedRule& q : f.rule_queue) {
+        if (q.offer) q.after_shooting = true;
+    }
+}
 
 // M168b (D-175): the long tail's steps resolved at once: a rule's shooting and charge, attacks cancelled or dropped, an
 // arrival denied, abilities lent. False: the running step is none of them.
@@ -2614,7 +2641,10 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
             r.normal_only = shoot->as == RecordShootAs::Normal;
             // M203 (D-233, ST3): a "models" filter none of the unit's models meets: no model can shoot (an empty
             // RuleShooting::models would read as every model).
-            if (!shoot->models || !r.models.empty()) state.flow.rule_shooter = r;
+            if (!shoot->models || !r.models.empty()) {
+                state.flow.rule_shooter = r;
+                windows_wait_for_rule(state.flow);  // M207 (D-237)
+            }
         }
         next_step(res);
         return true;
@@ -2833,13 +2863,9 @@ void activate_progress(GameState& state, const RuleResolution& res, const Record
 void triggered_rule_progress(GameState& state, Events& events) {
     FlowState& f = state.flow;
     if (!f.rule_running) {
-        // M168 (D-174, Codex on PR 125): a stratagem's price kept aside until the shooting it allows is done (Brutal
-        // Example's Bodyguard model after Fire Overwatch's snap shots): the rules queued after it, then the shooting.
-        const bool shooting_waits = f.snap_shooter.has_value() || f.deferred_shooting.has_value();
-        const auto next = std::find_if(f.rule_queue.begin(), f.rule_queue.end(),
-                                       [shooting_waits](const QueuedRule& q) { return !(q.after_shooting && shooting_waits); });
+        const auto next = next_queued(f);  // the rules queued after one that waits for a shooting, then the shooting
         if (next != f.rule_queue.end()) {
-            QueuedRule q = std::move(*next);
+            QueuedRule q = *next;
             f.rule_queue.erase(next);
             if (q.offer) {
                 open_offer_window(state, std::move(*q.offer));
@@ -2936,6 +2962,7 @@ void triggered_rule_progress(GameState& state, Events& events) {
             offer.record = RuleBlockRef{res.rule.record, res.rule.effect, res.step};
             offer.step = true;
             state.flow.surges.push_back(offer);
+            windows_wait_for_rule(state.flow);  // M207 (D-237)
             events.push_back(event::SurgeMoveTriggered{*res.rule.unit, 0, record_name(state, res.rule.record),
                                                        res.rule.about.value_or(*res.rule.unit)});
         }

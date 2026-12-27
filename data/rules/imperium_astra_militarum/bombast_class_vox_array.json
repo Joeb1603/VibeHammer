@@ -9,7 +9,29 @@
     {
       "who": "bearer",
       "while": {
-        "has_ability": "Master Vox"
+        "any_of": [
+          {
+            "models": {
+              "contains": [
+                "Cadian Veteran Guardsman w/ Master vox"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Veteran Guardsman w/ Master vox"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Tempestus Scion w/ Master Vox"
+              ]
+            }
+          }
+        ]
       },
       "do": [
         {

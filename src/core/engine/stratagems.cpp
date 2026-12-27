@@ -1566,6 +1566,39 @@ void note_stratagem_target(GameState& state, const action::UseStratagem& a) {
     for (EmbarkedUnit& e : state.embarked) note(e.unit);
 }
 
+namespace {
+
+// M207 (D-237): a stratagem used among the Command phase's rules that changes the Orders its TARGETs issue (VOX-RELAY's
+// embarked OFFICER, FLEXIBLE COMMAND) lets them issue those Orders in this window: their rules that issue Orders are
+// heard again, those the window doesn't offer yet added to it.
+void offer_orders_again(const GameState& state, Side side, Stratagem s, const std::vector<UnitId>& targets,
+                        StratagemWindow& w) {
+    if (w.timing != WindowTiming::CommandAbilities) return;
+    const std::vector<RecordEffect>& fx = state.army_rules->records.at(stratagem_record(s).value()).effects;
+    if (std::none_of(fx.begin(), fx.end(), [](const RecordEffect& e) {
+            return std::any_of(e.blocks.begin(), e.blocks.end(),
+                               [](const RecordBlock& b) { return std::holds_alternative<RecordOrders>(b); });
+        })) {
+        return;
+    }
+    Trigger t;
+    t.kind = RecordTrigger::CommandPhase;
+    for (TriggeredRule& r : triggered_rules(state, t)) {
+        const RecordEffect& e = state.army_rules->records.at(r.record).effects.at(r.effect);
+        if (r.side != side || !e.optional || !r.unit || std::find(targets.begin(), targets.end(), *r.unit) == targets.end() ||
+            std::none_of(e.steps.begin(), e.steps.end(),
+                         [](const RecordStep& st) { return std::holds_alternative<RecordIssueOrder>(st); })) {
+            continue;
+        }
+        const bool listed = std::any_of(w.triggered.begin(), w.triggered.end(), [&r](const TriggeredRule& x) {
+            return x.record == r.record && x.effect == r.effect && x.side == r.side && x.unit == r.unit;
+        });
+        if (!listed) w.triggered.push_back(std::move(r));
+    }
+}
+
+}  // namespace
+
 void apply_details(GameState& state, Side side, const action::UseStratagem& a, DiceSource& dice, Events& events) {
     // 15.01: 1. select the target; 2. pay the CP; 3. resolve the effect.
     const std::size_t i = side_index(side);
@@ -1653,6 +1686,7 @@ void apply_details(GameState& state, Side side, const action::UseStratagem& a, D
         StratagemWindow w = *state.flow.window;
         state.flow.window.reset();
         if (start_faction_stratagem(state, side, a.stratagem, targets, w, events, a.model)) return;
+        offer_orders_again(state, side, a.stratagem, targets, w);
         state.flow.window = std::move(w);
         continue_window(state, false, events);
         return;

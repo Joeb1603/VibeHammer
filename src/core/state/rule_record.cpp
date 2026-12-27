@@ -6995,6 +6995,11 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         if (st.target.trigger_unit && !unit_moment && !just_destroyed) {
             fail(where, "D-151: the trigger's unit is a unit's moment's");
         }
+        // M207 (D-237): any unit embarked within a TRANSPORT at a moment about no unit (VOX-RELAY's Command phase).
+        if (st.target.embarked && !st.target.trigger_unit && (unit_moment || on == RecordTrigger::Destroyed)) {
+            fail(where, "D-189: an embarked TARGET of a unit's moment is the trigger's unit (\"the_trigger_unit\"), or "
+                        "\"embarked\": \"targeted\"");
+        }
         if (st.target.just_destroyed && on != RecordTrigger::Destroyed && on != RecordTrigger::DeadlyDemise) {
             fail(where, "D-174: \"just_destroyed\" is a destroyed or deadly_demise moment's");
         }

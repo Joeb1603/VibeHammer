@@ -44,16 +44,13 @@
           "ARMOURED SKIRMISHER"
         ]
       },
-      "models": {
-        "keywords": [
-          "ASTRA MILITARUM"
-        ]
-      },
       "do": []
     },
     {
       "when": {
         "on": "ends_move",
+        "phase": "movement",
+        "player": "opponent",
         "moves": [
           "normal",
           "advance"

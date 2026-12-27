@@ -1482,18 +1482,18 @@ void from_json(const Json& j, PendingDecision& v) {
 void to_json(Json& j, const QueuedRule& v) {
     if (v.offer) {
         j = Json{{"offer", *v.offer}};
-        return;
+    } else {
+        j = Json{{"rule", v.rule}};
     }
-    j = Json{{"rule", v.rule}};
-    if (v.after_shooting) j["after_shooting"] = true;  // M168 (D-174): omitted when false
+    if (v.after_shooting) j["after_shooting"] = true;  // M168 (D-174), M207 (D-237): omitted when false
 }
 void from_json(const Json& j, QueuedRule& v) {
     v = QueuedRule{};
     if (const auto it = j.find("offer"); it != j.end()) {
         v.offer = it->get<StratagemWindow>();
-        return;
+    } else {
+        j.at("rule").get_to(v.rule);
     }
-    j.at("rule").get_to(v.rule);
     v.after_shooting = j.value("after_shooting", false);  // M168 (D-174)
 }
 void to_json(Json& j, const ActivationAsked& v) {  // M188 (D-214)
