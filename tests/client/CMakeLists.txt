@@ -74,6 +74,7 @@ add_executable(wh40k_client_tests
     d190_look_a_test.cpp
     d190_panels_test.cpp
     d190_playtest_test.cpp
+    d190_stratagem_drawer_test.cpp
     d190_log_and_chips_test.cpp
     m139_test.cpp
     m140_test.cpp

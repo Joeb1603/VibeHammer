@@ -468,6 +468,7 @@ void App::handle_keys() {
         if (ctrl && IsKeyPressed(KEY_Z) && !leaving_ && can_undo_now()) undo_last();
         if (ctrl && IsKeyPressed(KEY_S) && mode_ == Mode::Play && session_) save_game();
         if (!ctrl && IsKeyPressed(KEY_L) && has_view()) log_window_ = !log_window_;
+        if (!ctrl && IsKeyPressed(KEY_S) && has_view()) toggle_stratagems();
         if (!ctrl && IsKeyPressed(KEY_F) && has_view() && !drag_ && !deploy_drag_) fit_pending_ = true;
     }
     // D-074 part 3 (03.01 Rotating a Model): Q and E turn the dragged oval counter-clockwise and clockwise.
@@ -482,11 +483,13 @@ void App::handle_keys() {
         if (IsKeyPressed(KEY_E) || IsKeyPressedRepeat(KEY_E)) turn_deploy_drag(-kTurnStepDeg);
     }
     // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's; D-190 part 26: then
-    // the datasheet's, then the battle log's.
+    // the datasheet's, then the stratagem drawer's (part 28), then the battle log's.
     bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
-    if (!esc_for_ui && (open_sheet_ || log_window_) && IsKeyPressed(KEY_ESCAPE)) {
+    if (!esc_for_ui && (open_sheet_ || stratagems_open_ || log_window_) && IsKeyPressed(KEY_ESCAPE)) {
         if (open_sheet_) {
             open_sheet_.reset();
+        } else if (stratagems_open_) {
+            stratagems_open_ = false;
         } else {
             log_window_ = false;
         }
@@ -494,7 +497,7 @@ void App::handle_keys() {
         esc_used_ = true;
     }
     if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
-    if (deploying_human() && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
+    if (deploying_human() && !stratagems_open_ && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
     if (mode_ == Mode::Play && !esc_for_ui && !menu_.empty() && IsKeyPressed(KEY_ESCAPE)) {
         close_unit_menu();  // look A part 9: Esc closes the panel's menu first, as it closed the popup
     } else if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {

@@ -1,6 +1,9 @@
 #include "attack_forecast_ai.hpp"
 
 #include "analysis/odds.hpp"
+#include "core/engine/engine.hpp"
+#include "simulator.hpp"
+#include "state_hash.hpp"
 
 namespace wh40k::ai {
 
@@ -34,6 +37,19 @@ std::vector<client::AttackForecast> forecast_attack(const core::GameState& state
         out.push_back(f);
     }
     return out;
+}
+
+std::vector<client::AttackForecast> forecast_attack_with(const core::GameState& state, const core::GameAction& use,
+                                                         const core::GameAction& attack) {
+    if (!state.pending) return {};
+    const core::Side side = state.pending->side;
+    Simulator sim(state, state_hash(state));
+    core::DiceState dice{state_hash(state), 0};
+    core::SeededDice source(dice);
+    if (!sim.step_paced(side, use, source).ok()) return {};
+    const core::GameState& after = sim.state();
+    if (!after.pending || after.pending->side != side || !core::validate_action(after, side, attack).ok()) return {};
+    return forecast_attack(after, attack);
 }
 
 }  // namespace wh40k::ai
