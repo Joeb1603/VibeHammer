@@ -480,7 +480,7 @@ void App::draw_log_lines() {
 void App::draw_bot_log_line(const LogLine& line) {
     const ai::BotLogNote& note = *line.bot;
     ImGui::TextColored(to_imvec(side_color(note.side)), "%s", line.text.c_str());
-    if (ImGui::BeginItemTooltip()) {
+    if (theme::begin_item_tooltip()) {
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
         ImGui::TextUnformatted(plain_text(note.reason).c_str());  // D-185: no codes
         if (note.entries.size() > 1) ImGui::TextDisabled("%zu actions of one plan.", note.entries.size());
@@ -594,7 +594,7 @@ void App::draw_log_line(const StoryLine& line, std::size_t index, bool open_dice
         if (!line.dice.empty()) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
         // M45: why the bot did it.
         const ai::BotLogNote* note = mode_ == Mode::Play ? bot_log_.at(line.entry) : nullptr;
-        if (note != nullptr && ImGui::BeginTooltip()) {
+        if (note != nullptr && theme::begin_tooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
             ImGui::TextDisabled("Why the bot did it");
             ImGui::TextUnformatted(plain_text(note->reason).c_str());

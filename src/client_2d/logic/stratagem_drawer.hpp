@@ -13,10 +13,14 @@
 
 namespace wh40k::client {
 
+// A summary without the price at its end: "... each 4+ is a mortal wound (1CP)." -> "... is a mortal wound."
+[[nodiscard]] std::string without_cost(std::string summary);
+
 struct DrawerUse {
     core::UnitId unit;
     std::string label;  // "Use on Havocs 3"; a second way for the same unit in its action's words
     core::GameAction action;
+    std::string full{};  // the action's own words, for the hover, when the label leaves something out
     friend bool operator==(const DrawerUse&, const DrawerUse&) = default;
 };
 

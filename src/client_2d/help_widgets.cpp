@@ -1,6 +1,7 @@
 #include "help_widgets.hpp"
 
 #include "dice_cards.hpp"
+#include "theme.hpp"
 
 namespace wh40k::client {
 
@@ -45,7 +46,7 @@ void draw_help(const std::vector<HelpEntry>& entries) {
 
 void help_tooltip_for_last_item(const std::vector<HelpEntry>& entries) {
     if (entries.empty() || !ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip)) return;
-    if (ImGui::BeginTooltip()) {
+    if (app::theme::begin_tooltip()) {
         draw_help(entries);
         ImGui::EndTooltip();
     }

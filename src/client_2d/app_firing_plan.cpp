@@ -166,7 +166,7 @@ void App::draw_firing_row(FiringPanel& f, std::size_t i, ShotPlan& plan) {
     dl->AddLine(ImVec2(p.x, end.y), end, ImGui::GetColorU32(theme::kLine));
     // The row itself: a click picks it (Tab's and H's), the whole reason on its hover.
     if (ImGui::InvisibleButton("##row", ImVec2(width - combo_w - em * 0.5f, height))) f.row = i;
-    if (ImGui::IsItemHovered() && ImGui::BeginTooltip()) {
+    if (ImGui::IsItemHovered() && theme::begin_tooltip()) {
         ImGui::PushTextWrapPos(em * 26.0f);
         ImGui::Text("%s: %s", numbers_text(r.numbers).c_str(), r.name.c_str());
         if (!r.stats.empty()) ImGui::TextDisabled("%s", r.stats.c_str());

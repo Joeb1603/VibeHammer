@@ -117,6 +117,11 @@ public:
     // D-051: "Undo pick" takes back the last casualty pick (board-local, not a game action).
     [[nodiscard]] bool can_undo_pick() const noexcept { return picks_ && !picks_->picks().empty(); }
     void undo_pick(const core::GameState& state);
+    // D-190 part 30: the shooter whose target is being picked (or whose weapons are being looked over) and its shooting
+    // type; and the same pick made again on a board made anew (a stratagem used with a target picked): the target's
+    // weapon choices, or nothing when that unit can't shoot that way any more.
+    [[nodiscard]] std::optional<core::action::Shoot> shooter() const;
+    ClickResult aim_again(const core::GameState& state, const core::action::Shoot& shooter, core::UnitId target);
     // D-041: a Cancel button while a shooter is picked and its target is being chosen.
     [[nodiscard]] bool can_cancel() const noexcept { return mode_ == Mode::Shoot && !actor_fixed_; }  // D-159
     [[nodiscard]] bool clickable(core::UnitId unit) const;

@@ -442,6 +442,18 @@ void App::sync_board() {
     // D-099 (M97): the answers the deciding side is offered (no Explosives button when it declines the stratagem).
     board_ = mode_ == Mode::Play && session_->pending() ? BoardInteraction(session_->state(), session_->legal_offered())
                                                          : BoardInteraction();
+    if (keep_aim_) {  // D-190 part 30: a stratagem used from the drawer with a target picked
+        const auto [shooter, target] = *keep_aim_;
+        keep_aim_.reset();
+        if (const ClickResult r = board_.aim_again(session_->state(), shooter, target); !r.menu.empty()) {
+            selected_unit_ = shooter.unit;
+            menu_unit_ = target;
+            apply(r);
+            if (const core::Unit* u = session_->state().find_unit(target); u != nullptr && !u->models.empty()) {
+                menu_anchor_ = u->models.front().position;  // the mouse is over the drawer
+            }
+        }
+    }
     if (!first) tidy_selection();  // D-043: a new decision (Reset move, Commit, any submit, undo)
     sync_deploy_plan();            // M76 (D-082 part 2): the unit a human places by hand
     // --pick-models (M62): the first casualty decision's picks, once, as clicks would (screenshots, D-069).

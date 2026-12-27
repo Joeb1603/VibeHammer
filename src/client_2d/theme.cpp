@@ -1,10 +1,8 @@
 #include "theme.hpp"
 
 #include <algorithm>
-#include <array>
 #include <cctype>
 #include <cstdarg>
-#include <cstdio>
 #include <string>
 #include <system_error>
 
@@ -17,24 +15,8 @@ namespace {
 Fonts g_fonts;  // the client's one atlas (ImGui's own state is global too)
 
 void show_tooltip(const char* fmt, va_list args) {
-    const ImGuiViewport* screen = ImGui::GetMainViewport();
-    const float em = ImGui::GetFontSize();
-    const float wrap = em * 24.0f;
-    const ImVec2 panel = ImGui::GetWindowPos();
-    if (panel.x > screen->Pos.x + screen->Size.x * 0.5f) {
-        std::array<char, 4096> text{};
-        va_list copy;
-        va_copy(copy, args);
-        std::vsnprintf(text.data(), text.size(), fmt, copy);
-        va_end(copy);
-        // Level with the item, as far up as its height needs.
-        const float height = ImGui::CalcTextSize(text.data(), nullptr, false, wrap).y + ImGui::GetStyle().WindowPadding.y * 2.0f;
-        const float lowest = screen->Pos.y + screen->Size.y - height - em * 0.5f;
-        const float y = std::max(screen->Pos.y, std::min(ImGui::GetItemRectMin().y, lowest));
-        ImGui::SetNextWindowPos(ImVec2(panel.x - em * 0.5f, y), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
-    }
-    if (!ImGui::BeginTooltip()) return;
-    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + wrap);
+    if (!begin_tooltip()) return;
+    ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + ImGui::GetFontSize() * 24.0f);
     ImGui::TextV(fmt, args);
     ImGui::PopTextWrapPos();
     ImGui::EndTooltip();
@@ -47,6 +29,23 @@ ImFont* add_font(const fs::path& file, float size) {
 }
 
 }  // namespace
+
+bool begin_tooltip() {
+    const ImGuiViewport* screen = ImGui::GetMainViewport();
+    const ImVec2 panel = ImGui::GetWindowPos();
+    if (panel.x > screen->Pos.x + screen->Size.x * 0.5f) {
+        // Down from the item, or up from it in the lower half: its height isn't known yet.
+        const bool item = ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled);
+        const float top = item ? ImGui::GetItemRectMin().y : ImGui::GetMousePos().y;
+        const float bottom = item ? ImGui::GetItemRectMax().y : ImGui::GetMousePos().y;
+        const bool down = top < screen->Pos.y + screen->Size.y * 0.5f;
+        ImGui::SetNextWindowPos(ImVec2(panel.x - ImGui::GetFontSize() * 0.5f, down ? top : bottom), ImGuiCond_Always,
+                                ImVec2(1.0f, down ? 0.0f : 1.0f));
+    }
+    return ImGui::BeginTooltip();
+}
+
+bool begin_item_tooltip() { return ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip) && begin_tooltip(); }
 
 void item_tooltip(const char* fmt, ...) {
     if (!ImGui::IsItemHovered(ImGuiHoveredFlags_ForTooltip)) return;

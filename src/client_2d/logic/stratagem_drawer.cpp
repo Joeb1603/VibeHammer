@@ -28,20 +28,34 @@ std::vector<DrawerUse> uses_of(const core::GameState& state, core::Side side, co
     for (const core::GameAction& a : legal) {
         const auto* use = std::get_if<core::action::UseStratagem>(&a);
         if (use == nullptr || use->stratagem != s || shoot_step_stratagem_does_nothing(state, a)) continue;
-        const bool again = std::any_of(out.begin(), out.end(), [&](const DrawerUse& u) { return u.unit == use->unit; });
-        // Another price, mode or model for the same unit, or one with more units: told apart in full.
-        const bool plain = !again && use->also.empty() && !use->mode && !use->model && !use->discount;
-        std::string label = plain ? "Use on " + unit_display_name(state, use->unit) : action_label(state, a);
-        if (plain) {  // the card's chip is the stated cost: another one (Striding Colossus, Malign Presence) is said here
-            const int cost = core::stratagem_use_total(state, side, s, use->mode, {use->unit}, use->discount);
-            if (cost != core::stratagem_base_cost(state, s, use->mode)) label += " (" + std::to_string(cost) + " CP)";
+        // Another mode or model, or a second use the short words don't tell apart: in full.
+        std::string label = action_label(state, a);
+        const std::string full = label;
+        if (!use->mode && !use->model) {
+            std::string brief = "Use on " + unit_display_name(state, use->unit);
+            for (const core::UnitId other : use->also) brief += " and " + unit_display_name(state, other);
+            // The card's chip is the stated cost: another one (Striding Colossus, Malign Presence, Lord of Chaos) is said here.
+            std::vector<core::UnitId> targets{use->unit};
+            targets.insert(targets.end(), use->also.begin(), use->also.end());
+            const int cost = core::stratagem_use_total(state, side, s, use->mode, targets, use->discount);
+            if (use->discount || cost != core::stratagem_base_cost(state, s, use->mode)) brief += ", " + std::to_string(cost) + " CP";
+            if (std::none_of(out.begin(), out.end(), [&](const DrawerUse& u) { return u.label == brief; })) label = std::move(brief);
         }
-        out.push_back(DrawerUse{use->unit, std::move(label), a});
+        const bool cut = label != full && (use->discount || !use->also.empty());  // by which rule, with whom
+        out.push_back(DrawerUse{use->unit, std::move(label), a, cut ? full : std::string()});
     }
     return out;
 }
 
 }  // namespace
+
+std::string without_cost(std::string summary) {
+    const std::size_t open = summary.rfind(" (");
+    if (open == std::string::npos || !summary.ends_with("CP).")) return summary;
+    const std::string price = summary.substr(open + 2, summary.size() - open - 2 - 4);
+    if (price.empty() || !std::all_of(price.begin(), price.end(), [](char c) { return c >= '0' && c <= '9'; })) return summary;
+    return summary.substr(0, open) + ".";
+}
 
 StratagemDrawer stratagem_drawer(const core::GameState& state, core::Side side) {
     StratagemDrawer out;

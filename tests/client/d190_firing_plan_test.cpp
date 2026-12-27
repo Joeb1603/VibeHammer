@@ -472,3 +472,28 @@ TEST(D190_FiringPlan, SplitFireHoldsTheWeaponsOnlyThePlayerFires) {
     set_firing_row(*plan, view.rows.front(), view.rows.front().options.front());
     EXPECT_EQ(plan->expand().shots.size(), 1u);
 }
+
+// D-190 part 30: a stratagem used with a target picked: the same pick on the board made anew.
+TEST(D190_FiringPlan, TheSameUnitAndTargetArePickedAgain) {
+    GameState gs = walled();
+    gs.terrain.clear();
+    const std::vector<GameAction> legal = legal_actions(gs, Side::B);
+    BoardInteraction board(gs, legal);
+    EXPECT_FALSE(board.shooter().has_value());
+    (void)board.click(gs, kGants);
+    const auto shooter = board.shooter();
+    ASSERT_TRUE(shooter.has_value());
+    EXPECT_EQ(shooter->unit, kGants);
+    const ClickResult picked = board.click(gs, kOpen);
+    ASSERT_FALSE(picked.menu.empty());
+
+    BoardInteraction again(gs, legal);
+    const ClickResult r = again.aim_again(gs, *shooter, kOpen);
+    ASSERT_EQ(r.menu.size(), picked.menu.size());
+    for (std::size_t i = 0; i < r.menu.size(); ++i) EXPECT_EQ(r.menu[i].action, picked.menu[i].action);
+    EXPECT_EQ(again.actor(), kGants);
+
+    BoardInteraction none(gs, {});  // it can't shoot any more
+    EXPECT_TRUE(none.aim_again(gs, *shooter, kOpen).menu.empty());
+    EXPECT_FALSE(none.actor().has_value());
+}
