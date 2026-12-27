@@ -383,7 +383,7 @@ TEST(D233_Records, MalformedFormsAreRefusedWithTheirReason) {
                                     {"do", j(R"([{"grant": {"rule": "Flares"}}])")}}})),
          "a passive effect of its units"},
         // A definition's blocks hold only while its Combat Doctrine (D-180) or Order (D-232) is active.
-        {ability_json(Json::array({{{"doctrine", "Hold"}, {"do", j(R"([{"grant": {"rule": "Flares"}}])")}}})),
+        {ability_json(Json::array({{{"doctrine", "hold"}, {"do", j(R"([{"grant": {"rule": "Flares"}}])")}}})),
          "not a Combat Doctrine's or an Order's definition"},
         {ability_json(Json::array({{{"order", "Hold!"}, {"do", j(R"([{"grant": {"rule": "Flares"}}])")}}})),
          "not a Combat Doctrine's or an Order's definition"},
