@@ -14,6 +14,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/primitives.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
@@ -463,6 +464,20 @@ std::vector<ReserveLine> reserves_lines(const core::GameState& state, core::Side
                                  (core::has_deep_strike(u) ? ", Deep Strike" : "")});
     }
     return out;
+}
+
+std::string reserves_heading(const core::GameState& state, core::Side side) {
+    if (state.flow.battle_round >= core::kFirstIngressRound) return "IN RESERVES";  // read every frame: no records then
+    const bool sooner = std::any_of(state.reserves.begin(), state.reserves.end(), [&](const core::Unit& u) {
+        if (u.side != side) return false;
+        const std::vector<core::RecordSetUpRule> rules = core::record_set_up_permissions(state, u);
+        return std::any_of(rules.begin(), rules.end(), [&](const core::RecordSetUpRule& r) {
+            return (r.permission.from_round == 1 || r.permission.round_plus > 0) &&
+                   (!r.permission.deep_strike || core::has_deep_strike(u));
+        });
+    });
+    if (sooner) return "IN RESERVES";
+    return "IN RESERVES UNTIL ROUND " + std::to_string(core::kFirstIngressRound);
 }
 
 std::string reserves_note(const core::GameState& state) {
