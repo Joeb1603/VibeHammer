@@ -241,7 +241,7 @@ void draw_label(Vector2 c, float radius_px, const std::string& label, bool dimme
 // beside its number (Joe's playtest of 2026-12-22: told at a glance from one just out of Engagement Range).
 void draw_unit_tag(const core::Unit& unit, const UnitStyle& style, Color tint, const BoardCamera& cam, bool dimmed,
                    bool named, const std::string& doing, bool in_combat, float ui_scale, LabelSpace& space) {
-    if (unit.models.empty() || (style.label.empty() && !named && !in_combat)) return;
+    if (unit.models.empty() || (style.label.empty() && !named && !in_combat && doing.empty())) return;
     float x = 0.0f;
     float top = 1e9f;
     float bottom = -1e9f;
@@ -258,7 +258,7 @@ void draw_unit_tag(const core::Unit& unit, const UnitStyle& style, Color tint, c
         left = std::min(left, c.x - r);
         right = std::max(right, c.x + r);
     }
-    if (radius_px < 3.0f && !named) return;  // zoomed far out: a tag would cover the unit
+    if (radius_px < 3.0f && !named && doing.empty()) return;  // zoomed far out: a tag would cover the unit
     x /= static_cast<float>(unit.models.size());
     const std::string number = style.label;
     std::string name = named || !doing.empty() ? style.display_name : std::string();

@@ -6,7 +6,8 @@ namespace wh40k::client::app {
 
 void App::draw_aura_marks() {
     if (auras_.empty()) return;
-    const Color colour = ring_color(RingKind::Aura);
+    Color colour = ring_color(RingKind::Aura);
+    colour.a = 200;  // the ring's own colour is faint: a small dot in it wouldn't show on a base
     for (const core::Unit& u : state().units) {
         if (!in_an_aura(auras_, u.id)) continue;
         for (const core::Model& m : u.models) {
