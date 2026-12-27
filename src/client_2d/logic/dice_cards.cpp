@@ -43,11 +43,15 @@ core::Side side_of(const core::GameState& state, core::UnitId id, core::Side fal
 
 core::Side other(core::Side s) { return s == core::Side::A ? core::Side::B : core::Side::A; }
 
-// D-190 part 25: who the Charge roll in progress can reach, with what and how likely, before the roll and while it can be
-// re-rolled; once the unit has moved (or none is in reach) only what the roll is.
-std::string charge_need(const core::GameState& state, core::UnitId unit) {
+// D-190 part 25: who a Charge roll can reach, with what and how likely: before the roll, while it can be re-rolled and once
+// it has failed (the unit hasn't moved). Only what the roll is once the unit moves, with nobody in reach, or when a failed
+// charge's [HARPOONED] or taking to the skies (`skies`) is no longer in the state to be counted.
+std::string charge_need(const core::GameState& state, core::UnitId unit, bool skies = false) {
     std::string need = "2D6: how far the charge can move (it must end in engagement range)";
-    if (!state.flow.charge || state.flow.charge->unit != unit || state.flow.move) return need;
+    const core::Unit* u = state.find_unit(unit);
+    if (u == nullptr || state.flow.move || u->turn_flags.made_charge_move) return need;
+    const bool in_progress = state.flow.charge && state.flow.charge->unit == unit;
+    if (!in_progress && (skies || !u->turn_flags.harpooned.empty())) return need;
     const std::vector<std::string> lines = charge_need_lines(state, unit);
     if (lines.empty()) return need;
     need = "2D6: " + lines.front();
@@ -950,7 +954,7 @@ std::vector<DiceCard> scan(const core::GameState& state, const std::vector<LogEn
                     } else if constexpr (std::is_same_v<T, ev::ChargeRolled>) {
                         if (!show) return;
                         DiceCard card{"Charge roll", unit_name(state, e.unit) + " charging",
-                                      charge_need(state, e.unit), "",
+                                      charge_need(state, e.unit, e.skies_distance.has_value()), "",
                                       "11.02", side_of(state, e.unit, core::Side::A),
                                       two_dice(e.roll, true, true)};
                         card.result = std::to_string(e.roll.total()) + "\" charge";
