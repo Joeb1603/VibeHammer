@@ -113,3 +113,17 @@ TEST(D190_Deployment, EachOfCoresReasonsIsUnderItsCheck_0301_0303) {
     const std::vector<std::string> apart = crossed(card_of(gs, split));
     EXPECT_NE(std::find(apart.begin(), apart.end(), "The unit stays together (2\")"), apart.end());
 }
+
+TEST(D190_Deployment, AnInfiltratorsUnitCanStandInItsOwnZoneOrFarFromTheEnemy_2420) {
+    GameState gs = deploying();
+    const UnitId id = deploy_chooser(gs)->rows.front().unit;
+    for (core::Unit& u : gs.undeployed) {
+        if (u.id == id) u.abilities.push_back(core::make_ability_text("Infiltrators", "stand-in (D-190)"));
+    }
+    ASSERT_TRUE(infiltrators_view(gs, id));
+    const DeployCard card = card_of(gs, *DeployPlan::start(gs, id));
+    ASSERT_FALSE(card.checks.empty());
+    // Ticked wholly in its own zone, where 24.20's 8" isn't asked: the check says so.
+    EXPECT_TRUE(crossed(card).empty());
+    EXPECT_EQ(card.checks.front().text, "In your deployment zone, or more than 8\" from the enemy and theirs");
+}

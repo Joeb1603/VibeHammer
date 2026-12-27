@@ -1264,6 +1264,13 @@ constexpr const char* kAutoRestTooltip =
     "Set up each of your units still to place where the engine proposes, one at a time whenever it is your turn to set one "
     "up (the sides still alternate). A unit with no legal spot is left to you. Undo stops it.";
 
+// As DecisionPanel::draw, which isn't called while a unit is placed: a pinned click counts only at the step it was made,
+// and a Reset before the placement was opened (or in the last game) doesn't keep Space from placing.
+void start_deploy_pins(const GameSession& session) {
+    g_pin_step = session.history().size();
+    g_after_reset = false;
+}
+
 }  // namespace
 
 DecisionPanel::DeployPick DecisionPanel::draw_deploy_chooser(const GameSession& session) {
@@ -1272,6 +1279,7 @@ DecisionPanel::DeployPick DecisionPanel::draw_deploy_chooser(const GameSession& 
     const std::optional<DeployChooser> chooser = deploy_chooser(gs);
     if (!chooser) return out;
     sync(session);
+    start_deploy_pins(session);
     headline(gs, chooser->side, chooser->title);
     set_headline("Pick the unit to set up next, in the panel on the right.");
     ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
@@ -1291,6 +1299,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     const core::GameState& gs = session.state();
     if (!session.pending()) return DeployRequest::None;
     sync(session);
+    start_deploy_pins(session);
     DeployRequest request = DeployRequest::None;
     // D-190 part 31: as the Movement panel: what is placed, core's verdict as checks, and at the foot the way back (Esc),
     // Reset (Z) and Place (Space or Enter).
@@ -1304,9 +1313,12 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     theme::section("CHECKS AS YOU DRAG");
     for (const MoveCheck& c : card.checks) draw_check(c);
     const DeployChoices choices = deploy_choices(view_.buttons, plan.unit());
+    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session.pending()->kind);
     ButtonRow row(&hover_);
     if (choices.cannot_set_up) {  // D-081: core finds no legal spot; the player still may
-        const std::string text = plain_text(cannot_set_up_text(gs, plan.unit()));
+        // Only in the deployment is it destroyed: a unit a rule sets up goes back to where it was, or isn't added (D-175).
+        const std::string text = deploying ? plain_text(cannot_set_up_text(gs, plan.unit()))
+                                           : plain_text(action_label(gs, *choices.cannot_set_up)) + ".";
         ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
         ImGui::TextWrapped("%s Or find a spot by hand.", text.c_str());
         ImGui::PopStyleColor();
@@ -1338,7 +1350,6 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     }
     // M110 (D-112), M111, M168b: a unit from reserves, a TRANSPORT or a rule goes back to its decision's buttons; in the
     // deployment, back to the list while there is another unit to pick.
-    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session.pending()->kind);
     if (deploying && row.button(kAutoRest)) request = DeployRequest::AutoPlaceRest;
     if (deploying) app::theme::item_tooltip("%s", kAutoRestTooltip);
     ImGui::Spacing();

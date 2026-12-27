@@ -78,7 +78,8 @@ DeployCard deploy_card(const core::GameState& state, const DeployPlan& plan,
         where = "Where units from reserves can arrive";  // 20.04, 24.09
         card.heading = "ARRIVING FROM RESERVES";
     } else if (infiltrators_view(state, plan.unit())) {
-        where = "More than 8\" from the enemy and their zone";  // 24.20
+        // 24.20 lets it: its own zone stands too, however near an enemy unit is.
+        where = "In your deployment zone, or more than 8\" from the enemy and theirs";
     }
     if (u == nullptr) u = reserve != nullptr ? reserve : embarked != nullptr ? &embarked->unit : nullptr;
     if (u != nullptr) card.line = models_and_points_text(*u);
