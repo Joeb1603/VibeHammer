@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "f666-1f5d-0c20-06c1",
+    "entry": "Voice eater",
+    "name": "Voice eater",
+    "hash": "fnv1a64:5e341c9c54f94a07"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": "unit",
+          "range": 2,
+          "units": {
+            "side": "enemy",
+            "not_keywords": [
+              "MONSTER",
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "no_stratagems": {
+            "all": true
+          }
+        }
+      ]
+    }
+  ]
+}

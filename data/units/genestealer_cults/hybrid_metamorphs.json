@@ -48,6 +48,9 @@
       "wargear": "Cult icon",
       "model_types": [
         "Hybrid Metamorph w/ Cult Icon"
+      ],
+      "carried": [
+        "Hybrid Metamorph w/ Cult Icon"
       ]
     }
   ],

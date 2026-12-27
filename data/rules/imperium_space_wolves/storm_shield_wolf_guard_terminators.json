@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "ca30-caf3-d7a8-1d32",
+    "entry": "Storm shield",
+    "name": "Storm Shield",
+    "hash": "fnv1a64:5fdebad2288522c9"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "models": {
+        "types": [
+          "Wolf Guard Terminator Pack Leader"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "W",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

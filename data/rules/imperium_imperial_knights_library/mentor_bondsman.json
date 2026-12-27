@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "ebd9-7175-3f0c-72a9",
+    "name": "Mentor (Bondsman)",
+    "hash": "fnv1a64:c139096637d2ec31"
+  },
+  "not_in_play": {
+    "army_faction": "Imperial Knights"
+  }
+}

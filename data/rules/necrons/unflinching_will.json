@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "2339-9780-e93d-943b",
+    "hash": "fnv1a64:c6d043f57eecae44"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Precision",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        },
+        {
+          "grant": {
+            "weapon_ability": "Anti-Infantry 5+",
+            "weapons": {
+              "type": "melee"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

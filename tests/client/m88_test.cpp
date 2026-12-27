@@ -225,3 +225,20 @@ TEST(M88_Settings, TheTerrainScenarioIsTheDefaultAndInTheList) {
     EXPECT_EQ(info.sides[0], "Chaos Space Marines");
     EXPECT_EQ(info.sides[1], "Tyranids");
 }
+
+// Look A (D-190, the board pass): the board names terrain areas only while a decision picks one by name.
+TEST(D190_TerrainNames, OnlyWhileADecisionPicksAnAreaByName) {
+    GameState gs = terrain_scenario();
+    (void)core::start_game(gs);
+    ASSERT_TRUE(gs.pending.has_value());
+    EXPECT_FALSE(terrain_names_wanted(gs));
+    gs.pending->kind = core::decision::Shoot{};
+    EXPECT_FALSE(terrain_names_wanted(gs));  // no action takes a terrain area
+    core::ActionDefinition plunder;
+    plunder.name = "Plunder";
+    plunder.subject = core::ActionSubject::TerrainArea;
+    gs.actions.push_back(plunder);
+    EXPECT_TRUE(terrain_names_wanted(gs));
+    gs.terrain.clear();
+    EXPECT_FALSE(terrain_names_wanted(gs));
+}

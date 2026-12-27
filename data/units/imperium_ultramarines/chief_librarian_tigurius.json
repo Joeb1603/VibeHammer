@@ -26,8 +26,16 @@
       "text": "This unit has Feel No Pain 4+ against psychic attacks and mortal wounds."
     },
     {
+      "name": "Prescience (Psychic level 2)",
+      "text": "In your Movement phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n\n- On a 1, this unit is battle-shocked.\n- This unit has +1 Sv until the start of your next turn."
+    },
+    {
       "name": "Leader",
       "text": "This model can be attached to the following units: ASSAULT INTERCESSOR SQUAD, BLADEGUARD VETERAN SQUAD, DESOLATION SQUAD, INFERNUS SQUAD, INTERCESSOR SQUAD, STERNGUARD VETERAN SQUAD, VANGUARD VETERAN SQUAD"
+    },
+    {
+      "name": "Telepathic Assault (Psychic level 1)",
+      "text": "In your Shooting phase, if this unit is not battle-shocked, you can make a psychic roll for this unit by rolling one D6. If you do:\n\n\n- On a 1, this unit is battle-shocked.\n- Select one visible enemy unit within 24\" of this unit. That enemy unit suffers 2D3 mortal wounds."
     },
     {
       "name": "Chief Librarian (psyker level 3)",

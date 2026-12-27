@@ -446,6 +446,10 @@ ListBuilding parse_list_building(const Json& j, const Datasheet& ds, const std::
                     }
                     slot.default_option = d;
                 }
+                if (sj.contains("identical")) {
+                    if (sj.at("identical") != true) list_fail(slot_where, "\"identical\" is true or omitted (D-211)");
+                    slot.identical = true;
+                }
                 mw.slots.push_back(std::move(slot));
             }
             // M172 (D-179): across the slots too (loadout_fits_slots takes the first fit): an option that gives only
@@ -549,6 +553,7 @@ Datasheet parse_datasheet_impl(const Json& j) {
             ea.text = require_string(e, "text", where);
             if (e.contains("wargear")) ea.wargear = require_string(e, "wargear", where);
             ea.model_types = string_list(e, "model_types", where);
+            if (e.contains("carried")) ea.carried = string_list(e, "carried", where);  // M181d (D-203)
             ds.entry_abilities.push_back(std::move(ea));
         }
     }

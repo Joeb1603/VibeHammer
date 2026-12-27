@@ -69,7 +69,12 @@
         "Ld": 6,
         "OC": 10
       },
-      "base": null,
+      "base": {
+        "shape": "oval",
+        "diameter_mm": 115,
+        "length_mm": 210,
+        "hull": true
+      },
       "default_weapons": [
         "Twin conversion beam cannon",
         "Asterius volkite culverin",

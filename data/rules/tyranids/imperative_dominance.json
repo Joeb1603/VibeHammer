@@ -23,6 +23,9 @@
     {
       "for": "until_your_next_command_phase",
       "overrides": "Synaptic Imperitives",
+      "while": {
+        "in_aura": "Synapse"
+      },
       "do": [
         {
           "choose": {

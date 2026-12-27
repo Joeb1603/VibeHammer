@@ -25,6 +25,10 @@
       "text": "Once per turn, at the start of any phase, you can select one friendly **^^Astra Militarum Infantry^^** (excluding units that only contain one model) unit that is Battle‑shocked and within 12\" of this model. If you do, one model in that unit is destroyed, and that unit is no longer Battle‑shocked."
     },
     {
+      "name": "Orders",
+      "text": "This **^^Officer^^** can issue 1 Order to **^^Regiment^^** units. This **^^Officer^^** can only issue the Move! Move! Move!, Duty and Honour! and Fix Bayonets! Orders."
+    },
+    {
       "name": "Leader",
       "text": "This model can be attached to the following units:\n- **CADIAN SHOCK TROOPS**\n- **CATACHAN JUNGLE FIGHTERS**\n- **DEATH KORPS GRENADIER SQUAD**\n- **DEATH KORPS OF KRIEG**\n- **KASRKIN**\n- **KRIEG COMBAT ENGINEERS**\n- **TEMPESTUS SCIONS**"
     },

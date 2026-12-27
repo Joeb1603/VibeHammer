@@ -40,6 +40,9 @@
       "wargear": "Vox-caster",
       "model_types": [
         "Tempestus Scion w/ Vox-caster"
+      ],
+      "carried": [
+        "Tempestus Scion w/ Vox-caster"
       ]
     }
   ],

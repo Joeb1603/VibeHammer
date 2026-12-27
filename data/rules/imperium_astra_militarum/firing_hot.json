@@ -1,0 +1,76 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009802003",
+    "hash": "fnv1a64:b0e78ee6a9a4aa4f"
+  },
+  "cp": 2,
+  "when": {
+    "on": "selected_to_shoot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "MILITARUM TEMPESTUS",
+        "KASRKIN"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "any_keywords": [
+        "MILITARUM TEMPESTUS",
+        "KASRKIN"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "S",
+            "add": 1,
+            "attacks": {
+              "weapons": [
+                "Hot-shot lascarbine",
+                "Hot-shot lasgun",
+                "Hot-shot laspistol",
+                "Hot-shot marksman rifle",
+                "Hot-shot volley gun",
+                "Sentry hot-shot volley gun"
+              ],
+              "target": {
+                "within_in": 12
+              }
+            }
+          }
+        },
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "weapons": [
+                "Hot-shot lascarbine",
+                "Hot-shot lasgun",
+                "Hot-shot laspistol",
+                "Hot-shot marksman rifle",
+                "Hot-shot volley gun",
+                "Sentry hot-shot volley gun"
+              ],
+              "target": {
+                "within_in": 12
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

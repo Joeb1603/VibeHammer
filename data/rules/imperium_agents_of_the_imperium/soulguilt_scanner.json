@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "ec63-524d-55a-3065",
+    "entry": "Soulguilt scanner",
+    "name": "Soulguilt scanner",
+    "hash": "fnv1a64:5b47357fd3d6c3a7"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

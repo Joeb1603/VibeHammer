@@ -123,7 +123,22 @@ std::vector<WoundReroll> reroll_wound_rolls(DiceSource& dice, const AttackProfil
                                                                 std::span<const AllocationGroup> groups,
                                                                 std::span<const std::size_t> order);
 
-// Every legal allocation order (permutations of group indices), in lexicographic order.
+// D-273: the most allocation orders `legal_allocation_orders` lists (8!: every order of eight groups).
+inline constexpr std::size_t kMaxListedAllocationOrders = 40320;
+
+// D-273: how many legal allocation orders there are, counted without listing them and capped at `limit`.
+[[nodiscard]] std::size_t legal_allocation_order_count(const Unit& target, std::span<const AllocationGroup> groups,
+                                                       std::size_t limit);
+
+// D-273: the first legal allocation order in lexicographic order, built without listing the others (empty without
+// groups).
+[[nodiscard]] std::vector<std::size_t> first_legal_allocation_order(const Unit& target,
+                                                                    std::span<const AllocationGroup> groups);
+
+// Every legal allocation order (permutations of group indices), in lexicographic order, built from the legal
+// orders alone. D-273: with more than kMaxListedAllocationOrders legal orders (a unit whose models are all
+// CHARACTER models: each is its own group), only kMaxListedAllocationOrders of them: the first legal completion of
+// every legal first group, then of every legal first two groups, and so on; check_allocation_order still accepts any.
 [[nodiscard]] std::vector<std::vector<std::size_t>> legal_allocation_orders(
     const Unit& target, std::span<const AllocationGroup> groups);
 

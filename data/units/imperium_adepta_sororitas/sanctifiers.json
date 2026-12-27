@@ -51,6 +51,9 @@
       "wargear": "Simulacrum Imperialis",
       "model_types": [
         "Sanctifier w/ simulacrum imperialis"
+      ],
+      "carried": [
+        "Sanctifier w/ simulacrum imperialis"
       ]
     },
     {
@@ -58,6 +61,9 @@
       "text": "In your Command phase, if the bearer is on the battlefield, you can return up to D3 destroyed models (excluding ^^**Character models^^**) to this unit.",
       "wargear": "Salvationist Medikit",
       "model_types": [
+        "Salvationist"
+      ],
+      "carried": [
         "Salvationist"
       ]
     }

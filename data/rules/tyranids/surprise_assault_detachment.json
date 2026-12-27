@@ -31,8 +31,9 @@
         ],
         "units": {
           "side": "friendly",
-          "keywords": [
-            "BURROWER"
+          "any_keywords": [
+            "BURROWER",
+            "BURROWERS"
           ]
         }
       },

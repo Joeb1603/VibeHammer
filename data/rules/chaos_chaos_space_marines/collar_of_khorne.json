@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "fd31-64a2-b20f-f0bc",
+    "entry": "Collar of Khorne",
+    "name": "Collar of Khorne",
+    "hash": "fnv1a64:77a575bd449db91e"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 3+ against psychic attacks"
+          }
+        }
+      ]
+    }
+  ]
+}

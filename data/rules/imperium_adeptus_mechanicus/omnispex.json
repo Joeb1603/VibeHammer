@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheets": [
+      "de59-f65c-181a-8509",
+      "ba33-c21-bddc-ab0"
+    ],
+    "entry": "Omnispex",
+    "name": "Omnispex",
+    "hash": "fnv1a64:9a6f39d5031cd87f"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Ignores Cover",
+            "weapons": {
+              "type": "ranged"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

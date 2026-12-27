@@ -25,6 +25,10 @@
       "text": "Once per turn, at the start of any phase, you can select one friendly **^^Astra Militarum Infantry^^** unit (excluding units that only contain one model) that is Battle‑shocked and within 24\" of and visible to this model. If you do, one model in that unit is destroyed, and that unit is no longer Battle‑shocked."
     },
     {
+      "name": "Orders",
+      "text": "This **^^Officer^^** can issue 1 Order to **^^Regiment^^** or **^^Squadron^^** units. This **^^Officer^^** can only issue the Move! Move! Move!, Duty and Honour! and Fix Bayonets! Orders."
+    },
+    {
       "name": "Mechanised Spearhead",
       "text": "In your Movement phase, each time a friendly **^^Astra Militarum Regiment^^** unit disembarks from a **^^Transport^^** that is within 6\" of this model, after that unit has been set up, this model can issue 1 Order to that **^^Regiment^^** unit, regardless of how many Orders this model has already issued this turn."
     },

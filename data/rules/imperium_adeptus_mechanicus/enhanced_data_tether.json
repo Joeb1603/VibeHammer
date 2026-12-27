@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "de59-f65c-181a-8509",
+    "entry": "Enhanced data-tether",
+    "name": "Enhanced data-tether",
+    "hash": "fnv1a64:5b0a78c200e9c9ed"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 5,
+            "do": [
+              {
+                "cp": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -44,6 +44,9 @@
       "wargear": "Nanoscarab projector",
       "model_types": [
         "Canoptek Macrocyte w/ atomiser beam"
+      ],
+      "carried": [
+        "Canoptek Macrocyte w/ atomiser beam"
       ]
     },
     {
@@ -51,6 +54,9 @@
       "text": "At the start of the Fight phase, select one friendly ^^**Canoptek^^** unit within 3\" of the bearer’s unit. Until the end of the phase, improve the Weapon Skill characteristic of weapons equipped by models in that unit by 1.",
       "wargear": "Accelerator mandible",
       "model_types": [
+        "Canoptek Macrocyte w/ accelerator mandible"
+      ],
+      "carried": [
         "Canoptek Macrocyte w/ accelerator mandible"
       ]
     }

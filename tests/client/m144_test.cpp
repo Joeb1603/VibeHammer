@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <filesystem>
 #include <optional>
 #include <string>
@@ -66,11 +67,19 @@ TEST(M144_Builder, AnUnknownLimitsUnitIsANoteAndStartStaysEnabled) {
                                     [](const FactionIndexEntry& e) { return e.id == "imperium_space_marines"; });
     ASSERT_NE(entry, index.end());
     const Faction marines = catalogue_faction(root, *entry);
-    ArmyList l = random_roster_army(marines, resolve, 2, BattleSize::StrikeForce);
+    // The first seed from 2 whose roster stays legal with Greyfax added (seed 2's did until M201's datasheets changed
+    // the pool: it drew two Assigned Agents characters already, and a third is over the limit).
     const std::string greyfax = "data/units/imperium_agents_of_the_imperium/inquisitor_greyfax.json";
     const std::optional<ArmyUnit> agent_unit = default_unit(resolve(greyfax), greyfax);
     ASSERT_TRUE(agent_unit.has_value());
-    l.units.push_back(*agent_unit);
+    ArmyList l;
+    bool legal = false;
+    for (std::uint64_t seed = 2; seed < 200 && !legal; ++seed) {
+        l = random_roster_army(marines, resolve, seed, BattleSize::StrikeForce);
+        l.units.push_back(*agent_unit);
+        legal = army_problems(l, marines, resolve).empty();
+    }
+    ASSERT_TRUE(legal) << "no seed from 2 to 199 gives a legal roster with Greyfax";
     const fs::path dir = fs::temp_directory_path() / "vibehammer_m144_builder";
     fs::create_directories(dir);
     save_army(l, dir / "marines.json");

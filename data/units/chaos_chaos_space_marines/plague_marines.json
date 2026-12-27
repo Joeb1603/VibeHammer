@@ -30,6 +30,9 @@
       "wargear": "Icon of Despair",
       "model_types": [
         "Plague Marine w/ icon of despair"
+      ],
+      "carried": [
+        "Plague Marine w/ icon of despair"
       ]
     }
   ],

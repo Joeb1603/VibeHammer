@@ -1,5 +1,6 @@
 #include "core/data/army_rules.hpp"
 
+#include <algorithm>
 #include <map>
 
 namespace wh40k::core {
@@ -96,6 +97,27 @@ std::vector<std::string> loadout_weapons(const ModelWargear& wargear, const std:
         weapons.insert(weapons.end(), o.weapons.begin(), o.weapons.end());
     }
     return weapons;
+}
+
+bool loadout_gives_wargear(const ModelWargear& wargear, const std::vector<std::string>& weapons, std::string_view name) {
+    const SlotFit fit = loadout_fits_slots(wargear, weapons);
+    if (!fit.fits()) return false;
+    for (std::size_t s = 0; s < fit.options.size() && s < wargear.slots.size(); ++s) {
+        const std::vector<std::string>& w = wargear.slots[s].options[fit.options[s]].wargear;
+        if (std::find(w.begin(), w.end(), name) != w.end()) return true;
+    }
+    return false;
+}
+
+bool offers_wargear(const ListBuilding& lb, std::string_view name) {
+    for (const ModelWargear& mw : lb.wargear) {
+        for (const WargearSlot& s : mw.slots) {
+            for (const WargearOption& o : s.options) {
+                if (std::find(o.wargear.begin(), o.wargear.end(), name) != o.wargear.end()) return true;
+            }
+        }
+    }
+    return false;
 }
 
 int fit_option_points(const ModelWargear& wargear, const SlotFit& fit) {

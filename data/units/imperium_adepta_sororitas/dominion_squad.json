@@ -47,6 +47,9 @@
       "wargear": "Simulacrum Imperialis",
       "model_types": [
         "Dominion w/ Simulacrum Imperialis"
+      ],
+      "carried": [
+        "Dominion w/ Simulacrum Imperialis"
       ]
     }
   ],

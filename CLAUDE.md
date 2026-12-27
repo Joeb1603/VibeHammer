@@ -650,19 +650,55 @@ the chooser weighing the Pile In decision (`pile_in_chooser`: DEVOUT PUSH), maki
 9. M184 started batch 4.4 (Necrons) with its survey and design (D-210, approved by the coordinator): the 214 texts left
 (`docs/dev/coverage/batch44_survey.{md,json}`, `D210_Survey`) by case and milestone, each engine milestone writing its
 own rows' records, the forms shared with Astra Militarum's batch built once (its M201, M203 and M204), and the
-Crucible's Implacable Resistance out. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
+Crucible's Implacable Resistance out. M183 reviewed batch 4.3 (D-209, `docs/dev/reviews/2026-12-26_phase4_batch43_review.md`): every batch 4.3 card
+read against its source text, the records right and about twenty of the cards' phrases that misread a record's
+condition fixed in `stratagem_picks.cpp` (`D209_Cards`), the coverage regenerated unchanged, the reader re-measured
+(`--as-of m182`; still no drafting tool). M187 (D-213) wrote the Necrons datasheet and wargear
+abilities with no new form: 53 records in `data/rules/necrons/` from D-210's drafts, each tested in play
+(`tests/support/m187_fixtures.hpp` builds the Necrons battles); five rows wait for an engine form or M185's data. M200 started batch 4.5 (Astra Militarum, run alongside batch 4.4 and the Knights)
 with its survey and design (D-230, approved by the coordinator): the 260 texts left (the inventory's, the 31 unloaded
 hulls', BSData's skipped Orders profiles and non-weapon wargear's) by case and record milestone
 (`docs/dev/coverage/batch45_survey.{md,json}`, `D230_Survey`), Orders a form beside Combat Doctrines (M202), and the
-Crucible's three records. M220 surveyed batch 4.6, the Knights (D-250): 186 texts of the Imperial Knights and Chaos
+Crucible's three records. M202 added Astra Militarum's Orders (D-232, beside D-180's doctrines, not doctrines): an Order
+is a record effect `{"order": name, "do": [blocks]}` that holds for a unit while the Order affects it, an OFFICER's
+`"order_allowance"` the Orders it can issue each battle round and to which units, the step `"issue_order"` its player's
+choice of an OFFICER, an Order and a unit ("issue no more Orders" last), and blocks that widen the count, range, units
+and Orders, issue an Order to other units too, and set a unit's Orders at once, how long they last and which come with
+them; no shipped record uses them until M207 (tests on `tests/data/rules/d232_*.json`), so every game plays as before;
+the bot issues the Order that fits what each unit is about to do (`orders`, on); saves and replays keep format 9.
+M205 wrote the eleven detachments' records (D-235): 60 texts today's blocks express
+(`data/rules/imperium_astra_militarum/`, each tested as `AR_<Rule>`), no new form. M220 surveyed batch 4.6, the
+Knights (D-250): 186 texts of the Imperial Knights and Chaos
 Knights catalogues by case and record milestone (`docs/dev/coverage/batch46_survey.{md,json}`, `D250_Survey`), the cases
 (Oaths, Dread, Bondsman, the defensive line, Malefic Surge) for M222-M224, and the sibling batches' shared forms, each
-built once. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
+built once. M221 gave the Knights their data (D-251): the
+four Acastus Knights load on a sourced hull footprint (awaiting the user's spot-check), with records for the texts they
+bring into the finished catalogues; Sir Hekhtur has a datasheet of his own (the correction kind `add_datasheet`: a
+unit's model made a top-level datasheet, written though no catalogue offers it); and corrections for the Chaos
+Magaera's faction keyword, two bearers, Hunting Warpack's WAR DOGS tag, the Tech-Priests' Feel No Pain and the Knight
+Defender's Bondsman name. M225 wrote the Chaos Knights' records that need no new form (D-255): 40 records in
 `data/rules/chaos_chaos_knights/` (the eight detachments' rules, enhancements and stratagems), each tested as
 `AR_<Rule>`. M226 (batch 4.6, D-256) wrote the Imperial Knights' texts with no new form: 49 records in
 `data/rules/imperium_imperial_knights/` and `data/rules/imperium_adeptus_mechanicus/` (Doctrina Imperatives and Baffling
-Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M203 (batch 4.5,
-D-233) added conditions, attacks and stratagems to the record format: cover from named models (a screen),
+Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledge); no engine change. M201 (batch 4.5,
+D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
+(Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
+weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance).
+M186 wrote the Necrons detachments' texts with no new case (D-212): 69 records in
+`data/rules/necrons/` (the four army rules left, and eleven detachments' rules, stratagems and enhancements; each tested
+as `AR_<Rule>`, `D212_Survey`), and `load_rule_records` reads a record file whole (content after its JSON refused, the
+coordinator's ruling); saves and replays keep format 9.
+M185 made the Necrons datasheets' data (D-211): the Triarch
+Stalker's footprint (the Seraptek Heavy Construct and the Convergence of Dominion stay data absences), the fetch tool's
+fourth list-building pass (run only where the third fails: Crusade-only upgrades skipped, points stepped by model
+count, `WargearSlot::identical` for models equipped identically, a nested group of models; 21 datasheets), two
+transport forms (`TransportCapacity::units`, a capacity of units; `also`, a second pool counted on its own through
+`TransportLoad`; a capacity's keyword may be a datasheet's name, app 02.01.01), the Transcendent C'tan's enhancement bar
+as a datasheet ability's muster part (`"no_enhancements"`, `unit_no_enhancements`), the corrections `model_name` and
+`add_enhancements` (Pantheon of Woe's four bindings from Wahapedia), TRIARCH on the Triarch Praetorians, and the six
+records of its rows.
+M203 (batch 4.5, D-233) added conditions, attacks and stratagems to the record format: cover from named models (a screen),
 a unit that was charged, disembarked from this TRANSPORT, with a model of W N+, wholly within N" of an edge or of
 units, by its WARLORD's keywords or the stratagems that targeted it this phase; ends_any_move by move type measured
 from the whole unit; attacks within half range (always, by a block), with or without cover, of a fixed D, or of a
@@ -670,8 +706,8 @@ model whose closest eligible target is the unit; close quarters for every ranged
 TARGET (`"also"`), an effect's steps once for all its targets, only one target, stratagems on a Battle-shocked unit,
 a rule's shooting at the selected unit or any target with some models and weapons; OC modified instead of 0; a rule
 granted by another; a muster selection of any number or exactly N; no shipped record uses them (tests on
-`tests/data/rules/d233_*.json`), so every game plays as before; saves and replays keep format 9. The finished
-milestones are in `docs/plan_archive.md`.
+`tests/data/rules/d233_*.json`), so every game plays as before; saves and replays keep format 9.
+The finished milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
 inside its scope. For post-V1 work, first add a milestone to `PLAN.md` with its rules and acceptance criteria
@@ -1433,6 +1469,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`pile_in_chooser`), `PlayoutPolicy::fight_moves` / `offboard` (`playout_moves`, `playout_offboard`) and the budget
   (`chooser_budget`, `kMinBudgetRounds`); tests pin the older bot with `wh40k::test::without_m182b`. A new positional
   decision of a rule gets its answer in `rule_answers.hpp` or `rule_positions.hpp`, never code keyed on a rule's name.
+- M202's forms (D-232): an Order's definition (`RecordEffect::order`, `order_to`), the blocks `RecordOrders`
+  (`OrderBlockKind`: allowance, count, range, eligible, also with `RecordOrderAlso`, at once, lasting, with, share) and
+  the step `RecordIssueOrder` (`core/state/rule_record.hpp`; `check_order_parts`), `RuleRecord::orders`, the WHEN's
+  `"holders"` and the filter parts `"order"` / `"order_any"`; the queries in `core/rules/orders.hpp` (`side_orders`,
+  `find_order`, `unit_orders`, `affected_by_order`, `order_issues`, `order_also`, `order_count`, `orders_left`,
+  `orders_in_play`), the engine's in `engine/orders.cpp` (`make_order_active`, `record_issued_order`, the battle-shock
+  end) and the step in `triggered_rules.cpp` (one `ChooseRuleOption` per Order, then `SelectRuleTargets::or_none` for
+  the other units); `GameState::orders_issued` counts each battle round's Orders (written only when set); the bot's
+  `ai/normal/orders.hpp`. An Order is data, never an Order's name in code; an Order is not a doctrine.
 - M203's forms (D-233): the parsers `m203_*` at the end of `core/state/rule_record.cpp` (each takes its keys off a
   copy and hands the rest on: the older key lists stay as they were), `RecordScreen` (`record_screen_cover` in
   `core/rules/stratagem_targets.hpp`, read in `make_weapon_selections`; cover only), `RecordHalfRange`, `RecordOnlyTarget` (`record_only_targets`, `only_target_problem`),

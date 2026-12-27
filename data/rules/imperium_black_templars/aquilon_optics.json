@@ -10,6 +10,7 @@
     {
       "who": "unit",
       "decision": "optional",
+      "limit": "once_per_phase",
       "do": [
         {
           "reroll": {
@@ -25,7 +26,14 @@
               }
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
         {
           "reroll": {
             "roll": "wound",
@@ -40,7 +48,14 @@
               }
             }
           }
-        },
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_phase",
+      "do": [
         {
           "reroll": {
             "roll": "damage",

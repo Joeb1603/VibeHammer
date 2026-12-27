@@ -47,6 +47,9 @@
       "wargear": "Weavefield crest",
       "model_types": [
         "Theyn"
+      ],
+      "carried": [
+        "Theyn"
       ]
     }
   ],

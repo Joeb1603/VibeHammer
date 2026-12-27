@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "dbe5-257e-e2bd-1b40",
+    "name": "Implacable Resilience",
+    "hash": "fnv1a64:59d22723b1ca4ac9"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "modify": {
+            "value": "D",
+            "subtract": 1,
+            "attacks": {
+              "against": true
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

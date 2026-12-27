@@ -59,6 +59,10 @@ struct GameOverText {
 // the battle ended now: "Victory points: Side A 9 (7 + 2 kills), Side B 2 (2 + 0 kills)". nullopt without a mission.
 [[nodiscard]] std::optional<std::string> victory_points_text(const core::GameState& state);
 
+// Look A's top bar (D-190): both sides' VP so far (Side A's first), as victory_points_text counts them; nullopt
+// without a mission.
+[[nodiscard]] std::optional<std::array<int, 2>> victory_point_totals(const core::GameState& state);
+
 // D-084 (M86): an objective area as the board draws it: where, how big, its controller's colour (none: neutral), and
 // its label, "Centre 5/5" (the VP for Side A / Side B).
 struct ObjectiveMark {
@@ -69,6 +73,10 @@ struct ObjectiveMark {
     bool consolidating = false;          // M90 (D-091): the objective of the Objective Consolidation in progress
     float marker_radius_mm = 0.0f;       // M93 (D-094): an objective marker's own radius (20 mm); 0 for an area
     std::string label;                   // M109 (D-111): "Centre 1/1 secured" while secured
+    // Look A (D-190): the parts the board's plate draws ("CENTRE · HELD 10 : 0"): the objective's name, and each side's
+    // level of control on it (14.02, Side A's first) on the mission pack, or its VP for each side elsewhere.
+    std::string name;
+    std::array<int, 2> numbers{0, 0};
     core::ObjectiveKind kind = core::ObjectiveKind::Unspecified;  // M118 (D-120): home, central or expansion
     std::optional<core::Side> home_of;   // M118 (D-120): the side whose home objective it is (core::home_objective)
     // M129 (D-131): a terrain objective's polygon (mm), drawn in place of the circle (`centre` and `radius_mm` stay the

@@ -10,11 +10,9 @@
     {
       "who": "unit",
       "while": {
-        "models": {
-          "contains": [
-            "Blood Claw"
-          ]
-        }
+        "keywords": [
+          "Blood Claws"
+        ]
       },
       "do": [
         {
@@ -39,11 +37,9 @@
     {
       "who": "unit",
       "while": {
-        "models": {
-          "contains": [
-            "Wolf Guard Headtaker w/ Storm Shield"
-          ]
-        }
+        "keywords": [
+          "Wolf Guard Headtakers"
+        ]
       },
       "do": [
         {

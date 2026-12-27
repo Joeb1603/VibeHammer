@@ -43,6 +43,9 @@
       "wargear": "Voice eater",
       "model_types": [
         "Legionary w/ voice eater"
+      ],
+      "carried": [
+        "Legionary w/ voice eater"
       ]
     }
   ],

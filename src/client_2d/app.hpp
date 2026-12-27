@@ -93,8 +93,8 @@ namespace fs = std::filesystem;
 inline constexpr int kWindowWidth = 1400;
 inline constexpr int kWindowHeight = 860;
 // Sizes at UI scale 1 (D-028); multiplied by ui_scale().
-inline constexpr float kPanelWidth = 380.0f;
-inline constexpr float kRightWidth = 400.0f;
+inline constexpr float kPanelWidth = 320.0f;
+inline constexpr float kRightWidth = 380.0f;
 inline constexpr float kHandlePx = 11.0f;
 inline constexpr float kDragThresholdPx = 3.0f;
 inline constexpr float kRulerText = 18.0f;
@@ -623,8 +623,9 @@ private:
     void draw_ruler(Vector2 at, const std::optional<Ruler>& r);
 
     // D-159 (playtest item 5): who is attacking whom: a line from each attacking model to the target unit, coloured by
-    // weapon (the batch resolved now bright, the rest faint), and a banner over the board naming the attacker, its
-    // targets and the weapon now; kept up while the attack's dice cards still show (the bot's too).
+    // weapon (the batch resolved now bright, the rest faint), and, with several weapons, a colour key over the board
+    // (Look A, D-190: no banner; the dice card names the attacker, the target and the weapon); kept up while the
+    // attack's dice cards still show (the bot's too).
     void draw_attack_lines();
     void draw_fire_preview(const core::GameState& gs);  // D-190: the hovered weapon choice's shots
 
@@ -660,6 +661,11 @@ private:
 
     // D-029: the menu a board click offers (move types, weapons, fight types).
     void draw_unit_menu();
+    // Look A part 9 (D-190): the unit menu (a target's weapons, a unit's choices) in the action panel, not over the board.
+    void draw_panel_menu();
+    void draw_target_block(std::optional<std::size_t> focus);
+    void draw_command_plan();
+    void close_unit_menu();
 
     void draw_ui();
 
@@ -667,13 +673,21 @@ private:
     void draw_top_bar(float w);
     void draw_top_bar_end(float controls_x);
     [[nodiscard]] float top_bar_controls_width() const;  // CP, Undo, Settings and Menu
-    [[nodiscard]] std::string top_bar_cp() const;
+    [[nodiscard]] std::optional<core::Side> human_side() const;
     // The Settings window (rings, play options, view), opened from the top bar.
     void draw_menu_popups();
     // The step and whose input the game waits for, at the top of the action panel.
     void draw_step_line();
+    // Look A part 7 (D-190): the bar under the board saying what to do next, with the keys (the mockups' bottom bar).
+    void draw_next_bar();
+    [[nodiscard]] float next_bar_height() const;
     // The selected unit under the decision in the action panel.
     void draw_selected_unit();
+    [[nodiscard]] bool menu_footer_shown() const;
+    [[nodiscard]] bool menu_is_melee() const;
+    void draw_menu_footer();
+    // The click menu's entry chosen: the menu closes and the board takes the choice (D-029, D-041, D-043).
+    void choose_menu_entry(MenuEntry picked);
     // The rings' toggles, in Settings.
     void draw_rings();
 
@@ -704,7 +718,7 @@ private:
     // A label on a coloured background that does nothing when clicked.
     static void chip(const char* label, ImVec4 colour);
 
-    void draw_phase_bar();
+    void draw_phase_bar(float controls_x);
 
     void draw_sidebar();
     void draw_log_window();       // D-185 (item 3)
@@ -716,6 +730,12 @@ private:
 
     // Look A (D-190): the Mission panel's forecast per card, made again only when the game has moved on.
     const std::vector<CardForecast>& card_forecasts_now();
+    // Look A part 11 (D-190): the Command phase's plan of the human player whose turn it is (nullopt otherwise), made
+    // again only when the game has moved on, as card_forecasts_now.
+    const std::optional<CommandPlan>& command_plan_now();
+    // The Mission panel's view (mission_panel_view), made again only when the game has moved on.
+    const std::optional<MissionPanelView>& mission_view_now();
+    void draw_plan_marks();
 
     static void draw_card_tooltip(const StratagemCard& card, const std::string& summary = {});
 
@@ -737,9 +757,9 @@ private:
     void draw_game_info();
 
     // The deployment map, VP, secured objectives and the rules that secure objectives or allow a surge move.
-    void draw_mission_info(const core::GameState& s);
+    void draw_mission_info(const core::GameState& s, bool in_tooltip = false);
 
-    void draw_points_and_terrain(const core::GameState& s);
+    void draw_points_and_terrain(const core::GameState& s, bool in_tooltip = false);
 
     // The units on the battlefield, not set up yet, in strategic reserves and embarked.
     void draw_unit_list(const core::GameState& s);
@@ -864,6 +884,7 @@ private:
     BoardInteraction board_;            // D-029: clicks on the board for the current decision
     std::optional<BoardKey> board_key_;  // the decision board_ was built for
     std::vector<MenuEntry> menu_;        // the open click menu's entries
+    std::optional<std::size_t> menu_focus_;          // D-190 layout pass 2: the weapon choice "Fire" fires
     std::optional<std::size_t> menu_hovered_;  // D-190: the entry under the mouse last frame, drawn on the board
     bool open_menu_ = false;
     std::optional<core::UnitId> menu_unit_;  // D-043: the unit whose click opened the menu
@@ -940,7 +961,13 @@ private:
     std::optional<HeadToHead> head_to_head_;
     std::map<std::uint32_t, std::pair<core::Unit, std::optional<UnitScores>>> scores_;  // D-190 part 5, by unit id
     std::vector<CardForecast> forecasts_;
+    std::optional<ForecastKey> plan_key_;
+    std::optional<CommandPlan> plan_;
+    std::optional<ForecastKey> mission_view_key_;
+    std::optional<MissionPanelView> mission_view_;
     float bar_height_ = 0.0f;     // the top bar's height, measured each frame
+    std::string status_seen_;     // look A (D-190): the status message the log's foot last saw, and since when
+    double status_since_ = 0.0;
     float auto_scale_ = 1.0f;     // the screen's scale (D-028)
     float applied_scale_ = 0.0f;  // the scale the ImGui style was last built for
     ImGuiStyle base_style_;

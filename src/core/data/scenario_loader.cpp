@@ -51,6 +51,11 @@ using Json = nlohmann::json;
 
 namespace {
 
+// M181d (D-203): a datasheet's wargear for the records' attachments (an option's non-weapon wargear's bearers)
+std::vector<ModelWargear> part_wargear(const Datasheet& ds) {
+    return ds.list_building ? ds.list_building->wargear : std::vector<ModelWargear>{};
+}
+
 [[noreturn]] void fail(const std::string& what) {
     throw DataError("scenario: " + what);
 }
@@ -440,10 +445,10 @@ void check_embarked_capacity(const GameState& state) {
         const EmbarkedUnit& e = state.embarked[i];
         const Unit* t = find_unit_anywhere(state, e.transport);
         if (t == nullptr) continue;
-        int used = 0;
+        TransportLoad used;
         for (std::size_t k = 0; k < i; ++k) {
             if (state.embarked[k].transport == e.transport && t->transport) {
-                used += unit_spaces(*t->transport, state.embarked[k].unit, &state);
+                used += unit_load(*t->transport, state.embarked[k].unit, &state);
             }
         }
         if (auto problem = capacity_problem(*t, e.unit, used, &state)) {
@@ -1445,7 +1450,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             }
             if (parts != nullptr) {  // M146 (D-148): each datasheet's models, for the records' attachments
                 BuiltPart body{unit.id, unit.side, entries[i].ds.name, entries[i].ds.faction_keywords, {},
-                               entries[i].ds.entry_abilities, entries[i].unit_file};
+                               entries[i].ds.entry_abilities, entries[i].unit_file, part_wargear(entries[i].ds)};
                 for (const Model& m : unit.models) {
                     if (is_bodyguard_model(unit, m.id)) body.models.push_back(m.id);
                 }
@@ -1453,7 +1458,8 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 for (std::size_t p = 0; p < unit.attached.size(); ++p) {
                     const Datasheet& ds = entries[part_entries[p]].ds;
                     parts->push_back(BuiltPart{unit.id, unit.side, ds.name, ds.faction_keywords, unit.attached[p].models,
-                                               ds.entry_abilities, entries[part_entries[p]].unit_file});
+                                               ds.entry_abilities, entries[part_entries[p]].unit_file,
+                                               part_wargear(ds)});
                 }
             }
             // Rules Appendix: an attached unit's starting strength is all of its models (D-109).
@@ -1461,7 +1467,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             entry_ids[i] = unit.id;
             if (second && parts != nullptr) {
                 parts->push_back(BuiltPart{second->id, second->side, entries[i].ds.name, entries[i].ds.faction_keywords,
-                                           {}, entries[i].ds.entry_abilities, entries[i].unit_file});
+                                           {}, entries[i].ds.entry_abilities, entries[i].unit_file, part_wargear(entries[i].ds)});
                 for (const Model& m : second->models) parts->back().models.push_back(m.id);
             }
             // M114 (D-116): 23.01: "all AIRCRAFT units must be placed in strategic reserves" (with the army, D-112).
@@ -1541,9 +1547,9 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 }
             }
             if (t == nullptr) fail(where + ": 18.01 (D-113): unit " + std::to_string(transport.v) + " is not a TRANSPORT");
-            int used = 0;
+            TransportLoad used;
             for (const EmbarkedUnit& e : gs.embarked) {
-                if (e.transport == transport && t->transport) used += unit_spaces(*t->transport, e.unit);
+                if (e.transport == transport && t->transport) used += unit_load(*t->transport, e.unit);
             }
             // M174b (D-189, TP2): with army rules, checked once the records are attached (check_embarked_capacity),
             // since a record can change a model's space or eligibility.

@@ -13,7 +13,13 @@
           "selected_to_shoot",
           "selected_to_fight"
         ],
-        "player": "self",
+        "phase": [
+          {
+            "phase": "shooting",
+            "player": "self"
+          },
+          "fight"
+        ],
         "if": {
           "unit": {
             "none_of": [
@@ -76,7 +82,13 @@
           "selected_to_shoot",
           "selected_to_fight"
         ],
-        "player": "self",
+        "phase": [
+          {
+            "phase": "shooting",
+            "player": "self"
+          },
+          "fight"
+        ],
         "if": {
           "unit": {
             "doctrine": "tactical"

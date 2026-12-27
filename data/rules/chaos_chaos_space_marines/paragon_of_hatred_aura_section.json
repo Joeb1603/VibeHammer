@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "76b4-a2c4-208e-ceb9",
+    "name": "Paragon of Hatred (Aura)",
+    "hash": "fnv1a64:1e2d3b09c8cef2e3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

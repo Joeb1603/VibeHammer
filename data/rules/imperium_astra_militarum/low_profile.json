@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010913003",
+    "hash": "fnv1a64:fa0d7d3256c7e33b"
+  },
+  "cp": 1,
+  "when": {
+    "on": "has_shot",
+    "phase": "shooting",
+    "player": "self",
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "RATLINGS"
+      ]
+    }
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "RATLINGS"
+      ]
+    },
+    "the_trigger_unit": true
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "keep_hidden": true
+        }
+      ]
+    }
+  ]
+}

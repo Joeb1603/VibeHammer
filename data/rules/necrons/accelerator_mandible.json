@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "97d7-4b22-46b7-dae0",
+    "entry": "Accelerator mandible",
+    "name": "Accelerator Mandible",
+    "hash": "fnv1a64:09b6de49c4c2dd0b"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "fight"
+      },
+      "who": "selected",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "CANOPTEK"
+              ],
+              "within_in": 3
+            },
+            "count": 1,
+            "from": "unit"
+          }
+        },
+        {
+          "modify": {
+            "value": "WS",
+            "improve": 1
+          }
+        }
+      ]
+    }
+  ]
+}

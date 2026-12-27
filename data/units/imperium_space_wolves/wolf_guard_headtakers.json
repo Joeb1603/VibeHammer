@@ -43,6 +43,9 @@
       "wargear": "Storm shield",
       "model_types": [
         "Wolf Guard Headtaker w/ Storm Shield"
+      ],
+      "carried": [
+        "Wolf Guard Headtaker w/ Storm Shield"
       ]
     }
   ],

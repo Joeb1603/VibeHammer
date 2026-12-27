@@ -1,0 +1,26 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheets": [
+      "1319-45d-bb95-dfd4",
+      "c026-b762-d0a6-5ef1"
+    ],
+    "entry": "Relic Shield",
+    "name": "Relic Shield",
+    "hash": "fnv1a64:369a46b19fc0db1b"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "W",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -35,6 +35,9 @@
       "wargear": "Omnispex",
       "model_types": [
         "Skitarii Vanguard w/ omnispex"
+      ],
+      "carried": [
+        "Skitarii Vanguard w/ omnispex"
       ]
     },
     {
@@ -42,6 +45,9 @@
       "text": "Each time you select the bearer’s unit as the target of a Stratagem, roll one D6: on a 5+, you gain 1CP.",
       "wargear": "Enhanced data-tether",
       "model_types": [
+        "Skitarii Vanguard w/ data-tether"
+      ],
+      "carried": [
         "Skitarii Vanguard w/ data-tether"
       ]
     }

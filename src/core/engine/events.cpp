@@ -148,6 +148,8 @@ constexpr NameRule name_rule() {
     else if constexpr (std::is_same_v<T, event::DoctrineActive>) return {"DoctrineActive", "D-180"};
     else if constexpr (std::is_same_v<T, event::ObjectiveStateChanged>) return {"ObjectiveStateChanged", "D-187"};
     else if constexpr (std::is_same_v<T, event::ChargeTargetsCleared>) return {"ChargeTargetsCleared", "11.04"};  // D-199
+    else if constexpr (std::is_same_v<T, event::OrderIssued>) return {"OrderIssued", "D-232"};
+    else if constexpr (std::is_same_v<T, event::OrderEnded>) return {"OrderEnded", "D-232"};
     else static_assert(sizeof(T) == 0, "unhandled event");
 }
 

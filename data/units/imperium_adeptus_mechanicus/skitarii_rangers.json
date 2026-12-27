@@ -41,6 +41,9 @@
       "wargear": "Enhanced data-tether",
       "model_types": [
         "Skitarii Ranger w/ data-tether"
+      ],
+      "carried": [
+        "Skitarii Ranger w/ data-tether"
       ]
     },
     {
@@ -48,6 +51,9 @@
       "text": "Ranged weapons equipped by models in the bearer’s unit have the IGNORES COVER ability.",
       "wargear": "Omnispex",
       "model_types": [
+        "Skitarii Ranger w/ omnispex"
+      ],
+      "carried": [
         "Skitarii Ranger w/ omnispex"
       ]
     }

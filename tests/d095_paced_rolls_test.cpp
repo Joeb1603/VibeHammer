@@ -581,6 +581,24 @@ TEST(D095_RollPoints, HazardRollsWaitAfterTheAttacksUnlessNoEnemyIsLeft) {
         EXPECT_FALSE(roll_pending(gs));
         EXPECT_EQ(gs.flow.stage, Stage::GameOver);  // D-007
     }
+    // D-271: in a mission-pack game the battle goes on with no enemy model left (D-128), so they are made.
+    {
+        Volley v = fleshborer_volley(hazardous);
+        v.gs.units[0].models.resize(1);
+        GameState& gs = v.gs;
+        gs.mission.emplace();
+        gs.mission->pack.emplace();
+        const UnitId marines = gs.units[0].id;
+        ScriptedDice dice{6, 6, 6, 1, 1, 1, 1, 1, 1, 1, 6, 6, 6, 1, 1, 1};
+        apply_action_paced(gs, Side::B, v.shoot, dice);
+        roll(gs, dice);  // hits
+        roll(gs, dice);  // wounds
+        roll(gs, dice);  // saves
+        apply_action_paced(gs, Side::A, action::OrderCasualties{marines, wh40k::test::model_ids(gs.units[0])}, dice);
+        EXPECT_TRUE(is_destroyed(gs.units[0]));
+        EXPECT_EQ(gs.pending, (PendingDecision{Side::B, decision::RollDice{RollKind::Hazard, gs.units[1].id}}));
+        EXPECT_FALSE(gs.result.has_value());
+    }
 }
 
 TEST(D095_RollPoints, ATwinLinkedBatchsWoundRollIsMadeBeforeItsRerollsAreChosen) {

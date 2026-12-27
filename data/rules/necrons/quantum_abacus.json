@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "cede-96ee-5e36-d4de",
+    "hash": "fnv1a64:a4ed0413311875c1"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 4,
+            "do": [
+              {
+                "cp": 1
+              }
+            ],
+            "modifiers": [
+              {
+                "add": 1,
+                "if": {
+                  "objective": "any"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

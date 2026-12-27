@@ -405,6 +405,10 @@ TEST(D256_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
     // Every file in the two folders is one of the rows.
     for (const std::string folder : {"imperial_knights", "adeptus_mechanicus"}) {
         for (const auto& e : std::filesystem::directory_iterator(repo_root() / "data/rules" / ("imperium_" + folder))) {
+            // M181d's (D-203): the Skitarii's wargear abilities its non-weapon wargear form keys.
+            static const std::set<std::string> m181d{"omnispex", "enhanced_data_tether",
+                                                     "enhanced_data_tether_skitarii_rangers"};
+            if (m181d.count(e.path().stem().string()) != 0) continue;
             EXPECT_EQ(files.count(folder + "/" + e.path().stem().string()), 1u) << e.path();
         }
     }

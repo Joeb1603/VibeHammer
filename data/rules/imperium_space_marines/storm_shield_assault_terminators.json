@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "ae9a-10e3-8091-20",
+    "entry": "Storm Shield",
+    "name": "Storm Shield",
+    "hash": "fnv1a64:c976eb28f3780e2e"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "models": {
+        "types": [
+          "Assault Terminator Sergeant"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "W",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

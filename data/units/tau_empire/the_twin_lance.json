@@ -66,6 +66,10 @@
       "model_types": [
         "Ri'Lantar",
         "Ri'Locai"
+      ],
+      "carried": [
+        "Ri'Lantar",
+        "Ri'Locai"
       ]
     }
   ],

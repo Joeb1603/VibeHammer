@@ -23,7 +23,8 @@
             "units": {
               "side": "enemy",
               "within_in": 6
-            }
+            },
+            "from": "unit"
           }
         },
         {
@@ -37,7 +38,8 @@
             "units": {
               "side": "enemy",
               "within_in": 12
-            }
+            },
+            "from": "unit"
           }
         }
       ]

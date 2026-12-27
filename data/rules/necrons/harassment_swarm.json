@@ -1,0 +1,34 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "97d7-4b22-46b7-dae0",
+    "name": "Harassment Swarm (Aura)",
+    "hash": "fnv1a64:2526f13b97921c75"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "from": "unit",
+          "range": 3,
+          "units": {
+            "side": "enemy",
+            "not_keywords": [
+              "MONSTER",
+              "VEHICLE"
+            ]
+          }
+        }
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -26,6 +26,10 @@
       "text": "In your Shooting phase, after this model has shot, select one enemy unit hit by one or more of those attacks made with an Acheron flame cannon. Until the end of the phase, that enemy unit cannot have the Benefit of Cover."
     },
     {
+      "name": "Acheron’s Duty (Bondsman)",
+      "text": "While a model is affected by this ability, at the start of the Fight phase, each enemy unit within Engagement Range of one or more units with this ability must take a Battle-shock test, subtracting 1 from the result when they do."
+    },
+    {
       "name": "Damaged: 1-10 Wounds Remaining",
       "text": "While this model has 1-10 wounds remaining, subtract 5 from this model's Objective Control characteristic and each time this model makes an attack, subtract 1 from the Hit roll.",
       "core": true
@@ -48,6 +52,11 @@
     {
       "name": "Invulnerable Save (5+*)",
       "text": "This model has a 5+ invulnerable save against ranged attacks.",
+      "core": true
+    },
+    {
+      "name": "Bondsman",
+      "text": "Some **^^Imperial Knights^^** models have a Bondsman ability, tagged with the word ‘Bondsman’. In your Command phase, one or more models from your army with a Bondsman ability can use that ability. For each one that does, select one friendly **^^Armiger^^** model within 12\" of that model (you cannot select an **^^Armiger^^** model that is already being affected by a Bondsman ability). Until the start of your next Command phase, that **^^Armiger^^** model is affected by that Bondsman ability.",
       "core": true
     }
   ],

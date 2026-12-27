@@ -1136,6 +1136,10 @@ TEST(AR_PrinceOfSlaanesh, AttachesToTheSyllesske) {
 
 TEST(AR_ProtectionProtocols, AttachesToTheWarDogMoirax) {
     expect_attaches("protection_protocols", "chaos_chaos_knights_library/war_dog_moirax.json");
+    // D-270: "even if you have already targeted a different unit" says nothing of later uses (D-198 section 5).
+    const RecordEffect e = parsed("protection_protocols").effects.front();
+    EXPECT_TRUE(e.cost_regardless);
+    EXPECT_FALSE(e.cost_uncounted);
 }
 
 TEST(AR_PtarixsSorcerousSyphon, AttachesToTheTheBlueScribes) {

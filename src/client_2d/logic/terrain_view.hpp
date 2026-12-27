@@ -53,4 +53,8 @@ struct TerrainMark {
 // advanced without [ASSAULT] weapons): a refusal a stratagem may lift (Point-blank Destruction's [PISTOL]).
 [[nodiscard]] bool shooting_type_only_refusal(const core::GameState& state, core::UnitId unit);
 
+// Look A (D-190, the board pass, review): whether the pending decision picks terrain areas by name (a card's selection
+// of terrain areas, or the Shoot step while an action takes a terrain area as its subject): the board names the areas
+// then, and only then.
+[[nodiscard]] bool terrain_names_wanted(const core::GameState& state);
 }  // namespace wh40k::client

@@ -1,0 +1,100 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d232-test-0001",
+    "name": "Voice of Command",
+    "hash": "fnv1a64:d232000000000001"
+  },
+  "effects": [
+    {
+      "order": "Move! Move! Move!",
+      "models": {
+        "not_keywords": [
+          "DAMNED"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": "Take Aim!",
+      "models": {
+        "not_keywords": [
+          "DAMNED"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "BS",
+            "improve": 1
+          }
+        }
+      ]
+    },
+    {
+      "order": "Duty and Honour!",
+      "models": {
+        "not_keywords": [
+          "DAMNED"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "order": "Take Cover!",
+      "models": {
+        "not_keywords": [
+          "DAMNED"
+        ]
+      },
+      "to": {
+        "keywords": [
+          "BATTLELINE"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Sv",
+            "improve": 1,
+            "bound": 3
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "issue_order": {}
+        }
+      ]
+    }
+  ]
+}

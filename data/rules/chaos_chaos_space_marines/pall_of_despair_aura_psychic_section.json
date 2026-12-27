@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "2c37-2898-8350-ef45",
+    "name": "Pall of Despair (Aura, Psychic)",
+    "hash": "fnv1a64:fc4e0d0620488ecc"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

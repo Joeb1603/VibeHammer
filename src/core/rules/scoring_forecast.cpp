@@ -5,6 +5,10 @@
 #include <limits>
 #include <optional>
 
+#include "core/model/keywords.hpp"
+#include "core/rules/characteristics.hpp"
+#include "core/state/mission_queries.hpp"
+
 namespace wh40k::core {
 namespace {
 
@@ -105,6 +109,69 @@ std::vector<int> objective_values(const GameState& state, Side side, std::span<c
         const int without = forecast_vp(scratch, side, points);
         objectives[i].controller = kept;
         out[i] = std::max(0, with - without);
+    }
+    return out;
+}
+
+int destroy_value(const GameState& state, Side side, UnitId target, std::optional<UnitId> by) {
+    if (!state.mission || state.result) return 0;
+    const int round = state.flow.battle_round;
+    const Side player = state.flow.turn_in_round == 0 ? state.first_turn : opponent(state.first_turn);
+    const std::vector<ScoringPoint> points = scorings_after_turn(state, player, round);
+    if (points.empty()) return 0;
+    const Unit* unit = state.find_unit(target);
+    if (unit == nullptr || is_destroyed(*unit)) return 0;
+    GameState scratch = state;
+    Unit* u = scratch.find_unit(target);
+    const int turn = battle_turn(scratch);
+    if (MissionState* ms = mission_state_mut(scratch); ms != nullptr && turn > 0) {
+        for (const Model& m : u->models) {
+            const bool character = is_character(*u, m);
+            ms->history.destroyed_models.push_back(
+                DestroyedModel{u->id, m.id, u->side, turn, character, wounds_characteristic(*u, m)});
+            if (character) ++ms->history.character_models_destroyed[side_index(u->side)];
+        }
+        DestroyedUnit record;
+        record.unit = target;
+        record.side = u->side;
+        record.turn = turn;
+        if (by != target) record.by = by;
+        if (record.by) {
+            if (const Unit* b = scratch.find_unit(*record.by); b != nullptr) {
+                record.by_within_range_of = objectives_in_range(scratch, *b);
+            }
+        }
+        if (const UnitTurnStart* start = turn_start_of(scratch, target); start != nullptr) {
+            record.started_within_range_of = start->objectives;
+            record.started_within_areas = start->terrain_areas;
+        }
+        record.starting_strength = u->starting_strength;
+        ms->history.destroyed_units.push_back(std::move(record));
+        ms->history.left_battlefield.push_back(LeftBattlefield{target, u->side, turn, LeftHow::Destroyed});
+    }
+    u->models.clear();  // Rules Appendix, Destroyed: destroyed models are removed
+    return std::max(0, forecast_vp(scratch, side, points) - forecast_vp(state, side, points));
+}
+
+std::vector<std::size_t> objectives_for_row(const GameState& state, std::size_t card, std::size_t block,
+                                            std::size_t row) {
+    std::vector<std::size_t> out;
+    if (!state.mission || card >= state.mission->cards.size()) return out;
+    const ScoringCard& c = state.mission->cards[card];
+    if (block >= c.blocks.size() || row >= c.blocks[block].rows.size()) return out;
+    // A row already achieved (its VP capped, or a lower row of an `or` chain) needs no objective's control.
+    const std::vector<RowOutcome> now = evaluate_block(state, c.side, c.blocks[block]);
+    if (row < now.size() && now[row].achieved) return out;
+    GameState scratch = state;
+    std::vector<ObjectiveArea>& objectives = scratch.mission->objectives;
+    const ScoringBlock& b = scratch.mission->cards[card].blocks[block];
+    for (std::size_t i = 0; i < objectives.size(); ++i) {
+        if (objectives[i].controller == c.side) continue;
+        const std::optional<Side> kept = objectives[i].controller;
+        objectives[i].controller = c.side;
+        const std::vector<RowOutcome> rows = evaluate_block(scratch, c.side, b);
+        if (row < rows.size() && rows[row].achieved) out.push_back(i);
+        objectives[i].controller = kept;
     }
     return out;
 }

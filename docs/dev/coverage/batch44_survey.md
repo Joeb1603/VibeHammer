@@ -9,24 +9,24 @@ Every rule text not applied in the Necrons catalogue at M184 (`data/catalogues/n
 | M184 | 1 | 1 | 1 |
 | M185 | 6 | 6 | 6 |
 | M186 | 69 | 69 | 69 |
-| M187 | 54 | 56 | 54 |
-| M188 | 10 | 10 | 0 |
+| M187 | 53 | 55 | 53 |
+| M188 | 11 | 11 | 0 |
 | M189 | 16 | 16 | 0 |
 | M190 | 16 | 12 | 0 |
 | M191 | 14 | 14 | 0 |
 | M192 | 12 | 12 | 0 |
-| M193 | 7 | 7 | 0 |
+| M193 | 8 | 8 | 0 |
 | M194 | 9 | 6 | 0 |
-| all | 214 | 209 | 130 |
+| all | 215 | 210 | 129 |
 
-"Need no new case": no case of an engine milestone (M188-M192, M194, Astra Militarum's M201, M203, M204) or of the long tail (M193): an X case is no engine work. Texts needing a case of each engine milestone (a text can need several): M188 16, M189 17, M190 19, M191 15, M192 12, M194 3, M201 4, M203 2, M204 1; the long tail (M193) 7.
+"Need no new case": no case of an engine milestone (M188-M192, M194, Astra Militarum's M201, M203, M204) or of the long tail (M193): an X case is no engine work. Texts needing a case of each engine milestone (a text can need several): M188 17, M189 17, M190 19, M191 15, M192 12, M194 3, M201 4, M203 2, M204 1; the long tail (M193) 8.
 
 ## The cases
 
 | Case | Built in | Kind | What | Rules |
 |---|---|---|---|---:|
 | RP1 | M188 | activation | Reanimation Protocols as a named activation: the army rule's heal of D3 wounds run at the end of the Command phase for each unit with it, and by an 'activate' step of other rules (stratagems, abilities, auras) for the subject unit; the activation a trigger other rules hear ('each time this unit's Reanimation Protocols activate') | 13 |
-| RP2 | M188 | activation | an activation's heal changed by another rule: an additional D3 (an aura), N more wounds on a condition (a CRYPTEK unit, a CHARACTER leading), +1 to its roll, a re-roll of its dice | 5 |
+| RP2 | M188 | activation | an activation's heal changed by another rule: an additional D3 (an aura), N more wounds on a condition (a CRYPTEK unit, a CHARACTER leading), +1 to its roll, a re-roll of its dice | 6 |
 | RP3 | M188 | activation | an activation for each unit in Strategic Reserves, and for a unit a step selected | 1 |
 | HL1 | M188 | heal | a heal of the rule's own model by the mortal wounds the step before inflicted ('regains up to that many lost wounds') | 1 |
 | SM1 | M188 | selection | one model selected (not a unit), within N" of some models of the rule's unit, each model once per turn across the side's uses: healed by up to D3, or given a keyword for the phase | 2 |
@@ -89,6 +89,7 @@ Every rule text not applied in the Necrons catalogue at M184 (`data/catalogues/n
 | CN14 | M189 | condition | within N" of friendly models of a keyword measured to those models, not to their whole unit (a CRYPTEK model leading another unit counts from itself alone); the twin of the Knights' KC1, which measures from a keyword's model alone | 1 |
 | MV12 | M192 | move | a rule heard each time its unit ends a Normal move of any phase (a rule's out-of-phase Normal move too, which fires no ends_move: app 07.02.01): ends_any_move with a move type, the enemy units the move passed over selectable | 1 |
 | LT18 | M193 | long tail | a rule's shooting as if it were your Shooting phase in the Reinforcements step of the opponent's Movement phase, once per turn, only at the enemy unit just set up from Reserves within N" of and visible to the rule's unit, if it is an eligible target (RuleShoot and the attacks refuse any phase but the Shooting phase) | 1 |
+| LT19 | M193 | long tail | a rule's shooting after an enemy unit has shot (has_shot) by one model of the rule's unit that is within N" of the unit the attacks targeted, measured as that unit stands once the enemy unit has shot (the targets as they stood when targeted are D-175's has_shot condition; a step condition measured from the targets now is a new form) | 1 |
 | X13 | M185 | data | a datasheet whose unit can't be built: BSData lists one model type twice, each 1-1, so the unit's two models fail 02.06's count (Canoptek Tomb Crawlers); a fetch-tool or corrections fix | 1 |
 
 ## Army rules
@@ -312,7 +313,7 @@ Every rule text not applied in the Necrons catalogue at M184 (`data/catalogues/n
 | 108 | datasheet_ability | Implacable Eradication | 1 | whole |  |  | M187 |
 | 109 | datasheet_ability | Nanoscarab Reanimation Beam (Aura) | 1 | in_part | RP1, RP2 | M188 | M188 |
 | 110 | datasheet_ability | Inescapable Death | 1 | in_part |  |  | M187 |
-| 111 | datasheet_ability | Multi-threat Eliminator | 1 | in_part |  |  | M187 |
+| 111 | datasheet_ability | Multi-threat Eliminator | 1 | in_part | LT19 |  | M193 |
 | 112 | datasheet_ability | Guardian Protocols | 1 | in_part |  |  | M187 |
 | 113 | datasheet_ability | Hyperspace Hunters | 1 | in_part | LT18 |  | M193 |
 | 114 | datasheet_ability | Flesh Hunger | 1 | in_part |  |  | M187 |
@@ -365,6 +366,9 @@ Every rule text not applied in the Necrons catalogue at M184 (`data/catalogues/n
 | 161 | datasheet_ability | Infectious Murder‑madness (Aura) | 1 | in_part |  |  | M187 |
 | 162 | datasheet_ability | Prophet of Destruction | 1 | in_part |  |  | M187 |
 | 163 | datasheet_ability | Implacable Resistance | 1 | whole | X2 |  | M184 |
+| 202 | wargear_ability | Nanoscarab Projector | 1 | not_measured | RP2 | M188 | M188 |
+
+Row 202 was added by M181d (D-203): its form keys abilities on non-weapon wargear, the Canoptek Macrocytes' among them (the other, Accelerator Mandible, has its record in M181d).
 
 ## The datasheets that don't load (X7)
 

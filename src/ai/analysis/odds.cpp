@@ -483,8 +483,8 @@ TargetSnapshot snapshot_of(const core::Unit& target, const core::GameState* reco
                             .value_or(0);
     const std::vector<core::AllocationGroup> groups =
         records != nullptr ? core::create_allocation_groups(*records, target) : core::create_allocation_groups(target);
-    const auto orders = core::legal_allocation_orders(target, groups);
-    snap.groups = orders.empty() ? groups : core::order_groups(groups, orders.front());
+    // D-273: the first legal order, built without listing them all (a unit of CHARACTER models has one group each).
+    snap.groups = core::order_groups(groups, core::first_legal_allocation_order(target, groups));
     for (std::size_t g = 0; g < snap.groups.size(); ++g) {
         // 05.04 Select Model: a model that has lost wounds first, then the others (any order: same W and Sv).
         for (const bool wounded_pass : {true, false}) {

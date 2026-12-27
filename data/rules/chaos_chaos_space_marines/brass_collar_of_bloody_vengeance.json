@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "8436-cec1-e65a-d1a7",
+    "entry": "Brass Collar of Bloody Vengeance",
+    "name": "Brass Collar of Bloody Vengeance",
+    "hash": "fnv1a64:3b1412fa2b109802"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 3+ against mortal wounds and psychic attacks"
+          }
+        }
+      ]
+    }
+  ]
+}

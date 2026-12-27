@@ -67,6 +67,9 @@
       "wargear": "Glovodan Psyber-eagle",
       "model_types": [
         "Inquisitor Coteaz"
+      ],
+      "carried": [
+        "Inquisitor Coteaz"
       ]
     }
   ],

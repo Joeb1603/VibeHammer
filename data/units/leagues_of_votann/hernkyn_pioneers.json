@@ -45,6 +45,9 @@
       "wargear": "Comms array",
       "model_types": [
         "Hernkyn Pioneer w/ comms array"
+      ],
+      "carried": [
+        "Hernkyn Pioneer w/ comms array"
       ]
     },
     {
@@ -53,6 +56,9 @@
       "wargear": "Pan-spectral scanner",
       "model_types": [
         "Hernkyn Pioneer w/ pan-spectral scanner"
+      ],
+      "carried": [
+        "Hernkyn Pioneer w/ pan-spectral scanner"
       ]
     },
     {
@@ -60,6 +66,9 @@
       "text": "Each time a model in the bearer's unit makes a ranged attack, you can ignore any or all modifiers to the Hit roll.",
       "wargear": "Rollbar searchlight",
       "model_types": [
+        "Hernkyn Pioneer w/ searchlight"
+      ],
+      "carried": [
         "Hernkyn Pioneer w/ searchlight"
       ]
     }

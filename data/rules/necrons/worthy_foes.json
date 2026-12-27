@@ -1,0 +1,53 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "a0f8-2836-4418-50a4",
+    "hash": "fnv1a64:a127caa2ead97e05"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "until_your_next_command_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy"
+            },
+            "count": 1,
+            "as": "worthy_foe"
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "while": {
+        "any_keywords": [
+          "NOBLE",
+          "LYCHGUARD",
+          "TRIARCH",
+          "TRIARCH PRAETORIANS"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "wound",
+            "add": 1,
+            "attacks": {
+              "target": {
+                "selected": "worthy_foe"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

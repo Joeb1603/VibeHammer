@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "15c0-9294-7eb8-f3a7",
+    "entry": "Ancient's Banner",
+    "name": "Ancient's Banner",
+    "hash": "fnv1a64:73b0f5a822e8a7ec"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

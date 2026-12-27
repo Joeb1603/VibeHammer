@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "92cc-9d54-5d0c-6663",
+    "name": "Obelisk Node Control",
+    "hash": "fnv1a64:581d71fc4f2a2e8b"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "objective": "controlled"
+      },
+      "do": [
+        {
+          "deny_set_up": {
+            "within_in": 12
+          }
+        }
+      ]
+    }
+  ]
+}

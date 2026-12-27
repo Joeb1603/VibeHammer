@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "15d3-ebc7-d28b-daf4",
+    "name": "Martial Exemplar [Aura]",
+    "hash": "fnv1a64:388e3beb8a56cd70"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "hand_written": "section_listed"
+        }
+      ]
+    }
+  ]
+}

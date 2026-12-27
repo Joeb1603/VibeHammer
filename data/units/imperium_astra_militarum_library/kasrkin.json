@@ -34,6 +34,9 @@
       "wargear": "Melta mine",
       "model_types": [
         "Kasrkin Trooper w/ Hot-shot laspistol and melta mine"
+      ],
+      "carried": [
+        "Kasrkin Trooper w/ Hot-shot laspistol and melta mine"
       ]
     },
     {
@@ -41,6 +44,9 @@
       "text": "Each time you target the bearer’s unit with a Stratagem, roll one D6, adding 1 to the result if there are one or more friendly **^^Officer^^** models within 6\": on a 5+, you gain 1CP",
       "wargear": "Vox-caster",
       "model_types": [
+        "Kasrkin Trooper w/ Vox-caster"
+      ],
+      "carried": [
         "Kasrkin Trooper w/ Vox-caster"
       ]
     }

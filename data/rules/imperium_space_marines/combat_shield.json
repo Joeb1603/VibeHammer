@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "9e9c-bf4d-2d40-be82",
+    "entry": "Combat Shield",
+    "name": "Combat Shield",
+    "hash": "fnv1a64:58274b5ab3c5a83b"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "InSv",
+            "set": 5
+          }
+        }
+      ]
+    }
+  ]
+}

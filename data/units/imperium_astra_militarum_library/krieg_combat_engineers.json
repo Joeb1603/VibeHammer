@@ -40,6 +40,9 @@
       "wargear": "Remote mine",
       "model_types": [
         "Krieg Combat Engineer w/ Remote mine"
+      ],
+      "carried": [
+        "Krieg Combat Engineer w/ Remote mine"
       ]
     }
   ],

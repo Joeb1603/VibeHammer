@@ -266,6 +266,11 @@ struct RecordUnitFilter {
     std::vector<std::string> warlord;
     std::vector<std::string> stratagems_this_phase;
     std::vector<std::string> not_stratagems_this_phase;
+    // M202 (D-232, OR1): "order": name: the unit is affected by that Order (Voice of Command's: "One ASTRA MILITARUM unit
+    // from your army affected by the Duty and Honour! Order"); "order": true: by one or more Orders ("While this unit is
+    // being affected by an Order").
+    std::string order;
+    bool order_any = false;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
@@ -276,7 +281,8 @@ struct RecordUnitFilter {
                !army_includes.empty() || terrain_area.has_value() || hidden.has_value() || entrenched.has_value() ||
                !equipped_with.empty() || !objective_state.empty() || !carrying.empty() || embark_within_in != 0 ||
                edge_wholly_in != 0 || !warlord.empty() || !stratagems_this_phase.empty() ||
-               !not_stratagems_this_phase.empty();
+               !not_stratagems_this_phase.empty() ||
+               !order.empty() || order_any;
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -843,6 +849,12 @@ inline constexpr std::string_view kLimitListed = "limit_listed";
 //   BSData's conditional category limits (D-154) and its DEDICATED TRANSPORT clause is app 18.01's (D-113: a DEDICATED
 //   TRANSPORT that starts with no unit embarked is refused): nothing in play.
 inline constexpr std::string_view kMusterListed = "muster_listed";
+// - "section_listed" (M201, D-231: the abilities of a datasheet's own profile section, "Psychic Abilities", "Warmaster",
+//   "Shadow Form", "Primarch of the First Legion", which the fetch tool reads since PF1): one of the texts the
+//   datasheet's ability naming the section ("This model has the psychic abilities listed in the Psychic Abilities
+//   section") already applies through its own record, written from Wahapedia's texts before BSData's section was read
+//   (D-163 section 4, D-178 section 5): nothing more in play.
+inline constexpr std::string_view kSectionListed = "section_listed";
 // M168b (D-175): hand-written rules applied in play (D-153: named, never keyed on a rule's name elsewhere):
 // - "fortification" (the FORTIFICATION army rule): while an enemy unit is only within Engagement Range of one or more of
 //   the rule's side's FORTIFICATION units, it can still be selected as the target of ranged attacks (04.02's unengaged
@@ -866,7 +878,7 @@ inline constexpr std::string_view kSelflessProtector = "selfless_protector";
 [[nodiscard]] inline bool inert_hand_written(std::string_view name) {
     return name == kBodyguardLists || name == kCoreDefinition || name == kRuleListed || name == kWarlordListed ||
            name == kArmyRuleCopy || name == kDetachmentListed || name == kTransportListed || name == kLimitListed ||
-           name == kMusterListed;
+           name == kMusterListed || name == kSectionListed;
 }
 
 // M168 (D-174): "tally": {"destroyed_by": filter}: while its entry holds, each enemy model destroyed by a unit of its side
@@ -1090,6 +1102,73 @@ struct RecordShockedTarget {
     friend bool operator==(const RecordShockedTarget&, const RecordShockedTarget&) = default;
 };
 
+// ---- M202 (D-232): Astra Militarum's Orders (OR2-OR4) ----
+
+// An Order block, one kind per JSON key, read for the models (or the unit) its effect holds for:
+// - "order_allowance": {"count": N, "units": filter, "only": [names]}: OR2, an OFFICER model's Orders line ("This OFFICER
+//   can issue up to 2 Orders to REGIMENT units. This OFFICER can only issue the Duty and Honour! and Fix Bayonets!
+//   Orders"): N Orders each battle round, to units of the filter, of those Orders (none listed: any it can issue);
+// - "order_count": {"add": N, "command_phase": true}: OR3, N more Orders each battle round, counted with the model's
+//   first allowance ("Add 1 to the number of Orders each OFFICER model ... can issue, as stated on their datasheet");
+//   "command_phase": only for Orders issued in its player's Command phase ("In your Command phase, the bearer can issue
+//   one additional Order"); with its effect's "limit", that many times (Servo-scribes' once per battle);
+// - "order_range": {"in": N} (the model's Orders reach units within N", not 6": Laud Hailer, Master Vox);
+//   {"marker": name, "within_in": N, "units": filter} (a unit of the filter within N" of one of its side's markers of
+//   that name is within range of every OFFICER of its side: the Vox-relay Beacon); {"regardless": true, "units": filter}
+//   (units of the filter at any range); {"embarked": true} (the model issues Orders while its unit is embarked within a
+//   TRANSPORT, measured from that TRANSPORT's models: VOX-RELAY); "next": true on any of them: only for the model's next
+//   Order (its effect's entry ends once it has issued one: Decisive Command);
+// - "order_eligible": {"units": filter, "orders": [names]}: OR3, each allowance of the model can also issue Orders to
+//   units of the filter, and those Orders too ("Add SQUADRON to the list of units each OFFICER unit ... can issue Orders
+//   to"; "COMMISSAR models can issue the Take Aim! Order");
+// - "order_also": OR3, the Order is also issued to other units (RecordOrderAlso);
+// - "orders_at_once": N: OR4, the unit can be affected by up to N different Orders at the same time (Command Rod);
+// - "order_lasting": {"battle": true}: OR4, an Order issued to the unit affects it until a new Order is issued to it, it
+//   is battle-shocked or the battle ends (Independent Operatives); {"battle_shock": false}: Orders issued to it do not
+//   cease when it becomes battle-shocked (Grim Determination);
+// - "order_with": name: OR4, when the unit is issued an Order it is also affected by that Order (Stalwart's Honours);
+// - "share_orders": true: OR4, the units this effect's entries hold for share their Orders: each is affected by the
+//   Orders affecting the others (COORDINATED ACTION's two units, until the end of the phase).
+enum class OrderBlockKind : std::uint8_t { Allowance, Count, Range, Eligible, Also, AtOnce, Lasting, With, Share };
+
+// OR3's "order_also": the other units, "up_to": N (its player's choice of none to N), "any": true (any number) or
+// "every": true (every one, no choice: Decisive Command's "every other eligible friendly unit within 6" of that
+// eligible unit"); "units": their filter, each one also eligible for the Order (not battle-shocked, its "to"), its
+// "within_in" measured from the unit first issued it; "own_unit": only when that unit is the issuer's own (Exemplary
+// Officer); "if_to": that unit's filter (Calm Under Fire's SQUADRON); "orders": only for those Orders (OVER THE TOP's
+// Move! Move! Move!); "regardless": at any range from the issuer (otherwise within its range, as the first unit);
+// "first_in_phase": only for the first Order a unit of its army issues in this Command phase (Decisive Command).
+struct RecordOrderAlso {
+    int up_to = 1;
+    bool any = false;
+    bool every = false;
+    RecordUnitFilter units;
+    bool own_unit = false;
+    std::optional<RecordUnitFilter> if_to;
+    std::vector<std::string> orders;
+    bool regardless = false;
+    bool first_in_phase = false;
+    friend bool operator==(const RecordOrderAlso&, const RecordOrderAlso&) = default;
+};
+
+struct RecordOrders {
+    OrderBlockKind kind = OrderBlockKind::Allowance;
+    int count = 0;                         // an allowance's N, a count's added N, orders_at_once's N
+    std::optional<RecordUnitFilter> units;  // an allowance's, a marker's or regardless range's, an eligible's
+    std::vector<std::string> orders;       // an allowance's "only", an eligible's "orders"
+    bool command_phase = false;            // a count's
+    int range_in = 0;                      // a range's "in", a marker's "within_in"
+    std::string marker;                    // a range's
+    bool regardless = false;               // a range's
+    bool embarked = false;                 // a range's
+    bool next = false;                     // a range's or an also's
+    RecordOrderAlso also;
+    bool battle = false;                   // a lasting's
+    bool keep_on_battle_shock = false;     // a lasting's {"battle_shock": false}
+    std::string with;                      // order_with's Order
+    friend bool operator==(const RecordOrders&, const RecordOrders&) = default;
+};
+
 using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritical, RecordCover, RecordIgnoreModifiers,
                                  RecordRollChange, RecordReroll, RecordSetRoll, RecordConsolidation, RecordEligible,
                                  RecordFightOnDeath, RecordHandWritten, RecordBattleShockStep, RecordSetUpPermission,
@@ -1101,7 +1180,7 @@ using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritica
                                  RecordStartInReserves, RecordArrivalDisembark, RecordMarkerRemoval, RecordDoctrine,
                                  RecordEntrenched, RecordPsyker, RecordDisembark, RecordNoEmbark, RecordTransportSpaces,
                                  RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
-                                 RecordNoStratagems, RecordExplosives,
+                                 RecordNoStratagems, RecordExplosives, RecordOrders,          // M202 (D-232)
                                  RecordScreen, RecordHalfRange, RecordOnlyTarget, RecordShockedTarget>;  // M203
 
 WH40K_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant);
@@ -1290,6 +1369,11 @@ struct RecordOn {
     // the bearer's unit").
     bool on_battlefield_itself = false;
     bool from_unit = false;
+    // M202 (D-232, OR1): an army rule's (a detachment rule's) "holders": filter: the trigger is heard by each unit of its
+    // side on the battlefield of the filter, as that unit's own rule (measured from its models; "who": "unit" is that
+    // unit): an Order's triggered rule ("On My Signal (Order): ... Each time an enemy unit ends a Normal or Advance move
+    // within 8\" of this unit, this unit can make a Normal move": "holders": {"order": "On My Signal"}).
+    std::optional<RecordUnitFilter> holders;
     friend bool operator==(const RecordOn&, const RecordOn&) = default;
 };
 
@@ -1820,6 +1904,27 @@ struct RecordFightNext {
     friend bool operator==(const RecordFightNext&, const RecordFightNext&) = default;
 };
 
+// M202 (D-232, OR2): "issue_order": OFFICER models of the rule's unit issue Orders (Voice of Command: "Each time an
+// OFFICER model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of
+// that OFFICER model to issue it to"): its player chooses an officer model, an Order it can issue and the unit (a friendly unit its
+// allowance names, within range, not battle-shocked, one the Order can be issued to) in one ChooseRuleOption, "issue no
+// more Orders" listed last (D-232 section 2), then the other units an "order_also" issues it to (SelectRuleTargets,
+// none listed last); again while the officers' allowances have Orders left this battle round. "up_to": N Orders at most ("can issue one Order");
+// "uncounted": true: not counted against its allowances' counts, nor stopped by them ("This is not counted towards the
+// number of Orders the bearer can issue each battle round"); "to": "trigger": to the unit its trigger is about, at any
+// range ("issue 1 Order to that REGIMENT unit": Mechanised Spearhead); "by": "unit": the rule's unit selects one Order
+// to affect itself, no officer (Warrior Elite), with "in_addition": true it neither replaces the unit's other Orders nor
+// is replaced by them. An Order affects its unit until the start of its player's next Command phase (OR1: the engine's
+// lifetime, not the effect's "for"; "order_lasting" changes it).
+struct RecordIssueOrder {
+    int up_to = 0;  // 0: as many as the allowances allow
+    bool uncounted = false;
+    bool to_trigger = false;
+    bool by_unit = false;
+    bool in_addition = false;
+    friend bool operator==(const RecordIssueOrder&, const RecordIssueOrder&) = default;
+};
+
 using RecordStepVariant =
     std::variant<RecordTest, RecordMortalWounds, RecordSelect, RecordChoose, RecordRollStep, RecordCp,
                                 RecordHeal, RecordMoveStep, RecordRedeploy, RecordPool, RecordEndBattleShock,
@@ -1828,7 +1933,7 @@ using RecordStepVariant =
                                 RecordChargeStep, RecordCancelAttacks, RecordDropAttacks, RecordDenyArrival,
                                 RecordCopyAbilities, RecordDoctrineStep, RecordPsychicRoll, RecordSelectFeature,
                                 RecordKeepHidden, RecordObjectiveState, RecordEmbarkStep, RecordDisembarkStep,
-                                RecordFightNext>;
+                                RecordFightNext, RecordIssueOrder>;
 
 WH40K_VARIANT_COMPILED_ONCE(RecordStep, RecordStepVariant);
 
@@ -1963,6 +2068,12 @@ struct RecordEffect {
     // M173 (D-180, CD1): "doctrine": name: the effect is that Combat Doctrine's own ({"doctrine": "assault", "do":
     // [blocks]}): its blocks hold for a unit of its side while that doctrine is active for it (never otherwise).
     std::string doctrine;
+    // M202 (D-232, OR1): "order": name: the effect is that Order's definition ({"order": "Take Aim!", "do": [blocks]}):
+    // its blocks hold for a unit while the Order affects it (an entry of GameState::rule_effects), only for the models of
+    // its "models" ("Only ASTRA MILITARUM models gain the benefit of an Order issued to their unit"); "to": the units it
+    // can be issued to, keywords only ("This Order can only be issued to ARMOURED SKIRMISHER units"; absent: any).
+    std::string order;
+    std::optional<RecordUnitFilter> order_to;
     // M174 (D-187, PS1): "psychic_level": N: the effect is a psychic ability of that level (its name's "(Psychic Level
     // N)"), counted against its unit's psyker level in a battle round where a "psychic_limit" holds for the unit.
     int psychic_level = 0;
@@ -2211,6 +2322,9 @@ struct RecordMuster {
     // its bodyguard units the same ("If your army includes a Marneus Calgar unit, replace this unit's Leader ability with
     // the Support ability": Captain of the Honour Guard).
     std::optional<RecordUnitFilter> support_with;
+    // M185 (D-211, X11): a datasheet ability's "no_enhancements": true: its units can't be given Enhancements ("This
+    // model cannot be given Enhancements": C'tan Shard, the Transcendent C'tan).
+    bool no_enhancements = false;
     friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
 };
 
@@ -2266,6 +2380,9 @@ struct RuleRecord {
     // M173 (D-180): whether the record defines a Combat Doctrine or has a doctrine block, step or filter part (the
     // engine then reads the doctrines: record_effects' for_each_effect).
     bool doctrines = false;
+    // M202 (D-232): whether the record defines an Order or has an Order block, step or filter part (the engine then reads
+    // the Orders: GameState::orders_issued, the entries' ends on battle-shock).
+    bool orders = false;
     // M167 (D-173): "not_in_play": {"army_faction": X}: the rule acts only in an army of faction X (D-163 section 4: the
     // allied units' rules that need LEGIONES DAEMONICA): no effects; the inventory's status "not_in_play" elsewhere.
     std::string not_in_play;

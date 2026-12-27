@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "1780-25b8-ce0b-898d",
+    "entry": "Chaos icon",
+    "name": "Chaos icon",
+    "hash": "fnv1a64:76f83bcadc43aea3"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "rider": {
+            "rule": "Dark Pacts",
+            "test_reroll": true
+          }
+        }
+      ]
+    }
+  ]
+}

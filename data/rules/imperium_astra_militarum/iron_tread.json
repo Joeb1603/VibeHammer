@@ -1,0 +1,25 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "4f39-4662-ab91-2be4",
+    "hash": "fnv1a64:a8450f0d36aed148"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "while": {
+        "keywords": [
+          "SQUADRON"
+        ]
+      },
+      "do": [
+        {
+          "advance": {
+            "instead": 6
+          }
+        }
+      ]
+    }
+  ]
+}

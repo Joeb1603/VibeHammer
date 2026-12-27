@@ -1,0 +1,41 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "ec63-524d-55a-3065",
+    "entry": "Arbites medi-kit",
+    "name": "Arbites medi-kit",
+    "hash": "fnv1a64:1b2b2f2d602aadfc"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "types": [
+                "Exaction Vigilant w/ medi-kit",
+                "Exaction Vigilant w/ excruciator maul",
+                "Exaction Vigilant w/ soulguilt scanner",
+                "Exaction Vigilant w/ shotgun",
+                "Exaction Vigilant w/ grenade launcher",
+                "Exaction Vigilant w/ executioner shotgun",
+                "Exaction Vigilant w/ heavy stubber",
+                "Exaction Vigilant w/ webber"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

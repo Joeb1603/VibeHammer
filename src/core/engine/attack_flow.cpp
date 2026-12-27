@@ -8,6 +8,7 @@
 
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
+#include "core/state/mission_pack.hpp"
 #include "core/state/transports.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/attack_sequence.hpp"
@@ -854,7 +855,8 @@ bool side_has_models(const GameState& state, Side side) {
 bool attack_hazard_rolls_owed(const GameState& state, const AttackFlow& f) {
     if (f.hazard_rolls <= 0) return false;
     const Unit& unit = unit_ref(state, f.attacker);
-    return !is_destroyed(unit) && side_has_models(state, opponent(unit.side));
+    // D-271: in a mission-pack game the battle goes on with no enemy model left (D-128), so the rolls are made.
+    return !is_destroyed(unit) && (is_mission_pack(state) || side_has_models(state, opponent(unit.side)));
 }
 
 void make_attack_hazard_rolls(GameState& state, DiceSource& dice, Events& events) {
@@ -972,7 +974,7 @@ std::optional<PendingDecision> attack_decision(const GameState& state) {
                                    decision::SelectPrecisionGroup{f.attacker, batch.target}};
         }
         if (!b.order) {
-            if (legal_allocation_orders(target, b.groups).size() > 1) {
+            if (legal_allocation_order_count(target, b.groups, 2) > 1) {  // D-273: counted, not listed
                 return PendingDecision{target.side, decision::DeclareAllocationOrder{batch.target}};  // 05.03
             }
             return std::nullopt;
@@ -1048,7 +1050,7 @@ void attack_progress(GameState& state, DiceSource& dice, Events& events) {
         }
         if (!b.order) {
             // Only one legal allocation order: declared without asking.
-            declare_order(state, legal_allocation_orders(unit_ref(state, batch.target), b.groups).front(), events);
+            declare_order(state, first_legal_allocation_order(unit_ref(state, batch.target), b.groups), events);  // D-273
             return;
         }
         if (!b.save_rolls) {
