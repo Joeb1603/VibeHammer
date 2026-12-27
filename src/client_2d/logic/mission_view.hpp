@@ -30,8 +30,11 @@ struct MissionRowView {
     std::string when;      // "end of your turn", "end of your Command phase", ...
     int vp = 0;            // what it gives were it scored now (Scored: what it gave)
     RowStatus status = RowStatus::Later;
-    std::string offer;     // the VP its words state, for a row that gives nothing now: "3", "4 ea" (part 24)
+    // The VP its words state, for a row that gives nothing now: "3", "4 ea" (part 24); empty when it can give nothing more
+    // this battle round (its moment has passed, or the caps leave it nothing).
+    std::string offer;
     std::string reason;    // At risk: what is missing in a few words: "Centre is theirs", "Nobody holds Centre"
+    std::optional<int> room;  // At risk: the most VP the caps leave it, after the rows on track and those before it
     std::string counting;  // what it counts now: "West, Centre" (objectives) or units' names; empty for other sets
     // Look A part 11 (D-190): the objectives it is about now: those it counts (on track), or those whose control would
     // achieve it (at risk: core's objectives_for_row); Mission::objectives indices.
@@ -40,8 +43,8 @@ struct MissionRowView {
     friend bool operator==(const MissionRowView&, const MissionRowView&) = default;
 };
 
-// The VP still open this turn in a card's rows: the best of each group of alternatives ("or instead"), what it gives
-// now or, giving nothing yet, what its words state (one item of a "for each" row).
+// The VP open in a card's rows: the best of each group of alternatives ("or instead"), what it gives now (whenever it is
+// scored) or, at risk this turn, what its words state (one item of a "for each" row) within its `room`.
 [[nodiscard]] int open_vp(const std::vector<MissionRowView>& rows);
 
 // One mission card a player holds, with the VP it has scored in each battle round so far.

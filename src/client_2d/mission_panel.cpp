@@ -322,7 +322,8 @@ void mission_tooltip(const MissionPanelView& view, const SideMissionView* side) 
         ImGui::TextDisabled("VP limits");
         for (const std::string& c : view.caps) ImGui::TextUnformatted(c.c_str());
     }
-    ImGui::Text("Scored: VP your cards gave this battle round. Open: VP your cards can still give this turn.");
+    ImGui::Text("Scored: VP your cards gave this battle round. Open: VP your cards would give now, and the VP a "
+                "way to score at risk can still give this turn.");
     ImGui::PopTextWrapPos();
     ImGui::EndTooltip();
 }

@@ -1174,10 +1174,12 @@ void App::draw_sidebar() {
     const float em = ImGui::GetFontSize();
     const float footer = std::round(em * 3.0f);
     const core::GameState& s = state();
-    // D-190 part 24: the armies keep their place at the column's foot (up to 45% of it), and the mission above scrolls
-    // when it needs more than the rest: the army list was pushed off the screen by a hand of cards.
-    const float column = ImGui::GetContentRegionAvail().y - footer;
-    const float armies = std::min(armies_height_ > 0.0f ? armies_height_ : column * 0.3f, column * 0.45f);
+    // D-190 part 24: the armies keep their place at the column's foot (up to 45% of it, or what the mission leaves free),
+    // and the mission above scrolls when it needs more than the rest: the army list was pushed off the screen by a hand
+    // of cards.
+    const float column = ImGui::GetContentRegionAvail().y - footer - ImGui::GetStyle().ItemSpacing.y;
+    const float most = mission_height_ > 0.0f ? std::max(column * 0.45f, column - mission_height_) : column * 0.45f;
+    const float armies = std::min(armies_height_ > 0.0f ? armies_height_ : column * 0.3f, most);
     ImGui::BeginChild("##column", ImVec2(0.0f, std::max(1.0f, column - armies)), ImGuiChildFlags_None,
                       ImGuiWindowFlags_NoBackground);
     const std::optional<MissionPanelView>& mission = mission_view_now();
@@ -1188,6 +1190,7 @@ void App::draw_sidebar() {
         draw_mission_info(s);
         draw_points_and_terrain(s);
     }
+    mission_height_ = ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y;  // for the next frame
     ImGui::EndChild();
     ImGui::BeginChild("##armies", ImVec2(0.0f, armies), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_unit_list(s);

@@ -167,23 +167,30 @@ std::string offered_vp(const std::string& text) {
     return s;
 }
 
+// The VP an offer's number states ("4 ea": 4); 0 without.
+int offer_number(const std::string& offer) {
+    int n = 0;
+    for (std::size_t i = 0; i < offer.size() && offer[i] >= '0' && offer[i] <= '9'; ++i) n = n * 10 + (offer[i] - '0');
+    return n;
+}
+
 // Why a row about objectives gives nothing now: who holds the ones that would achieve it, two names at most.
 std::string at_risk_reason(const core::GameState& state, core::Side side, const std::vector<std::size_t>& objectives) {
     std::string names;
     bool theirs = true;
-    bool empty = true;
+    bool nobodys = true;
     std::size_t n = 0;
     for (const std::size_t o : objectives) {
         if (o >= state.mission->objectives.size()) continue;
         const auto& x = state.mission->objectives[o];
         theirs = theirs && x.controller == core::opponent(side);
-        empty = empty && !x.controller;
+        nobodys = nobodys && !x.controller;
         if (++n <= 2) names += (names.empty() ? "" : ", ") + x.name;
     }
     if (n == 0) return "";
     if (n > 2) names += " +" + std::to_string(n - 2);
     if (theirs) return names + (n == 1 ? " is theirs" : ": theirs");
-    if (empty) return names + (n == 1 ? " is empty" : ": empty");
+    if (nobodys) return "Nobody holds " + names;  // empty or contested (14.02)
     return names + ": not yours";
 }
 
@@ -370,6 +377,7 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
             v.text = row_text(b.rows[i]);
             v.brief = brief_row(v.text);
             v.offer = offered_vp(v.text);
+            if (passed) v.offer.clear();  // nothing more to win from it this battle round
             v.when = trigger_words(state, b);
             if (passed && scores.known) {
                 // Its moments have passed this round: what this row gave.
@@ -443,7 +451,10 @@ void allocate_pending(const core::GameState& state, core::Side side, std::vector
             v.status = vp > 0                                           ? RowStatus::OnTrack
                        : (avail > 0 && p.this_turn && !p.superseded) ? RowStatus::AtRisk
                                                                        : RowStatus::Later;
-            if (vp == 0 && avail <= 0) v.counting.clear();
+            if (vp == 0 && avail <= 0) {
+                v.counting.clear();
+                v.offer.clear();  // the caps leave it nothing
+            }
             // The plan's marks on the board: the objectives an on-track row counts, or those whose control would
             // achieve a row at risk (core's objectives_for_row).
             if (v.status == RowStatus::OnTrack) {
@@ -452,6 +463,29 @@ void allocate_pending(const core::GameState& state, core::Side side, std::vector
                 v.objectives = core::objectives_for_row(state, p.card, p.block, p.block_row);
                 v.reason = at_risk_reason(state, side, v.objectives);
             }
+        }
+    }
+    // The rows at risk share what those on track leave of the same caps, in the same order (open_vp); the alternatives
+    // of one `or` chain share one allowance, as at most one of them gives VP.
+    std::optional<std::pair<std::size_t, std::size_t>> chain_block;  // the chain's block
+    int chain_took = 0;                                              // what its best row so far took
+    for (const PendingRow& p : pending) {
+        const std::pair<std::size_t, std::size_t> bk{p.card, p.block};
+        const core::ScoringCard& c = m.cards[p.card];
+        if (chain_block != bk || c.blocks[p.block].rows[p.block_row].link != core::RowLink::Or) {
+            chain_block = bk;
+            chain_took = 0;
+        }
+        int& src = source[c.kind == core::CardKind::Primary ? 0 : 1];
+        for (CardVpView& cv : cards) {
+            if (cv.card != p.card || p.row >= cv.rows.size()) continue;
+            MissionRowView& v = cv.rows[p.row];
+            if (v.status != RowStatus::AtRisk) continue;
+            const int left = std::min({card_room[p.card], block_room[bk], src});
+            v.room = left == kNone ? kNone : left + chain_took;
+            const int more = std::max(0, std::min(offer_number(v.offer), *v.room) - chain_took);
+            for (int* room : {&card_room[p.card], &block_room[bk], &src}) *room -= *room == kNone ? 0 : more;
+            chain_took += more;
         }
     }
 }
@@ -784,9 +818,8 @@ int open_vp(const std::vector<MissionRowView>& rows) {
         if (r.status == RowStatus::OnTrack && r.vp > 0) {
             best = std::max(best, r.vp);
         } else if (r.status == RowStatus::AtRisk) {
-            int n = 0;
-            for (std::size_t i = 0; i < r.offer.size() && r.offer[i] >= '0' && r.offer[i] <= '9'; ++i) n = n * 10 + (r.offer[i] - '0');
-            best = std::max(best, n);
+            const int n = offer_number(r.offer);
+            best = std::max(best, r.room ? std::min(n, *r.room) : n);
         }
     }
     return total + best;
