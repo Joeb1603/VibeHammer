@@ -85,7 +85,7 @@ void describe(const core::GameState& state, const a::Shoot& shoot, MenuEntry& en
         if (q != nullptr && q->name == p->name && d.target == first.target) same.push_back(d);
     }
     const auto selections = core::make_weapon_selections(state, *u, shoot.type, same);
-    const core::AttackContext context = core::shooting_context(state, *u);
+    const core::AttackContext context = core::shooting_context(state, *u, shoot.type);
     entry.effects = effect_lines(*p, selections, context, shoot.type, state.find_unit(first.target));
     entry.chips = roll_chips(state, selections, context, core::WeaponKind::Ranged);
     // D-073: 10.06 / 17.03 and the D-011 cap, with the net modifier gather_attack_batches would give the attacks.
