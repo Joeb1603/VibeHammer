@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0013",
+    "name": "Minefield",
+    "hash": "fnv1a64:d234000000000013"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "ends_charge_move",
+        "units": {
+          "side": "enemy"
+        }
+      },
+      "do": [
+        {
+          "pool": {
+            "per": "target_model",
+            "on": 5,
+            "max_mortal_wounds": 6,
+            "units": "trigger"
+          }
+        }
+      ]
+    }
+  ]
+}

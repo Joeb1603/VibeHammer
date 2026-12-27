@@ -736,7 +736,15 @@ OFFICERs' Orders lines, and the abilities, wargear, detachment rules, enhancemen
 tested as `AR_<Rule>`, with the smaller forms they needed (this phase's set-ups and Normal moves, a selection that
 becomes the effect's subject, shooting that hits only on unmodified 6s, a TRANSPORT disembarked from nearby, a TARGET of
 any number, an embarked OFFICER's Command phase), and a window set aside for a rule waits for the shooting or surge move
-the rule allowed; a replay with an Order (`tests/replays/m207_orders.json`); saves and replays keep format 9. The finished
+the rule allowed; a replay with an Order (`tests/replays/m207_orders.json`); saves and replays keep format 9.
+M204 (batch 4.5,
+D-234) added death, transports and rolls: a Deadly Demise succeeding on an N+ (its own, a destroying weapon's, a
+stratagem's for its TARGETs with modifiers) or dropped by a destroy_model step, a model kept in play to shoot once the
+attacks are resolved (`"shoot_on_death"`), D3 wounds when set back up, transport spaces within a TRANSPORT of a filter
+with Firing Deck counts and embarking as if INFANTRY, OC per models embarked, a rule's embark within N" of a TRANSPORT,
+a disembark after an Advance, a secure from the TRANSPORT, a roll's successes by battle size, a pool per target model
+and an ingress within N" of an edge; no shipped record uses them yet (tests on `tests/data/rules/d234_*.json`), so
+every game plays as before; saves and replays keep format 9. The finished
 milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1548,6 +1556,19 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`engine/stratagems.cpp`), and `windows_wait_for_rule` / `next_queued` (`engine/triggered_rules.cpp`): a new step that
   lets a unit act once its rule is resolved calls it, so no window opens in between. A new rule about Orders is one of
   these forms or D-232's, never code keyed on a rule's or an Order's name.
+- M204's forms (D-234): `RecordDeadlyDemise`'s `on` / `modifiers` / `weapons` (`record_deadly_demise_need`, kept on
+  `DeadlyDemiseInProgress::need`; a stratagem's at a `deadly_demise` or `destroyed` WHEN lowers its TARGETs' queued
+  entries in `start_faction_stratagem`), `RecordDestroyModel::no_deadly_demise`, the shooting form of
+  `RecordFightOnDeath` (`"shoot_on_death"`: `shoot`, `at_destroyer`, `normal_only`, `shooting_phase`;
+  `record_shoot_on_death`, `queue_shoot_on_death`, `FightOnDeathEntry::shoot`, `RuleShooting::models` / `any_target`),
+  `RecordSetBackUp::wounds_dice` (`SetBackUpEntry::wounds_dice`), `RecordTransportSpaces`' `firing_deck` /
+  `as_keywords` / `transports` (`record_transport_space`, `model_spaces(..., transport)`, `firing_deck_weight`),
+  `RecordModify::per_embarked`, the embark step's `within_in` / `transports` (`offer_rule_embark_within`,
+  `FlowState::embark_rule` / `embark_clears_charge`), `RecordDisembark::after_advance`
+  (`record_disembarks_after_advance`), `RecordSecure::from_transport`, a roll step's `max_successes`
+  (`max_successes_strike_force`), `RecordPoolPer::TargetModel` and `RecordSetUpPermission::edge_in`
+  (`ArrivalRules::edge_mm` / `keep_away_mm`, `Where::ingress_edge_mm` / `ingress_keep_away_mm`). A new death, transport
+  or roll rule is one of these forms, never code keyed on a rule's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

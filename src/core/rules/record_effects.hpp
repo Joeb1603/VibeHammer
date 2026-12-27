@@ -297,7 +297,19 @@ struct RecordExplosivesRange {
 // M174b (D-189, TP2): the space a "transport_spaces" block gives `model` of `unit` (its highest where several hold;
 // nullopt: the TRANSPORT's own count, 18.01), "embark_as_bodyguard" on `model` (it embarks wherever its Bodyguard unit
 // can), and "no_embark" on `transport` (no unit can embark within it).
-[[nodiscard]] std::optional<int> record_transport_spaces(const GameState& state, const Unit& unit, const Model& model);
+[[nodiscard]] std::optional<int> record_transport_spaces(const GameState& state, const Unit& unit, const Model& model,
+                                                         const Unit* transport = nullptr);
+// M204 (D-234, FD1): the "transport_spaces" in force for `model` of `unit` within `transport` (null: only blocks with no
+// "transports" filter): the most spaces, the most models' weapons each of its weapons counts as for Firing Deck (24.14),
+// and the keywords it embarks as if it had (18.01).
+struct RecordTransportSpaceInForce {
+    int spaces = 1;
+    int firing_deck = 1;
+    std::vector<std::string> as_keywords;
+};
+[[nodiscard]] std::optional<RecordTransportSpaceInForce> record_transport_space(const GameState& state, const Unit& unit,
+                                                                                const Model& model,
+                                                                                const Unit* transport = nullptr);
 [[nodiscard]] bool record_embarks_as_bodyguard(const GameState& state, const Unit& unit, const Model& model);
 [[nodiscard]] bool record_no_embark(const GameState& state, const Unit& transport);
 // M174b (D-189, TP1): the "disembark_mode" blocks holding for `transport` (Assault Ramp: an assault disembark after
@@ -306,6 +318,8 @@ struct RecordExplosivesRange {
 // M174b (D-189, TP1): "disembark_within" holds for the embarked `unit` (Aggressive Disembarkation: its models set up
 // within the set-up distance of its TRANSPORT instead of wholly within).
 [[nodiscard]] bool record_disembark_within(const GameState& state, const Unit& unit);
+// M204 (D-234, EM1): the embarked unit can disembark after its TRANSPORT has Advanced (its own "disembark_after_advance").
+[[nodiscard]] bool record_disembarks_after_advance(const GameState& state, const Unit& unit);
 // M174b (D-189, TP1): a stratagem in play targets an embarked unit its WHEN is about ("TARGET": {"embarked": true}):
 // an embarked unit's disembark move then fires selected_to_move (none fires for it otherwise: every older game).
 [[nodiscard]] bool embarked_targets_in_play(const GameState& state);
@@ -450,6 +464,24 @@ struct RecordFightOnDeathInForce {
                                                                              bool by_melee = true,
                                                                              const Model* model = nullptr);
 
+// M204 (D-234, SD1): the shoot on death in force for `model` of `unit` (its own records, the lowest success): its D6's
+// success, record, and whether it shoots only at the destroyer, only by normal shooting, and only in the opponent's
+// Shooting phase.
+struct RecordShootOnDeathInForce {
+    int on = 3;
+    std::uint32_t record = 0;
+    bool at_destroyer = false;
+    bool normal_only = false;
+    bool shooting_phase = false;
+};
+[[nodiscard]] std::optional<RecordShootOnDeathInForce> record_shoot_on_death(const GameState& state, const Unit& unit,
+                                                                             const Model& model);
+// M204 (D-234, DD1): the success of `model`'s Deadly Demise D6 (24.08's 6): its own passive "deadly_demise" blocks, and
+// those of `attacker`'s records whose "weapons" name `weapon` (the profile that destroyed it), each with its modifiers for
+// `unit`'s keywords folded in; the lowest, at least 2.
+[[nodiscard]] int record_deadly_demise_need(const GameState& state, const Unit& unit, const Model& model,
+                                            std::optional<UnitId> attacker, std::string_view weapon);
+
 // ---- M160 (D-166): reserves, set-up and moves ----
 
 // R2: the set-up permissions in force for `unit` (its own passive blocks, read in Reserves too), with their records.
@@ -559,6 +591,7 @@ struct SetBackUpRule {
     int on = 2;
     RuleLimit limit = RuleLimit::None;
     int wounds = 0;  // M176 (D-192, F4): "with N wounds remaining" (0: its full wounds)
+    std::optional<DiceExpr> wounds_dice{};  // M204 (D-234): "with D3 wounds remaining"
 };
 [[nodiscard]] std::vector<SetBackUpRule> record_set_back_ups(const GameState& state, const Unit& unit, const Model& model);
 // A use_datasheet block in force for `unit` whose model types are all gone: the datasheet it uses now.

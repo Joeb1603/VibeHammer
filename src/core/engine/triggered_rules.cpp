@@ -1078,6 +1078,14 @@ void destroy_model_progress(GameState& state, RuleResolution& res, const RecordD
         u->models.erase(it);
         ++destroyed;
         model_destroyed(state, before, res.doomed[k], events);
+        if (d.no_deadly_demise) {
+            // M204 (D-234, DD1): "instead of using this model's Deadly Demise ability" (Demolition Charges): its own
+            // steps roll instead.
+            const ModelId gone = res.doomed[k];
+            std::erase_if(state.flow.deadly_demises, [&](const DeadlyDemiseInProgress& x) {
+                return x.unit == before.id && x.model.id == gone && !x.roll;
+            });
+        }
         const Unit* now = state.find_unit(before.id);
         if (now != nullptr && is_destroyed(*now)) {
             unit_destroyed(state, before.id, std::nullopt, true, events, find_model(before, res.doomed[k]));
@@ -1374,6 +1382,8 @@ int pool_dice(const GameState& state, const RuleResolution& res, const RecordPoo
     int n = pool.dice;
     if (pool.per == RecordPoolPer::Counted) {
         n = res.rule.count;  // M168 (D-174): a retaliation's dice
+    } else if (pool.per == RecordPoolPer::TargetModel) {
+        n = target != nullptr ? static_cast<int>(target->models.size()) : 0;  // M204 (D-234, AR1): MINEFIELD
     } else if (pool.per != RecordPoolPer::Fixed) {
         n = 0;
         const Unit* own = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
@@ -2609,6 +2619,22 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
             return true;
         }
         // M174b (D-189, TP1): "Your unit embarks within that TRANSPORT unit" (Duty Is Never Done): the Embark decision.
+        if (embark->within_in > 0) {
+            // M204 (D-234, EM1): "it can embark within it" (Master Manoeuvrist, HASTY EXTRACTION, MOVE OUT): 18.02's
+            // form within the step's distance, within a TRANSPORT of its filter, the unit's choice.
+            std::optional<UnitId> charging;
+            const std::optional<MoveInProgress>& mv = state.flow.move;
+            if (embark->new_charge_targets && res.rule.about && mv && mv->type == MoveType::Charge && mv->unit == *res.rule.about) {
+                charging = *res.rule.about;
+            }
+            if (res.rule.unit && on_battlefield(state, *res.rule.unit)) {
+                offer_rule_embark_within(state, *res.rule.unit,
+                                         RuleBlockRef{res.rule.record, res.rule.effect, static_cast<std::uint32_t>(res.step)},
+                                         charging);
+            }
+            next_step(res);
+            return true;
+        }
         if (res.rule.unit && on_battlefield(state, *res.rule.unit)) offer_rule_embark(state, *res.rule.unit, embark->wholly_within_in);
         next_step(res);
         return true;
@@ -3022,6 +3048,10 @@ void triggered_rule_progress(GameState& state, Events& events) {
     if (std::holds_alternative<RecordSecure>(st)) {
         // M161 (D-167, O1): 14.03: the objectives its player controls that the subject unit is within range of.
         const Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+        if (u == nullptr && res.rule.unit && std::get<RecordSecure>(st).from_transport) {
+            // M204 (D-234, EM1): "that unit (or any TRANSPORT it is embarked within)" (Bold Leadership).
+            if (const EmbarkedUnit* em = find_embarked(state, *res.rule.unit)) u = state.find_unit(em->transport);
+        }
         if (u != nullptr && !is_destroyed(*u) && state.mission) {
             for (std::size_t i = 0; i < state.mission->objectives.size(); ++i) {
                 ObjectiveArea& area = state.mission->objectives[i];
@@ -3466,11 +3496,30 @@ bool start_faction_stratagem(GameState& state, Side side, Stratagem s, const std
     const RuleRecord& rec = state.army_rules->records.at(ri);
     // M168 (D-174): the Deadly Demise whose moment it is is resolved without its D6 (Detonator, Corrosive Viscera).
     const bool automatic = std::any_of(rec.effects.begin(), rec.effects.end(), [](const RecordEffect& e) {
-        return std::any_of(e.blocks.begin(), e.blocks.end(),
-                           [](const RecordBlock& b) { return std::holds_alternative<RecordDeadlyDemise>(b); });
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+            const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+            return d != nullptr && d->automatic;
+        });
     });
     if (automatic && !state.flow.deadly_demises.empty() && !state.flow.deadly_demises.front().roll) {
         state.flow.deadly_demises.front().automatic = true;
+    }
+    // M204 (D-234, DD1): "on a N+ instead" for its TARGET's Deadly Demises not yet rolled (DISHARMONISATION CASCADE at
+    // its deadly_demise moment; SPITEFUL DEMISE at a destroyed one), with the block's modifiers for the unit.
+    for (const RecordEffect& e : rec.effects) {
+        for (const RecordBlock& b : e.blocks) {
+            const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+            if (d == nullptr || d->automatic) continue;
+            for (DeadlyDemiseInProgress& dd : state.flow.deadly_demises) {
+                if (dd.roll || std::find(targets.begin(), targets.end(), dd.unit) == targets.end()) continue;
+                const Unit* u = find_unit_anywhere(state, dd.unit);
+                int add = 0;
+                for (const RecordFightOnDeathModifier& m : d->modifiers) {
+                    if (u != nullptr && record_unit_matches(state, m.unit_if, side, *u)) add += m.add;
+                }
+                dd.need = std::min(dd.need, std::max(2, d->on - add));
+            }
+        }
     }
     std::vector<QueuedRule> q;
     for (const UnitId t : targets) {
@@ -3702,6 +3751,11 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                     const int modifier = roll_step_modifier(state, res, x);
                     rolled.success = face + modifier >= x.on;
                     rolled.modifier = modifier;
+                    // M204 (D-234, AR1): at most N successes (the units it selected so far: Creeping Barrage's).
+                    const int most = state.army_rules && state.army_rules->strike_force && x.max_successes_strike_force != 0
+                                         ? x.max_successes_strike_force
+                                         : x.max_successes;
+                    if (most > 0 && static_cast<int>(res.selected.size()) >= most) rolled.success = false;
                     res.success = rolled.success;
                     if (rolled.success && x.success) mw = &*x.success;
                     if (rolled.success && x.success_select && !contains(res.selected, id)) {

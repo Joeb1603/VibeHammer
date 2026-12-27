@@ -1,0 +1,19 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0010",
+    "name": "Vanguard",
+    "hash": "fnv1a64:d234000000000010"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "disembark_after_advance": true
+        }
+      ]
+    }
+  ]
+}

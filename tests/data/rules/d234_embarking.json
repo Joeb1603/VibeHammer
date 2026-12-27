@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0007",
+    "name": "Embarking",
+    "hash": "fnv1a64:d234000000000007"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "transport_spaces": {
+            "models": {
+              "types": [
+                "Legionary w/ boltgun"
+              ]
+            },
+            "spaces": 2,
+            "firing_deck": 2,
+            "transports": {
+              "keywords": [
+                "VEHICLE"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

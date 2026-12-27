@@ -448,7 +448,7 @@ void check_embarked_capacity(const GameState& state) {
         TransportLoad used;
         for (std::size_t k = 0; k < i; ++k) {
             if (state.embarked[k].transport == e.transport && t->transport) {
-                used += unit_load(*t->transport, state.embarked[k].unit, &state);
+                used += unit_load(*t->transport, state.embarked[k].unit, &state, t);
             }
         }
         if (auto problem = capacity_problem(*t, e.unit, used, &state)) {

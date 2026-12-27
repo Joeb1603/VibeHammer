@@ -1,0 +1,35 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d234-test-0012",
+    "name": "Barrage",
+    "hash": "fnv1a64:d234000000000012"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round"
+      },
+      "do": [
+        {
+          "roll": {
+            "on": 5,
+            "units": {
+              "side": "enemy"
+            },
+            "max_successes": {
+              "incursion": 2,
+              "strike_force": 3
+            },
+            "do": [
+              {
+                "select": "rolled"
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
