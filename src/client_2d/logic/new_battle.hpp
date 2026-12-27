@@ -48,4 +48,23 @@ struct ArmyCard {
 // "Round 2 \u00b7 vs bot", "Deployment \u00b7 hotseat", "Finished \u00b7 bot vs bot"; empty for a file that is no saved game.
 [[nodiscard]] std::string save_summary(const std::filesystem::path& file);
 
+// D-190 part 35: a replay file in words, for the replay list.
+struct ReplayCard {
+    std::string title;  // "Chaos Space Marines vs Tyranids"; the file's name when it can't be read
+    std::string state;  // where it ends: "Round 2", "Deployment", "Finished, Tyranids won", "Finished, a draw"
+    std::string topic;  // the file's name in words, without an example's milestone: "Cover bot game"
+    std::string about;  // the file's own description
+};
+// `file` is relative to `root` (or absolute), as list_replays gives it.
+[[nodiscard]] ReplayCard replay_card(const std::filesystem::path& root, const std::string& file);
+
+// D-190 part 35: a problem as the start page shows it: plain_first without the rule and decision numbers at its end
+// (the hover keeps the whole), nor those in its brackets: "kept once (25.04: each once)" -> "kept once (each once)".
+[[nodiscard]] std::string problem_line(const std::string& problem);
+
+// D-190 part 35: what loading a list for another battle size did to the battle, or "" when the size is the same: "Now an
+// Incursion battle (1000 points). Tyranids changed to their Incursion list." `other` is the other side's list before.
+[[nodiscard]] std::string size_change_note(const ArmyBuilder& builder, core::BattleSize before, core::Side loaded,
+                                           const core::ArmyList& other);
+
 }  // namespace wh40k::client

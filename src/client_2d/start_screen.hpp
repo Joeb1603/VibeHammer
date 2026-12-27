@@ -6,6 +6,7 @@
 
 #include <array>
 #include <filesystem>
+#include <map>
 #include <optional>
 #include <string>
 #include <utility>
@@ -57,6 +58,8 @@ private:
     void draw_new_battle(AppSettings& s, const StartContext& ctx, StartRequest& out);
     void draw_army(ArmyBuilder& b, core::Side side, AppSettings& s, const ImVec2& size, StartRequest& out);
     void draw_change(ArmyBuilder& b, core::Side side, AppSettings& s, StartRequest& out);
+    void take_random(ArmyBuilder& b, core::Side side);  // a random army for the side
+    void note(const std::optional<std::string>& refusal);
     void draw_mission(ArmyBuilder& b, const ImVec2& size);
     void draw_mission_change(ArmyBuilder& b);
     void draw_play_options(AppSettings& s);
@@ -70,11 +73,14 @@ private:
     std::vector<std::string> scenarios_;
     std::vector<ScenarioInfo> infos_;  // each scenario's
     std::vector<std::string> replays_;
-    std::vector<std::string> replay_dates_;  // look A (D-190, part 4): each replay's day, newest first
+    std::vector<std::string> replay_dates_;  // look A (D-190, part 4): the player's own replays' days, which come first
     std::size_t replay_index_ = 0;
     std::size_t saved_lists_ = 0;
     std::string save_summary_;
-    std::string note_;  // why the last change to the battle was refused
+    std::filesystem::path data_root_;
+    std::map<std::string, ReplayCard> replay_cards_;  // by file, read as its row is first shown
+    std::string note_;  // why the last change to the battle was refused, or what else it changed
+    bool note_refused_ = false;
     struct Views {
         std::array<core::ArmyList, 2> armies;
         std::optional<core::MissionPackChoice> pack;
@@ -85,8 +91,6 @@ private:
         std::optional<core::GameState> map;
     };
     std::optional<Views> views_;
-    int scale_percent_ = 100;
-    bool scale_active_ = false;
 };
 
 }  // namespace wh40k::client

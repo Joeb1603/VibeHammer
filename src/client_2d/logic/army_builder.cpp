@@ -13,11 +13,14 @@
 #include "core/data/datasheet.hpp"
 #include "core/data/load_error.hpp"
 #include "core/data/muster.hpp"
+#include "core/data/random_roster.hpp"
 #include "core/data/rules_inventory.hpp"
 #include "core/model/unit_ability.hpp"
 #include "datasheet_view.hpp"
+#include "new_battle.hpp"
 #include "pregame_notice.hpp"
 #include "roster_file.hpp"
+#include "word_case.hpp"
 
 namespace wh40k::client {
 namespace {
@@ -73,6 +76,11 @@ std::string joined(const std::vector<std::string>& v) {
     for (const std::string& x : v) out += (out.empty() ? "" : ", ") + x;
     return out;
 }
+
+// A datasheet without list-building data: docs/dev/coverage/datasheets.md says what the fetch tool couldn't read.
+constexpr const char* kNoListData = "D-079: its models and weapons can't be chosen in the builder yet";
+// A datasheet the engine doesn't load, or one with no file: the same report has the loader's reason.
+constexpr const char* kNotLoaded = "D-142: the engine can't load this datasheet yet: some of its data is missing";
 
 std::string counted(std::size_t n, const char* one, const char* many) {
     return std::to_string(n) + " " + (n == 1 ? one : many);
@@ -362,7 +370,10 @@ void ArmyBuilder::set_battle_size(core::BattleSize size) {
     std::array<bool, 2> stock{};
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t i = core::side_index(side);
-        stock[i] = !edited_[i] && source_[i] == stock_file(faction(side));
+        const std::string file = stock_file(faction(side));
+        // A faction without a stock file (D-142) has "" for one, as a list kept in the settings has for its source: only
+        // the empty roster such a faction starts on is its stock list, never an army (D-190 part 35).
+        stock[i] = !edited_[i] && source_[i] == file && (!file.empty() || armies_[i] == stock_list(faction(side)));
     }
     battle_size_ = size;
     for (const Side side : {Side::A, Side::B}) {
@@ -902,6 +913,26 @@ void ArmyBuilder::reset_to_stock(Side side) {
     if (selected_side_ == side) selected_unit_.reset();
 }
 
+std::optional<std::string> ArmyBuilder::random_list(Side side, std::uint64_t seed) {
+    core::ArmyList drawn;
+    try {
+        drawn = core::random_roster_army(faction(side), resolve_, seed, battle_size_);
+    } catch (const std::exception& e) {
+        // Why none can be drawn, where there is a reason to tell (D-146: no Titan fits an Incursion army's points).
+        if (auto why = core::undrawable_reason(faction(side), resolve_, battle_size_)) return why;
+        return "no random army of " + faction(side).name + ": " + e.what();
+    }
+    const std::size_t i = core::side_index(side);
+    armies_[i] = std::move(drawn);
+    armies_[i].name = "Random " + faction(side).name;
+    source_[i].clear();
+    reports_[i].reset();
+    touched(side);
+    sync_pack_disposition(side);
+    if (selected_side_ == side) selected_unit_.reset();
+    return std::nullopt;
+}
+
 std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
     fs::path file = path;
     std::error_code ec;
@@ -1185,7 +1216,7 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
             const core::Datasheet sheet = resolve_(file);
             v.name = sheet.name;
             if (!sheet.list_building) {
-                v.refusal = "D-079: '" + sheet.name + "' has no list-building data";
+                v.refusal = kNoListData;
             } else {
                 v.limit = core::unit_limit(sheet, battle_size_);  // M116 (D-118): 25.03
                 if (const std::optional<core::ArmyUnit> u = core::default_unit(sheet, file)) {
@@ -1198,9 +1229,9 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
                     v.refusal = limit_text(battle_size_, v.limit, sheet.name);
                 }
             }
-        } catch (const std::exception& e) {
+        } catch (const std::exception&) {
             v.name = file;
-            v.refusal = std::string("D-079: ") + e.what();
+            v.refusal = kNotLoaded;
         }
         const SheetInfo& info = sheet_info(file);  // M140 (D-142)
         v.loads = info.loads;
@@ -1211,8 +1242,24 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
     return out;
 }
 
+const std::string& ArmyBuilder::file_note(const ArmyFile& file) const {
+    const auto [it, fresh] = file_notes_.try_emplace(file.path);
+    if (!fresh) return it->second;
+    try {
+        const core::ArmyList l = core::load_army(data_root_ / file.path);
+        const core::Faction* f = faction_of(l.faction);
+        if (f == nullptr) return it->second;
+        const std::string points = std::to_string(core::army_points(l, *f, resolve_));
+        it->second = l.roster ? std::string(core::battle_size_name(l.battle_size)) + " \u00b7 " + points : points + " points";
+    } catch (const std::exception&) {
+        // Unreadable: the name alone.
+    }
+    return it->second;
+}
+
 void ArmyBuilder::refresh_files() {
     files_.clear();
+    file_notes_.clear();
     for (const auto& [dir, stock] : {std::pair{std::string("data/armies"), true}, std::pair{std::string("armies"), false}}) {
         for (const std::string& path : list_json_files(data_root_, dir)) {
             try {
@@ -1370,7 +1417,7 @@ const ArmyBuilder::SheetInfo& ArmyBuilder::sheet_info(const std::string& unit_fi
             }
         }
         for (const core::Weapon& w : sheet.weapons) {
-            if (const auto why = core::weapon_refusal(sheet, w.name)) info.refused.push_back(w.name + " (" + plain_first(*why) + ")");
+            if (const auto why = core::weapon_refusal(sheet, w.name)) info.refused.push_back(w.name + " (" + problem_line(*why) + ")");
         }
         for (const core::AbilityText& a : sheet.abilities) {
             // Abilities without a typed core ability (a record may apply them: add_view reads the records), and a core
@@ -1380,13 +1427,8 @@ const ArmyBuilder::SheetInfo& ArmyBuilder::sheet_info(const std::string& unit_fi
                 info.abilities.push_back(a.name);
             }
         }
-    } catch (const std::exception& e) {
-        info.problem = e.what();
-        // The loader names the file by its full path: the repo-relative one reads the same on every machine.
-        const std::string full = (data_root_ / unit_file).string();
-        if (const std::size_t at = info.problem.find(full); at != std::string::npos) {
-            info.problem.replace(at, full.size(), unit_file);
-        }
+    } catch (const std::exception&) {
+        // It doesn't load: `loads` stays false (kNotLoaded).
     }
     return sheet_info_.emplace(unit_file, std::move(info)).first->second;
 }
@@ -1440,7 +1482,7 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
     }
     v.coverage = joined(parts);
     if (!info.loads) {
-        v.refusal = "D-142: the engine can't load this datasheet: " + info.problem;
+        v.refusal = kNotLoaded;
         return v;
     }
     v.name = info.name;
@@ -1454,8 +1496,7 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
         }
     }
     if (!info.list_building) {
-        v.refusal = "D-079: '" + info.name + "' has no list-building data (the fetch tool couldn't read its wargear; "
-                    "docs/dev/coverage/datasheets.md)";
+        v.refusal = kNoListData;
         return v;
     }
     const core::Datasheet* sheet = sheet_ptr(unit_file);
@@ -1496,7 +1537,7 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side, const AddUnitFilter& f
                 AddUnitView v;
                 v.name = d.name;
                 v.loads = false;
-                v.refusal = "D-137: not converted from BSData: " + d.error.value_or("no file");
+                v.refusal = kNotLoaded;
                 all.push_back(std::move(v));
                 continue;
             }
@@ -1594,7 +1635,7 @@ void ArmyBuilder::fix_dependents(Side side) {
     }
     // M162 (D-168): a unit that must gain a Mark of Chaos and has none gets the first it can gain (the Mark picker
     // changes it).
-    std::string marked;
+    std::vector<std::string> given_marks;
     for (std::size_t i = 0; i < list(side).units.size(); ++i) {
         if (list(side).units[i].mark) continue;
         const std::vector<MarkOptionView> options = mark_options(side, i);
@@ -1604,9 +1645,14 @@ void ArmyBuilder::fix_dependents(Side side) {
         if (pick == options.end()) continue;
         list_mut(side).units[i].mark = pick->mark;
         touched(side);
-        marked += (marked.empty() ? "" : ", ") + unit_label(side, i) + " " + *pick->mark;
+        given_marks.push_back(*pick->mark);
     }
-    if (!marked.empty()) add_notice("Marks of Chaos given (change them with each unit's Mark picker): " + marked + ".");
+    if (!given_marks.empty()) {  // short, for one line: each unit shows its own mark
+        const bool one = std::all_of(given_marks.begin(), given_marks.end(),
+                                     [&](const std::string& m) { return m == given_marks.front(); });
+        add_notice(counted(given_marks.size(), "unit was", "units were") + " given " +
+                   (one ? "the Mark of " + title_words(given_marks.front()) : std::string("a Mark of Chaos")) + ".");
+    }
 }
 
 std::string ArmyBuilder::take_notice() { return std::exchange(notice_, std::string()); }

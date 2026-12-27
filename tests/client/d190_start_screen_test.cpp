@@ -116,3 +116,124 @@ TEST(D190_StartScreen, ASavedGameInAFewWords) {
     EXPECT_EQ(save_summary(legacy / "no_such_file.json"), "");
     EXPECT_EQ(save_summary(wh40k::test::repo_root() / "data/factions.json"), "");  // JSON, but no save
 }
+
+// ---- Part 35: the recheck of the start screen ----
+
+TEST(D190_StartScreen, ARandomArmyOfAFactionWithoutAListCanBePlayed) {
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.use_mission_pack(), std::nullopt);
+    ASSERT_EQ(b.set_faction(Side::A, "imperium_adepta_sororitas"), std::nullopt);
+    EXPECT_TRUE(b.list(Side::A).units.empty());
+    EXPECT_TRUE(b.start_problem().has_value());
+    ASSERT_EQ(b.random_list(Side::A, 1), std::nullopt);
+    EXPECT_FALSE(b.list(Side::A).units.empty());
+    EXPECT_EQ(b.list(Side::A).battle_size, b.battle_size());
+    EXPECT_TRUE(b.edited(Side::A));
+    EXPECT_EQ(b.start_problem(), std::nullopt);
+    // The pack follows the drawn roster's disposition (the Companion's step 1).
+    ASSERT_TRUE(b.list(Side::A).roster.has_value());
+    EXPECT_EQ(b.mission_pack()->dispositions[0], b.list(Side::A).roster->disposition);
+    // Another seed, another army.
+    const core::ArmyList first = b.list(Side::A);
+    ASSERT_EQ(b.random_list(Side::A, 2), std::nullopt);
+    EXPECT_NE(b.list(Side::A).units, first.units);
+}
+
+TEST(D190_StartScreen, AnArmyKeptFromTheLastStartSurvivesAnotherBattleSize) {
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.set_faction(Side::A, "imperium_adepta_sororitas"), std::nullopt);
+    ASSERT_EQ(b.random_list(Side::A, 1), std::nullopt);
+    const std::vector<core::ArmyUnit> units = b.list(Side::A).units;
+    // The next start of the game: the army comes from the settings, of a faction that has no stock list.
+    ArmyBuilder next = rosters();
+    next.apply(b.settings());
+    ASSERT_EQ(next.list(Side::A).units, units);
+    next.set_battle_size(core::BattleSize::StrikeForce);
+    EXPECT_EQ(next.list(Side::A).units, units);
+    EXPECT_EQ(next.list(Side::A).battle_size, core::BattleSize::StrikeForce);
+}
+
+TEST(D190_StartScreen, ARandomArmyThatFitsNoIncursionSaysSo) {
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.set_faction(Side::A, "imperium_adeptus_titanicus"), std::nullopt);
+    const auto refused = b.random_list(Side::A, 1);
+    ASSERT_TRUE(refused.has_value());
+    EXPECT_EQ(problem_line(*refused).rfind("No datasheet that may be the Warlord of ", 0), 0u) << *refused;
+    EXPECT_NE(refused->find("fits a Incursion army's 1000 points"), std::string::npos) << *refused;
+    EXPECT_TRUE(b.list(Side::A).units.empty());
+    b.set_battle_size(core::BattleSize::StrikeForce);
+    EXPECT_EQ(b.random_list(Side::A, 1), std::nullopt);
+}
+
+TEST(D190_StartScreen, ListsOfOneNameAreToldApartBySizeAndPoints) {
+    ArmyBuilder b = rosters();
+    std::vector<std::string> notes;
+    for (const ArmyFile& f : b.army_files(Side::B)) {
+        if (f.stock) notes.push_back(b.file_note(f));
+    }
+    ASSERT_EQ(notes.size(), 2u);
+    EXPECT_EQ(notes[0].rfind("Incursion \u00b7 ", 0), 0u) << notes[0];
+    EXPECT_EQ(notes[1].rfind("Strike Force \u00b7 ", 0), 0u) << notes[1];
+}
+
+TEST(D190_StartScreen, LoadingAListOfAnotherSizeSaysWhatElseChanged) {
+    ArmyBuilder b = rosters();
+    b.set_battle_size(core::BattleSize::StrikeForce);
+    core::ArmyList other = b.list(Side::A);
+    const std::filesystem::path incursion = wh40k::test::repo_root() / "data/armies/tyranids_incursion.json";
+    ASSERT_EQ(b.load(Side::B, incursion), std::nullopt);
+    EXPECT_EQ(size_change_note(b, core::BattleSize::StrikeForce, Side::B, other),
+              "Now an Incursion battle (1000 points). Chaos Space Marines changed to their Incursion list.");
+    EXPECT_EQ(size_change_note(b, core::BattleSize::Incursion, Side::B, other), "");  // no change of size
+    // A list the player edited is kept.
+    b.set_battle_size(core::BattleSize::StrikeForce);
+    ASSERT_EQ(b.rename(Side::A, "Mine"), std::nullopt);
+    other = b.list(Side::A);
+    ASSERT_EQ(b.load(Side::B, incursion), std::nullopt);
+    EXPECT_EQ(size_change_note(b, core::BattleSize::StrikeForce, Side::B, other),
+              "Now an Incursion battle (1000 points). Chaos Space Marines kept their list.");
+}
+
+TEST(D190_StartScreen, AReplayIsNamedByItsArmiesAndWhereItEnds) {
+    const std::filesystem::path root = wh40k::test::repo_root();
+    const ReplayCard a = replay_card(root, "tests/replays/m59_rosters_fixture_round1.json");
+    EXPECT_EQ(a.title, "Chaos Space Marines vs Tyranids");
+    EXPECT_EQ(a.state, "Round 2");
+    EXPECT_EQ(a.topic, "Rosters fixture round1");
+    EXPECT_FALSE(a.about.empty());
+    // From a scenario's file, finished.
+    const ReplayCard c = replay_card(root, "tests/replays/m89_cover_bot_game.json");
+    EXPECT_EQ(c.title, "Chaos Space Marines vs Tyranids");
+    EXPECT_EQ(c.state, "Finished, Tyranids won");
+    EXPECT_EQ(c.topic, "Cover bot game");
+    EXPECT_EQ(replay_card(root, "tests/replays/m7_movement.json").state, "Finished, a draw");
+    EXPECT_EQ(replay_card(root, "tests/replays/m126_mission_pack.json").state, "Deployment");
+    // No replay: the file's name.
+    const ReplayCard none = replay_card(root, "replays/my_game.json");
+    EXPECT_EQ(none.title, "my_game");
+    EXPECT_EQ(none.topic, "My game");
+    EXPECT_EQ(none.state, "");
+}
+
+TEST(D190_StartScreen, AStartProblemIsShownWithoutItsDecision) {
+    EXPECT_EQ(problem_line("Side A: The list has no units (D-079)"), "Side A: The list has no units");
+    EXPECT_EQ(problem_line("25.03: too many points"), "Too many points");
+    EXPECT_EQ(problem_line("Side A: Too many units (25.04 (D-141))"), "Side A: Too many units");  // a rule and its decision
+    EXPECT_EQ(problem_line("25.04 (D-168): no Mark of Chaos"), "No Mark of Chaos");
+    EXPECT_EQ(problem_line(""), "");
+    EXPECT_EQ(problem_line("(D-079)"), "(D-079)");
+    EXPECT_EQ(problem_line("Side A: Legionaries (10 models)"), "Side A: Legionaries (10 models)");
+    EXPECT_EQ(problem_line("Side A: Legionaries (10)"), "Side A: Legionaries (10)");
+    // Part 36: nor a number inside its brackets.
+    EXPECT_EQ(problem_line("D-143: selected twice (25.04: each once); kept once"), "Selected twice (each once); kept once");
+    EXPECT_EQ(problem_line("25.04 (D-146): on the other units (D-139); not checked"), "On the other units; not checked");
+    EXPECT_EQ(problem_line("(D-139) a (D-140) b"), "(D-139) a b");
+}
+
+TEST(D190_StartScreen, TheFirstBattlesFlagIsKept) {
+    AppSettings s;
+    EXPECT_FALSE(settings_from_json(settings_to_json(s)).first_battle_set);
+    EXPECT_FALSE(settings_to_json(s).contains("first_battle_set"));  // an older file saves unchanged
+    s.first_battle_set = true;
+    EXPECT_EQ(settings_from_json(settings_to_json(s)), s);
+}

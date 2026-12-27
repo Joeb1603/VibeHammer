@@ -114,7 +114,7 @@ struct AddUnitView {
     int copies = 0;      // copies in the list now
     int limit = 0;       // D-079: copies allowed at the battle size (25.03: Incursion 2, Strike Force 3; Battleline double)
     std::optional<std::string> refusal;  // why it can't be added now (the limit reached, no playable unit)
-    // M140 (D-142): whether the engine loads the datasheet at all (greyed out with the loader's reason when not), its
+    // M140 (D-142): whether the engine loads the datasheet at all (greyed out when not, D-190 part 36), its
     // keywords and faction keywords (the search and the filter), and its coverage in words when the engine doesn't
     // play all of it ("1 weapon refused, 3 abilities not implemented"; empty: all of it).
     bool loads = true;
@@ -336,6 +336,9 @@ public:
     std::optional<std::string> set_option(core::Side side, std::size_t unit, std::size_t group, std::size_t slot,
                                           std::size_t option);
     void reset_to_stock(core::Side side);
+    // D-190 part 35: a random legal roster of the side's faction at the builder's battle size (core::random_roster_army,
+    // D-144), unsaved. Refused (nothing changes) when none can be drawn.
+    std::optional<std::string> random_list(core::Side side, std::uint64_t seed);
     // M116 (D-118): 25.03: the battle size of both lists. A side still on its stock list takes the faction's stock list
     // for the new size; an edited list keeps its units (now checked against the new size's points and unit limits).
     void set_battle_size(core::BattleSize size);
@@ -415,6 +418,9 @@ public:
     [[nodiscard]] std::string unit_label(core::Side side, std::size_t unit) const;
     // The army files a side can load: stock lists then the user's, of the side's faction, sorted by path.
     [[nodiscard]] std::vector<ArmyFile> army_files(core::Side side) const;
+    // D-190 part 35: an army file in a few words, telling lists of one name apart: "Incursion \u00b7 955" (a list without a
+    // roster, which takes the builder's size: "955 points"). Read once per refresh_files; empty for an unreadable file.
+    [[nodiscard]] const std::string& file_note(const ArmyFile& file) const;
     void refresh_files();  // re-reads the two folders (the screen calls it when it opens and after a save)
 
     // A one-unit battle holding just that unit (D-034's datasheet window needs a core::Unit); nullopt while the unit
@@ -536,7 +542,6 @@ private:
     // M140 (D-142): what the add-unit list and the coverage read of a datasheet, read once (the resolver's datasheet).
     struct SheetInfo {
         bool loads = false;
-        std::string problem;  // the loader's reason when it doesn't load
         std::string name;
         std::vector<std::string> keywords;  // keywords and faction keywords
         bool list_building = false;
@@ -605,6 +610,7 @@ private:
     core::Side selected_side_ = core::Side::A;
     std::optional<std::size_t> selected_unit_;
     std::vector<ArmyFile> files_;
+    mutable std::map<std::string, std::string> file_notes_;  // file_note's, by path
     // M140 (D-142): read once and kept (the copies of a builder share nothing but the resolver's datasheets).
     mutable std::optional<std::vector<core::FactionIndexEntry>> index_;
     mutable std::map<std::string, SheetInfo> sheet_info_;

@@ -162,7 +162,7 @@ private:
             }
         } else if (const int size = battle_size_of(s); size != 0) {
             if (size == 3) {
-                miss(path, s.entry_id, "D-143: Onslaught is not a battle size the engine plays (25.03: M116, D-118)");
+                miss(path, s.entry_id, "D-143: Onslaught is not a battle size the engine plays (25.03)");
             } else if (battle_size_) {
                 miss(path, s.entry_id, "D-143: a second battle size; the first kept");
             } else {
@@ -187,8 +187,8 @@ private:
 
     void unit(const RosterSelection& s, const CatalogueDatasheet& d, const std::string& path) {
         if (!d.path) {
-            const std::string why = d.excluded ? "left out of the data (" + *d.excluded + ", D-137)"
-                                    : d.error  ? "not converted (" + *d.error + ", D-137)"
+            const std::string why = d.excluded ? "left out of the data (" + *d.excluded + ")"
+                                    : d.error  ? "not converted (" + *d.error + ")"
                                                : std::string("not converted (D-137)");
             miss(path, s.entry_id, "D-143: datasheet '" + d.name + "' is " + why);
             return;

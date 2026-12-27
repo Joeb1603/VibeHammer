@@ -20,6 +20,7 @@
 #include "core/engine/replay.hpp"
 #include "core/serialization/json.hpp"
 #include "core/state/reserves.hpp"
+#include "deploy_card.hpp"
 #include "deploy_plan.hpp"
 #include "event_text.hpp"
 #include "rules_help.hpp"
@@ -117,6 +118,11 @@ TEST(M110_Editor, AnIngressMoveByHand) {
     ASSERT_FALSE(problems.empty());
     EXPECT_TRUE(contains(problems.front().reason, "20.04:")) << problems.front().reason;
     EXPECT_FALSE(models_at_fault(problems).empty());
+    // D-190 part 34: core's own words for an arrival are the ones the panel's short forms know.
+    const DeployCard card = deploy_card(gs, *plan, problems);
+    EXPECT_TRUE(contains(card.checks.front().detail, "not wholly within 6\" of a battlefield edge"))
+        << card.checks.front().detail;
+    EXPECT_FALSE(contains(card.checks.front().detail, " more)")) << card.checks.front().detail;
     // The area drawn: the 6" strips cut at Side B's zone (before battle round 3), and 8" round each enemy model.
     const std::optional<IngressView> view = ingress_view(gs, kReserveMarines);
     ASSERT_TRUE(view);
