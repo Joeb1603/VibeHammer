@@ -8,6 +8,7 @@
 
 #include "core/data/army_list.hpp"
 #include "core/data/datasheet.hpp"
+#include "new_battle.hpp"
 #include "word_case.hpp"
 
 namespace wh40k::client {
@@ -68,7 +69,7 @@ std::string builder_unit_name(const ArmyBuilder& b, Side side, std::size_t unit)
 }
 
 std::string problem_line(const ArmyBuilder& b, Side side, const BuilderProblem& problem) {
-    const std::string text = plain_first(problem.text);
+    const std::string text = problem_line(problem.text);
     if (!problem.unit || *problem.unit >= b.list(side).units.size()) return text;
     const std::optional<core::Datasheet> sheet = b.datasheet(side, *problem.unit);
     if (sheet && text.starts_with(sheet->name)) return text;
@@ -92,7 +93,7 @@ std::vector<UnitRow> unit_rows(const ArmyBuilder& b, Side side, const std::vecto
         if (b.in_reserves(side, i)) note("reserves");
         row.points = b.unit_points(side, i);
         for (const BuilderProblem& p : problems) {
-            if (p.unit == i) row.problems.push_back(plain_first(p.text));
+            if (p.unit == i) row.problems.push_back(problem_line(p.text));
         }
         out.push_back(std::move(row));
     }
@@ -147,7 +148,7 @@ std::vector<UnitRuleLine> unit_rule_lines(const core::SideInventory& inventory, 
                        std::find(r.units.begin(), r.units.end(), sheet->name) == r.units.end()) {
                 continue;
             }
-            UnitRuleLine line{r.name, {}, r.status, plain_first(r.reason)};
+            UnitRuleLine line{r.name, {}, r.status, problem_line(r.reason)};
             if (kind == core::RuleKind::ArmyRule) line.from = "army rule";
             if (kind == core::RuleKind::DetachmentRule) line.from = "detachment";
             if (kind == core::RuleKind::Enhancement) line.from = "enhancement";

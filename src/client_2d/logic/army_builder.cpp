@@ -19,6 +19,7 @@
 #include "datasheet_view.hpp"
 #include "pregame_notice.hpp"
 #include "roster_file.hpp"
+#include "word_case.hpp"
 
 namespace wh40k::client {
 namespace {
@@ -74,6 +75,9 @@ std::string joined(const std::vector<std::string>& v) {
     for (const std::string& x : v) out += (out.empty() ? "" : ", ") + x;
     return out;
 }
+
+// A datasheet without list-building data: docs/dev/coverage/datasheets.md says what the fetch tool couldn't read.
+constexpr const char* kNoListData = "D-079: its models and weapons can't be chosen in the builder yet";
 
 std::string counted(std::size_t n, const char* one, const char* many) {
     return std::to_string(n) + " " + (n == 1 ? one : many);
@@ -1209,7 +1213,7 @@ std::vector<AddUnitView> ArmyBuilder::add_list(Side side) const {
             const core::Datasheet sheet = resolve_(file);
             v.name = sheet.name;
             if (!sheet.list_building) {
-                v.refusal = "D-079: '" + sheet.name + "' has no list-building data";
+                v.refusal = kNoListData;
             } else {
                 v.limit = core::unit_limit(sheet, battle_size_);  // M116 (D-118): 25.03
                 if (const std::optional<core::ArmyUnit> u = core::default_unit(sheet, file)) {
@@ -1494,8 +1498,7 @@ AddUnitView ArmyBuilder::add_view(Side side, const std::string& unit_file, const
         }
     }
     if (!info.list_building) {
-        v.refusal = "D-079: '" + info.name + "' has no list-building data (the fetch tool couldn't read its wargear; "
-                    "docs/dev/coverage/datasheets.md)";
+        v.refusal = kNoListData;
         return v;
     }
     const core::Datasheet* sheet = sheet_ptr(unit_file);
@@ -1634,7 +1637,7 @@ void ArmyBuilder::fix_dependents(Side side) {
     }
     // M162 (D-168): a unit that must gain a Mark of Chaos and has none gets the first it can gain (the Mark picker
     // changes it).
-    std::string marked;
+    std::vector<std::string> given_marks;
     for (std::size_t i = 0; i < list(side).units.size(); ++i) {
         if (list(side).units[i].mark) continue;
         const std::vector<MarkOptionView> options = mark_options(side, i);
@@ -1644,9 +1647,14 @@ void ArmyBuilder::fix_dependents(Side side) {
         if (pick == options.end()) continue;
         list_mut(side).units[i].mark = pick->mark;
         touched(side);
-        marked += (marked.empty() ? "" : ", ") + unit_label(side, i) + " " + *pick->mark;
+        given_marks.push_back(*pick->mark);
     }
-    if (!marked.empty()) add_notice("Marks of Chaos given (change them with each unit's Mark picker): " + marked + ".");
+    if (!given_marks.empty()) {  // short, for one line: each unit shows its own mark
+        const bool one = std::all_of(given_marks.begin(), given_marks.end(),
+                                     [&](const std::string& m) { return m == given_marks.front(); });
+        add_notice(counted(given_marks.size(), "unit was", "units were") + " given " +
+                   (one ? "the Mark of " + title_words(given_marks.front()) : std::string("a Mark of Chaos")) + ".");
+    }
 }
 
 std::string ArmyBuilder::take_notice() { return std::exchange(notice_, std::string()); }

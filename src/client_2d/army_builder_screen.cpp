@@ -12,6 +12,7 @@
 #include <vector>
 
 #include "app.hpp"
+#include "logic/new_battle.hpp"
 #include "theme.hpp"
 #include "word_case.hpp"
 
@@ -81,7 +82,7 @@ void end_text_tooltip() {
 // A refused choice's reason, or its text, in the last item's tooltip.
 void refusal_tooltip(const std::optional<std::string>& refusal) {
     if (!refusal || !begin_text_tooltip(30.0f)) return;
-    ImGui::TextColored(theme::kBad, "%s", plain_first(*refusal).c_str());
+    ImGui::TextColored(theme::kBad, "%s", problem_line(*refusal).c_str());
     end_text_tooltip();
 }
 
@@ -142,7 +143,7 @@ void ArmyBuilderScreen::say(std::string message, bool bad) {
 }
 
 void ArmyBuilderScreen::note(const std::optional<std::string>& refusal) {
-    say(refusal ? plain_first(*refusal) : std::string(), true);  // a done edit clears the last refusal
+    say(refusal ? problem_line(*refusal) : std::string(), true);  // a done edit clears the last refusal
 }
 
 void ArmyBuilderScreen::sync_views(const ArmyBuilder& b) {
@@ -369,7 +370,7 @@ void ArmyBuilderScreen::draw_top(ArmyBuilder& b, float height, BuilderRequest& o
 
 void ArmyBuilderScreen::save(ArmyBuilder& b, Side side) {
     const auto refused = b.save_user(side);
-    say(refused ? plain_first(*refused)
+    say(refused ? problem_line(*refused)
                 : std::string("Saved ") + side_name(side) + "'s list to " + b.user_army_path(side).generic_string() + ".",
         refused.has_value());
 }
@@ -394,9 +395,9 @@ void ArmyBuilderScreen::draw_lists_menu(ArmyBuilder& b, Side side) {
     const float em = ImGui::GetFontSize();
     if (!ImGui::IsPopupOpen("lists")) return;
     const std::vector<ArmyFile> files = b.army_files(side);
-    float wide = em * 24.0f;  // a name and its file never overlap
+    float wide = em * 24.0f;  // a name and its note never overlap
     for (const ArmyFile& f : files) {
-        wide = std::max(wide, ImGui::CalcTextSize(((f.stock ? "Stock: " : "") + f.name + file_name(f.path)).c_str()).x + em * 5.0f);
+        wide = std::max(wide, ImGui::CalcTextSize(((f.stock ? "Stock: " : "") + f.name + b.file_note(f)).c_str()).x + em * 5.0f);
     }
     ImGui::SetNextWindowSizeConstraints(ImVec2(wide, 0.0f), ImVec2(wide, em * 34.0f));
     ImGui::SetNextWindowPos(ImVec2(menu_at_[0].first, menu_at_[0].second + em * 0.3f), ImGuiCond_Appearing, ImVec2(1.0f, 0.0f));
@@ -404,16 +405,17 @@ void ArmyBuilderScreen::draw_lists_menu(ArmyBuilder& b, Side side) {
     theme::section("LOAD");
     for (const ArmyFile& f : files) {
         ImGui::PushID(f.path.c_str());
-        // The file beside the name: a faction's stock lists for the two battle sizes have the same name.
+        // Its size and points beside the name (its file on hover): a faction's stock lists for the two sizes share one.
         const ImVec2 at(ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x, ImGui::GetCursorScreenPos().y);
         if (ImGui::Selectable(((f.stock ? "Stock: " : "") + f.name).c_str(), b.source(side) == f.path)) {
             later([this, &b, side, path = f.path] {
                 const auto refused = b.load(side, path);
-                say(refused ? plain_first(*refused) : "Loaded " + path + " for " + side_name(side) + ".", refused.has_value());
+                say(refused ? problem_line(*refused) : "Loaded " + b.list(side).name + " for " + side_name(side) + ".",
+                    refused.has_value());
             });
         }
         theme::item_tooltip("%s", f.path.c_str());
-        theme::text_right(file_name(f.path), at.x, at.y, theme::kTextDim);  // over the row's highlight
+        theme::text_right(b.file_note(f), at.x, at.y, theme::kTextDim);  // over the row's highlight
         ImGui::PopID();
     }
     if (files.empty()) ImGui::TextColored(theme::kTextDim, "No saved %s list", b.faction(side).name.c_str());
@@ -433,7 +435,7 @@ void ArmyBuilderScreen::draw_lists_menu(ArmyBuilder& b, Side side) {
 // M141 (D-143): the imported list replaces the side's (its faction and the battle size the export's).
 void ArmyBuilderScreen::import(ArmyBuilder& b, Side side, const std::string& path) {
     if (const auto refused = b.import_roster(side, path)) {
-        say(plain_first(*refused), true);
+        say(problem_line(*refused), true);
         return;
     }
     const std::optional<ImportReport>& r = b.import_report(side);
@@ -678,7 +680,11 @@ void ArmyBuilderScreen::draw_detachment_choices(ArmyBuilder& b, Side side) {
         open_combo("##detachments");  // --open-detachments
         open_detachments_.reset();
     }
-    const float value_w = ImGui::GetContentRegionAvail().x - dp_w;
+    // In a narrow column a long name takes the whole row and the DP goes under it: neither is cut off.
+    const float row_w = ImGui::GetContentRegionAvail().x;
+    const float row_x = ImGui::GetCursorPosX();
+    const bool beside = ImGui::CalcTextSize(chosen.c_str()).x + em * 1.6f + dp_w <= row_w;
+    const float value_w = beside ? row_w - dp_w : row_w;
     if (begin_value("##detachments", chosen, value_w, none && r.muster_rule.empty() ? theme::kBad : theme::kText)) {
         for (const DetachmentView& d : r.detachments) {
             bool on = d.chosen;
@@ -721,8 +727,12 @@ void ArmyBuilderScreen::draw_detachment_choices(ArmyBuilder& b, Side side) {
                             "3 at Strike Force; a 3DP detachment alone at Incursion).",
                             chosen.empty() ? "" : (chosen + ". ").c_str());
     }
-    ImGui::SameLine(0.0f, 0.0f);
-    ImGui::SetCursorPosX(ImGui::GetCursorPosX() + em * 0.5f);
+    if (beside) {
+        ImGui::SameLine(0.0f, 0.0f);
+        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + em * 0.5f);
+    } else {
+        ImGui::SetCursorPosX(row_x + ImGui::GetStyle().FramePadding.x);
+    }
     ImGui::TextColored(r.dp_over ? theme::kBad : theme::kTextDim, "%s", dp.c_str());
 }
 
@@ -740,7 +750,7 @@ void ArmyBuilderScreen::draw_units(ArmyBuilder& b, Side side) {
     // The rows take what the box under them leaves, and no more than they need.
     const std::vector<BuilderProblem>& problems = views_->problems[core::side_index(side)];
     float box = wrapped_height(views_->verdict.text, w - em * 1.8f) + em * 1.6f;
-    for (const BuilderProblem& p : problems) box += wrapped_height(plain_first(p.text), w - em * 1.8f) + em * 0.6f;
+    for (const BuilderProblem& p : problems) box += wrapped_height(problem_line(p.text), w - em * 1.8f) + em * 0.6f;
     if (b.import_report(side)) box += em * 2.6f;
     box = std::min(box, em * 13.0f) + em * 0.8f;
     const float row_h = std::round(em * 2.5f);
@@ -848,13 +858,14 @@ void ArmyBuilderScreen::draw_verdict(ArmyBuilder& b, Side side) {
             ImGui::SeparatorText("Limits that couldn't be checked");
             for (const BuilderProblem& u : v.unverified) {
                 ImGui::TextWrapped("%s", ((u.unit ? b.unit_label(side, *u.unit) + ": " : std::string()) +
-                                          plain_first(u.text)).c_str());
+                                          problem_line(u.text)).c_str());
             }
         }
         end_text_tooltip();
     }
     for (const BuilderProblem& problem : v.problems[core::side_index(side)]) {
         ImGui::TextColored(theme::kBad, "%s", problem_line(b, side, problem).c_str());
+        theme::item_tooltip("%s", plain_first(problem.text).c_str());  // with its rule's number
         if (problem.unit && ImGui::IsItemClicked()) later([&b, side, at = problem.unit] { b.select(side, at); });
     }
     // M141 (D-143): what the last import couldn't place, and the export's points against the list's.
@@ -872,7 +883,7 @@ void ArmyBuilderScreen::draw_verdict(ArmyBuilder& b, Side side) {
             if (differ) ImGui::TextWrapped("The export counts %d pts, the engine %d.", *r->export_points, b.points(side));
             if (!r->unmatched.empty()) ImGui::SeparatorText("Not imported");
             for (const core::RosterUnmatched& u : r->unmatched) {
-                ImGui::TextWrapped("%s: %s", u.entry.c_str(), plain_first(u.reason).c_str());
+                ImGui::TextWrapped("%s: %s", u.entry.c_str(), problem_line(u.reason).c_str());
             }
             end_text_tooltip();
         }
@@ -959,7 +970,7 @@ void ArmyBuilderScreen::draw_models(ArmyBuilder& b, Side side, std::size_t unit)
         const int type_groups = static_cast<int>(std::count_if(groups.begin(), groups.end(), of_type));
         ImGui::PushID(type.name.c_str());
         if (type.unavailable && type.count == 0) {
-            left_out += (left_out.empty() ? "" : "\n") + type.name + ": " + plain_first(*type.unavailable);
+            left_out += (left_out.empty() ? "" : "\n") + type.name + ": " + problem_line(*type.unavailable);
         } else if (type.count == 0) {
             // None of this type yet: its name, dim, and a way to add one.
             const float w = ImGui::GetContentRegionAvail().x;
@@ -1205,7 +1216,7 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
             ImGui::EndDisabled();
             if ((o.refusal || !o.text.empty()) && begin_text_tooltip()) {
                 ImGui::PushStyleColor(ImGuiCol_Text, theme::kBad);
-                if (o.refusal) ImGui::TextWrapped("%s", plain_first(*o.refusal).c_str());
+                if (o.refusal) ImGui::TextWrapped("%s", problem_line(*o.refusal).c_str());
                 ImGui::PopStyleColor();
                 if (!o.text.empty()) ImGui::TextWrapped("%s", o.text.c_str());
                 if (o.record) {
@@ -1284,7 +1295,7 @@ void ArmyBuilderScreen::draw_before_battle(ArmyBuilder& b, Side side, std::size_
     if (const std::optional<SelectionOptionView> s = b.split_option(side, unit)) {
         // M181b (D-199, LS1): the unit split in two in the Declare Battle Formations step.
         bool on = s->chosen;
-        const std::string help = s->refusal ? plain_first(*s->refusal)
+        const std::string help = s->refusal ? problem_line(*s->refusal)
                                             : "Split into two units in the Declare Battle Formations step" +
                                                   (s->how.empty() ? "" : ": " + s->how) +
                                                   ", each with its own Starting Strength (its leaders stay with the first).";
@@ -1297,7 +1308,7 @@ void ArmyBuilderScreen::draw_before_battle(ArmyBuilder& b, Side side, std::size_
     for (const SelectionOptionView& o : b.selection_options(side, unit)) {  // M168 (D-174)
         bool on = o.chosen;
         const std::string help =
-            o.refusal ? plain_first(*o.refusal) : "A detachment rule's selection when mustering, noted on the roster.";
+            o.refusal ? problem_line(*o.refusal) : "A detachment rule's selection when mustering, noted on the roster.";
         ImGui::BeginDisabled(o.refusal.has_value());
         if (theme::toggle(("Selected by " + o.rule).c_str(), "", on, help.c_str())) {
             later([this, &b, side, unit, rule = o.rule, on] { note(b.set_selected(side, unit, rule, on)); });
@@ -1349,8 +1360,12 @@ void ArmyBuilderScreen::draw_add(ArmyBuilder& b, Side side) {
     theme::section("ADD A UNIT");
     ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(em * 0.7f, em * 0.55f));
     ImGui::SetNextItemWidth(-FLT_MIN);
-    ImGui::InputTextWithHint("##search", "Search by name or keyword...", search_.data(), search_.size(),
-                             ImGuiInputTextFlags_AutoSelectAll);
+    // A search looks through every type; a chip picked after it narrows what it found.
+    if (ImGui::InputTextWithHint("##search", "Search by name or keyword...", search_.data(), search_.size(),
+                                 ImGuiInputTextFlags_AutoSelectAll) &&
+        search_[0] != '\0') {
+        filter_keyword_.clear();
+    }
     ImGui::PopStyleVar();
     // The common types as chips, the rest behind "More".
     const float edge = ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x;
@@ -1417,11 +1432,12 @@ void ArmyBuilderScreen::draw_add(ArmyBuilder& b, Side side) {
             }
             ImGui::EndDisabled();
             const bool over = can && ImGui::IsItemHovered();
+            const bool dim = !can || (r.over && !over);  // over the points: dim until the mouse is on it, as it can still be added
             if (begin_text_tooltip()) {
                 ImGui::TextWrapped("%s", v.name.c_str());
                 if (v.refusal) {
                     ImGui::PushStyleColor(ImGuiCol_Text, theme::kBad);
-                    ImGui::TextWrapped("%s", plain_first(*v.refusal).c_str());
+                    ImGui::TextWrapped("%s", problem_line(*v.refusal).c_str());
                     ImGui::PopStyleColor();
                 }
                 if (r.over) ImGui::TextWrapped("It takes the list over its points: you can add it and take something else out.");
@@ -1450,12 +1466,12 @@ void ArmyBuilderScreen::draw_add(ArmyBuilder& b, Side side) {
             }
             {
                 const theme::FontScope font(theme::fonts().mono, 0.95f);
-                theme::text_right(r.points, right, y, can ? theme::kTextDim : off);
+                theme::text_right(r.points, right, y, dim ? off : theme::kTextDim);
                 right -= ImGui::CalcTextSize(r.points.c_str()).x + em * 0.8f;
             }
             const float x = at.x + em * 0.6f;
             const std::string name = app::fit_one_line(v.name, right - x);
-            dl->AddText(ImVec2(x, y), theme::ink(can ? theme::kText : off), name.c_str());
+            dl->AddText(ImVec2(x, y), theme::ink(dim ? off : theme::kText), name.c_str());
             if (can && v.copies > 0) {
                 const std::string copies = std::to_string(v.copies) + " in the list";
                 const float cx = x + ImGui::CalcTextSize(name.c_str()).x + em * 0.7f;
