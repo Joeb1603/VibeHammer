@@ -1,0 +1,115 @@
+// D-190 part 31 (Joe's playtest of 2026-12-26; 03.01-03.03, 24.20, D-081): the action panel while a side sets its units
+// up by hand: which unit is next, then core's verdict on the unit being placed as a list of checks.
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include "core/engine/engine.hpp"
+#include "deploy_card.hpp"
+#include "deploy_plan.hpp"
+#include "support/army_fixtures.hpp"
+#include "test_helpers.hpp"
+
+using namespace wh40k::client;
+namespace core = wh40k::core;
+using core::GameState;
+using core::Side;
+using core::UnitId;
+
+namespace {
+
+GameState deploying() {
+    GameState gs = wh40k::test::custom_battle(wh40k::test::stock_army(wh40k::test::csm()),
+                                              wh40k::test::stock_army(wh40k::test::tyranids()), Side::B,
+                                              core::DeploymentMode::Hand);
+    (void)core::start_game(gs);
+    return gs;
+}
+
+DeployCard card_of(const GameState& gs, const DeployPlan& plan) { return deploy_card(gs, plan, plan.problems(gs)); }
+
+std::vector<std::string> crossed(const DeployCard& card) {
+    std::vector<std::string> out;
+    for (const MoveCheck& c : card.checks) {
+        EXPECT_NE(c.state, CheckState::Open);
+        EXPECT_EQ(c.detail.empty(), c.state == CheckState::Good) << c.text;
+        if (c.state == CheckState::Bad) out.push_back(c.text);
+    }
+    return out;
+}
+
+}  // namespace
+
+TEST(D190_Deployment, ThePanelAsksWhichOfTheSidesUnitsIsNext_D081) {
+    GameState gs = deploying();
+    ASSERT_TRUE(gs.pending);
+    const Side side = gs.pending->side;
+    const std::optional<DeployChooser> c = deploy_chooser(gs);
+    ASSERT_TRUE(c);
+    EXPECT_EQ(c->side, side);
+    std::vector<UnitId> waiting;
+    for (const core::Unit& u : gs.undeployed) {
+        if (u.side == side) waiting.push_back(u.id);
+    }
+    ASSERT_EQ(c->rows.size(), waiting.size());
+    ASSERT_GT(waiting.size(), 1u);
+    for (std::size_t i = 0; i < waiting.size(); ++i) {
+        EXPECT_EQ(c->rows[i].unit, waiting[i]);
+        EXPECT_FALSE(c->rows[i].name.empty());
+        EXPECT_NE(c->rows[i].line.find("model"), std::string::npos);
+        EXPECT_TRUE(DeployPlan::start(gs, waiting[i])) << "each can be picked";
+    }
+    EXPECT_NE(c->line.find("0 of " + std::to_string(waiting.size()) + " units set up"), std::string::npos) << c->line;
+    EXPECT_FALSE(only_undeployed(gs, side)) << "there is a choice";
+
+    // The last one needs no question.
+    std::erase_if(gs.undeployed, [&](const core::Unit& u) { return u.side == side && u.id != waiting.back(); });
+    EXPECT_EQ(only_undeployed(gs, side), waiting.back());
+    std::erase_if(gs.undeployed, [&](const core::Unit& u) { return u.side == side; });
+    EXPECT_FALSE(only_undeployed(gs, side));
+
+    gs.pending.reset();
+    EXPECT_FALSE(deploy_chooser(gs));
+}
+
+TEST(D190_Deployment, EachOfCoresReasonsIsUnderItsCheck_0301_0303) {
+    const GameState gs = deploying();
+    const std::vector<DeployRow> rows = deploy_chooser(gs)->rows;
+    const auto row = std::find_if(rows.begin(), rows.end(), [&](const DeployRow& r) {
+        return core::find_undeployed(gs, r.unit)->models.size() >= 5;
+    });
+    ASSERT_NE(row, rows.end());
+    const DeployPlan start = *DeployPlan::start(gs, row->unit);
+    ASSERT_TRUE(start.problems(gs).empty());
+    const DeployCard good = card_of(gs, start);
+    EXPECT_EQ(good.unit, row->unit);
+    EXPECT_EQ(good.heading, "PLACING");
+    EXPECT_EQ(good.line, row->line);
+    EXPECT_TRUE(crossed(good).empty());
+
+    // Out of the zone (D-009), nothing else wrong.
+    DeployPlan away = start;
+    const core::Position middle{gs.battlefield.width_mm * 0.5f, gs.battlefield.depth_mm * 0.5f, 0.0f};
+    away.translate(0.0f, middle.y - away.centre().y);
+    const std::vector<std::string> outside = crossed(card_of(gs, away));
+    EXPECT_NE(std::find(outside.begin(), outside.end(), "Wholly in your deployment zone"), outside.end());
+    EXPECT_EQ(std::find(outside.begin(), outside.end(), "The unit stays together (2\")"), outside.end());
+
+    // One model on another (03.01).
+    DeployPlan stacked = start;
+    ASSERT_TRUE(stacked.move_model(stacked.models()[0].model, stacked.models()[1].position));
+    const std::vector<std::string> on = crossed(card_of(gs, stacked));
+    EXPECT_NE(std::find(on.begin(), on.end(), "No model on another, or in a wall"), on.end());
+
+    // One model far from the rest, along the zone (03.03).
+    DeployPlan split = start;
+    const core::Position first = split.models()[0].position;
+    const float far_x = first.x < middle.x ? gs.battlefield.width_mm - 60.0f : 60.0f;
+    ASSERT_TRUE(split.move_model(split.models()[0].model, {far_x, first.y, 0.0f}));
+    const std::vector<std::string> apart = crossed(card_of(gs, split));
+    EXPECT_NE(std::find(apart.begin(), apart.end(), "The unit stays together (2\")"), apart.end());
+}

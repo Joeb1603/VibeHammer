@@ -497,10 +497,14 @@ void App::handle_keys() {
         esc_for_ui = true;
         esc_used_ = true;
     }
-    if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
-    if (deploying_human() && !stratagems_open_ && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
+    if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
+        deploy_drag_.reset();
+        esc_used_ = true;  // the drag's: the unit stays the one being placed (D-190 part 31)
+    }
     if (mode_ == Mode::Play && !esc_for_ui && !menu_.empty() && IsKeyPressed(KEY_ESCAPE)) {
         close_unit_menu();  // look A part 9: Esc closes the panel's menu first, as it closed the popup
+    } else if (firing_plan_shown() && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
+        leave_firing_plan();
     } else if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {
         board_.cancel();
         if (!moving_unit()) clear_selection();  // D-041: as Cancel

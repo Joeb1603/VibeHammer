@@ -140,6 +140,14 @@ public:
     [[nodiscard]] int deploy_ranks() const noexcept { return deploy_ranks_; }
     DeployRequest draw_deploy(const GameSession& session, const DeployPlan& plan,
                               const std::vector<core::SetUpProblem>& problems);
+    // D-190 part 31 (Joe's playtest of 2026-12-26): before a unit is placed, which one: the unit clicked (`sheet`:
+    // right-clicked), or the rest left to the engine.
+    struct DeployPick {
+        std::optional<core::UnitId> unit;
+        std::optional<core::UnitId> sheet;
+        bool auto_rest = false;
+    };
+    DeployPick draw_deploy_chooser(const GameSession& session);
 
 private:
     bool keys_ = true;  // D-185 (item 9)

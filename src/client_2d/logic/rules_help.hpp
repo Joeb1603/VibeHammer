@@ -107,6 +107,8 @@ struct EffectLine {
 
 // "24\"  A2  BS3+  S4  AP-1  D1" (WS for melee).
 [[nodiscard]] std::string profile_stats(const core::WeaponProfile& weapon);
+// "D2", but a rolled damage alone: "D6+1", as datasheets write it.
+[[nodiscard]] std::string damage_text(const core::DiceExpr& damage);
 
 // D-069 Random Characteristics: help for a random A ("Random A (D6+3)") or D ("Random D (D6+1)"); nullopt when the
 // characteristic is fixed.

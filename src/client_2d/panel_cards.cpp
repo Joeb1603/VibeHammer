@@ -256,6 +256,47 @@ UnitRows draw_charge_chances(const core::GameState& gs, const std::vector<Charge
     return out;
 }
 
+UnitRows draw_deploy_rows(const core::GameState& gs, const DeployChooser& chooser) {
+    UnitRows out;
+    const float em = ImGui::GetFontSize();
+    const float line = ImGui::GetTextLineHeight();
+    const float h = std::round(line * 2.0f + em * 1.1f);
+    for (const DeployRow& r : chooser.rows) {
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        const float right = right_edge();
+        ImGui::PushID(static_cast<int>(r.unit.v));
+        if (ImGui::InvisibleButton("##place", ImVec2(std::max(1.0f, right - p.x), h))) out.clicked = r.unit;
+        const bool over = ImGui::IsItemHovered();
+        if (over) {
+            out.hovered = r.unit;
+            if (ImGui::IsMouseClicked(ImGuiMouseButton_Right)) out.sheet = r.unit;
+        }
+        app::theme::item_tooltip("Click to place it on the board. Right-click: its datasheet.");
+        ImGui::PopID();
+        ImDrawList* dl = ImGui::GetWindowDrawList();
+        const ImVec2 q(right, p.y + h);
+        dl->AddRectFilled(p, q, ImGui::GetColorU32(over ? theme::kLine : theme::kRaised));
+        dl->AddRect(p, q, ImGui::GetColorU32(over ? theme::kAmber : theme::kLine));
+        // The badge the board and the army list give it, its name, and its size under it.
+        const float radius = em * 0.75f;
+        const ImVec2 c(p.x + em * 1.3f, p.y + h * 0.5f);
+        dl->AddCircleFilled(c, radius, ImGui::GetColorU32(unit_colour(gs, r.unit)), 24);
+        if (const std::optional<UnitStyle> style = unit_style(gs, r.unit)) {
+            const ImVec2 t = ImGui::CalcTextSize(style->label.c_str());
+            dl->AddText(ImVec2(c.x - t.x * 0.5f, c.y - t.y * 0.5f), ImGui::GetColorU32(theme::kBg), style->label.c_str());
+        }
+        const float x = p.x + em * 2.6f;
+        dl->PushClipRect(p, ImVec2(right - em * 0.4f, q.y), true);
+        {
+            const theme::FontScope bold(theme::fonts().bold);
+            dl->AddText(ImVec2(x, p.y + em * 0.5f), ImGui::GetColorU32(theme::kText), r.name.c_str());
+        }
+        dl->AddText(ImVec2(x, p.y + em * 0.6f + line), ImGui::GetColorU32(theme::kTextDim), r.line.c_str());
+        dl->PopClipRect();
+    }
+    return out;
+}
+
 UnitRows draw_fight_order(const core::GameState& gs, const FightOrder& order, const std::vector<core::UnitId>& pickable) {
     UnitRows out;
     const float em = ImGui::GetFontSize();

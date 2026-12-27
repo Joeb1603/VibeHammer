@@ -151,7 +151,7 @@ void App::draw_firing_row(FiringPanel& f, std::size_t i, ShotPlan& plan) {
     const float line = ImGui::GetTextLineHeight();
     const float height = std::round(line * 2.0f + em * 0.8f);
     const float width = ImGui::GetContentRegionAvail().x;
-    const float combo_w = std::round(width * 0.42f);
+    const float combo_w = f.list_w;
     const bool dim = !r.target;
     const ImVec2 top = ImGui::GetCursorPos();
     const ImVec2 p = ImGui::GetCursorScreenPos();
@@ -257,6 +257,16 @@ void App::draw_firing_plan() {
     ImGui::Dummy(ImVec2(0.0f, em * 0.2f));
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, 0.0f));
     f->list_open = false;
+    {
+        const float row_w = ImGui::GetContentRegionAvail().x;
+        float name_w = 0.0f;
+        for (const FiringRow& r : f->view.rows) {
+            if (!r.target) continue;
+            name_w = std::max(name_w, ImGui::CalcTextSize(("    " + unit_player_name(state(), *r.target)).c_str()).x);
+        }
+        const float list_w = name_w + ImGui::GetStyle().FramePadding.x * 2.0f + ImGui::GetFrameHeight();
+        f->list_w = std::round(std::clamp(list_w, row_w * 0.42f, row_w * 0.56f));
+    }
     for (std::size_t i = 0; i < f->view.rows.size(); ++i) {
         ImGui::PushID(static_cast<int>(i));
         draw_firing_row(*f, i, *plan);
@@ -327,6 +337,22 @@ void App::draw_firing_plan() {
     draw_firing_deck(*plan);
 }
 
+void App::leave_firing_plan() {
+    // D-190 part 31: back to the target it was opened on, its weapon choices in the panel again, not to picking one.
+    const ShotPlan* plan = board_.shot_plan();
+    const std::optional<core::UnitId> target =
+        plan != nullptr && plan->unit_default() ? std::optional(plan->unit_default()->target) : std::nullopt;
+    board_.cancel();
+    if (!target) return;
+    const ClickResult r = board_.click(state(), *target);
+    if (r.menu.empty()) return;
+    menu_unit_ = target;
+    apply(r);
+    if (const core::Unit* u = state().find_unit(*target); u != nullptr && !u->models.empty()) {
+        menu_anchor_ = u->models.front().position;  // the mouse is over the panel
+    }
+}
+
 void App::draw_firing_foot() {
     FiringPanel* f = firing_panel();
     ShotPlan* plan = board_.shot_plan();
@@ -339,13 +365,22 @@ void App::draw_firing_foot() {
     const float hold_w = std::round(width * 0.38f);
     const bool keys = firing_keys();
     const bool back = theme::quiet_button("Back", ImVec2(back_w, height));
-    if (ImGui::IsItemHovered()) theme::tooltip("Back to picking a target (Esc).");
+    if (ImGui::IsItemHovered()) theme::tooltip("Back to the target's weapon choices (Esc). Changes made here are dropped.");
     ImGui::SameLine(0.0f, gap);
     const FiringRow* row = f->row < f->view.rows.size() ? &f->view.rows[f->row] : nullptr;
     const bool can_hold = row != nullptr && row->target.has_value();
-    const std::string label = row != nullptr ? "Hold fire on " + numbers_text(row->numbers) : std::string("Hold fire");
+    // By the model's number, or by the weapon when the model has another row.
+    std::string label = "Hold fire";
+    if (row != nullptr) {
+        const auto same = std::count_if(f->view.rows.begin(), f->view.rows.end(),
+                                        [&](const FiringRow& r) { return r.numbers == row->numbers; });
+        label += same > 1 ? ": " + row->name : " on " + numbers_text(row->numbers);
+    }
+    const std::string whole = label;
+    label = fit_one_line(label, hold_w - 2.0f * ImGui::GetStyle().FramePadding.x);
     ImGui::BeginDisabled(!can_hold);
-    const bool hold = theme::quiet_button(label.c_str(), ImVec2(hold_w, height));
+    const bool hold = theme::quiet_button((label + "###hold").c_str(), ImVec2(hold_w, height));
+    if (label != whole) theme::item_tooltip("%s", whole.c_str());
     ImGui::EndDisabled();
     ImGui::SameLine(0.0f, gap);
     const bool can_fire = !f->shot.shots.empty();
@@ -354,7 +389,7 @@ void App::draw_firing_foot() {
     ImGui::EndDisabled();
     if (keys && ImGui::IsKeyPressed(ImGuiKey_Tab, false)) f->row = next_firing_row(f->view, f->row);
     if (back) {
-        board_.cancel();
+        leave_firing_plan();
         return;
     }
     if (can_hold && (hold || (keys && ImGui::IsKeyPressed(ImGuiKey_H, false)))) {

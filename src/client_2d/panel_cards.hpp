@@ -12,6 +12,7 @@
 
 #include "charge_card.hpp"
 #include "core/dice/dice.hpp"
+#include "deploy_card.hpp"
 #include "fight_order.hpp"
 #include "reaction_card.hpp"
 #include "secondary_choice.hpp"
@@ -43,12 +44,16 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
 struct UnitRows {
     std::optional<core::UnitId> clicked;
     std::optional<core::UnitId> hovered;  // the unit whose row is under the mouse
+    std::optional<core::UnitId> sheet;    // the unit right-clicked, for its datasheet (the deployment's list)
 };
 UnitRows draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards,
                                std::optional<core::UnitId> picked);
 
 // `pickable`: the units whose rows answer a click; any row's unit is `hovered`, to ring it on the board.
 UnitRows draw_fight_order(const core::GameState& gs, const FightOrder& order, const std::vector<core::UnitId>& pickable);
+
+// D-190 part 31: the units still to set up, each a row to click.
+UnitRows draw_deploy_rows(const core::GameState& gs, const DeployChooser& chooser);
 
 // Which offer of the window is picked (of its offers, then of that offer's units).
 struct ReactionPick {

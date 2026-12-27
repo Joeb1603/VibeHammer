@@ -596,7 +596,6 @@ private:
     void draw_tooltip(const HoveredModel& h);
 
     // M76 (D-082 part 2): the Game panel's units not set up yet (D-081), by side: the side setting a unit up now first.
-    void draw_not_set_up(const core::GameState& s);
 
     // ---- D-034: datasheet windows ----
     void open_sheet(core::UnitId unit);
@@ -701,6 +700,7 @@ private:
         bool whole_unit = true;                      // the tab
         bool seen_whole_unit = true;                 // the one the view was made for
         std::size_t row = 0;                         // the row H holds and Tab leaves
+        float list_w = 0.0f;                         // the rows' lists: wide enough for the longest target's name
         bool list_open = false;                      // a row's list of targets is open: Esc closes it, not the plan
         FiringPlanView view;
         std::vector<AttackForecast> forecasts;
@@ -717,6 +717,7 @@ private:
     void draw_firing_row(FiringPanel& f, std::size_t i, ShotPlan& plan);
     void draw_firing_deck(ShotPlan& plan);
     void draw_firing_foot();
+    void leave_firing_plan();
     void draw_firing_lines(const core::GameState& gs);
     // The units it fires at with what goes at each, for their tags on the board.
     [[nodiscard]] std::vector<std::pair<core::UnitId, std::string>> firing_words();
@@ -880,6 +881,7 @@ private:
 
     // M76 (D-082 part 2): the action bar while a human places a unit; every button's game change goes through submit.
     void draw_deploy_decision();
+    void auto_place_rest();
 
     // In order; stop at the first one rejected (the end-phase button can be several). One Undo group.
     void submit_all(const std::vector<core::GameAction>& actions);

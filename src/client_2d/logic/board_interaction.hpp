@@ -46,6 +46,9 @@ struct MenuEntry {
     std::string with{};
     // D-190 part 26: what the hit, wound and save rolls need, over the forecast of the choice in focus (roll_chips).
     std::vector<RollChip> chips{};
+    // D-190 part 31: the weapon, profile and target a target's menu entry stands for. Set on "Custom..." by the panel, for
+    // the choice in focus: the per-model plan then starts from what Fire would do, [HAZARDOUS] and [ONE SHOT] included.
+    std::optional<ShotChoice> choice{};
 };
 
 // D-190 part 26 (the mockups' prompt bar, "Havocs: 4 lascannons at Tyrannofex."): the choice in focus in a sentence, its

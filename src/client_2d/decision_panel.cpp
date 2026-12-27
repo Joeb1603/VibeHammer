@@ -24,6 +24,7 @@
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 #include "decision_view.hpp"
+#include "deploy_card.hpp"
 #include "deploy_plan.hpp"
 #include "dice_cards.hpp"
 #include "move_plan.hpp"
@@ -1256,118 +1257,128 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     return {};
 }
 
+namespace {
+
+constexpr const char* kAutoRest = "Auto-place the rest";
+constexpr const char* kAutoRestTooltip =
+    "Set up each of your units still to place where the engine proposes, one at a time whenever it is your turn to set one "
+    "up (the sides still alternate). A unit with no legal spot is left to you. Undo stops it.";
+
+}  // namespace
+
+DecisionPanel::DeployPick DecisionPanel::draw_deploy_chooser(const GameSession& session) {
+    DeployPick out;
+    const core::GameState& gs = session.state();
+    const std::optional<DeployChooser> chooser = deploy_chooser(gs);
+    if (!chooser) return out;
+    sync(session);
+    headline(gs, chooser->side, chooser->title);
+    set_headline("Pick the unit to set up next, in the panel on the right.");
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
+    ImGui::TextWrapped("%s", chooser->line.c_str());
+    ImGui::PopStyleColor();
+    app::theme::item_tooltip("%s", plain_text(deployment_order_text(gs)).c_str());
+    ImGui::Spacing();
+    const UnitRows rows = draw_deploy_rows(gs, *chooser);
+    out.unit = rows.clicked;
+    out.sheet = rows.sheet;
+    out.auto_rest = primary_button(kAutoRest, true, kAutoRestTooltip, true);
+    return out;
+}
+
 DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& session, const DeployPlan& plan,
                                                         const std::vector<core::SetUpProblem>& problems) {
     const core::GameState& gs = session.state();
     if (!session.pending()) return DeployRequest::None;
     sync(session);
     DeployRequest request = DeployRequest::None;
-    const std::string name = unit_display_name(gs, plan.unit());
-    const std::string place = "Place " + name + " (Enter)";
-    if (!begin_bar(place)) return request;
-    // M110 (D-112): a unit from strategic reserves: an ingress move (20.04) or, before the battle, 24.31's set-up.
-    const core::EmbarkedUnit* embarked = core::find_embarked(gs, plan.unit());  // M111 (D-113): a disembark
-    const core::Unit* reserve = core::find_in_reserves(gs, plan.unit());
-    if (reserve == nullptr && embarked != nullptr) reserve = &embarked->unit;  // placed and backed out of the same way
-    const core::DisembarkInProgress* d = core::current_disembark(gs);
-    const bool emergency = d != nullptr && d->mode == core::DisembarkMode::Emergency;
-    // M168b (D-175): a unit a rule sets up (Seed Spore Mines, Screaming Descent, Tunnel Network), placed by hand.
-    const bool by_rule = std::holds_alternative<core::decision::SetUpByRule>(session.pending()->kind);
-    headline(gs, session.pending()->side,
-             by_rule               ? decision_headline(gs, *session.pending()) + " (by hand)"
-             : embarked != nullptr ? (emergency ? "Emergency disembark by hand: set the unit up wholly within 6\" of its "
-                                                "destroyed TRANSPORT (18.05)"
-                                              : "Disembark by hand: set the unit up wholly within the set-up distance of "
-                                                "its TRANSPORT (18.04)")
-             : reserve == nullptr                      ? "Set up a unit by hand (03.02, D-081)"
-             : gs.flow.stage == core::Stage::PreBattle ? "Set up a Scouts unit from strategic reserves by hand (24.31)"
-                                                       : "Ingress move by hand: set the unit up from strategic reserves (20.04)");
-    // The unit being placed, and core's verdict on where it stands now (D-024).
-    const core::Unit* u = reserve != nullptr ? reserve : core::find_undeployed(gs, plan.unit());
-    const std::string what = "Placing " + name + " (unit " + std::to_string(plan.unit().v) + ")" +
-                             (u != nullptr ? ": " + models_and_points_text(*u) : std::string()) + ".";
-    ImGui::TextWrapped("%s", what.c_str());  // look A (D-190): the verdict under it, in the narrow panel
-    // Every reason, on hover (the first is under the verdict and on the board).
-    const auto all_reasons = [&] {
-        if (problems.size() < 2 || !ImGui::IsItemHovered()) return;
-        app::theme::begin_tooltip();
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
-        for (const core::SetUpProblem& p : problems) ImGui::BulletText("%s", p.reason.c_str());
-        ImGui::PopTextWrapPos();
-        ImGui::EndTooltip();
-    };
-    if (problems.empty()) {
-        ImGui::TextColored(ImVec4(0.5f, 0.9f, 0.5f, 1.0f), "It can be set up here.");
-    } else if (problems.size() == 1) {
-        ImGui::TextColored(kWarning, "Not here:");
-    } else {
-        ImGui::TextColored(kWarning, "Not here (%zu reasons):", problems.size());
-        all_reasons();
-    }
+    // D-190 part 31: as the Movement panel: what is placed, core's verdict as checks, and at the foot the way back (Esc),
+    // Reset (Z) and Place (Space or Enter).
+    const DeployCard card = deploy_card(gs, plan, problems);
+    theme::section(card.heading.c_str());
+    draw_matchup_title(gs, card.unit, {});
+    ImGui::TextDisabled("%s", card.line.c_str());
+    set_headline(card.prompt);
+    ImGui::Spacing();
+    ImGui::Spacing();
+    theme::section("CHECKS AS YOU DRAG");
+    for (const MoveCheck& c : card.checks) draw_check(c);
     const DeployChoices choices = deploy_choices(view_.buttons, plan.unit());
-    // The line under it, kept to the bar's four rows: the consequence of "Can't be set up" when core offers it (D-081),
-    // else core's first reason, else how to place it.
-    if (choices.cannot_set_up) {
-        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
-        ImGui::TextWrapped("%s Or find a spot by hand.", cannot_set_up_text(gs, plan.unit()).c_str());
-        ImGui::PopStyleColor();
-    } else if (!problems.empty()) {
-        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
-        ImGui::TextWrapped("%s", problems.front().reason.c_str());
-        ImGui::PopStyleColor();
-        all_reasons();
-    } else {
-        ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-        ImGui::TextWrapped("%s", reserve != nullptr || by_rule
-                                     ? "Drag it (or its diamond) to move it, Shift-drag one model; Q / E or Shift+wheel "
-                                       "turn it while dragged. Back returns to the decision."
-                                     : "Drag it (or its diamond) to move it, Shift-drag one model; Q / E or Shift+wheel "
-                                       "turn it while dragged. Pick another unit in the sidebar.");
-        ImGui::PopStyleColor();
-    }
-
-    ImGui::TableNextColumn();
-    ImGui::BeginDisabled(!problems.empty());
-    if (primary_button(place, false)) request = DeployRequest::Place;  // Enter places too (handle_keys, M76)
-    ImGui::EndDisabled();
     ButtonRow row(&hover_);
-    if (choices.auto_place) {
-        if (row.button("Auto-place this unit")) request = DeployRequest::AutoPlace;
-        app::theme::item_tooltip("Set it up where the engine proposes: Auto-place's spot (D-079), or the first legal spot "
-                              "it finds when that is taken (D-081).");
-    }
-    if (row.button("Reset")) request = DeployRequest::Reset;
-    app::theme::item_tooltip("Put it back where it started: the engine's proposal, when it has one.");
-    // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now.
-    const int models = static_cast<int>(plan.models().size());
-    for (int r = 1; r <= std::min(4, models); ++r) {
-        if (models < 2) break;
-        ImGui::PushID(900 + r);
-        const std::string label = std::to_string(r) + (r == 1 ? " rank" : " ranks");
-        if (row.button(label)) {
-            request = DeployRequest::Ranks;
-            deploy_ranks_ = r;
-        }
-        app::theme::item_tooltip("Set the unit out in %d %s where it stands, then drag it into place.", r,
-                              r == 1 ? "line" : "ranks");
-        ImGui::PopID();
-    }
-    if (reserve != nullptr || by_rule) {
-        // M110 (D-112): back to the decision's buttons (the unit stays in strategic reserves until it is set up; M168b,
-        // D-175: or waits for its rule's set-up).
-        if (row.button("Back")) request = DeployRequest::Back;
-        ImGui::EndTable();
-        return request;
-    }
-    if (row.button("Auto-place the rest")) request = DeployRequest::AutoPlaceRest;
-    app::theme::item_tooltip("Set up each of your units still to place where the engine proposes, one at a time whenever "
-                          "it is your turn to set one up (the sides still alternate). A unit with no legal spot is left "
-                          "to you. Undo stops it.");
-    if (choices.cannot_set_up) {
+    if (choices.cannot_set_up) {  // D-081: core finds no legal spot; the player still may
+        const std::string text = plain_text(cannot_set_up_text(gs, plan.unit()));
+        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
+        ImGui::TextWrapped("%s Or find a spot by hand.", text.c_str());
+        ImGui::PopStyleColor();
         if (row.button("Can't be set up")) request = DeployRequest::CannotSetUp;
-        app::theme::item_tooltip("%s", cannot_set_up_text(gs, plan.unit()).c_str());
+        app::theme::item_tooltip("%s", text.c_str());
+        row.restart();
+        ImGui::Spacing();
     }
-    ImGui::EndTable();
+    // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now.
+    if (const int models = static_cast<int>(plan.models().size()); models > 1) {
+        theme::section("FORMATION");
+        for (int r = 1; r <= std::min(4, models); ++r) {
+            ImGui::PushID(900 + r);
+            if (row.button(std::to_string(r) + (r == 1 ? " rank" : " ranks"))) {
+                request = DeployRequest::Ranks;
+                deploy_ranks_ = r;
+            }
+            app::theme::item_tooltip("Set the unit out in %d %s where it stands, then drag it into place.", r,
+                                     r == 1 ? "line" : "ranks");
+            ImGui::PopID();
+        }
+        row.restart();
+        ImGui::Spacing();
+    }
+    if (choices.auto_place) {
+        if (row.button("Auto-place this unit") || letter_key(keys_, ImGuiKey_A)) request = DeployRequest::AutoPlace;
+        app::theme::item_tooltip("Set it up where the engine proposes (A): Auto-place's spot, or the first legal spot it "
+                                 "finds when that is taken.");
+    }
+    // M110 (D-112), M111, M168b: a unit from reserves, a TRANSPORT or a rule goes back to its decision's buttons; in the
+    // deployment, back to the list while there is another unit to pick.
+    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session.pending()->kind);
+    if (deploying && row.button(kAutoRest)) request = DeployRequest::AutoPlaceRest;
+    if (deploying) app::theme::item_tooltip("%s", kAutoRestTooltip);
+    ImGui::Spacing();
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
+    ImGui::TextWrapped("Drag the unit, or its diamond. Shift-drag moves one model. Q and E, or Shift and the wheel, turn it "
+                       "while you drag.");
+    ImGui::PopStyleColor();
+
+    const bool back_to_list = deploying && !only_undeployed(gs, plan.side());
+    if (!deploying || back_to_list) {
+        const std::string label = back_to_list ? "Other unit" : "Back";
+        if (side_button(label, "Esc", back_to_list ? "Pick another unit to set up first." : "Back to the decision.") ||
+            (keys_ && esc_ && ImGui::IsKeyPressed(ImGuiKey_Escape, false))) {
+            request = DeployRequest::Back;
+        }
+    }
+    if (side_button("Reset", "Z", "Put it back where it started: the engine's proposal, when it has one.") ||
+        letter_key(keys_, ImGuiKey_Z)) {
+        request = DeployRequest::Reset;
+    }
+    const bool pressed = primary_button("Place here", true);
+    if (!problems.empty()) {
+        g_pin_disabled = true;
+        g_pin_tooltip = "It can't be set up here yet:";
+        std::vector<std::pair<std::string, int>> reasons;  // each once, with how many models it is said of
+        for (const core::SetUpProblem& p : problems) {
+            const std::string text = plain_text(p.reason);
+            const auto it = std::find_if(reasons.begin(), reasons.end(), [&](const auto& r) { return r.first == text; });
+            if (it == reasons.end()) {
+                reasons.emplace_back(text, 1);
+            } else {
+                ++it->second;
+            }
+        }
+        for (const auto& [text, n] : reasons) {
+            g_pin_tooltip += "\n\u2022 " + text + (n > 1 ? " (\u00d7" + std::to_string(n) + ")" : std::string());
+        }
+    } else if (pressed || primary_key(keys_)) {
+        request = DeployRequest::Place;
+    }
     return request;
 }
 

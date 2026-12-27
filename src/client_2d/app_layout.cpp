@@ -839,6 +839,7 @@ void App::draw_menu_footer() {
     if (custom) {
         if (theme::quiet_button(melee ? "Split attacks..." : "Split fire...", ImVec2(split_w, height))) {
             picked = menu_[*custom];
+            if (menu_focus_ && *menu_focus_ < menu_.size()) picked->choice = menu_[*menu_focus_].choice;  // what Fire says
         }
         if (ImGui::IsItemHovered()) theme::tooltip("Choose each model's weapon and target.");
         ImGui::SameLine(0.0f, gap);
@@ -1233,7 +1234,7 @@ void App::draw_next_bar() {
         what = "The bot is deciding for " + side_name(state().pending->side) + ".";
     } else if (firing_plan_shown()) {
         step = "FIRING PLAN";
-        bold = "Check where each weapon fires,";
+        bold = "Check each weapon's target,";
         what = "then fire.";
     } else if (!menu_.empty()) {
         what = !menu_footer_shown() ? "Pick one in the panel on the right, or press Esc to close it."
@@ -1314,7 +1315,11 @@ void App::draw_next_bar() {
         float scale = 1.1f;
         bool end = true;
         if (width_of(scale, true) > room) scale = 1.0f;
-        if (width_of(scale, true) > room && !bold.empty()) end = false;
+        const std::string whole_line = lead + bold + (bold.empty() ? "" : " ") + what;
+        if (width_of(scale, true) > room && !bold.empty()) {
+            end = false;
+            if (bold.back() == ',') bold.back() = '.';  // "Check each weapon's target, then fire."
+        }
         ImDrawList* dl = ImGui::GetWindowDrawList();
         const ImU32 ink = ImGui::GetColorU32(theme::kText);
         if (width_of(scale, end) <= room) {
@@ -1338,7 +1343,7 @@ void App::draw_next_bar() {
                 y += ImGui::GetTextLineHeight();
             }
             ImGui::Dummy(ImVec2(room, ImGui::GetFrameHeight()));
-            theme::item_tooltip("%s", (lead + bold + (bold.empty() ? "" : " ") + what).c_str());
+            theme::item_tooltip("%s", whole_line.c_str());
             ImGui::SameLine();
         }
     }
@@ -1868,9 +1873,6 @@ void App::draw_points_and_terrain(const core::GameState& s, bool in_tooltip) {
 }
 
 void App::draw_unit_list(const core::GameState& s) {
-    // M76 (D-082 part 2): the units not set up yet are listed, never left out: the side setting one up now first (a
-    // click on one starts placing it, for a human), then the other side's, greyed.
-    if (!s.undeployed.empty()) draw_not_set_up(s);
     // Look A (D-190): each side's army on its own tab: its units on the battlefield (a click opens the datasheet), then
     // those in strategic reserves and embarked.
     if (!ImGui::BeginTabBar("##armies")) return;
@@ -1960,6 +1962,35 @@ void App::draw_army(const core::GameState& s, core::Side side) {
             ImGui::SameLine(std::max(count_end, right - word_col + ImGui::GetStyle().ItemSpacing.x));
             ImGui::TextColored(word_colour, "%s", word.c_str());
         }
+        ImGui::PopID();
+    }
+    // M76 (D-082 part 2): the units not set up yet, dim: a click places one of the side setting up now, or opens another's
+    // datasheet (D-190 part 31: in the army's list, as the panel on the right asks which is next).
+    const bool placing = deploying_human() && s.pending && s.pending->side == side &&
+                         std::holds_alternative<core::decision::DeployUnits>(s.pending->kind);
+    for (const core::Unit& u : s.undeployed) {
+        if (u.side != side) continue;
+        ImGui::PushID(static_cast<int>(u.id.v));
+        const ImVec2 start = ImGui::GetCursorPos();
+        if (ImGui::Selectable("##unplaced", deploy_plan_ && deploy_plan_->unit() == u.id, ImGuiSelectableFlags_AllowOverlap,
+                              ImVec2(0.0f, ImGui::GetTextLineHeight()))) {
+            if (placing) {
+                choose_deploy_unit(u.id);
+            } else {
+                open_sheet(u.id);
+            }
+        }
+        theme::item_tooltip("%s: %s, not set up yet. Click %s.", unit_display_name(s, u.id).c_str(),
+                            models_and_points_text(u).c_str(), placing ? "to place it" : "for its datasheet");
+        ImGui::SetCursorPos(start);
+        unit_swatch(u.id);
+        ImGui::TextDisabled("%s", unit_display_name(s, u.id).c_str());
+        const std::string points = u.points > 0 ? std::to_string(u.points) + " pts" : std::string();
+        ImGui::SameLine();
+        const float name_end = ImGui::GetCursorPosX();
+        const theme::FontScope mono(theme::fonts().mono, 0.9f);
+        ImGui::SameLine(std::max(name_end, right - ImGui::CalcTextSize(points.c_str()).x));
+        ImGui::TextDisabled("%s", points.c_str());
         ImGui::PopID();
     }
     // M110 (D-112): the units in strategic reserves (20.01), not on the battlefield.

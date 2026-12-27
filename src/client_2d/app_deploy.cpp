@@ -77,7 +77,8 @@ void App::sync_deploy_plan() {
         plan = deploy_plan_;
     }
     if (!plan) {
-        if (const std::optional<core::UnitId> first = first_undeployed(gs, side)) plan = DeployPlan::start(gs, *first);
+        // D-190 part 31 (Joe's playtest): with a choice of units the panel asks which one is next.
+        if (const std::optional<core::UnitId> only = only_undeployed(gs, side)) plan = DeployPlan::start(gs, *only);
     }
     deploy_plan_ = std::move(plan);
     // --deploy-unit: once, in the first set-up decision of that unit's side.

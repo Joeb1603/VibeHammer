@@ -254,6 +254,20 @@ TEST(D190_FiringPlan, ItDoesntOpenWithAHazardousProfile) {
     const std::vector<ShotDeclaration> shots = board.shot_plan()->expand().shots;
     ASSERT_EQ(shots.size(), 3u);
     for (const ShotDeclaration& d : shots) EXPECT_EQ(d.profile_index, 1u);
+
+    // D-190 part 31: pressed with the supercharge in focus (what Fire says it would fire), it starts from that.
+    board.cancel();
+    const ClickResult again = board.click(gs, kHidden);
+    MenuEntry split = *std::find_if(again.menu.begin(), again.menu.end(), [](const MenuEntry& e) { return e.custom; });
+    EXPECT_FALSE(split.choice);
+    const auto hot = std::find_if(again.menu.begin(), again.menu.end(),
+                                  [](const MenuEntry& e) { return e.choice && e.choice->profile_index == 0; });
+    ASSERT_NE(hot, again.menu.end());
+    split.choice = hot->choice;
+    (void)board.choose(gs, split);
+    ASSERT_TRUE(board.custom_shot());
+    EXPECT_EQ(GameAction{board.shot_plan()->expand()}, hot->action);
+    EXPECT_EQ(firing_plan_view(gs, *board.shot_plan(), false).aimed, kHidden);
 }
 
 // 10.04: a model with two of the weapon fires both with the profile chosen.
