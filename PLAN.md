@@ -1675,7 +1675,7 @@ the coverage report rather than merging it.
      wargear abilities, 3 detachment rules, 11 enhancements, 9 stratagems), the forms of D-237 section 2, M205's ORDER THE
      ADVANCE corrected to target Command Squads, and one engine order fixed: a window set aside for a rule waits for the
      shooting or the surge move the rule allowed; `tests/replays/m207_orders.json`. The Leman Russ and Rogal Dorn
-     Commanders' Orders lines are M208's.
+     Commanders' Orders line is M209's.
 9. **M208: the records of M203's and M204's cases** (high). 33 rows (Airborne Insertion from M206, D-236).
 10. **M213: transport capacities** (high, D-243). By the coordinator's ruling of 2026-12-26: its own small milestone,
     after the pull requests queued then and before M209. 25 datasheets of fourteen factions have a transport capacity our

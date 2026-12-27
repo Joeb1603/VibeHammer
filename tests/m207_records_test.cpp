@@ -1348,7 +1348,7 @@ TEST(AR_CalmUnderFire, OncePerTurnAnotherSquadronHasTheOrderToo) {
     const UnitId officer = place(gs, "Leman Russ Commander", 30, 12);
     const UnitId tank = place(gs, "Leman Russ Battle Tank", 24, 12);
     const UnitId hound = place(gs, "Hellhound", 37, 12);
-    // The Leman Russ Commander's own Orders line is M208's: Lord Solar Leontus' allowance is lent to it here, and the block
+    // The Leman Russ Commander's own Orders line is M209's: Lord Solar Leontus' allowance is lent to it here, and the block
     // is read as an Order has been issued to the tank.
     ArmyRulesState rules = *gs.army_rules;
     for (RecordAttachment& a : rules.attachments) {
