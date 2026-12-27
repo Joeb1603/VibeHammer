@@ -695,6 +695,7 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
             if (!actions_of(unit).empty()) return pick_actor(state, unit);  // another friendly shooter
             // A target: one entry per weapon choice that can reach it (D-001: the whole unit by default).
             ClickResult result;
+            std::optional<std::size_t> safe;  // the first entry whose choice isn't [HAZARDOUS]
             for (const ShotChoice& c : shot_->choices()) {
                 if (c.target != unit) continue;
                 ShotPlan plan = *shot_;
@@ -702,8 +703,11 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 const a::Shoot shoot = plan.expand();
                 if (shoot.shots.empty()) continue;
                 std::string profile;
+                bool hazardous = false;
                 for (const ShotOption& o : plan.options()) {
-                    if (o.weapon == c.weapon && o.declaration.profile_index == c.profile_index) profile = o.profile;
+                    if (o.weapon != c.weapon || o.declaration.profile_index != c.profile_index) continue;
+                    profile = o.profile;
+                    hazardous = o.hazardous;
                 }
                 // Profile names usually include the weapon ("Bolt Rifle - Focused Fire").
                 std::string label = c.weapon;
@@ -761,11 +765,13 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
                 entry.with = rest;
                 entry.target = unit;  // D-160: the target whose expected outcome the client adds
                 describe(state, shoot, entry, &c);
+                if (!hazardous && !safe) safe = result.menu.size();
                 result.menu.push_back(std::move(entry));
             }
-            // D-031: per-model weapons and targets are chosen after the target, starting from the first weapon.
+            // D-031: per-model weapons and targets are chosen after the target, starting from the first weapon, but not
+            // from a [HAZARDOUS] profile the player hasn't picked (D-071, D-190 part 29) when there is another.
             if (!result.menu.empty()) {
-                MenuEntry custom{"Custom...", result.menu.front().action, true};
+                MenuEntry custom{"Custom...", result.menu[safe.value_or(0)].action, true};
                 custom.target = unit;  // D-190 part 29: the first model may fire elsewhere, so the shots don't tell it
                 result.menu.push_back(std::move(custom));
             }

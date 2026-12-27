@@ -185,6 +185,18 @@ TEST(D190_FiringPlan, FiringDecksLentWeapons) {
     EXPECT_FALSE(again.rows.at(0).target.has_value());
     EXPECT_TRUE(again.rows.back().target.has_value()) << "the lent weapon fires";
     EXPECT_TRUE(validate_action(gs, Side::A, plan.expand()).ok());
+    // So do the edits of a weapon still lent, though another takes its place: it holds fire, the new one fires.
+    const auto other = std::find_if(options.begin(), options.end(),
+                                    [&](const FiringDeckWeapon& o) { return !(o.model == options[0].model); });
+    ASSERT_NE(other, options.end());
+    set_firing_row(plan, again.rows.back(), std::nullopt);
+    plan.set_firing_deck(gs, {*other, options[0]});
+    const FiringPlanView two = firing_plan_view(gs, plan, false);
+    ASSERT_EQ(two.rows.size(), before + 2);
+    EXPECT_FALSE(two.rows.at(0).target.has_value());
+    EXPECT_TRUE(two.rows.at(before).target.has_value()) << "newly lent";
+    EXPECT_FALSE(two.rows.at(before + 1).target.has_value()) << "still holds fire";
+    EXPECT_TRUE(validate_action(gs, Side::A, plan.expand()).ok());
 }
 
 // "Split fire..." aims at the unit clicked, though the first model can't see it and fires elsewhere.
@@ -209,6 +221,38 @@ TEST(D190_FiringPlan, TheBoardOpensItAtTheUnitClicked) {
     ASSERT_EQ(view.rows.size(), 3u);
     EXPECT_TRUE(view.rows[0].switched);
     EXPECT_FALSE(view.rows[1].switched);
+}
+
+// D-071: "Split fire..." doesn't open with a [HAZARDOUS] profile listed first (a Plasma pistol's supercharge): the player
+// hasn't picked it.
+TEST(D190_FiringPlan, ItDoesntOpenWithAHazardousProfile) {
+    GameState gs = walled();
+    for (Model& m : gs.units[1].models) {
+        for (Weapon& w : m.weapons) {
+            if (w.profiles.empty() || w.profiles.front().kind != WeaponKind::Ranged) continue;
+            WeaponProfile standard = w.profiles.front();
+            standard.name = w.name + " - standard";
+            w.profiles.front().name = w.name + " - supercharge";
+            w.profiles.front().abilities.push_back(ability::Hazardous{});
+            w.profiles.push_back(standard);
+        }
+    }
+    BoardInteraction board(gs, legal_actions(gs, Side::B));
+    const ClickResult picked = board.click(gs, kGants);
+    for (const MenuEntry& e : picked.menu) {
+        const auto* s = std::get_if<action::Shoot>(&e.action);
+        if (s == nullptr || e.cancel || s->type != ShootingType::Normal) continue;
+        (void)board.choose(gs, e);
+        break;
+    }
+    const ClickResult r = board.click(gs, kHidden);
+    const auto custom = std::find_if(r.menu.begin(), r.menu.end(), [](const MenuEntry& e) { return e.custom; });
+    ASSERT_NE(custom, r.menu.end());
+    (void)board.choose(gs, *custom);
+    ASSERT_TRUE(board.custom_shot());
+    const std::vector<ShotDeclaration> shots = board.shot_plan()->expand().shots;
+    ASSERT_EQ(shots.size(), 3u);
+    for (const ShotDeclaration& d : shots) EXPECT_EQ(d.profile_index, 1u);
 }
 
 // 10.04: a model with two of the weapon fires both with the profile chosen.

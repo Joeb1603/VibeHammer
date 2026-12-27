@@ -483,8 +483,9 @@ void App::handle_keys() {
         if (IsKeyPressed(KEY_E) || IsKeyPressedRepeat(KEY_E)) turn_deploy_drag(-kTurnStepDeg);
     }
     // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's; D-190 part 26: then
-    // the datasheet's, then the stratagem drawer's (part 28), then the battle log's.
-    bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
+    // the datasheet's, then the stratagem drawer's (part 28), then the battle log's. Part 29: nor the firing plan's open
+    // list of targets (read a frame later, as menu_open_).
+    bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_) || (firing_ && firing_->list_open);
     if (!esc_for_ui && (open_sheet_ || stratagems_open_ || log_window_) && IsKeyPressed(KEY_ESCAPE)) {
         if (open_sheet_) {
             open_sheet_.reset();

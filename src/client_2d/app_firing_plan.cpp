@@ -69,7 +69,7 @@ bool plan_tab(const char* label, bool active) {
 }  // namespace
 
 App::FiringPanel* App::firing_panel() {
-    ShotPlan* plan = mode_ == Mode::Play && session_ && board_.custom_shot() ? board_.shot_plan() : nullptr;
+    ShotPlan* plan = mode_ == Mode::Play && session_ && board_.custom_shot() && board_current() ? board_.shot_plan() : nullptr;
     if (plan == nullptr) {
         firing_.reset();
         return nullptr;
@@ -104,6 +104,10 @@ App::FiringPanel* App::firing_panel() {
         }
     }
     return &f;
+}
+
+bool App::board_current() const {
+    return session_ && board_key_ == BoardKey{generation_, mode_, session_->history().size()};
 }
 
 bool App::firing_keys() const {
@@ -204,6 +208,8 @@ void App::draw_firing_row(FiringPanel& f, std::size_t i, ShotPlan& plan) {
         ImGui::PopStyleColor();
         if (open) {
             f.row = i;
+            f.list_open = true;
+            if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();  // as the Menu's (D-281)
             std::optional<std::optional<FiringOption>> pick;
             for (std::size_t o = 0; o < r.options.size(); ++o) {
                 const FiringOption& option = r.options[o];
@@ -245,6 +251,7 @@ void App::draw_firing_plan() {
     if (plan_tab("Model by model", !f->whole_unit)) f->whole_unit = false;
     ImGui::Dummy(ImVec2(0.0f, em * 0.2f));
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(ImGui::GetStyle().ItemSpacing.x, 0.0f));
+    f->list_open = false;
     for (std::size_t i = 0; i < f->view.rows.size(); ++i) {
         ImGui::PushID(static_cast<int>(i));
         draw_firing_row(*f, i, *plan);

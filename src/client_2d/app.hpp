@@ -701,6 +701,7 @@ private:
         bool whole_unit = true;                      // the tab
         bool seen_whole_unit = true;                 // the one the view was made for
         std::size_t row = 0;                         // the row H holds and Tab leaves
+        bool list_open = false;                      // a row's list of targets is open: Esc closes it, not the plan
         FiringPlanView view;
         std::vector<AttackForecast> forecasts;
         std::vector<core::SightLine> blocked;        // from the models terrain hides the picked target from
@@ -708,6 +709,9 @@ private:
     // The open plan's view, made again when the plan, the tab or the step changes; nullptr when none is open.
     FiringPanel* firing_panel();
     [[nodiscard]] bool firing_plan_shown() const;  // in the action panel
+    // Whether board_ was made for the session's current step: an Undo or a load in the middle of a frame leaves it a
+    // frame behind, and its plan may name units and embarked models that aren't there any more.
+    [[nodiscard]] bool board_current() const;
     [[nodiscard]] bool firing_keys() const;
     void draw_firing_plan();
     void draw_firing_row(FiringPanel& f, std::size_t i, ShotPlan& plan);
