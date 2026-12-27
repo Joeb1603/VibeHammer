@@ -358,6 +358,11 @@ void draw_check(const MoveCheck& check) {
     ImGui::Spacing();
 }
 
+// An action drawn as a unit's row (draw_arrivals), so not among the buttons.
+bool has_row(const core::GameState& gs, const core::GameAction& a) {
+    return is_arrival(gs, a) || std::holds_alternative<core::action::StartDisembark>(a);
+}
+
 // D-030: the bar's two columns, the decision on the left and its buttons on the right. The right column is
 // wide enough for `widest` (the primary button's label), within a third to a half of the bar.
 bool begin_bar(const std::string& widest) {
@@ -697,18 +702,21 @@ void DecisionPanel::note_hover(const core::GameState& gs, const core::GameAction
 
 std::optional<core::GameAction> DecisionPanel::draw_arrivals(const core::GameState& gs,
                                                              const std::vector<core::GameAction>& offered) {
-    const ArrivalChooser arrivals = arrival_chooser(gs, offered);
-    if (arrivals.rows.empty()) return std::nullopt;
-    ImGui::Spacing();
-    theme::section(arrivals.heading.c_str());
-    const UnitRows rows = draw_deploy_rows(gs, arrivals.side, arrivals.rows);
-    if (rows.sheet) sheet_requested_ = rows.sheet;
-    if (rows.hovered) hovered_units_ = {*rows.hovered};
-    if (!rows.clicked) return std::nullopt;
-    for (std::size_t i = 0; i < arrivals.rows.size(); ++i) {
-        if (arrivals.rows[i].unit == *rows.clicked) return arrivals.actions[i];
+    std::optional<core::GameAction> chosen;
+    for (const ArrivalChooser& arrivals : {arrival_chooser(gs, offered), disembark_chooser(gs, offered)}) {
+        if (arrivals.rows.empty()) continue;
+        ImGui::Spacing();
+        theme::section(arrivals.heading.c_str());
+        for (std::size_t i = 0; i < arrivals.rows.size(); ++i) {  // one by one: a unit has a row for each way out
+            ImGui::PushID(static_cast<int>(i));
+            const UnitRows row = draw_deploy_rows(gs, arrivals.side, {arrivals.rows[i]});
+            ImGui::PopID();
+            if (row.sheet) sheet_requested_ = row.sheet;
+            if (row.hovered) hovered_units_ = {*row.hovered};
+            if (row.clicked) chosen = arrivals.actions[i];
+        }
     }
-    return std::nullopt;
+    return chosen;
 }
 
 std::vector<core::GameAction> DecisionPanel::draw_move(const GameSession& session, const MoveCard& card) {
@@ -980,7 +988,21 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     offered.insert(offered.end(), view.buttons.begin(), view.buttons.end());
     if (const auto arriving = draw_arrivals(gs, offered)) chosen = arriving;
     std::vector<core::GameAction> buttons = view.buttons;
-    if (!lone) std::erase_if(buttons, [&](const core::GameAction& a) { return is_arrival(gs, a); });
+    if (!lone) std::erase_if(buttons, [&](const core::GameAction& a) { return has_row(gs, a); });
+    // D-190 part 39: a unit just out of its TRANSPORT moves at once (18.04 Tactical): how, as the panel's foot.
+    if (gs.flow.disembarked_move && !buttons.empty() &&
+        std::all_of(buttons.begin(), buttons.end(), [](const core::GameAction& a) { return std::holds_alternative<core::action::StartMove>(a); })) {
+        for (const core::GameAction& a : buttons) {
+            const std::string label = action_label(gs, a);
+            const std::string how = label.substr(0, label.find(" after disembarking"));
+            if (std::get<core::action::StartMove>(a).move_type == core::MoveType::Normal) {
+                if (primary_button(how, true) || primary_key(keys_)) chosen = a;
+            } else if (side_button(how, "")) {
+                chosen = a;
+            }
+        }
+        buttons.clear();
+    }
     if (lone) {
         if (primary_button(action_label(gs, view.buttons.front()), true) || primary_key(keys_)) chosen = view.buttons.front();
         if (g_pin_hovered) hovered_units_ = action_units(gs, view.buttons.front());  // as it was drawn last frame
@@ -996,7 +1018,8 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         } else {
             for (std::size_t i = 0; i < buttons.size(); ++i) {
                 ImGui::PushID(static_cast<int>(i));
-                if (row.button(action_label(gs, buttons[i]))) chosen = buttons[i];
+                const bool stay = std::holds_alternative<core::action::CancelDisembark>(buttons[i]);
+                if (row.button(stay ? std::string("Stay in the transport") : action_label(gs, buttons[i]))) chosen = buttons[i];
                 note_hover(gs, buttons[i]);
                 ImGui::PopID();
             }
@@ -1009,65 +1032,71 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
 // M133 (D-135): the secondary choice (Tactical, or two Fixed cards ticked in a list; hover a card for what it scores
 // as a Fixed mission) and a card rule's selection (its candidates ticked, min to max). The answers are checked with
 // core's validate_action before they are offered (GameSession::submit checks them again).
+std::optional<core::GameAction> DecisionPanel::draw_mission_type_choice(const core::GameState& gs) {
+    // D-190 part 39: the choice in few words, the cards that can be Fixed as rows with what each scores, and the answer at
+    // the panel's foot: the two picked, else Tactical.
+    if (!begin_bar({})) return std::nullopt;
+    const float em = ImGui::GetFontSize();
+    theme::heading("Your secondary missions", 1.6f);
+    ImGui::TextWrapped("Tactical: draw two of the %zu cards at the start of each of your Command phases.",
+                       missions_.deck_names().size());
+    ImGui::TextWrapped("Fixed: pick two cards below and keep them for the whole battle.");
+    ImGui::TextDisabled("Secret until both players have chosen.");
+    ImGui::Spacing();
+    theme::section("FIXED CARDS");
+    for (std::size_t i = 0; i < missions_.fixed_cards().size(); ++i) {
+        ImGui::PushID(static_cast<int>(i));
+        bool picked = missions_.fixed_picked(i);
+        if (ImGui::Checkbox(missions_.fixed_cards()[i].c_str(), &picked)) missions_.toggle_fixed(i);
+        ImGui::Indent(em * 1.9f);
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
+        for (const std::string& line : missions_.fixed_lines(i)) ImGui::TextWrapped("%s", line.c_str());
+        ImGui::PopStyleColor();
+        ImGui::Unindent(em * 1.9f);
+        ImGui::Spacing();
+        ImGui::PopID();
+    }
+    ImGui::TableNextColumn();
+    std::optional<core::GameAction> chosen;
+    const std::optional<core::GameAction> fixed = missions_.fixed_choice();
+    if (fixed) {
+        if (primary_button("Use these two", true, action_label(gs, *fixed).c_str()) || primary_key(keys_)) chosen = *fixed;
+        if (side_button("Tactical", "", "Draw two cards each turn instead.")) chosen = MissionPicks::tactical();
+    } else if (primary_button("Use Tactical missions", true, "Or tick two cards to use them as Fixed.") || primary_key(keys_)) {
+        chosen = MissionPicks::tactical();
+    }
+    ImGui::EndTable();
+    return chosen;
+}
+
 std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSession& session) {
     const core::GameState& gs = session.state();
+    if (missions_.kind() == MissionPicks::Kind::SecondaryChoice) return draw_mission_type_choice(gs);
     std::optional<core::GameAction> chosen;
-    const bool secondary = missions_.kind() == MissionPicks::Kind::SecondaryChoice;
-    if (!begin_bar(secondary ? "Use Fixed: Engage on All Fronts and Behind Enemy Lines" : "Select these (99)")) {
-        return std::nullopt;
-    }
+    if (!begin_bar({})) return std::nullopt;
     headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
     ImGui::TextWrapped("%s", missions_.hint().c_str());
-    const float em = ImGui::GetFontSize();
-    const std::size_t n = secondary ? missions_.fixed_cards().size() : missions_.items().size();
-    const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x / (em * 13.0f)));
+    const std::size_t n = missions_.items().size();
+    const int columns = std::max(1, static_cast<int>(ImGui::GetContentRegionAvail().x / (ImGui::GetFontSize() * 13.0f)));
     if (n > 0 && ImGui::BeginTable("##picks", columns, ImGuiTableFlags_SizingStretchSame)) {
         for (std::size_t i = 0; i < n; ++i) {
             ImGui::TableNextColumn();
             ImGui::PushID(static_cast<int>(i));
-            if (secondary) {
-                bool picked = missions_.fixed_picked(i);
-                if (ImGui::Checkbox(missions_.fixed_cards()[i].c_str(), &picked)) missions_.toggle_fixed(i);
-                if (app::theme::begin_item_tooltip()) {
-                    ImGui::PushTextWrapPos(em * 30.0f);
-                    ImGui::TextColored(kHighlight, "%s as a Fixed mission", missions_.fixed_cards()[i].c_str());
-                    for (const std::string& line : missions_.fixed_lines(i)) ImGui::TextUnformatted(line.c_str());
-                    ImGui::PopTextWrapPos();
-                    ImGui::EndTooltip();
-                }
-            } else {
-                bool picked = missions_.items()[i].picked;
-                if (ImGui::Checkbox(missions_.items()[i].label.c_str(), &picked)) missions_.toggle_item(i);
-                if (const auto unit = missions_.item_unit(i); unit && ImGui::IsItemHovered()) hovered_units_ = {*unit};
-            }
+            bool picked = missions_.items()[i].picked;
+            if (ImGui::Checkbox(missions_.items()[i].label.c_str(), &picked)) missions_.toggle_item(i);
+            if (const auto unit = missions_.item_unit(i); unit && ImGui::IsItemHovered()) hovered_units_ = {*unit};
             ImGui::PopID();
         }
         ImGui::EndTable();
     }
     ImGui::TableNextColumn();
-    ButtonRow row(&hover_);
-    const auto offer = [&](const std::string& label, const core::GameAction& action) {
-        const std::optional<std::string> problem = MissionPicks::problem(gs, action);
-        ImGui::BeginDisabled(problem.has_value());
-        if (row.button(label)) chosen = action;
-        ImGui::EndDisabled();
-        if (problem) app::theme::item_tooltip("%s", problem->c_str());
-    };
-    if (secondary) {
-        offer("Use Tactical missions", MissionPicks::tactical());
-        app::theme::item_tooltip("Draw two cards at the start of each of your Command phases (from %zu cards).",
-                              missions_.deck_names().size());
-        if (const std::optional<core::GameAction> fixed = missions_.fixed_choice()) {
-            offer(action_label(gs, *fixed), *fixed);
-        } else {
-            ImGui::BeginDisabled();
-            row.button("Use Fixed missions (tick two cards)");
-            ImGui::EndDisabled();
-        }
-    } else {
-        const core::GameAction pick = missions_.selection();
-        offer("Select these (" + std::to_string(missions_.picked_count()) + ")", pick);
-        app::theme::item_tooltip("%s", action_label(gs, pick).c_str());
+    const core::GameAction pick = missions_.selection();
+    if (const std::optional<std::string> problem = MissionPicks::problem(gs, pick)) {
+        ImGui::TextWrapped("%s", plain_text(*problem).c_str());
+    } else if (primary_button("Select these (" + std::to_string(missions_.picked_count()) + ")", true,
+                              action_label(gs, pick).c_str()) ||
+               primary_key(keys_)) {
+        chosen = pick;
     }
     ImGui::EndTable();
     return chosen;
@@ -1161,7 +1190,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         }
         std::vector<core::GameAction> steps = board.step_buttons();
         if (const auto arriving = draw_arrivals(gs, steps)) chosen = arriving;
-        std::erase_if(steps, [&](const core::GameAction& a) { return is_arrival(gs, a); });
+        std::erase_if(steps, [&](const core::GameAction& a) { return has_row(gs, a); });
         // D-181 (item 8): at the Shoot step, a faction stratagem that would do nothing isn't offered
         // (shoot_step_stratagem_does_nothing; the cards beside the bar leave it out too, D-185).
         if (gs.pending && std::holds_alternative<core::decision::Shoot>(gs.pending->kind)) {

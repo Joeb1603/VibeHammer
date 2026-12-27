@@ -181,6 +181,7 @@ private:
     void sync_cards(const GameSession& session);
     void sync(const GameSession& session);  // rebuild the editors when the game moves on
     std::optional<core::GameAction> draw_mission_picks(const GameSession& session);  // M133 (D-135)
+    std::optional<core::GameAction> draw_mission_type_choice(const core::GameState& gs);  // D-190 part 39
 
     std::optional<std::size_t> synced_step_;  // the session step the editors were built for
     DecisionView view_;                        // legal actions for that step, split (not rebuilt per frame)

@@ -138,7 +138,8 @@ inline void give_mission(ArmyBuilder& builder) {
         builder.set_mission(std::nullopt);
     }
 }
-inline const fs::path kExportPath = kRepoRoot / "replays/exported_replay.json";  // gitignored
+inline constexpr double kReplayStepSeconds = 0.5;  // D-190 part 39: Play
+inline const fs::path kReplayFolder = kRepoRoot / "replays";                       // exported ones; gitignored
 // M38 (D-055): the saved settings live next to the exe (under build/ in a source build, so not in the repo).
 inline fs::path settings_path() { return fs::path(GetApplicationDirectory()) / "vibehammer_settings.json"; }
 
@@ -821,7 +822,11 @@ private:
     void draw_decision_cards(bool floating);
     [[nodiscard]] bool dice_cover_panel();
 
-    void draw_toolbar();
+    // D-190 part 39: the Menu's list, and one of its lines (its key at the right, what it does on hover).
+    void draw_menu_items();
+    bool menu_item(const char* name, const char* key, const char* help, bool enabled = true);
+    // A unit that is not on the battlefield, in the army list: its number, name and points.
+    void off_board_row(const ReserveLine& line, const std::string& note);
 
     // The sidebar's game information: the mission, the units, and the display and play options.
     void draw_game_info();
@@ -906,6 +911,7 @@ private:
     void draw_reasons(float width);
 
     void draw_replay_controls();
+    void toggle_replay();  // D-190 part 39: Play or Pause
 
     // The log as display lines, rebuilt only when the log changes (not formatted every frame).
     struct LogLine {
@@ -952,6 +958,8 @@ private:
     std::optional<GameSession> session_;
     Timeline timeline_;
     std::size_t frame_ = 0;
+    bool replay_playing_ = false;     // D-190 part 39: the replay steps on by itself (Space)
+    double replay_step_at_ = 0.0;     // when it takes its next step
     BoardCamera camera_;
     OverlayToggles overlays_;
     DecisionPanel panel_;

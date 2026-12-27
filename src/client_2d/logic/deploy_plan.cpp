@@ -512,8 +512,8 @@ std::optional<DisembarkView> disembark_view(const core::GameState& state, core::
     return v;
 }
 
-std::vector<std::string> embarked_lines(const core::GameState& state, core::Side side) {
-    std::vector<std::string> out;
+std::vector<ReserveLine> embarked_lines(const core::GameState& state, core::Side side) {
+    std::vector<ReserveLine> out;
     for (const core::EmbarkedUnit& e : state.embarked) {
         if (e.unit.side != side) continue;
         const core::Unit* t = core::find_unit_anywhere(state, e.transport);
@@ -521,8 +521,8 @@ std::vector<std::string> embarked_lines(const core::GameState& state, core::Side
         std::string where =
             t != nullptr ? unit_display_name(state, t->id) : "unit " + std::to_string(e.transport.v);
         if (t != nullptr && core::find_in_reserves(state, t->id) != nullptr) where += ", in strategic reserves";
-        out.push_back(unit_display_name(state, e.unit.id) + ": " + models_and_points_text(e.unit) +
-                      ", embarked within " + where);
+        out.push_back({e.unit.id, unit_display_name(state, e.unit.id) + ": " + models_and_points_text(e.unit) +
+                                      ", embarked within " + where});
     }
     return out;
 }

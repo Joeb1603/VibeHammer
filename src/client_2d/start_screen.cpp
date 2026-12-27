@@ -219,6 +219,8 @@ void StartScreen::refresh(const fs::path& data_root, const fs::path& save) {
         own.emplace_back(ec ? fs::file_time_type::min() : t, r);
     }
     std::stable_sort(own.begin(), own.end(), [](const auto& a, const auto& b) { return a.first > b.first; });
+    // A game exported since the last look (or the first time, the newest one) is the one picked.
+    const bool fresh = !own.empty() && std::find(replays_.begin(), replays_.end(), own.front().second) == replays_.end();
     replays_.clear();
     replay_dates_.clear();
     for (const auto& [time, r] : own) {
@@ -226,8 +228,8 @@ void StartScreen::refresh(const fs::path& data_root, const fs::path& save) {
         replay_dates_.push_back(day_label(time));
     }
     for (std::string& r : list_replays(data_root)) replays_.push_back(std::move(r));
-    // Keep the chosen replay; the first time, the full game.
-    const std::string want = selected.empty() ? "tests/replays/m11_full_game.json" : selected;
+    // Else keep the chosen replay; the first time, the full game.
+    const std::string want = fresh ? own.front().second : selected.empty() ? "tests/replays/m11_full_game.json" : selected;
     const auto it = std::find(replays_.begin(), replays_.end(), want);
     replay_index_ = it == replays_.end() ? 0 : static_cast<std::size_t>(it - replays_.begin());
 }

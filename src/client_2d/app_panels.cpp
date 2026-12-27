@@ -427,30 +427,58 @@ void App::draw_reasons(float width) {
 }
 
 void App::draw_replay_controls() {
+    // D-190 part 39: a replay's panel as the game's: what the step was in the player's words (as the log's headings), then
+    // the controls: play, a step or a turn either way, and the slider.
     const std::size_t last = timeline_.size() - 1;
-    if (ImGui::Button("|<")) go_to(0);
-    ImGui::SameLine();
-    if (ImGui::Button("<") && frame_ > 0) go_to(frame_ - 1);
-    ImGui::SameLine();
-    if (ImGui::Button(">")) go_to(frame_ + 1);
-    ImGui::SameLine();
-    if (ImGui::Button(">|")) go_to(last);
-    ImGui::SameLine();
-    ImGui::Text("%zu / %zu", frame_, last);
-    ImGui::SameLine();
-    int slider = static_cast<int>(frame_);
-    ImGui::SetNextItemWidth(-FLT_MIN);
-    if (ImGui::SliderInt("##frame", &slider, 0, static_cast<int>(last))) go_to(static_cast<std::size_t>(slider));
-    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.25f);
-    ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", timeline_.frame(frame_).label.c_str());
-    ImGui::PopFont();
-    std::string info = timeline_.source();
-    if (state().pending) info += "  |  Waiting for: " + core::describe(state(), *state().pending);  // M61
-    ImGui::TextDisabled("%s", info.c_str());
-    if (!timeline_.error().empty()) {
-        ImGui::SameLine();
-        ImGui::TextColored(ImVec4(1, 0.4f, 0.4f, 1), "%s", timeline_.error().c_str());
+    const Frame& f = timeline_.frame(frame_);
+    if (replay_playing_ && GetTime() >= replay_step_at_) {
+        if (frame_ >= last) {
+            replay_playing_ = false;
+        } else {
+            go_to(frame_ + 1);
+            replay_step_at_ = GetTime() + kReplayStepSeconds;
+        }
     }
+    const float em = ImGui::GetFontSize();
+    theme::section("REPLAY");
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.6f);
+        const std::string words = frame_ == 0 ? std::string("Start of the battle") : f.heading.empty() ? f.label : f.heading;
+        ImGui::TextWrapped("%s", words.c_str());
+    }
+    if (state().pending) ImGui::TextDisabled("Next: %s", plain_text(decision_headline(state(), *state().pending)).c_str());
+    ImGui::Spacing();
+    const float gap = std::round(em * 0.5f);
+    const float width = ImGui::GetContentRegionAvail().x;
+    const float h = std::round(ImGui::GetFrameHeight() * 1.6f);
+    const float half = std::floor((width - gap) * 0.5f);
+    if (theme::main_button(replay_playing_ ? "Pause" : "Play", "Space", ImVec2(width, h))) toggle_replay();
+    if (theme::quiet_button(std::string("Step back"), "\u2190", ImVec2(half, h)) && frame_ > 0) go_to(frame_ - 1);
+    ImGui::SameLine(0.0f, gap);
+    if (theme::quiet_button(std::string("Step on"), "\u2192", ImVec2(half, h))) go_to(frame_ + 1);
+    if (theme::quiet_button(std::string("Previous turn"), "PgUp", ImVec2(half, h))) go_to(timeline_.previous_turn(frame_));
+    ImGui::SameLine(0.0f, gap);
+    if (theme::quiet_button(std::string("Next turn"), "PgDn", ImVec2(half, h))) go_to(timeline_.next_turn(frame_));
+    ImGui::Spacing();
+    int slider = static_cast<int>(frame_);
+    const std::string format = "Step %d of " + std::to_string(last);
+    ImGui::SetNextItemWidth(-FLT_MIN);
+    if (ImGui::SliderInt("##frame", &slider, 0, static_cast<int>(last), format.c_str())) go_to(static_cast<std::size_t>(slider));
+    ImGui::TextDisabled("Home and End go to the start and the end, L opens the log.");
+    ImGui::Spacing();
+    ImGui::TextDisabled("%s", timeline_.source().c_str());
+    if (!timeline_.error().empty()) {
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kBad);
+        ImGui::TextWrapped("The replay stops here: %s", plain_text(timeline_.error()).c_str());
+        ImGui::PopStyleColor();
+        theme::item_tooltip("%s", timeline_.error().c_str());
+    }
+}
+
+void App::toggle_replay() {
+    replay_playing_ = !replay_playing_;
+    if (replay_playing_ && frame_ + 1 >= timeline_.size()) go_to(0);  // from the end: again from the start
+    replay_step_at_ = GetTime() + kReplayStepSeconds;
 }
 
 std::size_t App::log_line_chars() const {

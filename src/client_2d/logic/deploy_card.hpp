@@ -49,6 +49,10 @@ struct ArrivalChooser {
 // `action` is one of those the rows of arrival_chooser stand for (so it needs no button of its own).
 [[nodiscard]] bool is_arrival(const core::GameState& state, const core::GameAction& action);
 
+// D-190 part 39: the embarked units that can get out now (18.04), a row for each way of doing it: "Get out of Chaos Rhino 2
+// \u00b7 Tactical Disembark".
+[[nodiscard]] ArrivalChooser disembark_chooser(const core::GameState& state, const std::vector<core::GameAction>& offered);
+
 struct DeployCard {
     std::string heading;  // "PLACING", "FROM RESERVES", "DISEMBARKING"
     core::UnitId unit;

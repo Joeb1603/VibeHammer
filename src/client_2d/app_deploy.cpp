@@ -83,6 +83,12 @@ void App::sync_deploy_plan() {
         // M110 (D-112): a placement from strategic reserves ends with the decision it was opened in.
         deploy_plan_.reset();
         resume_deploy_.reset();
+        // D-190 part 39: a unit getting out of its TRANSPORT is placed at once, by hand; Esc shows the other answers.
+        if (mode_ == Mode::Play && session_ && session_->pending() && !board_waits()) {
+            if (const auto* d = std::get_if<core::decision::DisembarkSetUp>(&session_->pending()->kind)) {
+                deploy_plan_ = DeployPlan::start(session_->state(), d->unit);
+            }
+        }
         return;
     }
     const core::GameState& gs = session_->state();

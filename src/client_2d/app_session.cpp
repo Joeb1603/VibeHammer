@@ -1,6 +1,8 @@
 // App's session: new games and the settings, dice and reaction windows, saving and loading, replays and the command-
 // line hooks. D-024: the client reads core and changes the game only through GameSession.
 
+#include <chrono>
+
 #include "app.hpp"
 #include "scenario_army_rules.hpp"
 
@@ -14,7 +16,6 @@ App::App(AppSettings settings, bool persist, std::optional<std::string> scenario
     if (scenario_override) scenario_override_ = fs::path(*scenario_override);
     std::snprintf(path_, sizeof(path_), "%s", (kReplayDir / "m11_full_game.json").string().c_str());
     std::snprintf(save_path_, sizeof(save_path_), "%s", kSavePath.string().c_str());
-    std::snprintf(export_path_, sizeof(export_path_), "%s", kExportPath.string().c_str());
     if (menu) {
         open_menu();
     } else if (loaded) {
@@ -271,13 +272,27 @@ void App::start_loaded(LoadedGame loaded, const std::string& from) {
 void App::export_replay() {
     if (!session_) return;
     try {
-        const fs::path path = export_path_;
+        // D-190 part 39: a file of its own each time ("2026-12-27 Chaos Space Marines vs Tyranids.json"), unless the Menu
+        // names one: a second export overwrote the first.
+        fs::path path = export_path_;
+        if (path.empty()) {
+            const std::chrono::year_month_day ymd{std::chrono::floor<std::chrono::days>(std::chrono::system_clock::now())};
+            char day[32] = {};
+            std::snprintf(day, sizeof(day), "%04d-%02u-%02u", static_cast<int>(ymd.year()),
+                          static_cast<unsigned>(ymd.month()), static_cast<unsigned>(ymd.day()));
+            const std::string stem = replay_file_stem(day, session_->state().side(core::Side::A).name,
+                                                      session_->state().side(core::Side::B).name);
+            path = kReplayFolder / (stem + ".json");
+            for (int n = 2; fs::exists(path); ++n) path = kReplayFolder / (stem + " " + std::to_string(n) + ".json");
+        }
         if (path.has_parent_path()) fs::create_directories(path.parent_path());
         core::save_replay(session_->to_replay("Exported from VibeHammer: " +
                                               std::to_string(session_->history().size()) + " steps, seed " +
                                               std::to_string(session_->seed()) + "."),
                           path);
-        status_ = "Exported replay to " + path.string();
+        status_ = path.parent_path() == kReplayFolder
+                      ? "Replay saved in the game's replays folder: " + path.filename().string()
+                      : "Replay saved to " + path.string();
     } catch (const std::exception& e) {
         status_ = std::string("Could not export the replay: ") + e.what();
     }
@@ -295,6 +310,7 @@ bool App::load_replay(const fs::path& requested) {
         frame_ = 0;
         stratagems_open_ = false;
         mode_ = Mode::Replay;
+        replay_playing_ = false;
         status_ = replay.description;
         fit_pending_ = true;
         scroll_log_ = true;

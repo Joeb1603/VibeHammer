@@ -516,7 +516,10 @@ void App::handle_keys() {
         if (IsKeyPressed(KEY_EQUAL) || IsKeyPressed(KEY_KP_ADD)) watch_.apply(WatchCommand::Faster, speed);
         if (IsKeyPressed(KEY_MINUS) || IsKeyPressed(KEY_KP_SUBTRACT)) watch_.apply(WatchCommand::Slower, speed);
     }
-    if (mode_ != Mode::Replay) return;
+    if (mode_ != Mode::Replay || ImGui::GetIO().WantTextInput) return;
+    if (IsKeyPressed(KEY_SPACE)) toggle_replay();
+    if (IsKeyPressed(KEY_PAGE_UP)) go_to(timeline_.previous_turn(frame_));
+    if (IsKeyPressed(KEY_PAGE_DOWN)) go_to(timeline_.next_turn(frame_));
     if (IsKeyPressed(KEY_RIGHT) || IsKeyPressedRepeat(KEY_RIGHT)) go_to(frame_ + 1);
     if ((IsKeyPressed(KEY_LEFT) || IsKeyPressedRepeat(KEY_LEFT)) && frame_ > 0) go_to(frame_ - 1);
     if (IsKeyPressed(KEY_HOME)) go_to(0);

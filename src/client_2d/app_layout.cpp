@@ -490,7 +490,8 @@ void App::draw_ui() {
     if (has_view() && log_window_) draw_log_window();  // D-185 (item 3)
     if (has_view() && stratagems_open_) draw_stratagem_drawer();
     if (controls_open_) draw_controls_window();       // D-185 (item 9)
-    if (mode_ == Mode::Play && notice_open_) draw_notice();  // M145 (D-147)
+    const bool begun = mode_ == Mode::Play && notice_open_;  // the Space that closes the notice isn't the dice card's too
+    if (begun) draw_notice();  // M145 (D-147)
     // D-181 (item 4): the roll box goes beside the board.
     if (has_view()) {
         const Vector2 a = camera_.to_screen(0.0f, 0.0f);
@@ -505,7 +506,7 @@ void App::draw_ui() {
     // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
     // D-190 part 28: the stratagem drawer lies over the action panel, where a dice card, prompt or notice would answer
     // Space unseen: they wait until it is closed.
-    const bool asking = leaving_.has_value() || stratagems_open_;
+    const bool asking = leaving_.has_value() || stratagems_open_ || begun;
     draw_dice_popups(asking);
     draw_window_prompts(asking);
     draw_twin_linked_popup(asking);
@@ -684,15 +685,8 @@ void App::draw_top_bar_end(float controls_x) {
     menu_open_ = ImGui::BeginPopup("##menu");  // D-281: read by handle_keys next frame
     if (menu_open_) {
         if (ImGui::IsKeyPressed(ImGuiKey_Escape, false)) ImGui::CloseCurrentPopup();  // D-281: Esc closes the Menu
-        ImGui::PushTextWrapPos(em * 26.0f);
-        if (ImGui::Selectable("Settings...", settings_open_)) settings_open_ = !settings_open_;
-        theme::item_tooltip("The rings on the board, the dice pop-ups, stratagems, automatic answers and the UI "
-                              "scale.");
-        draw_bot_pause();
-        ImGui::Separator();
-        draw_toolbar();
-        ImGui::Separator();
-        draw_files();
+        ImGui::PushTextWrapPos(em * 24.0f);
+        draw_menu_items();
         ImGui::PopTextWrapPos();
         ImGui::EndPopup();
     }
@@ -1715,21 +1709,61 @@ void App::draw_decision_cards(bool floating) {
     ImGui::PopID();
 }
 
-void App::draw_toolbar() {
-    if (ImGui::Button("Main menu")) leave_game(Leave::MainMenu);  // M38: this game is discarded
-    theme::item_tooltip("Back to the start screen. Asks first if you have played since the game was last saved.");
-    ImGui::SameLine();
-    if (ImGui::Button("New game")) leave_game(Leave::NewGame);
-    // D-185 (the playability review's items 2 and 9): Save beside the game buttons, with its key, and the controls.
-    // Look A (D-190): Undo is on the top bar, and this row is in the Menu.
-    if (mode_ == Mode::Play && session_.has_value()) {
-        ImGui::SameLine();
-        if (ImGui::Button("Save")) save_game();
-        theme::item_tooltip("Save this game (Ctrl+S). Files has more.");
+bool App::menu_item(const char* name, const char* key, const char* help, bool enabled) {
+    const float em = ImGui::GetFontSize();
+    const float w = em * 24.0f;
+    const float h = std::round(em * 2.2f);
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    ImGui::BeginDisabled(!enabled);
+    const bool pressed = ImGui::Selectable((std::string("##") + name).c_str(), false, ImGuiSelectableFlags_NoAutoClosePopups,
+                                           ImVec2(w, h));
+    ImGui::EndDisabled();
+    theme::item_tooltip("%s", help);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const float y = at.y + (h - em) * 0.5f;
+    dl->AddText(ImVec2(at.x + em * 0.4f, y), theme::ink(enabled ? theme::kText : theme::kTextDim), name);
+    if (*key != '\0') theme::text_right(key, at.x + w - em * 0.4f, y, theme::kTextDim);
+    return pressed;
+}
+
+void App::draw_menu_items() {
+    // D-190 part 39: the Menu as a plain list: this game, its files, then leaving it. Each says on its hover what it does;
+    // what it did is said under the list, so an export shows where its file went.
+    const bool playing = mode_ == Mode::Play && session_.has_value();
+    const float em = ImGui::GetFontSize();
+    theme::section("THIS GAME");
+    if (menu_item("Settings", "", "The rings on the board, the dice pop-ups, stratagems, automatic answers and the UI scale.")) {
+        settings_open_ = !settings_open_;
+        ImGui::CloseCurrentPopup();
     }
-    ImGui::SameLine();
-    if (ImGui::Button("Controls")) controls_open_ = !controls_open_;
-    theme::item_tooltip("Controls: the mouse and the keys (F1).");
+    if (menu_item("Controls", "F1", "The mouse and the keys.")) {
+        controls_open_ = !controls_open_;
+        ImGui::CloseCurrentPopup();
+    }
+    draw_bot_pause();
+    ImGui::Spacing();
+    theme::section("SAVE AND SHARE");
+    if (menu_item("Save", "Ctrl+S", "Save this game, to continue it later from the start screen.", playing)) save_game();
+    if (menu_item("Load the saved game", "", "Go back to the last save. What you have played since then is lost.")) load_game();
+    if (menu_item("Export a replay", "", "Write this game so far, step by step, to a new file in the replays folder: to watch "
+                  "it again from the start screen, or to send to someone.", playing)) {
+        export_replay();
+    }
+    if (!status_.empty() && GetTime() - status_since_ < 30.0) {
+        ImGui::TextColored(theme::kBone, "%s", status_.c_str());
+    }
+    if (ImGui::TreeNodeEx("Choose the files", ImGuiTreeNodeFlags_NoTreePushOnOpen)) draw_files();
+    ImGui::Spacing();
+    theme::section("LEAVE");
+    if (menu_item("New game", "", "Start this battle again. Asks first if you have played since the last save.")) {
+        ImGui::CloseCurrentPopup();
+        leave_game(Leave::NewGame);
+    }
+    if (menu_item("Main menu", "", "Back to the start screen. Asks first if you have played since the last save.")) {
+        ImGui::CloseCurrentPopup();
+        leave_game(Leave::MainMenu);  // M38: this game is discarded
+    }
+    ImGui::Dummy(ImVec2(0.0f, em * 0.2f));
 }
 
 bool App::can_undo_now() const {
@@ -2000,37 +2034,39 @@ void App::draw_army(const core::GameState& s, core::Side side) {
         ImGui::Spacing();
         theme::section(reserves_heading(s, side).c_str());
         theme::item_tooltip("%s", note.c_str());
-        for (const ReserveLine& line : lines) {
-            const core::Unit* u = core::find_in_reserves(s, line.unit);
-            ImGui::PushID(static_cast<int>(line.unit.v));
-            const ImVec2 start = ImGui::GetCursorPos();
-            if (ImGui::Selectable("##reserve", deploy_plan_ && deploy_plan_->unit() == line.unit,
-                                  ImGuiSelectableFlags_AllowOverlap, ImVec2(0.0f, ImGui::GetTextLineHeight()))) {
-                open_sheet(line.unit);
-            }
-            theme::item_tooltip("%s.\n%s\nClick for its datasheet.", line.text.c_str(), note.c_str());
-            ImGui::SetCursorPos(start);
-            unit_swatch(line.unit);
-            ImGui::TextDisabled("%s", unit_display_name(s, line.unit).c_str());
-            const std::string points = u->points > 0 ? std::to_string(u->points) + " pts" : std::string();
-            ImGui::SameLine();
-            const float name_end = ImGui::GetCursorPosX();
-            const theme::FontScope mono(theme::fonts().mono, 0.9f);
-            ImGui::SameLine(std::max(name_end, right - ImGui::CalcTextSize(points.c_str()).x));
-            ImGui::TextDisabled("%s", points.c_str());
-            ImGui::PopID();
-        }
+        for (const ReserveLine& line : lines) off_board_row(line, note);
     }
     // M111 (D-113): the units embarked within a TRANSPORT (18.01, 18.02), not on the battlefield.
-    if (const std::vector<std::string> lines = embarked_lines(s, side); !lines.empty()) {
+    if (const std::vector<ReserveLine> lines = embarked_lines(s, side); !lines.empty()) {
+        const std::string note = transports_help().summary;
         ImGui::Spacing();
-        theme::section("EMBARKED");
-        theme::item_tooltip("%s (%s)", transports_help().summary.c_str(), transports_help().rule.c_str());
-        for (const std::string& line : lines) {
-            ImGui::Bullet();
-            ImGui::TextWrapped("%s", line.c_str());  // a long line wraps at the panel's width
-        }
+        theme::section("IN A TRANSPORT");
+        theme::item_tooltip("%s", note.c_str());
+        for (const ReserveLine& line : lines) off_board_row(line, note);
     }
+}
+
+void App::off_board_row(const ReserveLine& line, const std::string& note) {
+    const core::Unit* u = core::find_unit_anywhere(state(), line.unit);
+    if (u == nullptr) return;
+    const float right = ImGui::GetContentRegionMax().x;
+    ImGui::PushID(static_cast<int>(line.unit.v));
+    const ImVec2 start = ImGui::GetCursorPos();
+    if (ImGui::Selectable("##offboard", deploy_plan_ && deploy_plan_->unit() == line.unit,
+                          ImGuiSelectableFlags_AllowOverlap, ImVec2(0.0f, ImGui::GetTextLineHeight()))) {
+        open_sheet(line.unit);
+    }
+    theme::item_tooltip("%s.\n%s\nClick for its datasheet.", line.text.c_str(), note.c_str());
+    ImGui::SetCursorPos(start);
+    unit_swatch(line.unit);
+    ImGui::TextDisabled("%s", unit_display_name(state(), line.unit).c_str());
+    const std::string points = u->points > 0 ? std::to_string(u->points) + " pts" : std::string();
+    ImGui::SameLine();
+    const float name_end = ImGui::GetCursorPosX();
+    const theme::FontScope mono(theme::fonts().mono, 0.9f);
+    ImGui::SameLine(std::max(name_end, right - ImGui::CalcTextSize(points.c_str()).x));
+    ImGui::TextDisabled("%s", points.c_str());
+    ImGui::PopID();
 }
 
 void App::draw_bot_pause() {
@@ -2146,36 +2182,44 @@ void App::overlay_toggle(RingKind kind, bool* value) {
 }
 
 void App::draw_files() {
-    theme::section("FILES: SAVE, LOAD, REPLAYS");
+    // The files by name, for a save or a replay kept elsewhere.
     const bool playing = mode_ == Mode::Play && session_.has_value();
-    ImGui::InputText("##save", save_path_, sizeof(save_path_));
-    ImGui::SameLine();
+    const float em = ImGui::GetFontSize();
+    const auto field = [&](const char* label, const char* id, char* path, std::size_t size, const char* hint) {
+        ImGui::TextDisabled("%s", label);
+        ImGui::SetNextItemWidth(em * 16.0f);
+        ImGui::InputTextWithHint(id, hint, path, size);
+        if (*path != '\0') theme::item_tooltip("%s", path);
+        ImGui::SameLine();
+    };
+    field("Save file", "##save", save_path_, sizeof(save_path_), "");
     ImGui::BeginDisabled(!playing);
-    if (ImGui::Button("Save##file")) save_game();  // the toolbar above has its own Save
+    if (ImGui::Button("Save##file")) save_game();
     ImGui::EndDisabled();
     ImGui::SameLine();
     if (ImGui::Button("Load")) load_game();
-    ImGui::InputText("##export", export_path_, sizeof(export_path_));
-    ImGui::SameLine();
+    field("Export a replay to", "##export", export_path_, sizeof(export_path_), "a new file in replays/");
     ImGui::BeginDisabled(!playing);
-    if (ImGui::Button("Export replay")) export_replay();
+    if (ImGui::Button("Export")) export_replay();
     ImGui::EndDisabled();
-    ImGui::InputText("##path", path_, sizeof(path_));
-    if (ImGui::Button("Load replay")) load_replay(path_);
-    ImGui::SameLine();
-    if (fs::is_directory(kReplayDir) && ImGui::BeginCombo("##replays", "tests/replays")) {
-        std::vector<fs::path> files;
-        for (const auto& entry : fs::directory_iterator(kReplayDir)) {
-            if (entry.path().extension() == ".json") files.push_back(entry.path());
-        }
-        std::sort(files.begin(), files.end());
-        for (const auto& f : files) {
-            if (ImGui::Selectable(f.filename().string().c_str())) {
-                std::snprintf(path_, sizeof(path_), "%s", f.string().c_str());
-                load_replay(f);
+    field("Watch a replay", "##path", path_, sizeof(path_), "");
+    if (ImGui::Button("Watch")) load_replay(path_);
+    if (fs::is_directory(kReplayDir)) {
+        ImGui::SetNextItemWidth(em * 16.0f);
+        if (ImGui::BeginCombo("##replays", "Example replays")) {
+            std::vector<fs::path> files;
+            for (const auto& entry : fs::directory_iterator(kReplayDir)) {
+                if (entry.path().extension() == ".json") files.push_back(entry.path());
             }
+            std::sort(files.begin(), files.end());
+            for (const auto& f : files) {
+                if (ImGui::Selectable(f.filename().string().c_str())) {
+                    std::snprintf(path_, sizeof(path_), "%s", f.string().c_str());
+                    load_replay(f);
+                }
+            }
+            ImGui::EndCombo();
         }
-        ImGui::EndCombo();
     }
 }
 

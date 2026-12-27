@@ -417,3 +417,36 @@ TEST(D190_SecondaryChoice, EveryAnswerIsTheEngines_D129) {
     EXPECT_TRUE(steps.contains(SecondaryStep::Achieve));
     EXPECT_TRUE(steps.contains(SecondaryStep::Discard));
 }
+
+// Part 39: the replay's jumps from turn to turn, and an exported replay's name.
+TEST(D190_Replay, TheJumpsGoToATurnsStart) {
+    const Timeline t = game("m134_mission_pack_bot_game");
+    ASSERT_GT(t.size(), 10u);
+    const auto turn = [&](std::size_t i) {
+        const FlowState& f = t.frame(i).state.flow;
+        return std::pair{f.battle_round, f.turn_in_round};
+    };
+    std::size_t at = 0;
+    std::vector<std::size_t> starts;
+    for (;;) {
+        const std::size_t next = t.next_turn(at);
+        if (next == t.size() - 1 && turn(next) == turn(at)) break;
+        ASSERT_GT(next, at);
+        EXPECT_NE(turn(next), turn(next - 1));
+        starts.push_back(next);
+        if (next == t.size() - 1) break;
+        at = next;
+    }
+    ASSERT_GE(starts.size(), 2u);
+    EXPECT_EQ(t.previous_turn(starts[1]), starts[0]) << "from a turn's start, the turn before";
+    if (starts[1] > starts[0] + 1) {
+        EXPECT_EQ(t.previous_turn(starts[1] - 1), starts[0]) << "from inside a turn, its start";
+    }
+    EXPECT_EQ(t.previous_turn(0), 0u);
+    EXPECT_EQ(t.next_turn(t.size() - 1), t.size() - 1);
+}
+
+TEST(D190_Replay, AnExportsNameIsAFileName) {
+    EXPECT_EQ(replay_file_stem("2026-12-27", "Chaos Space Marines", "Tyranids"), "2026-12-27 Chaos Space Marines vs Tyranids");
+    EXPECT_EQ(replay_file_stem("2026-12-27", "Side A: T'au/Empire?", "B*\\"), "2026-12-27 Side A T'auEmpire vs B");
+}
