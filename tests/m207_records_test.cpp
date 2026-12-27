@@ -6,6 +6,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <cstdio>
 #include <filesystem>
 #include <map>
 #include <optional>
@@ -1598,4 +1599,222 @@ TEST(AR_OverTheTop, OneOfficersMoveOrderReachesEveryInfantryRegiment) {
     EXPECT_EQ(std::get<decision::SelectRuleTargets>(c.gs.pending->kind).candidates, std::vector<UnitId>{c.kasrkin});
     paced(c.gs, action::SelectRuleTargets{{c.kasrkin}});
     EXPECT_EQ(orders_of(c.gs, c.kasrkin), just(kMove));
+}
+
+// ==== D237_Forms: the forms M207 added, and the malformed ones refused ====
+
+namespace {
+
+// The record `file` with `edit` applied to it, read: "accepted", or why it is refused.
+template <class Edit>
+std::string edited(const std::string& file, Edit edit) {
+    Json j = record_json(file);
+    edit(j);
+    return record_refusal(j);
+}
+
+}  // namespace
+
+TEST(D237_Forms, ThisPhasesSetUpAndNormalMove) {
+    EXPECT_TRUE(parse_rule_record(record_json("voice_of_command"), "voice").reads_set_up_phase);
+    EXPECT_FALSE(parse_rule_record(record_json("counterstrategist"), "counter").reads_set_up_phase);  // this turn's
+    EXPECT_PRED2(has, edited("counterstrategist", [](Json& j) {
+                     j["effects"][0]["do"][1]["select"]["units"]["none_of"][0]["this_phase"] = Json::array({"advanced"});
+                 }), "D-237");
+    // The state: written only when set.
+    UnitPhaseFlags f;
+    EXPECT_FALSE(Json(f).contains("set_up"));
+    f.set_up = true;
+    EXPECT_TRUE(Json(f).at("set_up").get<bool>());
+    EXPECT_EQ(Json(f).get<UnitPhaseFlags>(), f);
+}
+
+TEST(D237_Forms, ASelectionThatBecomesAnotherSubjectIsOneUnit) {
+    const auto select = [](Json& j) -> Json& { return j["effects"][0]["do"][0]["select"]; };
+    const RuleRecord r = parse_rule_record(record_json("counterstrategist"), "counter");
+    EXPECT_EQ(std::get<RecordSelect>(r.effects.at(0).steps.at(0)).becomes, RecordBecomes::Trigger);
+    EXPECT_EQ(std::get<RecordSelect>(r.effects.at(0).steps.at(1)).becomes, RecordBecomes::Unit);
+    EXPECT_PRED2(has, edited("counterstrategist", [&](Json& j) { select(j)["becomes"] = "target"; }), "D-237");
+    EXPECT_PRED2(has, edited("counterstrategist", [&](Json& j) { select(j)["count"] = 2; }), "D-237");
+}
+
+TEST(D237_Forms, ShootingThatHitsOnSixesIsAtTheTriggersUnitAlone) {
+    const auto shoot = [](Json& j) -> Json& {
+        for (Json& s : j["effects"][0]["do"]) {
+            if (s.contains("shoot")) return s["shoot"];
+        }
+        throw std::logic_error("no shoot step");
+    };
+    EXPECT_PRED2(has, edited("counterstrategist", [&](Json& j) { shoot(j)["hits_on_sixes"] = false; }), "D-237");
+    EXPECT_PRED2(has, edited("counterstrategist", [&](Json& j) { shoot(j)["at"] = "any"; }), "D-237");
+    EXPECT_PRED2(has, edited("counterstrategist", [&](Json& j) { shoot(j).erase("at"); }), "D-237");
+}
+
+TEST(D237_Forms, ASetUpNearATransportOrTheWholeUnit) {
+    const auto when = [](Json& j) -> Json& { return j["effects"][0]["when"]; };
+    EXPECT_EQ(parse_rule_record(record_json("mechanised_spearhead"), "spearhead").effects.at(0).trigger->transport_within_in, 6);
+    EXPECT_PRED2(has, edited("mechanised_spearhead", [&](Json& j) { when(j)["how"] = Json::array({"reserves"}); }), "D-237");
+    EXPECT_PRED2(has, edited("mechanised_spearhead", [&](Json& j) { when(j).erase("how"); }), "D-237");
+    EXPECT_PRED2(has, edited("mechanised_spearhead", [&](Json& j) { when(j)["units"]["side"] = "enemy"; }), "D-237");
+    EXPECT_NE(edited("mechanised_spearhead", [&](Json& j) { when(j)["if"]["transport"]["within_in"] = 0; }), "accepted");
+    EXPECT_TRUE(parse_rule_record(record_json("reactive_command"), "reactive").effects.at(0).trigger->from_unit);
+    EXPECT_PRED2(has, edited("reactive_command", [&](Json& j) { when(j)["from"] = "trigger"; }), "D-237");
+}
+
+TEST(D237_Forms, OrderRangesAlsoUnitsAndMarkersRemoved) {
+    // "order_range": "orders": for those Orders only; one not in play is no error, an empty list is.
+    EXPECT_NE(edited("over_the_top", [](Json& j) {
+                  for (Json& b : j["effects"][0]["do"]) {
+                      if (b.contains("order_range")) b["order_range"]["orders"] = Json::array();
+                  }
+              }), "accepted");
+    EXPECT_PRED2(has, edited("exemplary_officer", [](Json& j) {
+                     for (Json& e : j["effects"]) {
+                         for (Json& b : e["do"]) {
+                             if (b.contains("order_also")) b["order_also"]["eligible"] = true;
+                         }
+                     }
+                 }), "D-237");
+    EXPECT_PRED2(has, edited("vox_relay_beacon", [](Json& j) { j["effects"][2]["do"][0]["marker_removal"]["at"] = "end_of_turn"; }),
+                 "D-237");
+}
+
+TEST(D237_Forms, AnyNumberOfUnitsInAPartAndAnEmbarkedTarget) {
+    const auto also = [](Json& j) -> Json& { return j["target"]["also"][0]; };
+    ASSERT_TRUE(record_json("flexible_command").at("target").contains("also"));
+    EXPECT_PRED2(has, edited("flexible_command", [&](Json& j) { also(j)["any"] = false; }), "D-237");
+    EXPECT_PRED2(has, edited("flexible_command", [&](Json& j) { also(j)["up_to"] = 2; }), "D-233");
+    // An embarked TARGET's filter reads nothing of where the unit is.
+    EXPECT_PRED2(has, edited("vox_relay", [](Json& j) { j["target"]["units"]["battle_shocked"] = false; }), "D-189");
+}
+
+TEST(D237_Forms, AnEmptyDoIsAnOrderAnotherEffectReads) {
+    const RuleRecord r = parse_rule_record(record_json("squadron_command"), "squadron");
+    const auto signal = std::find_if(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+        return !e.order.empty() && e.blocks.empty();
+    });
+    ASSERT_NE(signal, r.effects.end());
+    EXPECT_NE(edited("squadron_command", [](Json& j) {
+                  for (Json& e : j["effects"]) {
+                      if (e.contains("order") && e["do"].empty()) e.erase("order");
+                  }
+              }), "accepted");
+}
+
+// The window an end-of-phase rule was used in waits for the shooting the rule allows, then opens again.
+TEST(D237_Forms, AWindowSetAsideWaitsForTheRulesShooting) {
+    QueuedRule q;
+    q.offer = StratagemWindow{WindowTiming::EndOfPhase, std::nullopt, std::nullopt, 0, {}, {}, {}};
+    EXPECT_FALSE(Json(q).contains("after_shooting"));
+    q.after_shooting = true;
+    EXPECT_EQ(Json(q).get<QueuedRule>(), q);
+
+    Yarrick y = yarrick(0);
+    const auto use = counter(y);
+    ASSERT_TRUE(use.has_value());
+    strike(y, *use, 1);
+    ASSERT_TRUE(deciding<decision::RuleShoot>(y.gs, Side::A));
+    ASSERT_FALSE(y.gs.flow.rule_queue.empty());
+    EXPECT_TRUE(y.gs.flow.rule_queue.front().offer.has_value());
+    EXPECT_TRUE(y.gs.flow.rule_queue.front().after_shooting);
+    paced(y.gs, neutral(y.gs));  // no shooting
+    ASSERT_TRUE(window_pending(y.gs)) << describe(y.gs, *y.gs.pending);
+    EXPECT_EQ(window_info(y.gs)->timing, WindowTiming::EndOfPhase);
+}
+
+// ==== D237_Replay: tests/replays/m207_orders.json (army rules on, an Order issued, then the ordered unit's shots) ====
+
+namespace {
+
+std::filesystem::path m207_path() { return repo_root() / "tests/replays/m207_orders.json"; }
+
+// The Company with the Termagants 12" from the Shock Troops, side A first, seed 207.
+GameState m207_initial() {
+    Company c = company();
+    place(c.gs, "Termagants", 24, 21, Side::B);
+    c.gs.first_turn = Side::A;
+    c.gs.dice.seed = 207;
+    return c.gs;
+}
+
+// In side A's first Command phase the Castellan issues Take Aim! to the Shock Troops and no second Order; in its Shooting
+// phase they shoot; every other answer neutral. It stops once their attacks are resolved.
+Match m207_match(GameState initial) {
+    Match match(std::move(initial), RollMode::Paced);
+    GameState copy = match.state();
+    const UnitId officer = unit_with(copy, Side::A, "Cadian Castellan").id;
+    const UnitId troops = unit_with(copy, Side::A, "Shock Trooper Sergeant").id;
+    const UnitId gants = unit_with(copy, Side::B, "Termagants").id;
+    int orders = 0;
+    bool voiced = false;
+    bool shot = false;
+    for (int guard = 0; guard < 800 && match.state().pending; ++guard) {
+        const GameState& gs = match.state();
+        GameAction a = neutral(gs);
+        if (!voiced && command_rules(gs)) {
+            const std::optional<action::UseRule> use = offered(gs, "Voice Of Command", officer);
+            if (use) {
+                a = *use;
+                voiced = true;
+            }
+        } else if (issuing(gs)) {
+            const std::optional<std::uint32_t> aim = option_of(gs, kAim, troops);
+            const auto stop = static_cast<std::uint32_t>(labels(gs).size() - 1);
+            a = action::ChooseRuleOption{orders == 0 && aim ? *aim : stop};
+            ++orders;
+        } else if (!shot && deciding<decision::Shoot>(gs, Side::A)) {
+            action::Shoot shoot{troops, ShootingType::Normal, {}};  // every trooper's lasgun
+            for (const Model& m : unit_at(gs, troops).models) {
+                if (m.type_name != "Shock Trooper") continue;
+                shoot.shots.push_back(ShotDeclaration{m.id, weapon_index(m, weapon_named(m, WeaponKind::Ranged)), 0, gants});
+            }
+            a = shoot;
+            shot = true;
+        } else if (shot && !gs.flow.attack && deciding<decision::Shoot>(gs, Side::A)) {
+            break;
+        }
+        const ValidationResult v = match.submit(decider(match.state()), a);
+        if (!v.ok()) {
+            ADD_FAILURE() << describe(match.state(), *match.state().pending) << ": " << v.reasons.front();
+            break;
+        }
+    }
+    EXPECT_TRUE(shot);
+    return match;
+}
+
+}  // namespace
+
+TEST(D237_Replay, TheM207ReplayIssuesAnOrder) {
+    const Replay saved = load_replay(m207_path());
+    const ReplayResult r = run_replay(saved, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    EXPECT_EQ(replay_expectation(r.final_state), saved.expect);
+    GameState final_state = r.final_state;
+    const UnitId troops = unit_with(final_state, Side::A, "Shock Trooper Sergeant").id;
+    EXPECT_EQ(orders_of(r.final_state, troops), just(kAim));  // until the next Command phase
+    EXPECT_EQ(r.final_state.orders_issued.size(), 1u);
+    EXPECT_TRUE(std::any_of(saved.steps.begin(), saved.steps.end(), [troops](const ReplayStep& x) {
+        const auto* shoot = std::get_if<action::Shoot>(&x.action);
+        return shoot != nullptr && shoot->unit == troops;
+    }));
+    const Match match = m207_match(m207_initial());
+    EXPECT_EQ(match.steps(), saved.steps);
+    EXPECT_EQ(match.state(), r.final_state);
+}
+
+// Writes tests/replays/m207_orders.json. Run on purpose only:
+//   wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D237_Replay.DISABLED_RegenerateM207Replay
+TEST(D237_Replay, DISABLED_RegenerateM207Replay) {
+    const Match match = m207_match(m207_initial());
+    Replay replay = match.to_replay(
+        "M207 (D-237): a battle with army rules on (Combined Arms): a Cadian Castellan, Shock Troops and Kasrkin against "
+        "ten Termagants, seed 207. In side A's first Command phase the Castellan uses Voice of Command, issues Take Aim! "
+        "to the Shock Troops and issues no more Orders; in its Shooting phase they shoot at the Termagants with BS "
+        "improved by 1; every other answer neutral; it stops once their attacks are resolved.");
+    const ReplayResult r = run_replay(replay, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    replay.expect = replay_expectation(r.final_state);
+    std::printf("steps %zu\n", replay.steps.size());
+    save_replay(replay, m207_path());
 }
