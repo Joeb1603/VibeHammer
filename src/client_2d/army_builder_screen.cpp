@@ -750,7 +750,8 @@ void ArmyBuilderScreen::draw_units(ArmyBuilder& b, Side side) {
     // The rows take what the box under them leaves, and no more than they need.
     const std::vector<BuilderProblem>& problems = views_->problems[core::side_index(side)];
     float box = wrapped_height(views_->verdict.text, w - em * 1.8f) + em * 1.6f;
-    for (const BuilderProblem& p : problems) box += wrapped_height(problem_line(p.text), w - em * 1.8f) + em * 0.6f;
+    // As draw_verdict writes them, with their unit's name: a shorter line would leave the box too little room.
+    for (const BuilderProblem& p : problems) box += wrapped_height(problem_line(b, side, p), w - em * 1.8f) + em * 0.6f;
     if (b.import_report(side)) box += em * 2.6f;
     box = std::min(box, em * 13.0f) + em * 0.8f;
     const float row_h = std::round(em * 2.5f);

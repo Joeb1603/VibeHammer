@@ -114,7 +114,7 @@ struct AddUnitView {
     int copies = 0;      // copies in the list now
     int limit = 0;       // D-079: copies allowed at the battle size (25.03: Incursion 2, Strike Force 3; Battleline double)
     std::optional<std::string> refusal;  // why it can't be added now (the limit reached, no playable unit)
-    // M140 (D-142): whether the engine loads the datasheet at all (greyed out with the loader's reason when not), its
+    // M140 (D-142): whether the engine loads the datasheet at all (greyed out when not, D-190 part 36), its
     // keywords and faction keywords (the search and the filter), and its coverage in words when the engine doesn't
     // play all of it ("1 weapon refused, 3 abilities not implemented"; empty: all of it).
     bool loads = true;
@@ -542,7 +542,6 @@ private:
     // M140 (D-142): what the add-unit list and the coverage read of a datasheet, read once (the resolver's datasheet).
     struct SheetInfo {
         bool loads = false;
-        std::string problem;  // the loader's reason when it doesn't load
         std::string name;
         std::vector<std::string> keywords;  // keywords and faction keywords
         bool list_building = false;

@@ -330,7 +330,7 @@ TEST(M140_AddUnit, TheCataloguesDatasheetsSearchableFilterableWithTheUnloadableG
         std::transform(c.begin(), c.end(), c.begin(), ::tolower);
         return a < c;
     }));
-    // The datasheets the engine doesn't load are listed, greyed out with the loader's reason.
+    // The datasheets the engine doesn't load are listed, greyed out, in words without the data's tools (D-190).
     const auto unloadable = std::count_if(all.begin(), all.end(), [](const AddUnitView& v) { return !v.loads; });
     EXPECT_GT(unloadable, 0);
     for (const AddUnitView& v : all) {
@@ -338,6 +338,9 @@ TEST(M140_AddUnit, TheCataloguesDatasheetsSearchableFilterableWithTheUnloadableG
         ASSERT_TRUE(v.refusal) << v.name;
         EXPECT_NE(v.refusal->find("the engine can't load this datasheet"), std::string::npos) << *v.refusal;
         EXPECT_EQ(v.refusal->find(repo_root().string()), std::string::npos) << *v.refusal;  // no machine path
+        for (const char* tool : {"BSData", "fetch tool", ".json", "D-070"}) {
+            EXPECT_EQ(v.refusal->find(tool), std::string::npos) << *v.refusal;
+        }
         EXPECT_TRUE(b.add_unit(Side::A, v.unit_file).has_value());
     }
     // No detachment yet: the datasheets only one detachment allows are greyed with 25.04's reason.
