@@ -67,6 +67,12 @@ public:
         default_ = choice;
         own_weapons_ = false;
     }
+    // D-190 part 29: aimed at the choice's target without making the choice: every model fires the weapons that aren't
+    // held (its own weapons, D-071).
+    void aim_only(const ShotChoice& choice) {
+        default_ = choice;
+        own_weapons_ = true;
+    }
     // D-190 part 29: a model making the unit-wide choice fires its other weapons too (10.04: every ranged weapon it can,
     // 24.07's one set), at the same target where they reach it, and a model that can't make it fires its own weapons.
     // [HAZARDOUS] (24.15, a rule's grant too) and [ONE SHOT] (24.26) weapons still fire only when picked. The board's

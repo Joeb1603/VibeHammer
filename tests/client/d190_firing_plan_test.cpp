@@ -440,3 +440,35 @@ TEST(D190_FiringPlan, ThePickedRowIsFoundAgainAfterRowsMerge) {
     }
     EXPECT_EQ(firing_row_of(merged, FiringWeapon{ModelId{999}, 0}), 0u);
 }
+
+// "Split fire..." on a unit only a [HAZARDOUS] weapon reaches: the plan is aimed at it, and the weapon holds fire.
+TEST(D190_FiringPlan, SplitFireHoldsTheWeaponsOnlyThePlayerFires) {
+    GameState gs = walled();
+    gs.terrain.clear();
+    for (Model& m : gs.units[1].models) {
+        for (Weapon& w : m.weapons) {
+            for (WeaponProfile& p : w.profiles) {
+                if (p.kind != WeaponKind::Ranged) continue;
+                p.range_mm = 1200.0f;
+                p.abilities.push_back(ability::Hazardous{});
+            }
+        }
+    }
+    BoardInteraction board(gs, legal_actions(gs, Side::B));
+    (void)board.click(gs, kGants);
+    const ClickResult r = board.click(gs, kHidden);
+    const auto custom = std::find_if(r.menu.begin(), r.menu.end(), [](const MenuEntry& e) { return e.custom; });
+    ASSERT_NE(custom, r.menu.end());
+    (void)board.choose(gs, *custom);
+    ShotPlan* plan = board.shot_plan();
+    ASSERT_NE(plan, nullptr);
+    EXPECT_TRUE(plan->expand().shots.empty());
+    plan->set_firing_deck(gs, {});  // the same plan made again keeps holding them
+    EXPECT_TRUE(plan->expand().shots.empty());
+    const FiringPlanView view = firing_plan_view(gs, *plan, false);
+    EXPECT_EQ(view.aimed, kHidden);
+    ASSERT_FALSE(view.rows.empty());
+    EXPECT_EQ(view.rows.front().why, "hazardous: fires only if you pick it");
+    set_firing_row(*plan, view.rows.front(), view.rows.front().options.front());
+    EXPECT_EQ(plan->expand().shots.size(), 1u);
+}

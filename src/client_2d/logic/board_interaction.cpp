@@ -964,7 +964,13 @@ ClickResult BoardInteraction::choose(const core::GameState& state, const MenuEnt
     ShotPlan plan = *shot_;
     for (const ShotOption& o : plan.options()) {
         if (o.declaration == first) {
-            plan.set_default(ShotChoice{o.weapon, o.declaration.profile_index, o.declaration.target});
+            const ShotChoice choice{o.weapon, o.declaration.profile_index, o.declaration.target};
+            // Only [HAZARDOUS] or [ONE SHOT] weapons reach it: they hold fire until the player picks them.
+            if (o.hazardous || o.one_shot) {
+                plan.aim_only(choice);
+            } else {
+                plan.set_default(choice);
+            }
             break;
         }
     }
