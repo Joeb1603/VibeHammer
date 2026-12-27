@@ -224,6 +224,52 @@ TEST(D293_MissionActions, TheMoveScoreValuesAnEndTheActionCanStartFrom) {
     EXPECT_DOUBLE_EQ(positions.vp(ends_at(gs.mission->objectives[o].centre)), 2.0);
 }
 
+// The control the phase will end with counts for a unit that has already moved onto an objective: it takes the action
+// there, so the next unit finds that objective taken (USE LIMIT: a different one each) and the second one worth more.
+TEST(D293_MissionActions, AUnitThatHasMovedTakesItsActionFirst) {
+    GameState gs = fixture();
+    activate(gs, "cleanse.json");
+    const std::vector<UnitId> a = units_of(gs, Side::A);
+    const std::vector<std::size_t> o = open_objectives(gs);
+    ASSERT_GE(o.size(), 2u);
+    put(gs, a[0], gs.mission->objectives[o[0]].centre);  // nobody's yet: control is determined as the phase ends (14.02)
+    gs.find_unit(a[0])->phase_flags.selected_to_move = true;
+    const auto ends_at = [&](const Position& at) {
+        GameState there = gs;
+        put(there, a[1], at);
+        std::vector<Position> out;
+        for (const Model& m : there.find_unit(a[1])->models) out.push_back(m.position);
+        return out;
+    };
+    ActionPositions positions(gs, *gs.find_unit(a[1]));
+    EXPECT_DOUBLE_EQ(positions.vp(ends_at(gs.mission->objectives[o[0]].centre)), 0.0);
+    EXPECT_DOUBLE_EQ(positions.vp(ends_at(gs.mission->objectives[o[1]].centre)), 3.0);
+}
+
+// 14.02: an objective both sides have the same level of control over is neither's, so an action that completes only on
+// one its unit controls is worth nothing there, whoever controlled it before.
+TEST(D293_MissionActions, AContestedObjectiveIsNobodys) {
+    GameState gs = fixture();
+    activate(gs, "cleanse.json");
+    const UnitId a = units_of(gs, Side::A)[0];
+    const UnitId b = units_of(gs, Side::B)[0];
+    const std::size_t o = open_objectives(gs).front();
+    const Position centre = gs.mission->objectives[o].centre;
+    // One model each there, of the same OC.
+    for (const UnitId id : {a, b}) {
+        Unit& u = *gs.find_unit(id);
+        u.models.resize(1);
+        u.models[0].characteristics.objective_control = 1;
+    }
+    gs.mission->objectives[o].controller = Side::A;
+    gs.find_unit(b)->models[0].position = Position{centre.x + in(1.5f), centre.y, 0.0f};
+    ASSERT_EQ(level_of_control(gs, gs.mission->objectives[o])[1], 1);
+    const std::vector<Position> ends{Position{centre.x - in(2.0f), centre.y, 0.0f}};
+    EXPECT_DOUBLE_EQ(ActionPositions(gs, *gs.find_unit(a)).vp(ends), 0.0);
+    gs.find_unit(b)->models[0].characteristics.objective_control = 0;  // it controls nothing: ours
+    EXPECT_DOUBLE_EQ(ActionPositions(gs, *gs.find_unit(a)).vp(ends), 2.0);
+}
+
 // Nothing without actions, or outside a mission-pack game read from its cards.
 TEST(D293_MissionActions, TheGate) {
     GameState gs = fixture();

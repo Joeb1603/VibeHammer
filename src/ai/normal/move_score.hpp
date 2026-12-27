@@ -391,6 +391,7 @@ struct MoveScore {
     double objective = 0.0;  // M87 (D-086): the objective terms (the enemy scoring denied, ours held), under a mission
     double cards = 0.0;      // D-182 (card_positions): the cards' VP for where the unit ends, in shares
     double actions = 0.0;    // D-293 (mission_actions): the action open there, less the shooting and charge it costs
+    double action_worth = 0.0;  // D-293: that action's own worth, before what it costs (not a term of the total)
     double shape = 0.0;      // D-194 (ranks): - ranks x line_share, a unit of five models or more not engaged
     double total = 0.0;
     // What the reason says.

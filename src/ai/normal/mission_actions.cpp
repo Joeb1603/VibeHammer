@@ -36,13 +36,12 @@ double sided_vp(const GameState& s, Side side, std::span<const core::ScoringPoin
                                core::forecast_vp(s, core::opponent(side), points));
 }
 
-// The controller of each objective within `unit`'s range as it would be determined where the models now stand
-// (14.02: the greater level of control; equal levels leave it as it is).
+// The controller of each objective within `unit`'s range as it would be determined at the end of the phase where the
+// models now stand (14.02: equal levels, neither player; 14.03: a secured one stays its owner's until beaten).
 void redetermine_control(GameState& s, const core::Unit& unit) {
     for (const std::size_t i : core::objectives_in_range(s, unit)) {
         core::ObjectiveArea& area = s.mission->objectives[i];
-        const std::array<int, 2> levels = core::level_of_control(s, area);
-        if (levels[0] != levels[1]) area.controller = levels[0] > levels[1] ? Side::A : Side::B;
+        area.controller = core::determine_control(area, core::level_of_control(s, area), true).controller;
     }
 }
 
@@ -314,6 +313,10 @@ ActionPositions::ActionPositions(const GameState& origin, const core::Unit& us)
     for (const core::Unit& u : s.units) {
         if (u.side == us.side && u.id != us.id && u.phase_flags.selected_to_move && !u.models.empty()) moved.push_back(u.id);
     }
+    // What they moved onto is controlled as the phase will end (14.02), or an action that completes only on an objective
+    // its unit controls would look closed to them and open to `us`.
+    for (const core::UnitId id : moved) redetermine_control(s, *s.find_unit(id));
+    if (!moved.empty()) values_.refresh();
     for (const core::UnitId id : moved) {
         std::optional<Start> best;
         double most = kWorth;

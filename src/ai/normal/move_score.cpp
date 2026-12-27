@@ -126,6 +126,11 @@ std::vector<core::Position> charged_positions(const core::GameState& state, cons
     return out;
 }
 
+// D-293 (mission_actions): the action's worth less the shooting and the charge its unit gives up for it (16.01).
+double action_term(const MoveScore& s) {
+    return std::max(0.0, s.action_worth - std::max(0.0, s.shoot_now) - std::max(0.0, s.charge));
+}
+
 // `hold` (M91, D-092): the plan holds fire this turn on purpose (no shot, so 13.09 Hidden counts in the enemy's turn).
 MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::optional<ShootOverride>& shoot,
                      const ChargeProspect* prospect, bool hold) {
@@ -223,6 +228,19 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         s.hold = hold_total - s.shoot_now;
         if (allow.charge) {
             const auto n = static_cast<double>(us.models.size());
+            // D-293 (objective_charge): a charge this turn also ends on the objective its target stands on. Counted with
+            // the fight's value, so a charge that would be declined all the same (a bad fight) adds nothing.
+            double onto = 0.0;
+            if (const std::optional<ObjectiveOutlook>& o = ctx.objectives(); o && ctx.weights().objective_charge > 0.0 &&
+                (prospect != nullptr ||
+                 (gap_after < kFar && core::within(gap_after, core::inches_to_mm(core::kChargeRangeInches))))) {
+                const double survive = us_now > 0.0 ? us_left / us_now : 0.0;
+                const ObjectiveTerms here = objective_terms(*o, ctx.origin(), us, plan.positions, survive);
+                const ObjectiveTerms there =
+                    objective_terms(*o, ctx.origin(), us, charged_positions(ctx.origin(), us, plan.positions), survive);
+                onto = ctx.weights().objective_charge *
+                       std::max(0.0, there.deny + there.score - (here.deny + here.score));
+            }
             const bool off_line = team != nullptr && team->line && prospect != nullptr &&
                                   std::find(prospect->targets.begin(), prospect->targets.end(), team->focus) ==
                                       prospect->targets.end();
@@ -231,6 +249,14 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
                 // planner's own value of it (its hold and charged values, M42 / D-066).
                 s.p_charge = prospect->p_success;
                 s.charge = prospect->gain;
+                if (onto > 0.0) {
+                    const auto& pmf = analysis::two_d6_pmf();
+                    s.charge = 0.0;
+                    for (std::size_t r = 0; r <= 12; ++r) {
+                        if (!prospect->success_by_roll[r]) continue;
+                        s.charge += pmf[r] * std::max(0.0, prospect->value_by_roll[r] - prospect->hold + onto);
+                    }
+                }
             } else if (prospect != nullptr) {
                 // M42's charge prospect: the exact odds of each roll and the models its charge move engages (only
                 // they fight in this Fight phase); our line values the fight.
@@ -239,7 +265,7 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
                 for (std::size_t r = 0; r <= 12; ++r) {
                     if (!prospect->success_by_roll[r]) continue;
                     const double fighters = n > 0.0 ? static_cast<double>(prospect->engaged_by_roll[r]) / n : 0.0;
-                    gain += pmf[r] * std::max(0.0, ctx.engaged_line(line, fighters, nullptr, tp) - hold_total);
+                    gain += pmf[r] * std::max(0.0, ctx.engaged_line(line, fighters, nullptr, tp) - hold_total + onto);
                 }
                 s.p_charge = prospect->p_success;
                 s.charge = gain;
@@ -247,7 +273,7 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
                 const double p = analysis::p_charge_roll_covers(gap_after);
                 if (p > 0.0) {
                     s.p_charge = p;
-                    s.charge = p * std::max(0.0, ctx.engaged_line(line, 1.0, nullptr, tp) - hold_total);
+                    s.charge = p * std::max(0.0, ctx.engaged_line(line, 1.0, nullptr, tp) - hold_total + onto);
                 }
             }
         }
@@ -324,13 +350,6 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         const ObjectiveTerms t = objective_terms(*o, ctx.origin(), us, plan.positions, survive);
         s.objective = t.deny + t.score;
         s.total += s.objective;
-        // D-293 (objective_charge): a charge this turn also ends on the objective its target stands on.
-        if (s.p_charge > 0.0 && ctx.weights().objective_charge > 0.0) {
-            const ObjectiveTerms c = objective_terms(*o, ctx.origin(), us, charged_positions(ctx.origin(), us, plan.positions), survive);
-            const double more = s.p_charge * ctx.weights().objective_charge * std::max(0.0, c.deny + c.score - s.objective);
-            s.charge += more;
-            s.total += more;
-        }
     }
     // D-182 (card_positions): the cards that score where the unit stands (added only then, as the objective terms).
     if (CardPositions* c = ctx.card_positions()) {
@@ -341,8 +360,8 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
     // D-293 (mission_actions): the action the unit could start from there, in place of its shooting and charge.
     if (ActionPositions* a = ctx.action_positions();
         a != nullptr && (plan.type == core::MoveType::Normal || plan.type == core::MoveType::RemainStationary)) {
-        const double instead = std::max(0.0, s.shoot_now) + std::max(0.0, s.charge);
-        s.actions = std::max(0.0, ctx.action_rate() * a->vp(plan.positions) - instead);
+        s.action_worth = ctx.action_rate() * a->vp(plan.positions);
+        s.actions = action_term(s);
         s.total += s.actions;
     }
     return s;
@@ -1802,9 +1821,11 @@ MoveScore refine_move_score(MoveScoreContext& ctx, const PlannedEnd& plan, const
     MoveScore s = score_impl(ctx, plan, shoot, prospect ? &*prospect : nullptr);
     // Asked for and not possible (no charge can be declared from there): no charge term.
     if (with_charge_prospect && may_charge && !prospect) {
-        s.total -= s.charge;
+        s.total -= s.charge + s.actions;
         s.charge = 0.0;
         s.p_charge = 0.0;
+        s.actions = action_term(s);  // D-293: no charge given up for the action
+        s.total += s.actions;
     }
     s.refined = true;
     return s;
