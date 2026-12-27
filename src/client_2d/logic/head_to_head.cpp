@@ -14,14 +14,24 @@ std::string one_decimal(double v) {
 
 std::string kill(const Exchange& e) {
     if (!e.possible) return "nothing in reach";
+    // One model with several wounds: "0.0 of 1" says nothing its wounds don't.
+    if (e.target_models == 1 && e.target_wounds > 1) {
+        return one_decimal(e.damage) + " of " + std::to_string(e.target_wounds) + " wounds";
+    }
     std::string text = one_decimal(e.models_destroyed) + " of " + std::to_string(e.target_models);
     if (e.target_wounds > e.target_models) text += " (" + one_decimal(e.damage) + " wounds)";
     return text;
 }
 
+// "you kill 3.1 of 10", or "you deal 1.3 of 8 wounds" to one big model.
+std::string harm(const std::string& who, const Exchange& e) {
+    const bool wounds = e.possible && e.target_models == 1 && e.target_wounds > 1;
+    return who + (wounds ? " deal " : " kill ") + kill(e);
+}
+
 // "they kill 1.0 of 5 back", or "they can't hit back".
 std::string back(const std::string& who, const Exchange& e) {
-    return e.possible ? who + " kill " + kill(e) + " back" : who + " can't hit back";
+    return e.possible ? harm(who, e) + " back" : who + " can't hit back";
 }
 
 // The net value of a trade for your unit: what they lose less what you lose.
@@ -50,9 +60,9 @@ std::string head_to_head_verdict(const HeadToHead& h) {
 
 std::vector<std::string> head_to_head_lines(const HeadToHead& h) {
     std::vector<std::string> out;
-    out.push_back("Shooting: you kill " + kill(h.you_shoot) + "; they kill " + kill(h.they_shoot));
-    out.push_back("You charge: you kill " + kill(h.you_charge) + "; " + back("they", h.they_hit_back));
-    out.push_back("They charge: they kill " + kill(h.they_charge) + "; " + back("you", h.you_hit_back));
+    out.push_back("Shooting: " + harm("you", h.you_shoot) + "; " + harm("they", h.they_shoot));
+    out.push_back("You charge: " + harm("you", h.you_charge) + "; " + back("they", h.they_hit_back));
+    out.push_back("They charge: " + harm("they", h.they_charge) + "; " + back("you", h.you_hit_back));
     return out;
 }
 

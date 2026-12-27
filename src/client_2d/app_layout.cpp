@@ -239,11 +239,13 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
         ImGui::Dummy(ImVec2(avail, bar_h));
         char left[64];
         std::snprintf(left, sizeof(left), "~%.1f of %d wounds", f.damage, t->wounds_left);
-        char right[64];
-        std::snprintf(right, sizeof(right), "%.1f of %d model%s", f.models_destroyed, t->models, t->models == 1 ? "" : "s");
         ImGui::TextColored(theme::kTextDim, "%s", left);
-        ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(right).x);
-        ImGui::TextColored(theme::kTextDim, "%s", right);
+        if (t->models > 1 || t->wounds_left <= 1) {  // one model with several wounds: the wounds say it all
+            char right[64];
+            std::snprintf(right, sizeof(right), "%.1f of %d model%s", f.models_destroyed, t->models, t->models == 1 ? "" : "s");
+            ImGui::SameLine(ImGui::GetContentRegionMax().x - ImGui::CalcTextSize(right).x);
+            ImGui::TextColored(theme::kTextDim, "%s", right);
+        }
     }
     if (t->vp_if_destroyed > 0) {
         // The mockups' bone-edged box: "+4 VP  if it dies this turn".
@@ -891,7 +893,7 @@ void App::draw_selected_unit() {
     if (max_wounds > static_cast<int>(u->models.size())) {
         line += " \u00b7 " + std::to_string(wounds) + " of " + std::to_string(max_wounds) + " wounds";
     }
-    if (const std::string word = unit_activity_word(state(), u->id); !word.empty()) line += " \u00b7 " + word;
+    if (const std::string word = activity_word(u->id); !word.empty()) line += " \u00b7 " + word;
     ImGui::TextDisabled("%s", line.c_str());
     if (u->battle_shocked) ImGui::TextColored(theme::kBad, "Battle-shocked");
     if (const std::optional<UnitStatus> status = unit_status(state(), u->id)) {
@@ -1372,13 +1374,18 @@ void App::draw_sidebar() {
     ImGui::BeginChild("##column", ImVec2(0.0f, std::max(1.0f, column - armies - theirs)), ImGuiChildFlags_None,
                       ImGuiWindowFlags_NoBackground);
     if (mission) {
-        draw_mission_panel(*mission, card_forecasts_now(), human_side());
+        // What they want is said once: as the line under the mission when it has one.
+        if (const float box = draw_mission_panel(*mission, card_forecasts_now(), human_side(), !short_of_room); box > 0.0f) {
+            they_want_height_ = box;
+        }
     } else {
         // A scenario without mission cards: the battle's own lines (VP, points destroyed) in their place.
         draw_mission_info(s);
         draw_points_and_terrain(s);
     }
-    mission_height_ = ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y;  // for the next frame
+    // For the next frame: the height with the box of what they want, drawn or not, so that leaving it out can't make room
+    // for it again.
+    mission_height_ = ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y + (short_of_room ? they_want_height_ : 0.0f);
     ImGui::EndChild();
     if (short_of_room) {
         const float before = ImGui::GetCursorPosY();
@@ -1909,6 +1916,11 @@ void App::draw_unit_list(const core::GameState& s) {
     ImGui::EndTabBar();
 }
 
+std::string App::activity_word(core::UnitId unit) {
+    battle_log_now();  // keeps stationary_ up to date with the log shown
+    return unit_activity_word(state(), unit, std::find(stationary_.begin(), stationary_.end(), unit) != stationary_.end());
+}
+
 void App::draw_army(const core::GameState& s, core::Side side) {
     const float right = ImGui::GetContentRegionMax().x;
     for (const core::Unit& u : s.units) {
@@ -1949,7 +1961,7 @@ void App::draw_army(const core::GameState& s, core::Side side) {
             word = "In combat";
             word_colour = theme::kAmber;
         } else if (!gone) {
-            word = unit_activity_word(s, u.id);
+            word = activity_word(u.id);
         }
         const std::string count = std::to_string(u.models.size()) + "/" + std::to_string(u.starting_strength);
         const float word_col = ImGui::GetFontSize() * 5.2f;

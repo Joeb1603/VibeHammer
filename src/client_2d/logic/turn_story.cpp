@@ -1,6 +1,7 @@
 #include "turn_story.hpp"
 
 #include <algorithm>
+#include <iterator>
 #include <type_traits>
 #include <utility>
 #include <variant>
@@ -10,6 +11,7 @@
 #include "dice_cards.hpp"
 #include "event_text.hpp"
 #include "reaction_card.hpp"
+#include "roll_chips.hpp"
 #include "rolled_event.hpp"
 #include "unit_style.hpp"
 #include "word_case.hpp"
@@ -67,14 +69,30 @@ std::string hit_line(const core::HitRolls& r, const std::optional<int>& need) {
     return dice_line("hit", faces(dice), need ? std::to_string(*need) + "+" : "", result);
 }
 
-std::string wound_line(const core::WoundRolls& r) {
+std::string wound_line(const core::WoundRolls& r, const std::optional<int>& need) {
     std::vector<int> dice;
     for (const core::WoundRoll& w : r.rolls) dice.push_back(w.unmodified);
     std::string result = counted(r.wounds(), "wound");
     if (r.critical_wounds() > 0) result += ", " + std::to_string(r.critical_wounds()) + " critical";
     if (r.automatic > 0) result += " (" + std::to_string(r.automatic) + " automatic, Lethal Hits)";
     if (dice.empty()) return dice_line("wound", "no roll", "", result);
-    return dice_line("wound", faces(dice), std::to_string(r.required) + "+", result);
+    return dice_line("wound", faces(dice), need ? std::to_string(*need) + "+" : "", result);
+}
+
+// What the target's saves need (05.04): each allocation group's lowest save that holds, unlike ones together. Nothing
+// where one batch's attacks have unlike AP (a record's better AP on a Critical Wound).
+std::string save_need(const std::vector<core::AllocationGroup>& groups, const core::AttackProfile& profile) {
+    if (profile.critical_wound_ap) return {};
+    std::vector<std::string> needs;
+    for (const core::AllocationGroup& g : groups) {
+        const std::optional<int> need = save_needed(g, profile.armour_penetration);
+        if (!need) continue;
+        const std::string text = std::to_string(*need) + "+";
+        if (std::find(needs.begin(), needs.end(), text) == needs.end()) needs.push_back(text);
+    }
+    std::string s;
+    for (const std::string& n : needs) s += (s.empty() ? "" : " or ") + n;
+    return s;
 }
 
 std::string leadership_faces(const core::LeadershipRoll& r) {
@@ -103,11 +121,14 @@ public:
         const auto roll = [&](const auto& x) -> std::string {
             using T = std::decay_t<decltype(x)>;
             if constexpr (std::is_same_v<T, e::HitRollsMade>) {
-                return hit_line(x.rolls, x.batch < needs_.size() ? needs_[x.batch] : std::nullopt);
+                return hit_line(x.rolls, x.batch < profiles_.size() ? hit_needed(profiles_[x.batch]) : std::nullopt);
             } else if constexpr (std::is_same_v<T, e::WoundRollsMade>) {
-                return wound_line(x.rolls);
+                batch_ = x.batch;
+                return wound_line(x.rolls, x.batch < profiles_.size()
+                                               ? wound_needed_on(profiles_[x.batch], x.rolls.required)
+                                               : std::optional<int>(x.rolls.required));
             } else if constexpr (std::is_same_v<T, e::SaveRollsMade>) {
-                return dice_line("save", faces(x.rolls), "", "");
+                return dice_line("save", faces(x.rolls), save_need_, "");
             } else if constexpr (std::is_same_v<T, e::AdvanceRolled>) {
                 advance_roll_ = x.roll;
                 return dice_line("advance", std::to_string(x.roll), "", "");
@@ -122,28 +143,32 @@ public:
             }
         };
         if (const auto* g = std::get_if<e::AttackBatchesGathered>(&ev)) {
-            needs_.clear();
-            for (const core::AttackBatch& b : g->batches) {
-                // 05.01: the BS or WS less the modifiers (D-011: 1 at most either way); a snap shot needs its own.
-                std::optional<int> need;
-                if (b.profile.skill && !b.profile.torrent && !b.profile.snap_shooting) {
-                    need = std::clamp(*b.profile.skill - std::clamp(b.profile.hit_modifier, -1, 1), 2, 6);
-                }
-                needs_.push_back(need);
-            }
+            profiles_.clear();  // what each batch's rolls need comes from its profile, through the engine's own judges
+            for (const core::AttackBatch& b : g->batches) profiles_.push_back(b.profile);
+        } else if (const auto* order = std::get_if<e::AllocationOrderDeclared>(&ev)) {
+            save_need_ = batch_ < profiles_.size() ? save_need(order->groups, profiles_[batch_]) : std::string();
         } else if (const auto* s = std::get_if<e::SavesResolved>(&ev)) {
             const auto failed = std::count_if(s->result.steps.begin(), s->result.steps.end(),
                                               [](const core::SaveStep& x) { return x.damage.has_value(); });
-            // On the dice's own line when it still stands last, a line of its own otherwise (after a re-roll).
+            // On the dice's own line, a line of its own without one.
             std::vector<std::string>& to = attack_ ? lines_[at_].dice : dice_;
             const std::string result = " \u2192 " + std::to_string(failed) + " failed";
-            if (!to.empty() && to.back().starts_with("save") && to.back().find("\u2192") == std::string::npos) {
-                to.back() += result;
+            const auto at = last_line(to, "save");
+            if (at != to.end() && at->find("\u2192") == std::string::npos) {
+                *at += result;
             } else {
                 to.push_back("saves " + result);
             }
         } else if (const auto* d = std::get_if<e::DiceRerolled>(&ev)) {
-            changed("re-roll", d->before, d->after, std::visit(roll, d->result));
+            // Only the die picked for Command Re-roll (15.02), or every die of a roll re-rolled in full.
+            std::vector<int> before = d->before;
+            std::vector<int> after = d->after;
+            if (d->die && *d->die < before.size() && *d->die < after.size()) {
+                before = {before[*d->die]};
+                after = {after[*d->die]};
+            }
+            changed(reroll_by_.empty() ? "re-roll" : reroll_by_, before, after, std::visit(roll, d->result));
+            reroll_by_.clear();
         } else if (const auto* c = std::get_if<e::RollChangedByRule>(&ev)) {
             std::string by;
             for (const std::string& rule : c->rules) by += (by.empty() ? "" : ", ") + rule;
@@ -154,6 +179,10 @@ public:
         }
     }
     void event(const core::GameEvent& ev, std::size_t entry) {
+        // A battle-shock test changed after it was made is told once, as it ended: its rolls go before the new one's.
+        if (const auto* again = rerolled_event<e::BattleShockRolled>(ev); again != nullptr && !attack_) {
+            forget_test(again->unit);
+        }
         rolls(ev);  // first: a roll's own line (a battle-shock test's) has it
         if (const auto* m = std::get_if<e::UnitMoveCommitted>(&ev)) {
             switch (m->move_type) {
@@ -202,8 +231,6 @@ public:
             add(c->unit, entry, c->charge_move_made ? "charged " + names(state_, charge_targets_)
                                                     : "failed a charge (rolled " + std::to_string(charge_roll_) + ")");
         } else if (const auto* b = rolled_event<e::BattleShockRolled>(ev)) {
-            // A roll changed after it was made is told once, as it ended.
-            if (rerolled_event<e::BattleShockRolled>(ev) != nullptr && !attack_) forget_test(b->unit);
             if (b->roll.becomes_battle_shocked) {
                 close();
                 push(side_of(b->unit), entry, shocked_text(b->unit), b->unit);
@@ -213,6 +240,7 @@ public:
         } else if (const auto* a = std::get_if<e::UnitArrived>(&ev)) {
             add(a->unit, entry, "arrived from reserves");
         } else if (const auto* s2 = std::get_if<e::StratagemUsed>(&ev)) {
+            if (s2->stratagem == core::Stratagem::CommandReroll) reroll_by_ = "Command Re-roll";
             const std::string name = title_words(s2->name.empty() ? core::stratagem_label(state_, s2->stratagem) : s2->name);
             // Said within an attack without ending it.
             std::string text = name + " used on " + unit_display_name(state_, s2->unit);
@@ -286,11 +314,26 @@ private:
     }
     // Keeps a roll's line for the line it belongs to: the attack being made, or the next line told.
     void keep(std::string line) { (attack_ ? lines_[at_].dice : dice_).push_back(std::move(line)); }
-    // A re-rolled or changed roll: its dice before and after, then the roll as it stands (`now`, empty: said already).
+    // A roll's last line among `lines`, by its name ("hit", "save"); the end without one.
+    static std::vector<std::string>::iterator last_line(std::vector<std::string>& lines, const std::string& name) {
+        const auto it = std::find_if(lines.rbegin(), lines.rend(),
+                                     [&](const std::string& l) { return l.starts_with(name + " "); });
+        return it == lines.rend() ? lines.end() : std::prev(it.base());
+    }
+    // A re-rolled or changed roll: the roll's line as it now stands (`now`; empty: said already) in place of the one
+    // before, then the dice that changed ("Command Re-roll: 1 \u2192 3").
     void changed(const std::string& by, const std::vector<int>& before, const std::vector<int>& after,
                  const std::string& now) {
+        if (!now.empty()) {
+            std::vector<std::string>& to = attack_ ? lines_[at_].dice : dice_;
+            const auto at = last_line(to, now.substr(0, now.find(' ')));
+            if (at != to.end()) {
+                *at = now;
+            } else {
+                to.push_back(now);
+            }
+        }
         keep(by + ": " + faces(before) + " \u2192 " + faces(after));
-        if (!now.empty()) keep(now);
     }
     std::string shocked_text(core::UnitId unit) const { return unit_display_name(state_, unit) + " is battle-shocked"; }
     // The line of `unit`'s battle-shock test just made, taken back: its rolls go before the new one's. The stratagem or
@@ -342,7 +385,7 @@ private:
         for (const core::WeaponSelection& s : selections) {
             if (std::find(a.targets.begin(), a.targets.end(), s.target) == a.targets.end()) a.targets.push_back(s.target);
         }
-        needs_.clear();
+        profiles_.clear();
         push(side_of(unit), entry, {}, unit);
         attack_ = std::move(a);
         at_ = lines_.size() - 1;  // stratagems used during the attack come after its line
@@ -377,7 +420,10 @@ private:
     core::Phase phase_ = core::Phase::None;
     std::size_t last_entry_ = 0;
     std::vector<std::string> dice_;          // rolls waiting for their line
-    std::vector<std::optional<int>> needs_;  // per batch of the attack being made: the hit roll needed
+    std::vector<core::AttackProfile> profiles_;  // per batch of the attack being made: what its rolls need
+    std::size_t batch_ = 0;      // the batch whose wounds were rolled last: its saves come next
+    std::string save_need_;      // what a save against it needs: "4+", "3+ or 5+" for unlike models
+    std::string reroll_by_;      // the stratagem the next re-roll comes from
     std::optional<int> advance_roll_;
     std::vector<StoryLine> lines_;
     std::optional<Attack> attack_;
@@ -398,6 +444,17 @@ std::vector<StoryLine> turn_story(const core::GameState& state, const std::vecto
         }
     }
     return teller.finish();
+}
+
+std::vector<core::UnitId> stationary_this_turn(const std::vector<LogEntry>& log, std::size_t count) {
+    std::vector<core::UnitId> units;
+    for (std::size_t i = 0; i < std::min(count, log.size()); ++i) {
+        for (const core::GameEvent& ev : log[i].events) {
+            if (std::holds_alternative<e::TurnStarted>(ev)) units.clear();
+            if (const auto* still = std::get_if<e::UnitRemainedStationary>(&ev)) units.push_back(still->unit);
+        }
+    }
+    return units;
 }
 
 bool story_shows(const StoryLine& line, StoryFilter filter, core::Side them) {

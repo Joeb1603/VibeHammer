@@ -510,6 +510,11 @@ void DecisionPanel::sync_cards(const GameSession& session) {
     charge_risk_.clear();
     charges_.clear();
     charger_.reset();
+    // A unit can still make a move: Remain Stationary is what ending the phase does to it.
+    can_move_ = std::any_of(view_.buttons.begin(), view_.buttons.end(), [](const core::GameAction& a) {
+        const auto* m = std::get_if<core::action::StartMove>(&a);
+        return m != nullptr && m->move_type != core::MoveType::RemainStationary;
+    });
     if (const std::optional<core::UnitId> unit = picking_charge_targets(gs)) {
         charge_ = charge_card(gs, *unit);
         charge_risk_ = heroic_intervention_risk(gs, session.pending()->side);
@@ -1050,7 +1055,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         const core::CasualtyPreview& preview = *picks->preview();
         draw_casualty_card(gs, picks->target(), preview.damage_left, preview.random_damage.has_value(),
                            preview.options.size() == 1);
-        set_headline(picks->done() ? "Press Space to confirm the casualties." : "Click who takes the damage, or press Space.");
+        set_headline(picks->done() || preview.options.size() == 1 ? "Press Space to confirm the casualties."
+                                                                  : "Click who takes the damage, or press Space.");
         std::optional<core::GameAction> main = board.confirm();
         std::string label = "Confirm casualties";
         for (const core::GameAction& a : board.step_buttons()) {
@@ -1211,11 +1217,12 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     const bool key = primary_key(keys_);
     const bool editing = custom != nullptr || custom_fight != nullptr;
     if (main_confirm && (primary_button(main_confirm->first, true) || key)) chosen = main_confirm->second;
-    // While a unit can still charge, ending the phase is a quiet button without a key: one press of Space lost the charge.
-    const bool can_charge = !charges_.empty();
+    // While a unit can still move or charge, ending the phase is a quiet button without a key: one press of Space lost
+    // the whole phase.
+    const bool units_left = can_move_ || !charges_.empty();
     const bool end_keyed = !editing && !main_confirm;
     // With a unit picked to charge, it isn't there at all (Cancel first): it stood right under the units' rows.
-    if (end && !charger_ && (primary_button(end->label, end_keyed, nullptr, can_charge) || (key && end_keyed && !can_charge))) {
+    if (end && !charger_ && (primary_button(end->label, end_keyed, nullptr, units_left) || (key && end_keyed && !units_left))) {
         end_actions = end->actions;
     }
     if (custom != nullptr && (primary_button("Shoot", true) || key)) chosen = custom->expand();

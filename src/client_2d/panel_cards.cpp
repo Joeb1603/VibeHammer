@@ -458,9 +458,10 @@ void draw_casualty_card(const core::GameState& gs, core::UnitId unit, int damage
     draw_panel_row({"Damage left to place", (random ? "up to " : "") + std::to_string(damage_left), {}, false});
     rule();
     gap();
-    if (damage_left > 0) {
+    if (damage_left > 0 && forced) {
+        ImGui::TextWrapped("%s", "Only one model can take it: there is nothing to pick.");
+    } else if (damage_left > 0) {
         ImGui::TextWrapped("%s", "Click the model that takes the next damage. It keeps taking damage until it is destroyed.");
-        if (forced) dim_text("Only one model can take it.");
         gap(0.3f);
         dim_text("Or let the game choose: models furthest from the enemy first, special models last.");
     } else {

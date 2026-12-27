@@ -4,6 +4,7 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
+#include <array>
 #include <optional>
 #include <set>
 #include <string>
@@ -11,12 +12,14 @@
 #include <vector>
 
 #include "army_rules_view.hpp"
+#include "attack_forecast.hpp"
 #include "board_interaction.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/replay.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/shooting.hpp"
 #include "datasheet_view.hpp"
+#include "head_to_head.hpp"
 #include "roll_chips.hpp"
 #include "rules_help.hpp"
 #include "secondary_choice.hpp"
@@ -25,6 +28,7 @@
 #include "test_helpers.hpp"
 #include "timeline.hpp"
 #include "turn_story.hpp"
+#include "unit_status.hpp"
 #include "word_case.hpp"
 
 namespace {
@@ -212,7 +216,8 @@ TEST(D190_BattleLog, ATestReRolledWithAStratagemIsToldOnce) {
     const Unit& unit = gs.units.front();
     event::BattleShockRolled failed{unit.id, {}};
     failed.roll.becomes_battle_shocked = true;
-    const event::BattleShockRolled passed{unit.id, {}};
+    event::BattleShockRolled passed{unit.id, {}};
+    passed.roll.leadership.success = true;
     event::StratagemUsed used;
     used.side = unit.side;
     used.stratagem = Stratagem::CommandReroll;
@@ -224,10 +229,122 @@ TEST(D190_BattleLog, ATestReRolledWithAStratagemIsToldOnce) {
     ASSERT_EQ(whole.size(), 2u);
     EXPECT_EQ(whole[0].kind, StoryKind::Stratagem);
     EXPECT_NE(whole[1].text.find("passed its battle-shock test"), std::string::npos) << whole[1].text;
-    EXPECT_GE(whole[1].dice.size(), 3u);  // the first roll, the re-roll and the roll as it stands
+    // The roll as it stands, then the re-roll and what made it; the first roll isn't told a second time.
+    ASSERT_EQ(whole[1].dice.size(), 2u);
+    EXPECT_TRUE(whole[1].dice[0].starts_with("test")) << whole[1].dice[0];
+    EXPECT_NE(whole[1].dice[0].find("passed"), std::string::npos) << whole[1].dice[0];
+    EXPECT_EQ(whole[1].dice[1], "Command Re-roll: 1 2 \u2192 6 6");
     const std::vector<StoryLine> turn = turn_story(gs, log, log.size());
     ASSERT_EQ(turn.size(), 1u);
     EXPECT_EQ(turn[0].kind, StoryKind::Stratagem);
+}
+
+// The log's rolls say what they needed from the attack's own profile (05.01, 05.02, 05.04): a snap shot's 6, indirect
+// fire's failures, a wound modifier. A re-rolled hit is told once, as it stands, with the die that changed.
+TEST(D190_BattleLog, RollsSayWhatTheyNeedAndAReRollIsToldOnce) {
+    const GameState gs = wh40k::test::load_v1_scenario();
+    const Unit& shooter = gs.units.front();
+    const Unit& target = gs.units.back();
+    AttackProfile profile;
+    profile.skill = 3;
+    profile.unmodified_hit_fails_to = 5;
+    profile.wound_modifier = 1;
+    profile.armour_penetration = -1;
+    AttackBatch batch;
+    batch.target = target.id;
+    batch.profile = profile;
+    event::ShootingStarted start;
+    start.unit = shooter.id;
+    WeaponSelection selection;
+    selection.target = target.id;
+    start.selections = {selection};
+    event::AttackBatchesGathered gathered;
+    gathered.batches = {batch};
+    const auto hits = [&](std::array<int, 2> dice) {
+        event::HitRollsMade e;
+        e.rolls = judge_hit_rolls(profile, 2, dice);
+        return e;
+    };
+    event::StratagemUsed used;
+    used.side = shooter.side;
+    used.stratagem = Stratagem::CommandReroll;
+    used.unit = shooter.id;
+    event::WoundRollsMade wounds;
+    wounds.rolls.required = 4;
+    AllocationGroup group;
+    group.save = 3;
+    std::vector<LogEntry> log(1);
+    log[0].events = {event::TurnStarted{},
+                     start,
+                     gathered,
+                     hits({6, 1}),
+                     used,
+                     event::DiceRerolled{RollKind::Hit, shooter.id, std::size_t{1}, {6, 1}, {6, 6}, hits({6, 6})},
+                     wounds,
+                     event::AllocationOrderDeclared{target.id, {group}},
+                     event::SaveRollsMade{target.id, {5, 2}}};
+    const std::vector<StoryLine> lines = turn_story(gs, log, log.size(), true);
+    ASSERT_FALSE(lines.empty());
+    const std::vector<std::string>& dice = lines[0].dice;
+    ASSERT_EQ(dice.size(), 4u);
+    EXPECT_TRUE(dice[0].starts_with("hit    6 6  need 6+")) << dice[0];
+    EXPECT_EQ(dice[1], "Command Re-roll: 1 \u2192 6");
+    EXPECT_EQ(wound_needed_on(profile, 4), 3);
+    EXPECT_TRUE(dice[2].starts_with("wound")) << dice[2];
+    EXPECT_EQ(dice[3], "save   5 2  need 4+");
+}
+
+// 09.04: a unit that stayed still reads "Stationary", not "Moved", though the state records it only where a rule reads it.
+TEST(D190_ArmyList, AUnitThatStayedStillIsStationary_0904) {
+    GameState gs = wh40k::test::load_v1_scenario();
+    Unit& unit = gs.units.front();
+    gs.flow.stage = Stage::StartOfShootingPhase;
+    unit.phase_flags.selected_to_move = true;
+    std::vector<LogEntry> log(2);
+    log[0].events = {event::UnitRemainedStationary{unit.id}};
+    log[1].events = {event::TurnStarted{}, event::UnitRemainedStationary{unit.id}};
+    EXPECT_EQ(stationary_this_turn(log, 2), std::vector<UnitId>{unit.id});
+    log[1].events = {event::TurnStarted{}};
+    EXPECT_TRUE(stationary_this_turn(log, 2).empty());
+    EXPECT_EQ(unit_activity_word(gs, unit.id, true), "Stationary");
+    EXPECT_EQ(unit_activity_word(gs, unit.id), "Moved");
+}
+
+// An ability named twice is one row: a datasheet's Leader with the core ability's text, and the bodyguard's Dark Pacts
+// for its leader too.
+TEST(D190_Datasheet, EachAbilityIsShownOnce) {
+    Unit unit = wh40k::test::load_v1_scenario().units.front();
+    const AbilityText pacts{"Dark Pacts", "Each time it shoots."};
+    AbilityText core_leader{"Leader", "Before the battle."};
+    core_leader.ability = unit_ability::Leader{};
+    unit.abilities = {pacts};
+    AttachedUnit lord;
+    lord.name = "Chaos Lord";
+    lord.abilities = {AbilityText{"Leader", "CHOSEN, LEGIONARIES"}, pacts, core_leader};
+    unit.attached = {lord};
+    const DatasheetView v = datasheet_view(unit, nullptr);
+    ASSERT_EQ(v.abilities.size(), 2u);
+    EXPECT_EQ(v.abilities[0].name, "Dark Pacts");
+    EXPECT_EQ(v.abilities[1].name, "Chaos Lord: Leader");
+    EXPECT_EQ(v.abilities[1].text, "CHOSEN, LEGIONARIES\nBefore the battle.");
+    EXPECT_TRUE(v.abilities[1].help.has_value());
+    EXPECT_TRUE(v.abilities[1].applied);
+}
+
+// One model with several wounds: its wounds, never "0.0 of 1 model".
+TEST(D190_Forecast, OneBigModelIsCountedInWounds) {
+    AttackForecast f;
+    f.models_destroyed = 0.04;
+    f.damage = 1.3;
+    f.target_models = 1;
+    f.target_wounds = 8;
+    EXPECT_EQ(forecast_short(f), "1.3 of 8 wounds");
+    HeadToHead h;
+    h.you_shoot.possible = true;
+    h.you_shoot.damage = 1.3;
+    h.you_shoot.target_models = 1;
+    h.you_shoot.target_wounds = 8;
+    EXPECT_EQ(head_to_head_lines(h)[0], "Shooting: you deal 1.3 of 8 wounds; they kill nothing in reach");
 }
 
 // A record's limited uses, each once with its limit in words; none with army rules off.

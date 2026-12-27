@@ -32,11 +32,15 @@ bool better(const AttackForecast& a, const AttackForecast& b) {
     return a.damage > b.damage + 0.01;
 }
 
+// One model with several wounds: "0.0 of 1 model" says nothing its wounds don't.
+bool one_big_model(const AttackForecast& f) { return f.target_models == 1 && f.target_wounds > 1; }
+
 }  // namespace
 
 std::string forecast_text(const AttackForecast& f) {
-    std::string text = "Expected: " + one_decimal(f.hits) + " hits, " + one_decimal(f.unsaved) + " unsaved, " +
-                       one_decimal(f.models_destroyed) + " of " + std::to_string(f.target_models) +
+    const std::string rolls = "Expected: " + one_decimal(f.hits) + " hits, " + one_decimal(f.unsaved) + " unsaved, ";
+    if (one_big_model(f)) return rolls + forecast_short(f);
+    std::string text = rolls + one_decimal(f.models_destroyed) + " of " + std::to_string(f.target_models) +
                        (f.target_models == 1 ? " model" : " models") + " destroyed";
     // The wounds tell weapons apart on a target with several wounds a model.
     if (f.target_wounds > f.target_models) {
@@ -46,6 +50,7 @@ std::string forecast_text(const AttackForecast& f) {
 }
 
 std::string forecast_short(const AttackForecast& f) {
+    if (one_big_model(f)) return one_decimal(f.damage) + " of " + std::to_string(f.target_wounds) + " wounds";
     std::string text = one_decimal(f.models_destroyed) + " of " + std::to_string(f.target_models) +
                        (f.target_models == 1 ? " model" : " models");
     if (f.target_wounds > f.target_models) text += " (" + one_decimal(f.damage) + " wounds)";

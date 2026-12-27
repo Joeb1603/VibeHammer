@@ -42,8 +42,9 @@ struct BusyUnit {
 
 // Look A's army list (D-190): one word for what a unit has done or is doing this turn, as its flags record it:
 // busy_unit's word while the game is busy with it, then "Fought", "Shot", "Charged", "Advanced", "Fell back", "Moved",
-// "Stationary"; empty when it has done none of them.
-[[nodiscard]] std::string unit_activity_word(const core::GameState& state, core::UnitId unit);
+// "Stationary"; empty when it has done none of them. The state records that a unit remained stationary only where a rule
+// reads it, so `stationary` says it from the game's events (stationary_this_turn).
+[[nodiscard]] std::string unit_activity_word(const core::GameState& state, core::UnitId unit, bool stationary = false);
 
 // Look A (D-190): where a Shoot or Fight would send each model's attacks, so a hovered weapon choice can be drawn on the
 // board before it is picked (the review's finding 5: no shot goes where the player didn't look). One line per model

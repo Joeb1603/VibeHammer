@@ -295,6 +295,20 @@ void label_ability(DatasheetAbility& row, const core::AbilityText& a, const std:
     row.label = "Not applied: " + rule_reason_words("D-147: not in the army's rules");
 }
 
+// Adds `row` to a part's abilities (from index `first`), one row to a name: a datasheet's Leader (the units it can lead)
+// and the core ability Leader (24.22) are one, with both texts and the core ability's help and label.
+void add_ability(std::vector<DatasheetAbility>& rows, std::size_t first, DatasheetAbility row) {
+    const auto same = std::find_if(rows.begin() + static_cast<std::ptrdiff_t>(first), rows.end(),
+                                   [&](const DatasheetAbility& o) { return o.name == row.name; });
+    if (same == rows.end() || same->help.has_value() == row.help.has_value()) {
+        rows.push_back(std::move(row));
+        return;
+    }
+    const std::string text = same->text + "\n" + row.text;
+    if (row.help) *same = std::move(row);
+    same->text = text;
+}
+
 }  // namespace
 
 DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState* army_rules) {
@@ -375,15 +389,22 @@ DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState*
         DatasheetAbility row{clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt, false, {}};
         if (a.ability) row.help = unit_ability_help(*a.ability);  // M103 (D-105)
         label_ability(row, a, unit.name, unit.side, army_rules);
-        v.abilities.push_back(std::move(row));
+        add_ability(v.abilities, 0, std::move(row));
     }
     // M107 (D-109): each leading part's abilities after the bodyguard's (19.04: each model has its own datasheet's).
     for (const core::AttachedUnit& p : unit.attached) {
+        const std::size_t first = v.abilities.size();
         for (const core::AbilityText& a : p.abilities) {
             DatasheetAbility row{p.name + ": " + clean_ability_text(a.name), clean_ability_text(a.text), std::nullopt, false, {}};
             if (a.ability) row.help = unit_ability_help(*a.ability);
             label_ability(row, a, p.name, unit.side, army_rules);
-            v.abilities.push_back(std::move(row));
+            // The bodyguard's own already says it (Dark Pacts).
+            const std::string name = clean_ability_text(a.name);
+            const bool said = std::any_of(v.abilities.begin(), v.abilities.begin() + static_cast<std::ptrdiff_t>(first),
+                                          [&](const DatasheetAbility& o) {
+                                              return o.name == name && o.text == row.text && o.label == row.label;
+                                          });
+            if (!said) add_ability(v.abilities, first, std::move(row));
         }
     }
     // 19.03: an attached unit has every keyword of its parts (each listed once, the bodyguard's first).

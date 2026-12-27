@@ -124,6 +124,7 @@ void App::draw_decision() {
     panel_.set_undo_step_available(undo_groups_.last_group_is_move_step(*session_));
     // D-185 (item 9): Enter and Space press the bar's main button, unless a card, notice or question answers them.
     panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ &&
+                    !end_warning_ &&
                     !menu_footer_shown() &&  // D-190 layout pass 2: Space fires the weapon choice
                     !drag_);  // part 23: Space, Z and A don't end or change a move while a model is held
     panel_.set_esc(!menu_open_ && !settings_focused_ && !esc_used_);
@@ -211,7 +212,10 @@ void App::draw_end_warning() {
     }
     const ImVec2 centre(ImGui::GetIO().DisplaySize.x * 0.5f, ImGui::GetIO().DisplaySize.y * 0.5f);
     ImGui::SetNextWindowPos(centre, ImGuiCond_Appearing, ImVec2(0.5f, 0.5f));
-    if (!ImGui::BeginPopupModal("Units can still shoot", nullptr, ImGuiWindowFlags_AlwaysAutoResize)) return;
+    if (!ImGui::BeginPopupModal("Units can still shoot", nullptr,
+                                ImGuiWindowFlags_AlwaysAutoResize | ImGuiWindowFlags_NoTitleBar)) {
+        return;
+    }
     std::string names;
     if (session_) {
         for (const core::UnitId id : units_that_can_still_shoot(session_->legal())) {
@@ -219,18 +223,27 @@ void App::draw_end_warning() {
             names += (names.empty() ? "" : ", ") + (u != nullptr ? u->name : "unit " + std::to_string(id.v));
         }
     }
+    // Keeping the shots is the amber action, with Space: ending the phase is the one that can't be taken back.
+    const float em = ImGui::GetFontSize();
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.7f);
+        ImGui::TextUnformatted("End the Shooting phase?");
+    }
+    ImGui::PushTextWrapPos(em * 24.0f);
     ImGui::Text("%s can still shoot at a target.", names.empty() ? "A unit" : names.c_str());
-    ImGui::TextUnformatted("End the Shooting phase anyway?");
-    ImGui::Spacing();
+    ImGui::PopTextWrapPos();
+    ImGui::Dummy(ImVec2(0.0f, em * 0.3f));
     bool close = false;
-    if (ImGui::Button("End phase")) {
+    const ImVec2 size(std::round(em * 11.75f), std::round(ImGui::GetFrameHeight() * 1.6f));
+    if (theme::quiet_button("End phase", size)) {
         const std::vector<core::GameAction> actions = end_warning_.value_or(std::vector<core::GameAction>{});
         end_warning_.reset();
         close = true;
         if (session_) submit_all(actions);
     }
-    ImGui::SameLine();
-    if (ImGui::Button("Keep shooting") || ImGui::IsKeyPressed(ImGuiKey_Escape)) {
+    ImGui::SameLine(0.0f, std::round(em * 0.5f));
+    if (theme::main_button("Keep shooting", "Space", size) || ImGui::IsKeyPressed(ImGuiKey_Escape) ||
+        (!ImGui::IsWindowAppearing() && ImGui::IsKeyPressed(ImGuiKey_Space, false))) {
         end_warning_.reset();
         close = true;
     }
@@ -468,10 +481,12 @@ const std::vector<StoryLine>& App::battle_log_now() {
     battle_log_key_ = key;
     if (mode_ == Mode::Play) {
         battle_log_ = turn_story(state(), session_->log(), count, true);
+        stationary_ = stationary_this_turn(session_->log(), count);
     } else {
         std::vector<LogEntry> entries;
         for (std::size_t f = 0; f < count; ++f) entries.push_back(LogEntry{timeline_.frame(f).label, timeline_.frame(f).events});
         battle_log_ = turn_story(state(), entries, count, true);
+        stationary_ = stationary_this_turn(entries, count);
     }
     return battle_log_;
 }
