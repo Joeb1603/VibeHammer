@@ -38,6 +38,7 @@ struct ShotOption {
     std::string profile;
     bool hazardous = false;       // 24.15: never part of a default (D-071)
     bool close_quarters = false;  // 24.07 / 24.27: a [CLOSE-QUARTERS] or [PISTOL] profile
+    bool one_shot = false;        // 24.26: with fire_every_weapon, fired only when picked
 };
 
 class ShotPlan {
@@ -67,7 +68,7 @@ public:
     }
     // D-190 part 29: a model making the unit-wide choice fires its other weapons too (10.04: every ranged weapon it can,
     // 24.07's one set), at the same target where they reach it, and a model that can't make it fires its own weapons.
-    // The board's plans do; the others (the fallback editor's, the bot's) keep D-071's.
+    // [HAZARDOUS] (24.15) and [ONE SHOT] (24.26) weapons still fire only when picked. The board's plans do; the others (the fallback editor's, the bot's) keep D-071's.
     void fire_every_weapon() {
         every_weapon_ = true;
     }

@@ -18,6 +18,7 @@
 #include "core/state/transports.hpp"
 #include "firing_plan.hpp"
 #include "shot_plan.hpp"
+#include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
 #include "test_helpers.hpp"
 #include "unit_style.hpp"
@@ -62,7 +63,7 @@ ShotPlan aimed_plan(const GameState& gs) {
     ShotPlan plan(gs, kGants, ShootingType::Normal);
     plan.fire_every_weapon();
     for (const ShotOption& o : plan.options()) {
-        if (o.declaration.target != kHidden) continue;
+        if (o.declaration.target != kHidden || o.hazardous) continue;
         plan.set_default(ShotChoice{o.weapon, o.declaration.profile_index, kHidden});
         break;
     }
@@ -317,5 +318,80 @@ TEST(D190_FiringPlan, SnapShootingKeepsToOneUnit) {
     EXPECT_EQ(view.rows[0].why, "can't see " + unit_player_name(gs, kHidden));
     for (const FiringRow& r : view.rows) {
         for (const FiringOption& o : r.options) EXPECT_EQ(o.target, kHidden);
+    }
+}
+
+// 24.26: a [ONE SHOT] weapon is spent for the battle, so it fires only when the player picks it.
+TEST(D190_FiringPlan, AOneShotWeaponFiresOnlyWhenPicked) {
+    GameState gs = walled();
+    Model& gant = gs.units[1].models[1];
+    Weapon missile = *std::find_if(gant.weapons.begin(), gant.weapons.end(), [](const Weapon& w) {
+        return !w.profiles.empty() && w.profiles.front().kind == WeaponKind::Ranged;
+    });
+    missile.name = "Seeker missile";
+    missile.profiles.resize(1);
+    missile.profiles.front().abilities.push_back(ability::OneShot{});
+    gant.weapons.push_back(missile);
+    const std::size_t index = gant.weapons.size() - 1;
+    ShotPlan plan = aimed_plan(gs);
+    ASSERT_EQ(plan.declarations_for(gant.id).size(), 1u);
+    EXPECT_NE(plan.declarations_for(gant.id).front().weapon_index, index);
+    const FiringPlanView view = firing_plan_view(gs, plan, false);
+    const auto row = std::find_if(view.rows.begin(), view.rows.end(),
+                                  [&](const FiringRow& r) { return r.weapons.front() == FiringWeapon{gant.id, index}; });
+    ASSERT_NE(row, view.rows.end());
+    EXPECT_FALSE(row->target.has_value());
+    EXPECT_EQ(row->why, "one shot a battle: fires only if you pick it");
+    ASSERT_FALSE(row->options.empty());
+    set_firing_row(plan, *row, row->options.front());
+    EXPECT_EQ(plan.declarations_for(gant.id).size(), 2u);
+    EXPECT_TRUE(validate_action(gs, Side::B, plan.expand()).ok());
+}
+
+// D-071: the unit aimed at is reached only with a [HAZARDOUS] profile, so the weapon fires its other one elsewhere: the
+// row says so.
+TEST(D190_FiringPlan, AWeaponThatNeedsItsHazardousProfileSaysSo) {
+    GameState gs = walled();
+    gs.terrain.clear();
+    gs.units[0].models[0].position = Position{300.0f, 500.0f, 0.0f};
+    Model& gant = gs.units[1].models[0];
+    for (Weapon& w : gant.weapons) {
+        if (w.profiles.empty() || w.profiles.front().kind != WeaponKind::Ranged) continue;
+        WeaponProfile charged = w.profiles.front();
+        charged.name = w.name + " - supercharge";
+        charged.abilities.push_back(ability::Hazardous{});
+        w.profiles.front().name = w.name + " - standard";
+        w.profiles.front().range_mm = 250.0f;
+        charged.range_mm = 600.0f;
+        w.profiles.push_back(charged);
+    }
+    const FiringPlanView view = firing_plan_view(gs, aimed_plan(gs), false);
+    ASSERT_EQ(view.aimed, kHidden);
+    const FiringRow& r = view.rows.at(0);
+    EXPECT_EQ(r.target, kOpen);
+    EXPECT_TRUE(r.switched);
+    EXPECT_EQ(r.why, "can reach " + unit_player_name(gs, kHidden) + " only with a hazardous profile");
+    EXPECT_EQ(view.note_title, "1 weapon fires at a different target.");
+}
+
+// D-148: a weapon a rule makes [HAZARDOUS] is one too: it fires only when picked.
+TEST(D190_FiringPlan, AGrantedHazardousWeaponFiresOnlyWhenPicked) {
+    const auto battle = [](bool volatile_weapons) {
+        nlohmann::json scenario = wh40k::test::with_stock_rules(wh40k::test::small_battle(
+            {wh40k::test::unit_json("chaos_chaos_space_marines/legionaries.json",
+                                    {{"Legionary w/ boltgun", 4, {"Boltgun", "Bolt pistol", "Close combat weapon"}},
+                                     {"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}}},
+                                    30.0f)},
+            {wh40k::test::unit_json("tyranids/termagants.json",
+                                    {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 30.0f)}));
+        if (volatile_weapons) wh40k::test::add_test_record(scenario, Side::A, "d167_volatile", {"Legionaries"});
+        return wh40k::test::build(scenario);
+    };
+    for (const bool granted : {false, true}) {
+        const GameState gs = battle(granted);
+        const ShotPlan plan(gs, gs.units[0].id, ShootingType::Normal);
+        ASSERT_FALSE(plan.options().empty());
+        for (const ShotOption& o : plan.options()) EXPECT_EQ(o.hazardous, granted);
+        EXPECT_EQ(plan.unit_default().has_value(), !granted) << "D-071: no default when every option is hazardous";
     }
 }
