@@ -1922,6 +1922,7 @@ std::string App::activity_word(core::UnitId unit) {
 }
 
 void App::draw_army(const core::GameState& s, core::Side side) {
+    list_hovered_unit_.reset();
     const float right = ImGui::GetContentRegionMax().x;
     for (const core::Unit& u : s.units) {
         if (u.side != side) continue;
@@ -1932,6 +1933,7 @@ void App::draw_army(const core::GameState& s, core::Side side) {
                               ImVec2(0.0f, ImGui::GetTextLineHeight()))) {
             open_sheet(u.id);
         }
+        if (ImGui::IsItemHovered()) list_hovered_unit_ = u.id;  // D-190 part 27: ringed on the board
         if (ImGui::BeginItemTooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
             ImGui::TextUnformatted(unit_display_name(s, u.id).c_str());

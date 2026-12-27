@@ -213,10 +213,13 @@ void App::draw_selection_and_moves() {
 }
 
 // Look A (D-190): a weapon choice hovered in the click menu, drawn before it is picked: a line from each model that
-// would attack to the closest model of its target, amber at the unit clicked and the enemy's colour at any other, with
-// that other target ringed (the review's finding 5: the rest of the unit can fire elsewhere).
+// would attack to the closest model it can see of its target, amber at the unit clicked and the enemy's colour at any
+// other, with that other target ringed (the review's finding 5: the rest of the unit can fire elsewhere).
 void App::draw_fire_preview(const core::GameState& gs) {
-    if (!menu_hovered_ || *menu_hovered_ >= menu_.size()) return;
+    if (!menu_hovered_ || *menu_hovered_ >= menu_.size()) {
+        preview_sight_.clear();  // kept for one look at the menu: models move between two
+        return;
+    }
     const MenuEntry& entry = menu_[*menu_hovered_];
     if (entry.cancel) return;
     const std::vector<FireLine> lines = fire_lines(gs, entry.action);
@@ -229,20 +232,22 @@ void App::draw_fire_preview(const core::GameState& gs) {
         const core::Model* from = core::find_model(gs, l.model);
         const core::Unit* target = gs.find_unit(l.target);
         if (from == nullptr || target == nullptr || target->models.empty()) continue;
-        const core::Model* to = &target->models.front();
-        float best = std::numeric_limits<float>::max();
-        for (const core::Model& m : target->models) {
-            const float dx = m.position.x - from->position.x;
-            const float dy = m.position.y - from->position.y;
-            const float d = dx * dx + dy * dy;
-            if (d < best) {
-                best = d;
-                to = &m;
+        core::SightLine line{from->position, target->models.front().position};
+        if (const std::optional<core::SightLine> sight = preview_sight_.between(gs, l.model, l.target)) {
+            line = *sight;  // D-190 part 27: a line of sight the model has, not one through a wall
+        } else {  // indirect fire, or a fight
+            float best = std::numeric_limits<float>::max();
+            for (const core::Model& m : target->models) {
+                const float d = core::centre_distance(from->position, m.position);
+                if (d < best) {
+                    best = d;
+                    line.to = m.position;
+                }
             }
         }
         const bool at_clicked = !entry.target || l.target == *entry.target;
         if (!at_clicked && std::find(others.begin(), others.end(), l.target) == others.end()) others.push_back(l.target);
-        DrawLineEx(camera_.to_screen(from->position), camera_.to_screen(to->position), 2.0f * s, at_clicked ? here : other);
+        DrawLineEx(camera_.to_screen(line.from), camera_.to_screen(line.to), 2.0f * s, at_clicked ? here : other);
     }
     for (const core::UnitId id : others) outline_unit(gs, id, other);
 }
@@ -263,6 +268,11 @@ void App::outline_unit(const core::GameState& gs, core::UnitId id, Color colour)
 
 void App::draw_highlights(const core::GameState& gs) {
     if (board_.actor() && !moving_unit()) outline_unit(gs, *board_.actor(), Color{227, 166, 60, 255});
+    // D-190 part 27: the units the action button under the mouse names, in any decision.
+    if (session_ && session_->pending() && !bot_deciding()) {
+        for (const core::UnitId id : panel_.hovered_units()) outline_unit(gs, id, Color{255, 214, 120, 255});
+    }
+    if (list_hovered_unit_) outline_unit(gs, *list_hovered_unit_, Color{255, 214, 120, 255});  // the army list's row
     // M96 (D-097): a human's window that follows no roll: the units its buttons offer, outlined in gold (the hovered
     // button's brighter), so "Termagants 2" can be found on the board.
     if (human_window_waiting()) {

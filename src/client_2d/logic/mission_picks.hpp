@@ -49,6 +49,8 @@ public:
         bool picked = false;
     };
     [[nodiscard]] const std::vector<Item>& items() const noexcept { return items_; }
+    // The unit item `i` is, for the board's ring while the mouse rests on it; nullopt for an objective or an area.
+    [[nodiscard]] std::optional<core::UnitId> item_unit(std::size_t i) const;
     // Picks or unpicks an item; past `max` picks the earliest pick is dropped.
     void toggle_item(std::size_t i);
     [[nodiscard]] int min() const noexcept { return min_; }

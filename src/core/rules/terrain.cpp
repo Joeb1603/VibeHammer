@@ -266,6 +266,60 @@ bool model_visible(TerrainView& view, const Model& observer, const Unit& observe
     return has_line_of_sight(from, to, blockers, view.sight_blockers(mask));
 }
 
+namespace {
+
+// The base's centre and points just inside its edge, every 30 degrees, for clear_sight_line.
+std::vector<Position> sight_points(const Model& m) {
+    constexpr int kEdgePoints = 12;
+    std::vector<Position> out{m.position};
+    const BasePose pose = pose_of(m);
+    const float reach = circumscribed_radius(m.base);
+    for (int i = 0; i < kEdgePoints; ++i) {
+        const double deg = 360.0 * i / kEdgePoints;
+        // An oval's edge is nearer than its longer radius in most directions: step in until the point is on the base.
+        for (float r = reach * 0.95f; r > 0.0f; r -= reach * 0.05f) {
+            const Position p = point_around(m.position, r, deg);
+            if (oval_detail::point_ellipse_signed_distance(oval_detail::to_vec(p), oval_detail::ellipse_of(pose)) <= 0.0) {
+                out.push_back(p);
+                break;
+            }
+        }
+    }
+    return out;
+}
+
+}  // namespace
+
+std::optional<SightLine> clear_sight_line(const GameState& state, const Model& observer, const Unit& target) {
+    const std::vector<PosedModel> blockers = model_blockers(state, find_unit_of_model(state, observer.id), target);
+    TerrainView view(state);
+    std::vector<const Model*> models;
+    for (const Model& m : target.models) models.push_back(&m);
+    std::stable_sort(models.begin(), models.end(), [&observer](const Model* a, const Model* b) {
+        return centre_distance(observer.position, a->position) < centre_distance(observer.position, b->position);
+    });
+    for (const Model* m : models) {
+        if (!model_visible(view, observer, target, *m, blockers)) continue;
+        std::span<const TerrainShape* const> terrain;
+        if (!view.empty()) terrain = view.sight_blockers(view.within_mask(observer) | view.within_mask(*m));
+        std::vector<SightLine> lines;
+        for (const Position& from : sight_points(observer)) {
+            for (const Position& to : sight_points(*m)) lines.push_back(SightLine{from, to});
+        }
+        const auto off_centre = [&observer, m](const SightLine& l) {
+            return centre_distance(l.from, observer.position) + centre_distance(l.to, m->position);
+        };
+        std::stable_sort(lines.begin(), lines.end(), [&off_centre](const SightLine& a, const SightLine& b) {
+            return off_centre(a) < off_centre(b);
+        });
+        const Base point{BaseShape::Round, 0.1f};  // a point of the base: the line between two of them
+        for (const SightLine& l : lines) {
+            if (has_line_of_sight(PosedModel{observer.id, l.from, point}, PosedModel{m->id, l.to, point}, blockers, terrain)) return l;
+        }
+    }
+    return std::nullopt;
+}
+
 VisibilityProblem visibility_problem(const GameState& state, const Model& observer, const Unit& target) {
     if (beyond_lone_operative(state, observer, target)) {  // 24.24 (M105, D-107), before any line of sight
         return {VisibilityProblemKind::LoneOperative, lone_operative_visibility_text(state, observer, target)};

@@ -163,6 +163,53 @@ std::string move_type_words(core::MoveType type) {
     }
 }
 
+namespace {
+
+template <class T>
+concept NamesUnit = requires(const T& a) { a.unit; };
+template <class T>
+concept NamesAttacker = requires(const T& a) { a.attacker; } && !std::same_as<T, core::action::ChooseAttacker>;
+template <class T>
+concept NamesTarget = requires(const T& a) { a.target; };
+template <class T>
+concept NamesTargets = requires(const T& a) { a.targets; };
+template <class T>
+concept NamesTransport = requires(const T& a) { a.transport; };
+template <class T>
+concept NamesEnemy = requires(const T& a) { a.enemy; };
+
+}  // namespace
+
+std::vector<core::UnitId> action_units(const core::GameState& state, const core::GameAction& action) {
+    std::vector<core::UnitId> out;
+    const auto add = [&](const auto& id) {
+        std::optional<core::UnitId> unit;
+        if constexpr (std::convertible_to<decltype(id), std::optional<core::UnitId>>) unit = id;
+        if (!unit || state.find_unit(*unit) == nullptr) return;
+        if (std::find(out.begin(), out.end(), *unit) == out.end()) out.push_back(*unit);
+    };
+    std::visit(
+        [&](const auto& a) {
+            using T = std::decay_t<decltype(a)>;
+            if constexpr (NamesUnit<T>) add(a.unit);
+            if constexpr (NamesAttacker<T>) add(a.attacker);
+            if constexpr (NamesTarget<T>) add(a.target);
+            if constexpr (NamesTargets<T>) {
+                for (const auto& t : a.targets) add(t);
+            }
+            if constexpr (NamesTransport<T>) add(a.transport);
+            if constexpr (NamesEnemy<T>) add(a.enemy);
+            if constexpr (std::same_as<T, core::action::SelectRuleTargets>) {
+                for (const core::UnitId u : a.units) add(u);
+            }
+            if constexpr (std::same_as<T, core::action::HealWound>) {
+                if (const core::Unit* u = core::find_unit_of_model(state, a.model)) add(u->id);
+            }
+        },
+        action);
+    return out;
+}
+
 std::string action_label(const core::GameState& state, const core::GameAction& action) {
     namespace a = core::action;
     return std::visit(

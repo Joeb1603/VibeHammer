@@ -4,6 +4,7 @@
 
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "core/engine/actions.hpp"
 #include "core/engine/engine.hpp"
@@ -13,6 +14,11 @@
 namespace wh40k::client {
 
 [[nodiscard]] std::string action_label(const core::GameState& state, const core::GameAction& action);
+// D-190 part 27 (Joe's playtest of 2026-12-26: "hovering over things should highlight them"): the units an action names,
+// for their rings on the board while its button is under the mouse: the unit that acts, the enemy or TRANSPORT it is
+// about and the units a selection holds, each once and in that order; none for an action about no unit. A model's
+// action (a wound healed) names its unit. Only units on the battlefield.
+[[nodiscard]] std::vector<core::UnitId> action_units(const core::GameState& state, const core::GameAction& action);
 // Look A (D-190, part 4): a move type as the player reads it ("Remain stationary", "Fall back", "Pile-in"; core's
 // names are identifiers such as "RemainStationary").
 [[nodiscard]] std::string move_type_words(core::MoveType type);

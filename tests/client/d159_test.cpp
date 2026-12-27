@@ -219,7 +219,7 @@ TEST(D159_AttackView, AnAttackResolvedInOneSubmitIsTakenFromTheLog) {
     EXPECT_EQ(view->lines.size(), before.units[0].models.size());
     for (const AttackLine& l : view->lines) EXPECT_EQ(l.state, AttackLineState::Now);
     AttackViewHold hold;
-    hold.capture(view);
+    hold.capture(before, view);
     hold.update(before, true);  // the drawn state has no attack; the dice still show
     EXPECT_EQ(hold.view(), view);
     hold.update(before, false);

@@ -902,3 +902,37 @@ TEST(M88_Replay, TheTerrainReplayShowsCoverADetourAndAHiddenTargetWithCoreOnly) 
     EXPECT_GT(hidden_refused, 0);
     EXPECT_EQ(gs, r.final_state);
 }
+
+// ---- D-190 part 27: a clear line of sight to draw an attack along ----
+
+// Centre to centre when nothing is in the way; round the end of a wall that covers the centres; none behind a wall that
+// hides the whole unit.
+TEST(D190_SightLine, RunsWhereTheModelCanSee_1310) {
+    const auto open = v1_shooting({}, 6.0f, 18.0f);
+    const Model& observer = open.units[0].models[0];
+    const std::optional<SightLine> straight = clear_sight_line(open, observer, open.units[1]);
+    ASSERT_TRUE(straight.has_value());
+    EXPECT_EQ(straight->from, observer.position);
+    EXPECT_TRUE(std::any_of(open.units[1].models.begin(), open.units[1].models.end(),
+                            [&](const Model& m) { return m.position == straight->to; }));
+
+    // One target, straight ahead of the first Intercessor, and a wall whose end covers the line between their centres.
+    const auto wall_to = [](float x1) {
+        const TerrainShape shape = rect_in(0.0f, x1, 12.0f, 12.3f);
+        GameState gs = v1_shooting({area("Ruin", shape, {dense_wall("Wall", shape)})}, 6.0f, 18.0f, 10.0f);
+        gs.units[0].models.resize(1);
+        gs.units[1].models.resize(1);
+        return gs;
+    };
+    const GameState round = wall_to(10.2f);
+    const std::optional<SightLine> line = clear_sight_line(round, round.units[0].models[0], round.units[1]);
+    ASSERT_TRUE(line.has_value());
+    // Past the wall's end where it crosses it, and between the two bases.
+    const float t = (in(12.15f) - line->from.y) / (line->to.y - line->from.y);
+    EXPECT_GT(line->from.x + t * (line->to.x - line->from.x), in(10.2f));
+    EXPECT_LE(centre_distance(line->from, round.units[0].models[0].position), in(1.0f));
+    EXPECT_LE(centre_distance(line->to, round.units[1].models[0].position), in(1.0f));
+
+    const GameState hidden = wall_to(24.0f);
+    EXPECT_FALSE(clear_sight_line(hidden, hidden.units[0].models[0], hidden.units[1]).has_value());
+}
