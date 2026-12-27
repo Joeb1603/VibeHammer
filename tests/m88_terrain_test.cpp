@@ -946,3 +946,17 @@ TEST(D190_SightLine, RunsWhereTheModelCanSee_1310) {
     const GameState hidden = wall_to(24.0f);
     EXPECT_FALSE(clear_sight_line(hidden, hidden.units[0].models[0], hidden.units[1]).has_value());
 }
+
+// The segments between points of the two bases: the first that a 1 mm line takes past a model's base and a wall.
+TEST(D190_SightLine, TakesTheFirstClearSegment_0601) {
+    const Position from{in(0.0f), in(0.0f), 0.0f};
+    const auto to = [](float x) { return Position{in(x), in(10.0f), 0.0f}; };
+    const std::vector<SightSegment> segments{{from, to(0.0f)}, {from, to(4.0f)}, {from, to(-8.0f)}};
+    const std::vector<PosedModel> screen{PosedModel{ModelId{9}, Position{0.0f, in(5.0f), 0.0f}, Base{BaseShape::Round, 32.0f}}};
+    const TerrainShape wall = rect_in(1.0f, 6.0f, 6.0f, 6.3f);
+    const std::vector<const TerrainShape*> walls{&wall};
+    EXPECT_EQ(first_clear_segment(segments, {}, {}), 0u);
+    EXPECT_EQ(first_clear_segment(segments, screen, {}), 1u);
+    EXPECT_EQ(first_clear_segment(segments, screen, walls), 2u);
+    EXPECT_EQ(first_clear_segment(std::span(segments).first(2), screen, walls), 2u);  // none
+}

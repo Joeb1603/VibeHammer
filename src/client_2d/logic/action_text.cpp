@@ -193,7 +193,17 @@ std::vector<core::UnitId> action_units(const core::GameState& state, const core:
             using T = std::decay_t<decltype(a)>;
             if constexpr (NamesUnit<T>) add(a.unit);
             if constexpr (NamesAttacker<T>) add(a.attacker);
-            if constexpr (NamesTarget<T>) add(a.target);
+            // D-189 (M174b): a surge move to an objective instead of a surge target only holds the closest enemy's place.
+            bool aimed = true;
+            if constexpr (std::same_as<T, core::action::StartSurgeMove>) aimed = !a.instead;
+            if constexpr (NamesTarget<T>) {
+                if (aimed) add(a.target);
+            }
+            if constexpr (std::same_as<T, core::action::SelectAttackBatch>) {
+                if (state.flow.attack && a.batch < state.flow.attack->batches.size()) {
+                    add(state.flow.attack->batches[a.batch].target);
+                }
+            }
             if constexpr (NamesTargets<T>) {
                 for (const auto& t : a.targets) add(t);
             }

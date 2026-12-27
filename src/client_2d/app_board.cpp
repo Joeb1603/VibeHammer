@@ -228,12 +228,15 @@ void App::draw_fire_preview(const core::GameState& gs) {
     const Color here{227, 166, 60, 235};
     const Color other{208, 88, 60, 235};
     std::vector<core::UnitId> others;
+    const bool fight = std::holds_alternative<core::action::Fight>(entry.action);
     for (const FireLine& l : lines) {
         const core::Model* from = core::find_model(gs, l.model);
         const core::Unit* target = gs.find_unit(l.target);
         if (from == nullptr || target == nullptr || target->models.empty()) continue;
         core::SightLine line{from->position, target->models.front().position};
-        if (const std::optional<core::SightLine> sight = preview_sight_.between(gs, l.model, l.target)) {
+        const std::optional<core::SightLine> sight =
+            fight ? std::nullopt : preview_sight_.between(gs, l.model, l.target);  // a fight needs no line of sight
+        if (sight) {
             line = *sight;  // D-190 part 27: a line of sight the model has, not one through a wall
         } else {  // indirect fire, or a fight
             float best = std::numeric_limits<float>::max();

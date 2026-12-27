@@ -95,6 +95,18 @@ TEST(D190_ActionUnits, TheUnitsAnActionNamesOnceEach) {
     charge.harpooned = b;
     EXPECT_EQ(action_units(gs, charge), (std::vector<UnitId>{a, b}));
     EXPECT_TRUE(action_units(gs, action::StartMove{UnitId{999}, MoveType::Normal, std::nullopt}).empty());
+    // D-189: a surge move to an objective instead of a surge target names no enemy unit.
+    EXPECT_EQ(action_units(gs, action::StartSurgeMove{a, b}), (std::vector<UnitId>{a, b}));
+    EXPECT_EQ(action_units(gs, action::StartSurgeMove{a, b, std::size_t{0}, true}), std::vector<UnitId>{a});
+    // "Resolve <weapon> at <unit>": the batch's target; none when there is no such batch.
+    EXPECT_TRUE(action_units(gs, action::SelectAttackBatch{0}).empty());
+    GameState attacking = gs;
+    attacking.flow.attack.emplace();
+    attacking.flow.attack->batches.resize(2);
+    attacking.flow.attack->batches[0].target = a;
+    attacking.flow.attack->batches[1].target = b;
+    EXPECT_EQ(action_units(attacking, action::SelectAttackBatch{1}), std::vector<UnitId>{b});
+    EXPECT_TRUE(action_units(attacking, action::SelectAttackBatch{2}).empty());
 }
 
 // 24.23 and 24.36: the hit card says what a critical hit does, once, and the wound card counts the wounds already made.
