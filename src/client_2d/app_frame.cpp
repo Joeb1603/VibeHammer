@@ -71,7 +71,8 @@ void App::frame() {
         state(), camera_, [this](core::UnitId id) { return board_.greyed(id); }, emphasised, ui_scale(),
         [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone,
         board_area(),
-        mode_ == Mode::Play && session_ && !bot_deciding() ? panel_.named_areas(*session_) : std::vector<std::size_t>{});
+        mode_ == Mode::Play && session_ && !bot_deciding() ? panel_.named_areas(*session_) : std::vector<std::size_t>{},
+        firing_plan_shown() ? firing_words() : std::vector<std::pair<core::UnitId, std::string>>{});
     draw_plan_marks();  // Look A part 11 (D-190)
     std::vector<Ring> rings = plan_overlays(state(), selected_model_, overlays_);
     // M106 (D-108): placing a unit with Infiltrators by hand: the part of the battlefield more than 8" from the

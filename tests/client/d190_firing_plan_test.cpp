@@ -1,0 +1,175 @@
+// D-190 part 29: the firing plan: each weapon's row, the ones that fire elsewhere and why, holding fire, the lent weapons
+// of Firing Deck (24.14), and where terrain stops a line.
+
+#include <gtest/gtest.h>
+
+#include <algorithm>
+#include <optional>
+#include <string>
+#include <variant>
+#include <vector>
+
+#include "core/data/scenario_loader.hpp"
+#include "core/engine/engine.hpp"
+#include "core/geometry/terrain_shape.hpp"
+#include "core/rules/terrain.hpp"
+#include "core/state/transports.hpp"
+#include "firing_plan.hpp"
+#include "shot_plan.hpp"
+#include "support/engine_helpers.hpp"
+#include "test_helpers.hpp"
+#include "unit_style.hpp"
+
+namespace {
+
+using namespace wh40k::core;
+using namespace wh40k::client;
+
+constexpr UnitId kGants{2};
+constexpr UnitId kHidden{1};  // the marines behind the wall
+constexpr UnitId kOpen{9};    // others in the open
+
+// Three Termagants about to shoot at the marines behind a wall: the first can't see them but sees another unit, the other
+// two stand beyond the wall's end and see them.
+GameState walled() {
+    GameState gs = wh40k::test::shoot_step_state(Side::B);
+    Unit marines = gs.units[0];
+    marines.models.resize(1);
+    marines.models[0].position = Position{400.0f, 400.0f, 0.0f};
+    Unit others = marines;
+    others.id = kOpen;
+    others.models[0].id = ModelId{900};
+    others.models[0].position = Position{200.0f, 300.0f, 0.0f};
+    Unit gants = gs.units[1];
+    gants.models.resize(3);
+    gants.models[0].position = Position{300.0f, 100.0f, 0.0f};
+    gants.models[1].position = Position{620.0f, 420.0f, 0.0f};
+    gants.models[2].position = Position{620.0f, 455.0f, 0.0f};
+    gs.units = {marines, gants, others};
+    TerrainArea ruin;
+    ruin.shape = polygon_shape({{310.0f, 300.0f}, {550.0f, 300.0f}, {550.0f, 308.0f}, {310.0f, 308.0f}});
+    ruin.features.push_back(TerrainFeature{});
+    ruin.features.back().category = TerrainCategory::Dense;
+    ruin.features.back().shape = ruin.shape;
+    gs.terrain = {ruin};
+    return gs;
+}
+
+// The plan the board opens: every weapon, at the marines behind the wall.
+ShotPlan aimed_plan(const GameState& gs) {
+    ShotPlan plan(gs, kGants, ShootingType::Normal);
+    plan.fire_every_weapon();
+    for (const ShotOption& o : plan.options()) {
+        if (o.declaration.target != kHidden) continue;
+        plan.set_default(ShotChoice{o.weapon, o.declaration.profile_index, kHidden});
+        break;
+    }
+    return plan;
+}
+
+}  // namespace
+
+TEST(D190_FiringPlan, AWeaponThatCantSeeTheTargetFiresElsewhereAndSaysWhy) {
+    const GameState gs = walled();
+    const ShotPlan plan = aimed_plan(gs);
+    const FiringPlanView view = firing_plan_view(gs, plan, false);
+    EXPECT_EQ(view.aimed, kHidden);
+    ASSERT_EQ(view.rows.size(), 3u);
+    const FiringRow& first = view.rows[0];
+    EXPECT_EQ(first.numbers, std::vector<int>{1});
+    EXPECT_EQ(first.target, kOpen);
+    EXPECT_TRUE(first.elsewhere);
+    EXPECT_TRUE(first.switched);
+    EXPECT_EQ(first.why, "can't see " + unit_player_name(gs, kHidden));
+    EXPECT_FALSE(first.reason.empty());
+    EXPECT_FALSE(first.stats.empty());
+    for (const std::size_t i : {std::size_t{1}, std::size_t{2}}) {
+        EXPECT_EQ(view.rows[i].target, kHidden);
+        EXPECT_FALSE(view.rows[i].elsewhere);
+        EXPECT_TRUE(view.rows[i].why.empty()) << view.rows[i].why;
+    }
+    EXPECT_EQ(view.note_title, "1 weapon fires at a different target.");
+    EXPECT_EQ(view.note, first.name + " 1 can't see " + unit_player_name(gs, kHidden) + ", so it fires at " +
+                             unit_player_name(gs, kOpen) + ". Change it, or set it to Hold fire.");
+    ASSERT_EQ(view.targets.size(), 2u);
+    EXPECT_EQ(view.targets[0], (FiringTarget{kHidden, true, "2 " + first.name}));
+    EXPECT_EQ(view.targets[1], (FiringTarget{kOpen, false, "1 " + first.name}));
+    EXPECT_EQ(first_firing_row(view), 0u) << "the one to look at";
+    EXPECT_TRUE(validate_action(gs, Side::B, plan.expand()).ok());
+}
+
+TEST(D190_FiringPlan, HoldingFireAndPickingATarget) {
+    const GameState gs = walled();
+    ShotPlan plan = aimed_plan(gs);
+    set_firing_row(plan, firing_plan_view(gs, plan, false).rows[0], std::nullopt);
+    FiringPlanView view = firing_plan_view(gs, plan, false);
+    EXPECT_FALSE(view.rows[0].target.has_value());
+    EXPECT_TRUE(view.note_title.empty()) << "nothing fires elsewhere now";
+    ASSERT_EQ(view.targets.size(), 1u);
+    EXPECT_EQ(plan.expand().shots.size(), 2u);
+    EXPECT_EQ(first_firing_row(view), 1u);
+    EXPECT_EQ(next_firing_row(view, 2), 0u) << "round to the first: it can still pick a target";
+    // Back to a target of its list, and that is what is submitted.
+    ASSERT_FALSE(view.rows[0].options.empty());
+    set_firing_row(plan, view.rows[0], view.rows[0].options.front());
+    EXPECT_EQ(plan.expand().shots.front().target, kOpen);
+    // The player's own choice of another target isn't a switch the note warns about.
+    view = firing_plan_view(gs, plan, false);
+    const auto open = std::find_if(view.rows[1].options.begin(), view.rows[1].options.end(),
+                                   [](const FiringOption& o) { return o.target == kOpen; });
+    if (open != view.rows[1].options.end()) {
+        set_firing_row(plan, view.rows[1], *open);
+        const FiringRow row = firing_plan_view(gs, plan, false).rows[1];
+        EXPECT_TRUE(row.elsewhere);
+        EXPECT_FALSE(row.switched);
+    }
+}
+
+TEST(D190_FiringPlan, TheWholeUnitsViewSharesARowForTheWeaponsThatFireAlike) {
+    const GameState gs = walled();
+    ShotPlan plan = aimed_plan(gs);
+    const FiringPlanView view = firing_plan_view(gs, plan, true);
+    ASSERT_EQ(view.rows.size(), 2u);
+    EXPECT_EQ(view.rows[1].numbers, (std::vector<int>{2, 3}));
+    EXPECT_EQ(view.rows[1].weapons.size(), 2u);
+    set_firing_row(plan, view.rows[1], std::nullopt);
+    EXPECT_EQ(plan.expand().shots.size(), 1u) << "both hold fire";
+}
+
+TEST(D190_FiringPlan, ABlockedLineEndsAtTheWall) {
+    const GameState gs = walled();
+    const auto line = blocked_sight(gs, gs.find_unit(kGants)->models[0].id, kHidden);
+    ASSERT_TRUE(line.has_value());
+    EXPECT_EQ(line->from, gs.find_unit(kGants)->models[0].position);
+    EXPECT_NEAR(line->to.y, 300.0f, 0.1f);
+    EXPECT_NEAR(line->to.x, 300.0f + 100.0f * 200.0f / 300.0f, 0.1f);
+    EXPECT_FALSE(blocked_sight(gs, gs.find_unit(kGants)->models[1].id, kHidden).has_value()) << "it sees them";
+}
+
+// 24.14: a lent weapon has its row with its name and stats, and the unit-wide choice stays when it is lent.
+TEST(D190_FiringPlan, FiringDecksLentWeapons) {
+    GameState gs = load_scenario(wh40k::test::repo_root() / "tests/data/scenarios/m111_transports_44x30.json",
+                                 wh40k::test::repo_root());
+    start_game(gs);
+    const auto at_shoot = [&] {
+        return gs.pending && gs.pending->side == Side::A && std::holds_alternative<decision::Shoot>(gs.pending->kind);
+    };
+    for (int guard = 0; guard < 3000 && gs.pending && !at_shoot(); ++guard) {
+        const Side side = gs.pending->side;
+        apply_action(gs, side, legal_actions(gs, side).front());
+    }
+    ASSERT_TRUE(at_shoot());
+    const UnitId transport{1};
+    const std::vector<FiringDeckWeapon> options = firing_deck_options(gs, transport);
+    ASSERT_FALSE(options.empty());
+    ShotPlan plan(gs, transport, ShootingType::Normal);
+    plan.fire_every_weapon();
+    const std::size_t before = firing_plan_view(gs, plan, false).rows.size();
+    plan.set_firing_deck(gs, {options[0]});
+    const FiringPlanView view = firing_plan_view(gs, plan, false);
+    ASSERT_EQ(view.rows.size(), before + 1);
+    EXPECT_TRUE(view.rows.back().name.starts_with("Bolt Rifle")) << view.rows.back().name;
+    EXPECT_FALSE(view.rows.back().stats.empty());
+    EXPECT_TRUE(view.rows.back().target.has_value());
+    EXPECT_TRUE(validate_action(gs, Side::A, plan.expand()).ok());
+}

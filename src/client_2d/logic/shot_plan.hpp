@@ -11,6 +11,7 @@
 // exactly: the unit-wide choice, and a model that can't make it doesn't fire. The default never picks a
 // [HAZARDOUS] profile (24.15): a non-Hazardous profile of the same weapon, or another weapon, instead.
 
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
@@ -46,6 +47,8 @@ public:
     ShotPlan(const core::GameState& state, core::UnitId unit, core::ShootingType type,
              std::vector<core::FiringDeckWeapon> firing_deck = {});
     [[nodiscard]] const std::vector<core::FiringDeckWeapon>& firing_deck() const noexcept { return firing_deck_; }
+    // The plan rebuilt with these embarked models' weapons, its unit-wide choice kept.
+    void set_firing_deck(const core::GameState& state, std::vector<core::FiringDeckWeapon> firing_deck);
 
     [[nodiscard]] core::UnitId unit() const noexcept { return unit_; }
     [[nodiscard]] core::ShootingType type() const noexcept { return type_; }
@@ -61,6 +64,12 @@ public:
         default_ = choice;
         own_weapons_ = false;
     }
+    // D-190 part 29: a model making the unit-wide choice fires its other weapons too (10.04: every ranged weapon it can,
+    // 24.07's one set), at the same target where they reach it, and a model that can't make it fires its own weapons.
+    // The board's plans do; the others (the fallback editor's, the bot's) keep D-071's.
+    void fire_every_weapon() {
+        every_weapon_ = true;
+    }
     // D-071: the models' different ranged weapons (by name).
     [[nodiscard]] bool mixed_loadout() const noexcept { return mixed_; }
     // D-071: the default is each model's own weapons at the unit default's target (a mixed loadout, before
@@ -69,7 +78,14 @@ public:
 
     // A single model's own choice (nullopt: it does not fire), replacing the unit default for it.
     void override_model(core::ModelId model, std::optional<core::ShotDeclaration> choice);
-    void clear_override(core::ModelId model) { overrides_.erase(model); }
+    void clear_override(core::ModelId model) {
+        overrides_.erase(model);
+    }
+    // D-190 part 29: one weapon of a model at `choice` (one of its options; nullopt: it holds fire), its other weapons as
+    // they were, except those of 24.07's other set.
+    void set_weapon(core::ModelId model, std::size_t weapon_index, std::optional<core::ShotDeclaration> choice);
+    // 24.07 applies to the model: its [CLOSE-QUARTERS] and [PISTOL] weapons, or its others.
+    [[nodiscard]] bool one_set(core::ModelId model) const;
     [[nodiscard]] bool is_overridden(core::ModelId model) const { return overrides_.count(model) > 0; }
 
     // Every model in unit order, each with declarations_for.
@@ -87,7 +103,9 @@ public:
 private:
     std::vector<core::FiringDeckWeapon> firing_deck_;
     // D-071: `model`'s own non-Hazardous weapons, at `target` where they can reach it, keeping 24.07.
-    [[nodiscard]] std::vector<core::ShotDeclaration> own_weapons(core::ModelId model, core::UnitId target) const;
+    // `with`: the set it must be of (nullopt: the one with more weapons reaching the target).
+    [[nodiscard]] std::vector<core::ShotDeclaration> own_weapons(core::ModelId model, core::UnitId target,
+                                                                 std::optional<bool> close_quarters = std::nullopt) const;
 
     core::UnitId unit_;
     core::ShootingType type_;
@@ -97,7 +115,8 @@ private:
     std::optional<ShotChoice> default_;
     bool mixed_ = false;
     bool own_weapons_ = false;
-    std::map<core::ModelId, std::optional<core::ShotDeclaration>> overrides_;
+    bool every_weapon_ = false;
+    std::map<core::ModelId, std::vector<core::ShotDeclaration>> overrides_;
 };
 
 // M111 (D-113): 24.14 Firing Deck in the shooting editor. The label of one embarked model's weapon the TRANSPORT can take

@@ -1106,10 +1106,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         headline(gs, session.pending()->side, prompt.empty() ? decision_headline(gs, *session.pending()) : prompt);
         ImGui::TextWrapped("%s", board.hint(gs).c_str());
     }
-    // D-031: weapons are only chosen after the target; "Custom..." on the target edits them per model here.
-    ShotPlan* custom = board.custom_shot() ? board.shot_plan() : nullptr;
-    if (custom != nullptr) draw_shot_grid(gs, *custom, selected_model);
-    // D-032: the same for a fight's melee weapons.
+    // D-032: "Custom..." on a fight's target edits its melee weapons per model here (a shot's are the firing plan's,
+    // D-190 part 29).
     MeleePlan* custom_fight = board.custom_melee() ? board.melee_plan() : nullptr;
     if (custom_fight != nullptr) draw_melee_grid(gs, *custom_fight, selected_model);
     ImGui::TableNextColumn();
@@ -1118,7 +1116,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     std::optional<std::pair<std::string, core::GameAction>> main_confirm;
     {
         ButtonRow row(&hover_);
-        if ((custom != nullptr || custom_fight != nullptr) && row.button("Back")) back = true;
+        if (custom_fight != nullptr && row.button("Back")) back = true;
         // D-041: Cancel picking a shooting target (drops the shooter, as Esc does).
         if (board.can_cancel() && row.button("Cancel")) {
             back = true;
@@ -1234,9 +1232,9 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         }
     }
     // The main action when nothing is left to do on the board.
-    // D-185 (item 9): Enter or Space presses the last of them: Shoot or Fight while a custom plan is open, else the end.
+    // D-185 (item 9): Enter or Space presses the last of them: Fight while a custom plan is open, else the end.
     const bool key = primary_key(keys_);
-    const bool editing = custom != nullptr || custom_fight != nullptr;
+    const bool editing = custom_fight != nullptr;
     if (main_confirm && (primary_button(main_confirm->first, true) || key)) chosen = main_confirm->second;
     // While a unit can still move or charge, ending the phase is a quiet button without a key: one press of Space lost
     // the whole phase.
@@ -1246,8 +1244,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     if (end && !charger_ && (primary_button(end->label, end_keyed, nullptr, units_left) || (key && end_keyed && !units_left))) {
         end_actions = end->actions;
     }
-    if (custom != nullptr && (primary_button("Shoot", true) || key)) chosen = custom->expand();
-    if (custom_fight != nullptr && (primary_button("Fight", custom == nullptr) || (key && custom == nullptr))) {
+    if (custom_fight != nullptr && (primary_button("Fight", true) || key)) {
         chosen = custom_fight->expand();
     }
     ImGui::EndTable();

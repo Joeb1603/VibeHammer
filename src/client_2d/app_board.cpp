@@ -215,7 +215,32 @@ void App::draw_selection_and_moves() {
 // Look A (D-190): a weapon choice hovered in the click menu, drawn before it is picked: a line from each model that
 // would attack to the closest model it can see of its target, amber at the unit clicked and the enemy's colour at any
 // other, with that other target ringed (the review's finding 5: the rest of the unit can fire elsewhere).
+std::optional<core::SightLine> App::shot_line(const core::GameState& gs, core::ModelId model, core::UnitId target,
+                                              bool needs_sight) {
+    const core::Model* from = core::find_model(gs, model);
+    const core::Unit* unit = gs.find_unit(target);
+    if (from == nullptr || unit == nullptr || unit->models.empty()) return std::nullopt;
+    if (needs_sight) {
+        // D-190 part 27: a line of sight the model has, not one through a wall.
+        if (const auto sight = preview_sight_.between(gs, model, target)) return sight;
+    }
+    core::SightLine line{from->position, unit->models.front().position};
+    float best = std::numeric_limits<float>::max();
+    for (const core::Model& m : unit->models) {
+        const float d = core::centre_distance(from->position, m.position);
+        if (d < best) {
+            best = d;
+            line.to = m.position;
+        }
+    }
+    return line;
+}
+
 void App::draw_fire_preview(const core::GameState& gs) {
+    if (firing_plan_shown()) {  // D-190 part 29: the plan's own lines
+        draw_firing_lines(gs);
+        return;
+    }
     if (!menu_hovered_ || *menu_hovered_ >= menu_.size()) {
         preview_sight_.clear();  // kept for one look at the menu: models move between two
         return;
@@ -230,27 +255,11 @@ void App::draw_fire_preview(const core::GameState& gs) {
     std::vector<core::UnitId> others;
     const bool fight = std::holds_alternative<core::action::Fight>(entry.action);
     for (const FireLine& l : lines) {
-        const core::Model* from = core::find_model(gs, l.model);
-        const core::Unit* target = gs.find_unit(l.target);
-        if (from == nullptr || target == nullptr || target->models.empty()) continue;
-        core::SightLine line{from->position, target->models.front().position};
-        const std::optional<core::SightLine> sight =
-            fight ? std::nullopt : preview_sight_.between(gs, l.model, l.target);  // a fight needs no line of sight
-        if (sight) {
-            line = *sight;  // D-190 part 27: a line of sight the model has, not one through a wall
-        } else {  // indirect fire, or a fight
-            float best = std::numeric_limits<float>::max();
-            for (const core::Model& m : target->models) {
-                const float d = core::centre_distance(from->position, m.position);
-                if (d < best) {
-                    best = d;
-                    line.to = m.position;
-                }
-            }
-        }
+        const std::optional<core::SightLine> line = shot_line(gs, l.model, l.target, !fight);
+        if (!line) continue;
         const bool at_clicked = !entry.target || l.target == *entry.target;
         if (!at_clicked && std::find(others.begin(), others.end(), l.target) == others.end()) others.push_back(l.target);
-        DrawLineEx(camera_.to_screen(line.from), camera_.to_screen(line.to), 2.0f * s, at_clicked ? here : other);
+        DrawLineEx(camera_.to_screen(line->from), camera_.to_screen(line->to), 2.0f * s, at_clicked ? here : other);
     }
     for (const core::UnitId id : others) outline_unit(gs, id, other);
 }

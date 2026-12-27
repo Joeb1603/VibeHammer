@@ -6,6 +6,7 @@ add_executable(wh40k_client_2d
     app_builder.cpp
     app_datasheets.cpp
     app_deploy.cpp
+    app_firing_plan.cpp
     app_frame.cpp
     app_input.cpp
     app_layout.cpp
