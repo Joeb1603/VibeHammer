@@ -933,6 +933,16 @@ TEST(D190_SightLine, RunsWhereTheModelCanSee_1310) {
     EXPECT_LE(centre_distance(line->from, round.units[0].models[0].position), in(1.0f));
     EXPECT_LE(centre_distance(line->to, round.units[1].models[0].position), in(1.0f));
 
+    // Wherever the engine sees the target, down to a sliver past the wall's end, there is a line to draw.
+    int slivers = 0;
+    for (float x1 = 10.0f; x1 < 11.5f; x1 += 0.02f) {
+        const GameState gs = wall_to(x1);
+        const bool visible = visibility_problem(gs, gs.units[0].models[0], gs.units[1]).kind == VisibilityProblemKind::None;
+        EXPECT_EQ(clear_sight_line(gs, gs.units[0].models[0], gs.units[1]).has_value(), visible) << x1;
+        slivers += visible ? 1 : 0;
+    }
+    EXPECT_GT(slivers, 10);
+
     const GameState hidden = wall_to(24.0f);
     EXPECT_FALSE(clear_sight_line(hidden, hidden.units[0].models[0], hidden.units[1]).has_value());
 }

@@ -85,6 +85,15 @@ TEST(D190_ActionUnits, TheUnitsAnActionNamesOnceEach) {
     EXPECT_EQ(action_units(gs, action::StartChargeMove{{b}}), std::vector<UnitId>{b});
     EXPECT_EQ(action_units(gs, action::SelectRuleTargets{{b, a, b}}), (std::vector<UnitId>{b, a}));
     EXPECT_TRUE(action_units(gs, action::DeclineStratagems{}).empty());
+    // The other units a button's label names: a stratagem's further targets, new targets, an action's enemy unit.
+    action::UseStratagem use;
+    use.unit = a;
+    use.also = {b};
+    EXPECT_EQ(action_units(gs, use), (std::vector<UnitId>{a, b}));
+    EXPECT_EQ(action_units(gs, action::RetargetAttacks{{AttackRetarget{0, b}, AttackRetarget{1, b}}}), std::vector<UnitId>{b});
+    EXPECT_EQ(action_units(gs, action::StartAction{a, 0, unit_subject(b)}), (std::vector<UnitId>{a, b}));
+    charge.harpooned = b;
+    EXPECT_EQ(action_units(gs, charge), (std::vector<UnitId>{a, b}));
     EXPECT_TRUE(action_units(gs, action::StartMove{UnitId{999}, MoveType::Normal, std::nullopt}).empty());
 }
 
@@ -120,6 +129,27 @@ TEST(D190_Criticals, TheCardSaysWhatACriticalDoes) {
     EXPECT_TRUE(criticals(*roll_prompt(devastating.state, devastating.log)).empty());
 }
 
+// 24.02: of two [SUSTAINED HITS X] only the one applied is said; D-169: a threshold for successful rolls is the card's;
+// 10.07: an indirect hit roll that always fails is no critical.
+TEST(D190_Criticals, TheCardSaysTheAbilityAppliedAndTheThreshold) {
+    Shooting s = two_shots({ability::SustainedHits{1}, ability::SustainedHits{2}});
+    EXPECT_EQ(criticals(*roll_prompt(s.state, s.log)),
+              std::vector<std::string>{"Critical hit (6): +2 hits, [SUSTAINED HITS 2]"});
+
+    const auto with_profile = [&s](const auto& change) {
+        for (AttackBatch& b : s.state.flow.attack->batches) change(b.profile);
+        return criticals(*roll_prompt(s.state, s.log));
+    };
+    EXPECT_EQ(with_profile([](AttackProfile& p) { p.critical_hit_on_success = 5; }),
+              std::vector<std::string>{"Critical hit (a successful 5+): +2 hits, [SUSTAINED HITS 2]"});
+    EXPECT_EQ(with_profile([](AttackProfile& p) {
+                  p.critical_hit_on = 5;
+                  p.critical_hit_on_success = 6;
+                  p.unmodified_hit_fails_to = 5;
+              }),
+              std::vector<std::string>{"Critical hit (6): +2 hits, [SUSTAINED HITS 2]"});
+}
+
 // The line is kept while nobody moves, and found again once they do.
 TEST(D190_SightLines, AreKeptWhileTheModelsStandStill) {
     GameState gs = wh40k::test::shoot_step_state(Side::B);
@@ -132,6 +162,32 @@ TEST(D190_SightLines, AreKeptWhileTheModelsStandStill) {
     gs.units[kGants].models[0].position.x += 1.0f;
     EXPECT_EQ(lines.between(gs, from, target), clear_sight_line(gs, gs.units[kGants].models[0], gs.units[kMarines]));
     EXPECT_FALSE(lines.between(gs, ModelId{999}, target).has_value());
+}
+
+// The visible model is a casualty and the rest of its unit stands behind a wall: the shots keep the line they had.
+TEST(D190_SightLines, KeepTheirLineWhenTheVisibleModelIsLost) {
+    GameState gs = wh40k::test::shoot_step_state(Side::B);
+    Unit& gants = gs.units[kGants];
+    Unit& marines = gs.units[kMarines];
+    gants.models.resize(1);
+    marines.models.resize(2);
+    gants.models[0].position = Position{300.0f, 100.0f, 0.0f};
+    marines.models[0].position = Position{200.0f, 400.0f, 0.0f};  // in the open
+    marines.models[1].position = Position{400.0f, 400.0f, 0.0f};  // behind the wall
+    TerrainArea ruin;
+    ruin.shape = polygon_shape({{310.0f, 300.0f}, {550.0f, 300.0f}, {550.0f, 308.0f}, {310.0f, 308.0f}});
+    ruin.features.push_back(TerrainFeature{});
+    ruin.features.back().category = TerrainCategory::Dense;
+    ruin.features.back().shape = ruin.shape;
+    gs.terrain = {ruin};
+    SightLines lines;
+    const std::optional<SightLine> first = lines.between(gs, gants.models[0].id, marines.id);
+    ASSERT_TRUE(first.has_value());
+    marines.models.erase(marines.models.begin());
+    ASSERT_FALSE(clear_sight_line(gs, gants.models[0], marines).has_value());
+    EXPECT_EQ(lines.between(gs, gants.models[0].id, marines.id), first);
+    marines.models[0].position.x += 5.0f;  // it moved: another target to look at
+    EXPECT_FALSE(lines.between(gs, gants.models[0].id, marines.id).has_value());
 }
 
 // Every point of a closed-form outline is at the threshold by core's own distance (D-190 part 27).

@@ -202,6 +202,16 @@ std::vector<core::UnitId> action_units(const core::GameState& state, const core:
             if constexpr (std::same_as<T, core::action::SelectRuleTargets>) {
                 for (const core::UnitId u : a.units) add(u);
             }
+            if constexpr (std::same_as<T, core::action::UseStratagem>) {
+                for (const core::UnitId u : a.also) add(u);
+            }
+            if constexpr (std::same_as<T, core::action::DeclareCharge>) add(a.harpooned);
+            if constexpr (std::same_as<T, core::action::RetargetAttacks>) {
+                for (const core::AttackRetarget& r : a.retargets) add(r.target);
+            }
+            if constexpr (std::same_as<T, core::action::StartAction>) {
+                if (a.subject && a.subject->kind == core::SubjectKind::Unit) add(core::UnitId{a.subject->index});
+            }
             if constexpr (std::same_as<T, core::action::HealWound>) {
                 if (const core::Unit* u = core::find_unit_of_model(state, a.model)) add(u->id);
             }

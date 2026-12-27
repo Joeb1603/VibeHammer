@@ -61,7 +61,7 @@ struct AttackView {
 // D-190 part 27 (Joe's playtest of 2026-12-26: "these are allowed to shoot through wall?"): where a shot's line is
 // drawn: along a line of sight the model really has to the target (core's clear_sight_line), so that a legal shot isn't
 // drawn through a wall; nullopt when it has none (indirect fire). Each is worked out once and kept until the shooting
-// model or the target unit's models move or leave.
+// model or the target unit's models move or leave; when the models it could see are casualties, its last line stays.
 class SightLines {
 public:
     [[nodiscard]] std::optional<core::SightLine> between(const core::GameState& state, core::ModelId model,

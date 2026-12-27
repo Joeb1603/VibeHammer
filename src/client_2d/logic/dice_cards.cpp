@@ -272,12 +272,20 @@ std::vector<EffectLine> critical_lines(const core::GameState& state, const Attac
         const core::WeaponSelection& sel = c.selections[batch->selections.front()];
         if (const core::WeaponProfile* p = selection_profile(state, sel)) grants = granted_abilities(state, c, sel, *p);
     }
-    // " (Onslaught)" for an ability of `ability`'s kind that a rule grants the weapon.
+    // " (Onslaught)" for the ability when a rule grants it: compared without its target condition, which an attack's
+    // abilities have met and dropped (24.01). The weapon's own [SUSTAINED HITS 1] isn't a granted [SUSTAINED HITS 2].
     const auto source = [&grants](const core::WeaponAbility& ability) -> std::string {
         for (const GrantedAbility& g : grants) {
-            if (g.ability.index() == ability.index() && !g.source.empty()) return " (" + g.source + ")";
+            core::WeaponAbility granted = g.ability;
+            std::visit([](auto& x) { if constexpr (requires { x.only_against; }) x.only_against = {}; }, granted);
+            if (granted == ability && !g.source.empty()) return " (" + g.source + ")";
         }
         return {};
+    };
+    // 24.02: of several [SUSTAINED HITS X], only the one core applies.
+    const std::optional<core::DiceExpr> random_x = core::random_sustained_hits(ap);
+    const auto applied = [&ap, &random_x](const core::ability::SustainedHits& s) {
+        return random_x ? s.random == random_x : !s.random && s.x == core::sustained_hits(ap);
     };
     const bool devastating = core::devastating_wounds(ap);
     std::vector<std::string> does;
@@ -286,7 +294,7 @@ std::vector<EffectLine> critical_lines(const core::GameState& state, const Attac
             // 24.23: with [DEVASTATING WOUNDS] too, the attacker chooses (D-104).
             does.push_back((devastating ? "can wound without a wound roll, " : "wounds without a wound roll, ") +
                            weapon_ability_label(a) + source(a));
-        } else if (const auto* s = std::get_if<core::ability::SustainedHits>(&a); hit && s != nullptr) {
+        } else if (const auto* s = std::get_if<core::ability::SustainedHits>(&a); hit && s != nullptr && applied(*s)) {
             const std::string x = s->random ? core::to_string(*s->random) : std::to_string(s->x);
             does.push_back("+" + x + (x == "1" ? " hit, " : " hits, ") + weapon_ability_label(a) + source(a));
         } else if (!hit && std::holds_alternative<core::ability::DevastatingWounds>(a)) {
@@ -295,13 +303,20 @@ std::vector<EffectLine> critical_lines(const core::GameState& state, const Attac
     }
     if (hit && ap.precision_on_critical_hit) does.push_back("can be allocated to a CHARACTER, [PRECISION]");
     if (!hit && ap.critical_wound_ap) does.push_back("AP " + std::to_string(*ap.critical_wound_ap));
-    const int on = hit ? ap.critical_hit_on : ap.critical_wound_on;
+    // 10.07 (D-103): an indirect hit roll that fails whatever the skill is never critical.
+    const int lowest = hit ? ap.unmodified_hit_fails_to + 1 : 1;
+    const int on = std::max(lowest, hit ? ap.critical_hit_on : ap.critical_wound_on);
+    // M163 (D-169): a lower threshold for a roll that succeeds.
+    const int on_success = std::max(lowest, hit ? ap.critical_hit_on_success : ap.critical_wound_on_success);
     // A critical always succeeds, so a lower threshold alone matters too ([ANTI]: wounds on a 4+ whatever the T).
     if (does.empty() && on < 6) does.push_back(hit ? "always hits" : "always wounds");
+    const std::string when = on_success < on ? "a successful " + plus(on_success) : on < 6 ? plus(on) : std::string("6");
     std::vector<EffectLine> out;
+    std::vector<std::string> said;  // an ability the weapon has and a rule grants too is said once (24.02)
     for (const std::string& what : does) {
-        out.push_back({(hit ? "Critical hit (" : "Critical wound (") + (on < 6 ? plus(on) : std::string("6")) + "): " + what,
-                       EffectKind::Active});
+        if (std::find(said.begin(), said.end(), what) != said.end()) continue;
+        said.push_back(what);
+        out.push_back({(hit ? "Critical hit (" : "Critical wound (") + when + "): " + what, EffectKind::Active});
     }
     return out;
 }

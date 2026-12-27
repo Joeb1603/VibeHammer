@@ -273,6 +273,9 @@ void App::draw_highlights(const core::GameState& gs) {
         for (const core::UnitId id : panel_.hovered_units()) outline_unit(gs, id, Color{255, 214, 120, 255});
     }
     if (list_hovered_unit_) outline_unit(gs, *list_hovered_unit_, Color{255, 214, 120, 255});  // the army list's row
+    // Both are set again when the panels are drawn after the board: one that isn't drawn leaves no ring behind.
+    panel_.clear_hovered_units();
+    list_hovered_unit_.reset();
     // M96 (D-097): a human's window that follows no roll: the units its buttons offer, outlined in gold (the hovered
     // button's brighter), so "Termagants 2" can be found on the board.
     if (human_window_waiting()) {
