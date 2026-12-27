@@ -137,8 +137,8 @@ bool App::submit_one(const core::GameAction& action) {
             return !dice_card_shown(settings_.show_dice, bot, bot_cards_waited) && !(card.verdict && !bot);
         });
         // D-159: the attack this action started, drawn while its dice show (it may be over already).
-        attack_hold_.capture(attack_view_of_events(dice_.active() && before_dice_ ? *before_dice_ : before,
-                                                   session_->log(), log_before));
+        const core::GameState& shown = dice_.active() && before_dice_ ? *before_dice_ : before;
+        attack_hold_.capture(shown, attack_view_of_events(shown, session_->log(), log_before));
         if (!cards.empty() && !dice_.active()) {
             before_dice_ = std::move(before);
             log_before_dice_ = log_before;
@@ -171,16 +171,35 @@ std::optional<ReachRegion> App::reach_region() const {
 }
 
 void App::draw_reach() {
-    const std::optional<ReachRegion> region = reach_region();
-    if (!region) {
+    const std::optional<core::UnitId> unit = overlays_.move_range ? moving_unit() : std::nullopt;
+    const float px = camera_.px_per_mm();
+    if (!unit || !(px > 0.0f)) {
         reach_cache_.reset();
         return;
     }
-    const float px = camera_.px_per_mm();
-    if (!(px > 0.0f)) return;
-    const float step_mm = 1.0f / px;  // one screen pixel
-    Color fill = ring_color(RingKind::MoveRange);
-    fill.a = 46;
+    // D-074 part 3, D-190 part 27: the area costs core's move_reach and its spans, so both are kept while the move,
+    // the model, the facing, the zoom and (for the whole unit) the grab point are unchanged; the cursor doesn't
+    // change it.
+    ReachCache key;
+    key.generation = generation_;
+    key.step = session_ ? session_->history().size() : 0;
+    key.unit = *unit;
+    key.whole_unit = drag_ && drag_->whole_unit;
+    if (drag_ && !drag_->whole_unit) key.model = drag_->model;
+    if (!drag_) key.model = selected_model_;
+    if (drag_) {
+        if (drag_->whole_unit) key.grab = drag_->grab;
+        key.facing = drag_->facing;
+    }
+    key.step_mm = 1.0f / px;  // one screen pixel
+    if (!reach_cache_ || !reach_cache_->same_area(key)) {
+        if (const std::optional<ReachRegion> region = reach_region()) {
+            key.spans = reach_spans(*region, key.step_mm);
+            // D-053: where it may go but can't end (within Engagement Range).
+            key.engaged = engaged_spans(*region, key.step_mm);
+        }
+        reach_cache_ = std::move(key);
+    }
     const auto draw_spans = [&](const std::vector<ReachSpan>& spans, Color colour) {
         for (const ReachSpan& s : spans) {
             const Vector2 a = camera_.to_screen(s.x0, s.y);
@@ -188,39 +207,10 @@ void App::draw_reach() {
             DrawRectangleRec(Rectangle{std::min(a.x, b.x), std::min(a.y, b.y), std::fabs(b.x - a.x), 1.0f}, colour);
         }
     };
-    if (!region->has_shapes()) {  // round bases: worked out each frame, as before
-        reach_cache_.reset();
-        draw_spans(reach_spans(*region, step_mm), fill);
-        // D-053: where it may go but can't end (within Engagement Range), faintly in the engagement colour.
-        Color engaged = ring_color(RingKind::Engagement);
-        engaged.a = 40;
-        draw_spans(engaged_spans(*region, step_mm), engaged);
-        return;
-    }
-    // D-074 part 3: shapes are found by bisection, so the spans are kept while the move, the model, the facing,
-    // the zoom and (for the whole unit) the grab point are unchanged.
-    ReachCache key;
-    key.generation = generation_;
-    key.step = session_ ? session_->history().size() : 0;
-    key.whole_unit = drag_ && drag_->whole_unit;
-    if (drag_ && !drag_->whole_unit) key.model = drag_->model;
-    if (!drag_) key.model = selected_model_;
-    if (drag_) {
-        key.grab = drag_->grab;
-        key.facing = drag_->facing;
-    }
-    key.step_mm = step_mm;
-    const bool same = reach_cache_ && reach_cache_->generation == key.generation && reach_cache_->step == key.step &&
-                      reach_cache_->model == key.model && reach_cache_->whole_unit == key.whole_unit &&
-                      reach_cache_->grab == key.grab && reach_cache_->facing == key.facing &&
-                      reach_cache_->step_mm == key.step_mm;
-    if (!same) {
-        key.spans = reach_spans(*region, step_mm);
-        key.engaged = engaged_spans(*region, step_mm);
-        reach_cache_ = std::move(key);
-    }
+    Color fill = ring_color(RingKind::MoveRange);
+    fill.a = 46;
     draw_spans(reach_cache_->spans, fill);
-    Color engaged = ring_color(RingKind::Engagement);
+    Color engaged = ring_color(RingKind::Engagement);  // faintly, in the engagement colour
     engaged.a = 40;
     draw_spans(reach_cache_->engaged, engaged);
 }
@@ -478,6 +468,7 @@ void App::handle_keys() {
         if (ctrl && IsKeyPressed(KEY_Z) && !leaving_ && can_undo_now()) undo_last();
         if (ctrl && IsKeyPressed(KEY_S) && mode_ == Mode::Play && session_) save_game();
         if (!ctrl && IsKeyPressed(KEY_L) && has_view()) log_window_ = !log_window_;
+        if (!ctrl && IsKeyPressed(KEY_S) && has_view()) toggle_stratagems();
         if (!ctrl && IsKeyPressed(KEY_F) && has_view() && !drag_ && !deploy_drag_) fit_pending_ = true;
     }
     // D-074 part 3 (03.01 Rotating a Model): Q and E turn the dragged oval counter-clockwise and clockwise.
@@ -492,11 +483,13 @@ void App::handle_keys() {
         if (IsKeyPressed(KEY_E) || IsKeyPressedRepeat(KEY_E)) turn_deploy_drag(-kTurnStepDeg);
     }
     // D-281: an Esc that closes the Menu or the focused Settings window is theirs, not the board's; D-190 part 26: then
-    // the datasheet's, then the battle log's.
+    // the datasheet's, then the stratagem drawer's (part 28), then the battle log's.
     bool esc_for_ui = menu_open_ || (settings_open_ && settings_focused_);
-    if (!esc_for_ui && (open_sheet_ || log_window_) && IsKeyPressed(KEY_ESCAPE)) {
+    if (!esc_for_ui && (open_sheet_ || stratagems_open_ || log_window_) && IsKeyPressed(KEY_ESCAPE)) {
         if (open_sheet_) {
             open_sheet_.reset();
+        } else if (stratagems_open_) {
+            stratagems_open_ = false;
         } else {
             log_window_ = false;
         }
@@ -504,7 +497,7 @@ void App::handle_keys() {
         esc_used_ = true;
     }
     if (deploy_drag_ && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) deploy_drag_.reset();
-    if (deploying_human() && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
+    if (deploying_human() && !stratagems_open_ && (IsKeyPressed(KEY_ENTER) || IsKeyPressed(KEY_KP_ENTER))) place_deploy();
     if (mode_ == Mode::Play && !esc_for_ui && !menu_.empty() && IsKeyPressed(KEY_ESCAPE)) {
         close_unit_menu();  // look A part 9: Esc closes the panel's menu first, as it closed the popup
     } else if (mode_ == Mode::Play && !board_waits() && !esc_for_ui && IsKeyPressed(KEY_ESCAPE)) {

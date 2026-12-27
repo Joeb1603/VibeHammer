@@ -103,6 +103,11 @@ std::optional<core::GameAction> MissionPicks::fixed_choice() const {
     return core::action::ChooseSecondaryMissions{core::SecondaryMode::Fixed, {fixed_[picks[0]], fixed_[picks[1]]}};
 }
 
+std::optional<core::UnitId> MissionPicks::item_unit(std::size_t i) const {
+    if (item_kind_ != core::ItemKind::Unit || i >= items_.size()) return std::nullopt;
+    return core::UnitId{items_[i].id};
+}
+
 void MissionPicks::toggle_item(std::size_t i) {
     if (i >= items_.size()) return;
     if (items_[i].picked) {

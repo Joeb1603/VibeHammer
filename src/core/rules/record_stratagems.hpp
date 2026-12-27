@@ -60,6 +60,10 @@ struct StratagemMoment {
 [[nodiscard]] const RuleRecord* faction_stratagem_record(const GameState& state, Stratagem s);
 // Side `side`'s faction stratagems (records of kind "stratagem" attached to it), in record order.
 [[nodiscard]] std::vector<Stratagem> faction_stratagems(const GameState& state, Side side);
+// D-190 part 28: whether `s`'s WHEN can still come this turn for `side`: its phase is this one or a later one of the turn,
+// with that phase's player, in this battle round, and 15.01's once per phase (and once per battle) leaves it. Its CP, its
+// TARGET and what else the moment needs aren't looked at. For display (the client's stratagem drawer).
+[[nodiscard]] bool stratagem_still_to_come(const GameState& state, Side side, Stratagem s);
 // Whether side `side` has a faction stratagem whose WHEN is `t` (cheap: no unit is looked at).
 [[nodiscard]] bool has_faction_stratagem_on(const GameState& state, Side side, RecordTrigger t);
 // A stratagem's name: the core ten's (15), a faction stratagem's as its inventory names it ("ENDLESS IRE").
@@ -125,6 +129,10 @@ struct StratagemMoment {
 // Applied before the opponent's increases and the use's own change; 15.01.01's cap is the multiplied cost + 1.
 [[nodiscard]] int stated_cost_multiplier(const GameState& state, Side side, const std::vector<UnitId>& targets);
 [[nodiscard]] int stated_cost(const GameState& state, Side side, int stated, const std::vector<UnitId>& targets);
+// D-190 part 28: the CP a use by `side` on `targets` takes, as the engine spends it: the stated cost multiplied, the
+// opponent's increases, the use's own change and the cap.
+[[nodiscard]] int stratagem_use_total(const GameState& state, Side side, Stratagem s, std::optional<StratagemMode> mode,
+                                      const std::vector<UnitId>& targets, std::optional<RuleBlockRef> discount);
 // The use's CP: `base` changed by `discount` (15.01.01: never below 0).
 [[nodiscard]] int discounted_cost(const GameState& state, int base, std::optional<RuleBlockRef> discount);
 // The most a 15.01.01 rule of `side` unspent now can take off a cost (0 without one): the CP a use can reach.

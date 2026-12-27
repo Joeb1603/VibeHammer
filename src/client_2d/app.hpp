@@ -24,6 +24,7 @@
 #include <vector>
 #include "action_text.hpp"
 #include "army_rules_view.hpp"
+#include "stratagem_drawer.hpp"
 #include "army_builder.hpp"
 #include "army_builder_screen.hpp"
 #include "layout_editor_screen.hpp"
@@ -708,6 +709,7 @@ private:
     [[nodiscard]] bool menu_is_melee() const;
     // The heights the left column's two parts need, as drawn last frame (D-190 part 24).
     float armies_height_ = 0.0f;
+    std::optional<core::UnitId> list_hovered_unit_;  // the army list's row under the mouse (last frame)
     float mission_height_ = 0.0f;
     float they_want_height_ = 0.0f;  // the mission panel's box of what they want, as last drawn
     [[nodiscard]] bool move_panel_shown() const;
@@ -751,8 +753,15 @@ private:
     void draw_controls_window();  // D-185 (item 9)
     bool can_undo_now() const;    // D-185: Undo's button and Ctrl+Z
 
-    // M153 (D-155): a side's faction stratagems and the core ten, each usable now (green) or why not; the card on hover.
-    void draw_stratagem_list();
+    // D-190 part 28: the stratagem drawer over the action panel (S, or the CP in the top bar): a side's stratagems
+    // (M153, D-155) usable now with their uses, later this turn and not this turn, then its Combat Doctrines.
+    void toggle_stratagems();
+    [[nodiscard]] float drawer_width() const;
+    void draw_stratagem_drawer();
+    bool draw_drawer_card(const DrawerCard& card, float strength);  // true when one of its uses was submitted
+    void draw_doctrine_list(core::Side side);
+    // "Havocs 3 vs Tyrannofex 5: 3.0 -> 4.0 damage" for a use at the unit whose weapon choice is in focus; empty: none.
+    const std::string& use_gain(const DrawerUse& use);
 
     // Look A (D-190): the Mission panel's forecast per card, made again only when the game has moved on.
     const std::vector<CardForecast>& card_forecasts_now();
@@ -944,6 +953,7 @@ private:
     Summaries summaries_ = Summaries::load(kRepoRoot);  // D-181 section 10
     bool hover_set_ = false;
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
+    SightLines preview_sight_;          // D-190 part 27: the hovered choice's shots, kept while nothing moves
     // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.
     std::tuple<int, int, int> phase_seen_{-1, -1, -1};
     std::optional<PhaseNotice> phase_notice_;
@@ -1026,7 +1036,13 @@ private:
     std::optional<std::tuple<std::size_t, std::uint64_t, bool>> decision_cards_key_;
     std::vector<DecisionCard> decision_cards_;
     std::vector<AuraView> auras_;       // M153 (D-155): this frame's auras, for the board's marks and tooltip
-    bool stratagems_open_ = false;      // M153 (D-155): --open-stratagems
+    bool stratagems_open_ = false;      // D-190 part 28: the drawer; M153 (D-155): --open-stratagems
+    bool core_stratagems_shown_ = false;  // the drawer's folded core stratagems
+    // The drawer's view and its uses' gains, made again only when the game has moved on (or the choice in focus has).
+    std::optional<std::tuple<core::Side, std::uint64_t, std::size_t, bool>> drawer_key_;
+    StratagemDrawer drawer_;
+    std::optional<core::GameAction> gains_for_;  // the weapon choice the gains are of
+    std::vector<std::pair<core::GameAction, std::string>> use_gains_;
     core::Side stratagems_side_ = core::Side::A;
     char path_[512] = {};
     char save_path_[512] = {};
@@ -1078,6 +1094,7 @@ private:
     struct ReachCache {
         std::size_t generation = 0;
         std::size_t step = 0;
+        core::UnitId unit;
         std::optional<core::ModelId> model;
         bool whole_unit = false;
         core::Position grab;
@@ -1085,6 +1102,11 @@ private:
         float step_mm = 0.0f;
         std::vector<ReachSpan> spans;
         std::vector<ReachSpan> engaged;
+        [[nodiscard]] bool same_area(const ReachCache& other) const {
+            return generation == other.generation && step == other.step && unit == other.unit && model == other.model &&
+                   whole_unit == other.whole_unit && grab == other.grab && facing == other.facing &&
+                   step_mm == other.step_mm;
+        }
     };
     std::optional<ReachCache> reach_cache_;
 };

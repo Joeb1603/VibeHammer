@@ -50,6 +50,7 @@ std::string g_pin_clicked;
 std::size_t g_pin_step = 0;          // the session's step the panel was drawn for this frame (DecisionPanel::draw)
 std::size_t g_pin_clicked_step = 0;  // the step the pinned button was clicked at
 bool g_pin_had = false;
+bool g_pin_hovered = false;  // the pinned main button was under the mouse when last drawn
 bool g_pin_disabled = false;  // the main action can't be taken yet (its tooltip says why)
 bool g_pin_quiet = false;    // pinned but not Space's, and not amber
 bool g_after_reset = false;  // the last thing done was a Reset (primary_button)
@@ -421,6 +422,7 @@ void DecisionPanel::draw_pinned_main() {
     if (g_pin_label.empty()) {
         g_pin_clicked.clear();
         g_pin_side_clicked.clear();
+        g_pin_hovered = false;
         ImGui::Dummy(ImVec2(0.0f, 0.0f));  // the caller moved the cursor to the foot: ImGui wants an item there
         return;
     }
@@ -445,6 +447,7 @@ void DecisionPanel::draw_pinned_main() {
         g_pin_clicked = g_pin_label;
         g_pin_clicked_step = g_pin_step;
     }
+    g_pin_hovered = ImGui::IsItemHovered();
     ImGui::EndDisabled();
     if (!g_pin_tooltip.empty() && ImGui::BeginItemTooltip()) {
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
@@ -665,6 +668,7 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
     // Reset puts the unit back and asks for a unit again, where Space would end the phase: not until something else is done.
     g_after_reset = !move_card_ && !session.history().empty() &&
                     std::holds_alternative<core::action::ResetUnitMove>(session.history().back().action);
+    hovered_units_.clear();  // D-190 part 27: set again by the button under the mouse
     if (move_card_) return draw_move(session, *move_card_);
     if (fight_order_) {
         std::vector<core::UnitId> pickable;
@@ -682,6 +686,10 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
     if (board != nullptr && board->active()) return draw_board_mode(session, *board, selected_model);
     if (auto a = draw_sidebar_mode(session, selected_model)) return {*a};
     return {};
+}
+
+void DecisionPanel::note_hover(const core::GameState& gs, const core::GameAction& action) {
+    if (ImGui::IsItemHovered()) hovered_units_ = action_units(gs, action);
 }
 
 std::vector<core::GameAction> DecisionPanel::draw_move(const GameSession& session, const MoveCard& card) {
@@ -722,6 +730,7 @@ std::vector<core::GameAction> DecisionPanel::draw_move(const GameSession& sessio
         } else {
             ImGui::PushID(static_cast<int>(i));
             if (row.button(action_label(gs, a))) chosen = {a};
+            note_hover(gs, a);
             ImGui::PopID();
         }
     }
@@ -814,6 +823,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         for (std::size_t i = 0; i < view.buttons.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
             if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
+            note_hover(gs, view.buttons[i]);
             ImGui::PopID();
         }
         if (rerolls_.custom() && row.button("Re-roll selected (" + std::to_string(rerolls_.selected().size()) + ")")) {
@@ -838,12 +848,14 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         }
         if (const auto bravery = stratagems_.insane_bravery()) {
             if (row.button(stratagems_.insane_bravery_label())) chosen = bravery;
+            note_hover(gs, *bravery);
         }
         // M149 (D-151): a roll's stratagem with a 15.01.01 cost change (Command Re-roll's on the picked die).
         const std::vector<ReactionChoice> cheaper = stratagems_.discounted();
         for (std::size_t i = 0; i < cheaper.size(); ++i) {
             ImGui::PushID(static_cast<int>(600 + i));
             if (row.button(cheaper[i].label)) chosen = cheaper[i].action;
+            note_hover(gs, cheaper[i].action);
             ImGui::PopID();
         }
         // M147 (D-149): the records' optional re-rolls and roll changes, one button per answer.
@@ -851,6 +863,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         for (std::size_t i = 0; i < rules.size(); ++i) {
             ImGui::PushID(static_cast<int>(400 + i));
             if (row.button(rules[i].label)) chosen = rules[i].action;
+            note_hover(gs, rules[i].action);
             ImGui::PopID();
         }
         // A window that follows no roll is draw_reaction's (D-190 part 25).
@@ -901,6 +914,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         for (std::size_t i = 0; i < view.buttons.size(); ++i) {
             ImGui::PushID(static_cast<int>(100 + i));
             if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
+            note_hover(gs, view.buttons[i]);
             ImGui::PopID();
         }
         const core::action::RetargetAttacks picked = retargets_.action();
@@ -931,6 +945,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                     // template itself is chosen.
                     ImGui::PushID(static_cast<int>(&t - view.templates.data()) + 500);
                     if (ImGui::Button(action_label(gs, t).c_str())) chosen = t;
+                    note_hover(gs, t);
                     ImGui::PopID();
                     break;
                 }
@@ -955,6 +970,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     ImGui::TableNextColumn();
     if (lone) {
         if (primary_button(action_label(gs, view.buttons.front()), true) || primary_key(keys_)) chosen = view.buttons.front();
+        if (g_pin_hovered) hovered_units_ = action_units(gs, view.buttons.front());  // as it was drawn last frame
     } else {
         ButtonRow row(&hover_);
         if (view.buttons.size() >= 7) {
@@ -962,11 +978,13 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
             std::vector<std::string> labels;
             for (const core::GameAction& a : view.buttons) labels.push_back(action_label(gs, a));
             grouped_buttons(
-                row, labels, [&](std::size_t i) { chosen = view.buttons[i]; }, [](std::size_t) {});
+                row, labels, [&](std::size_t i) { chosen = view.buttons[i]; },
+                [&](std::size_t i) { hovered_units_ = action_units(gs, view.buttons[i]); });
         } else {
             for (std::size_t i = 0; i < view.buttons.size(); ++i) {
                 ImGui::PushID(static_cast<int>(i));
                 if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
+                note_hover(gs, view.buttons[i]);
                 ImGui::PopID();
             }
         }
@@ -1007,6 +1025,7 @@ std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSess
             } else {
                 bool picked = missions_.items()[i].picked;
                 if (ImGui::Checkbox(missions_.items()[i].label.c_str(), &picked)) missions_.toggle_item(i);
+                if (const auto unit = missions_.item_unit(i); unit && ImGui::IsItemHovered()) hovered_units_ = {*unit};
             }
             ImGui::PopID();
         }
@@ -1167,6 +1186,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             }
             // A grouped stratagem's button shows its target alone; its summary is still looked up by the whole label.
             if (row.button(label, &full_label)) chosen = steps[i];
+            note_hover(gs, steps[i]);
             // D-099 (M97): an Explosives button at the Shoot step: its unit is outlined in gold while hovered.
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && use->stratagem == core::Stratagem::Explosives) {

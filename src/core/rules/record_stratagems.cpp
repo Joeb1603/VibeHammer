@@ -865,6 +865,12 @@ bool discount_uses_token(const GameState& state, std::optional<RuleBlockRef> dis
     return discount->effect < effects.size() && !effects[discount->effect].cost_marker.empty();
 }
 
+int stratagem_use_total(const GameState& state, Side side, Stratagem s, std::optional<StratagemMode> mode,
+                        const std::vector<UnitId>& targets, std::optional<RuleBlockRef> discount) {
+    const int own = stated_cost(state, side, stratagem_base_cost(state, s, mode), targets);
+    return capped_stratagem_cost(own, discounted_cost(state, own + stratagem_increase(state, side, targets), discount));
+}
+
 std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side, const std::vector<UnitId>& targets) {
     std::vector<RuleBlockRef> out;
     if (!records_in_play(state)) return out;
@@ -917,6 +923,127 @@ int stratagem_increase(const GameState& state, Side side, const std::vector<Unit
         n += *state.army_rules->records[r.record].effects[r.effect].stratagem_cost;
     }
     return n;
+}
+
+namespace {
+
+// 15.02-15.12: a core stratagem's phase and whose turn it is used in.
+bool core_when_in(Stratagem s, Stage stage, Side side, Side turn) {
+    const auto when = [&](RecordPhase phase, RecordPlayer player) {
+        return phase_is(phase, stage) && player_is(player, side, turn);
+    };
+    switch (s) {
+        case Stratagem::CommandReroll: return true;
+        case Stratagem::InsaneBravery: return when(RecordPhase::Command, RecordPlayer::Self);
+        case Stratagem::Explosives: return when(RecordPhase::Shooting, RecordPlayer::Self);
+        case Stratagem::CrushingImpact: return when(RecordPhase::Charge, RecordPlayer::Self);
+        case Stratagem::RapidIngress:
+        case Stratagem::FireOverwatch: return when(RecordPhase::Movement, RecordPlayer::Opponent);
+        case Stratagem::Smokescreen: return when(RecordPhase::Shooting, RecordPlayer::Opponent);
+        case Stratagem::HeroicIntervention: return when(RecordPhase::Charge, RecordPlayer::Opponent);
+        case Stratagem::EpicChallenge:
+        case Stratagem::Counteroffensive: return when(RecordPhase::Fight, RecordPlayer::Any);
+        default: return false;
+    }
+}
+
+// Whether a WHEN's trigger can come in `stage`'s phase: some name their phase themselves, with no "phase" in the record.
+bool trigger_comes_in(RecordTrigger t, Stage stage) {
+    switch (t) {
+        case RecordTrigger::CommandPhase: return phase_is(RecordPhase::Command, stage);  // 08.04
+        case RecordTrigger::SelectedToMove:                                              // 09.02
+        case RecordTrigger::EndsMove:
+        case RecordTrigger::ReinforcementsStep: return phase_is(RecordPhase::Movement, stage);
+        case RecordTrigger::DeclaresCharge:  // 11.02, 11.04
+        case RecordTrigger::SelectsChargeTargets:
+        case RecordTrigger::EndsChargeMove: return phase_is(RecordPhase::Charge, stage);
+        default: return true;
+    }
+}
+
+// The last step of the current phase a WHEN's moment can come in; past it, only a later phase has it.
+bool moment_gone(const GameState& state, Stratagem s, const RecordOn* o) {
+    const Stage now = state.flow.stage;
+    const auto only = [&](RecordTrigger t) {
+        return o != nullptr && !o->on.empty() && std::all_of(o->on.begin(), o->on.end(), [t](RecordTrigger x) { return x == t; });
+    };
+    if (s == Stratagem::Smokescreen || only(RecordTrigger::StartOfPhase)) {
+        return now != Stage::StartOfCommandPhase && now != Stage::StartOfMovementPhase &&
+               now != Stage::StartOfShootingPhase && now != Stage::StartOfChargePhase && now != Stage::StartOfFightPhase;
+    }
+    // 15.04 and 08.04: before the End of Command Phase step.
+    if (s == Stratagem::InsaneBravery) return now > Stage::BattleShock;
+    if (only(RecordTrigger::ReinforcementsStep)) return now > Stage::MoveUnits;  // the start of Move Units
+    return only(RecordTrigger::CommandPhase) && now > Stage::CommandAbilities;
+}
+
+// 15.01.01 (D-167, D-197): an unspent change of the side's lets it use `s` regardless of its other uses this phase (Cherub).
+bool again_this_phase(const GameState& state, Side side, Stratagem s) {
+    if (!records_in_play(state)) return false;
+    const ArmyRulesState& ar = *state.army_rules;
+    const std::optional<std::uint32_t> faction = stratagem_record(s);
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        const std::vector<RecordEffect>& effects = ar.records[ri].effects;
+        for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
+            const RecordEffect& e = effects[ei];
+            if (!e.stratagem_cost || !e.cost_regardless || e.cost_opponent || !attached_to(ar, ri, side)) continue;
+            const bool any = e.cost_stratagems.empty() && e.cost_wahapedia.empty();
+            const bool named = faction ? *faction < ar.records.size() && contains(e.cost_wahapedia, ar.records[*faction].key.id)
+                                       : contains(e.cost_stratagems, s);
+            if ((!any && !named) || cost_rule_spent(state, RuleBlockRef{ri, ei, 0}, side)) continue;
+            // A unit it could target: one the rule reaches, not already targeted this phase (15.01).
+            const std::vector<UnitId>& targeted = state.stratagems[side_index(side)].targeted_this_phase;
+            if (std::any_of(state.units.begin(), state.units.end(), [&](const Unit& u) {
+                    return u.side == side && !is_destroyed(u) && !contains(targeted, u.id) &&
+                           cost_rule_reaches(state, ar, ri, e, side, u);
+                })) {
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+bool stratagem_still_to_come(const GameState& state, Side side, Stratagem s) {
+    const Stage now = state.flow.stage;
+    // The steps from the start of the battle round to the end of the Fight phase, in order of play.
+    if (state.result || now < Stage::StartOfBattleRound || now > Stage::EndOfFightPhase) return false;
+    const RecordOn* o = nullptr;
+    if (!is_core_stratagem(s)) {
+        const RuleRecord* r = faction_stratagem_record(state, s);
+        if (r == nullptr || !r->stratagem) return false;
+        o = &r->stratagem->when;
+        if ((o->from_round != 0 && state.flow.battle_round < o->from_round) ||
+            (o->to_round != 0 && state.flow.battle_round > o->to_round)) {
+            return false;
+        }
+        const bool at_start = std::all_of(o->on.begin(), o->on.end(), [](RecordTrigger t) {
+            return t == RecordTrigger::StartOfTurn || t == RecordTrigger::StartOfBattleRound;
+        });
+        if (at_start && now > Stage::StartOfTurn) return false;
+    }
+    const StratagemRecord& used = state.stratagems[side_index(side)];
+    if (contains(used.used_this_battle, s)) return false;
+    const Side turn = turn_of(state);
+    for (const Stage stage : {Stage::StartOfCommandPhase, Stage::StartOfMovementPhase, Stage::StartOfShootingPhase,
+                              Stage::StartOfChargePhase, Stage::StartOfFightPhase}) {
+        const Phase phase = phase_of(stage);
+        if (phase < phase_of(now)) continue;
+        if (phase == phase_of(now) &&
+            ((contains(used.used_this_phase, s) && !again_this_phase(state, side, s)) || moment_gone(state, s, o))) {
+            continue;
+        }
+        if (o == nullptr) {
+            if (core_when_in(s, stage, side, turn)) return true;
+            continue;
+        }
+        const bool comes = std::any_of(o->on.begin(), o->on.end(),
+                                       [stage](RecordTrigger t) { return trigger_comes_in(t, stage); });
+        if (comes && phase_and_player_match(*o, stage, side, turn)) return true;
+    }
+    return false;
 }
 
 int best_discount(const GameState& state, Side side) {

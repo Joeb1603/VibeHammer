@@ -2,14 +2,14 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 11811,
+    "rules": 11821,
     "engine": 749,
     "record": 7335,
     "hand_written": 422,
-    "not_applied": 2797,
+    "not_applied": 2807,
     "not_in_play": 508,
     "stale": 0,
-    "not_selectable": 4400,
+    "not_selectable": 4398,
     "empty_links": 83
   },
   "catalogues": [
@@ -39162,7 +39162,7 @@
           "engine": 0,
           "record": 0,
           "hand_written": 1,
-          "not_applied": 20,
+          "not_applied": 25,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -39194,7 +39194,7 @@
           "not_in_play": 0
         }
       },
-      "not_selectable": 105,
+      "not_selectable": 104,
       "empty_links": 7,
       "rules": [
         {
@@ -41206,6 +41206,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:1f7b90cf3a9f4650",
+          "key": {
+            "entry": "Regimental standard",
+            "id": "4d28-f2a7-67c1-eb2e",
+            "kind": "wargear_ability",
+            "name": "Regimental Standard"
+          },
+          "name": "Regimental Standard",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Cadian Command Squad"
+          ]
+        },
+        {
           "hash": "fnv1a64:cf9f30690770cb5a",
           "key": {
             "entry": "Master vox",
@@ -41250,6 +41265,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:cf8ebd325b97e539",
+          "key": {
+            "entry": "Vox-caster",
+            "id": "a2aa-7688-dcb1-4132",
+            "kind": "wargear_ability",
+            "name": "Vox-caster"
+          },
+          "name": "Vox-caster",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Cadian Shock Troops"
+          ]
+        },
+        {
           "hash": "fnv1a64:6edd85ab9b4aa8e6",
           "key": {
             "id": "cf23-58db-8ba4-9ec8",
@@ -41286,6 +41316,36 @@
           "name": "Grim Demeanour",
           "reason": "D-148: by its record",
           "status": "record",
+          "units": [
+            "Death Korps of Krieg"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f698b50062c5cf76",
+          "key": {
+            "entry": "Death Korps of Krieg Medi-pack",
+            "id": "ade0-fa44-d4cf-4fc8",
+            "kind": "wargear_ability",
+            "name": "Death Korps of Krieg Medi-pack"
+          },
+          "name": "Death Korps of Krieg Medi-pack",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Death Korps of Krieg"
+          ]
+        },
+        {
+          "hash": "fnv1a64:cf8ebd325b97e539",
+          "key": {
+            "entry": "Vox-caster",
+            "id": "ade0-fa44-d4cf-4fc8",
+            "kind": "wargear_ability",
+            "name": "Vox-caster"
+          },
+          "name": "Vox-caster",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Death Korps of Krieg"
           ]
@@ -41943,6 +42003,21 @@
             "name": "Jungle Fighters"
           },
           "name": "Jungle Fighters",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Catachan Jungle Fighters"
+          ]
+        },
+        {
+          "hash": "fnv1a64:cf8ebd325b97e539",
+          "key": {
+            "entry": "Vox-caster",
+            "id": "fe5a-764e-37ed-7cef",
+            "kind": "wargear_ability",
+            "name": "Vox-caster"
+          },
+          "name": "Vox-caster",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [
@@ -62932,7 +63007,7 @@
           "engine": 0,
           "record": 18,
           "hand_written": 5,
-          "not_applied": 22,
+          "not_applied": 27,
           "not_in_play": 1
         },
         "detachment_rule": {
@@ -62964,7 +63039,7 @@
           "not_in_play": 0
         }
       },
-      "not_selectable": 84,
+      "not_selectable": 83,
       "empty_links": 7,
       "rules": [
         {
@@ -64508,6 +64583,21 @@
           ]
         },
         {
+          "hash": "fnv1a64:1f7b90cf3a9f4650",
+          "key": {
+            "entry": "Regimental standard",
+            "id": "4d28-f2a7-67c1-eb2e",
+            "kind": "wargear_ability",
+            "name": "Regimental Standard"
+          },
+          "name": "Regimental Standard",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Cadian Command Squad"
+          ]
+        },
+        {
           "hash": "fnv1a64:cf9f30690770cb5a",
           "key": {
             "entry": "Master vox",
@@ -64547,6 +64637,21 @@
           "name": "Shock Troops",
           "reason": "D-148: by its record",
           "status": "record",
+          "units": [
+            "Cadian Shock Troops"
+          ]
+        },
+        {
+          "hash": "fnv1a64:cf8ebd325b97e539",
+          "key": {
+            "entry": "Vox-caster",
+            "id": "a2aa-7688-dcb1-4132",
+            "kind": "wargear_ability",
+            "name": "Vox-caster"
+          },
+          "name": "Vox-caster",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Cadian Shock Troops"
           ]
@@ -64632,6 +64737,36 @@
           "name": "Grim Demeanour",
           "reason": "D-148: by its record",
           "status": "record",
+          "units": [
+            "Death Korps of Krieg"
+          ]
+        },
+        {
+          "hash": "fnv1a64:f698b50062c5cf76",
+          "key": {
+            "entry": "Death Korps of Krieg Medi-pack",
+            "id": "ade0-fa44-d4cf-4fc8",
+            "kind": "wargear_ability",
+            "name": "Death Korps of Krieg Medi-pack"
+          },
+          "name": "Death Korps of Krieg Medi-pack",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Death Korps of Krieg"
+          ]
+        },
+        {
+          "hash": "fnv1a64:cf8ebd325b97e539",
+          "key": {
+            "entry": "Vox-caster",
+            "id": "ade0-fa44-d4cf-4fc8",
+            "kind": "wargear_ability",
+            "name": "Vox-caster"
+          },
+          "name": "Vox-caster",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
           "units": [
             "Death Korps of Krieg"
           ]
@@ -64731,7 +64866,6 @@
           "status": "engine",
           "units": [
             "Gaunt’s Ghosts",
-            "Tech-Priest Enginseer",
             "Sly Marbo",
             "Vindicare Assassin",
             "Culexus Assassin",
@@ -65836,6 +65970,21 @@
             "name": "Jungle Fighters"
           },
           "name": "Jungle Fighters",
+          "reason": "D-147: no record yet",
+          "status": "not_applied",
+          "units": [
+            "Catachan Jungle Fighters"
+          ]
+        },
+        {
+          "hash": "fnv1a64:cf8ebd325b97e539",
+          "key": {
+            "entry": "Vox-caster",
+            "id": "fe5a-764e-37ed-7cef",
+            "kind": "wargear_ability",
+            "name": "Vox-caster"
+          },
+          "name": "Vox-caster",
           "reason": "D-147: no record yet",
           "status": "not_applied",
           "units": [

@@ -113,4 +113,19 @@ inline wh40k::ai::BotConfig without_d194(wh40k::ai::BotConfig c = {}) {
     return c;
 }
 
+// D-293 (the playtest of 2026-12-26): the bot before it discarded dead secondary cards, counted the cards' VP for
+// destroying a unit and weighed its charges' own losses as its move score does. Pins replays recorded before it.
+inline wh40k::ai::normal::MoveWeights without_d293(wh40k::ai::normal::MoveWeights w) {
+    w.kill_cards = 0.0;
+    w.charge_aggression = 0.0;
+    w.mission_actions = 0.0;
+    w.mission_aggression = 0.0;
+    w.mission_charge = 0.0;
+    return w;
+}
+inline wh40k::ai::BotConfig without_d293(wh40k::ai::BotConfig c = {}) {
+    c.move = without_d293(c.move);
+    return c;
+}
+
 }  // namespace wh40k::test

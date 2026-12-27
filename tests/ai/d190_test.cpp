@@ -11,7 +11,10 @@
 #include "core/engine/engine.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/fight.hpp"
+#include "core/rules/record_stratagems.hpp"
+#include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
+#include "attack_forecast_ai.hpp"
 #include "head_to_head_ai.hpp"
 #include "core/engine/replay.hpp"
 #include "reaction_forecast_ai.hpp"
@@ -19,6 +22,7 @@
 #include "timeline.hpp"
 #include "support/army_rules_helpers.hpp"
 #include "support/engine_helpers.hpp"
+#include "support/long_tail_fixtures.hpp"
 
 using namespace wh40k::core;
 using namespace wh40k;
@@ -256,4 +260,51 @@ TEST(D190_ReactionForecast, ASaveAgainstMeleeAttacksCounts) {
     ASSERT_EQ(armour.size(), 1u);
     EXPECT_GT(with.front().outcome.models_destroyed, 0.0);
     EXPECT_LT(with.front().outcome.models_destroyed, armour.front().outcome.models_destroyed);
+}
+
+// D-190 part 28: the stratagem drawer's gain: an attack's forecast once a stratagem at the same decision is used. Let
+// the Galaxy Burn makes a Flamer's D6 attacks 6.
+TEST(D190_AttackForecastWith, TheUseIsTriedOnACopyAndARefusedOneHasNone) {
+    namespace lt = test::long_tail;
+    const nlohmann::json legion =
+        test::unit_json("chaos_chaos_space_marines/legionaries.json",
+                        {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                         {"Legionary w/ boltgun", 3, {"Boltgun", "Bolt pistol", "Close combat weapon"}},
+                         {"Legionary w/ other weapon", 1, {"Flamer", "Bolt pistol", "Close combat weapon"}}},
+                        30.0f);
+    nlohmann::json scenario = test::small_battle({legion}, {lt::termagants()});
+    scenario["first_turn"] = "A";
+    GameState gs = test::build(test::with_stock_rules(std::move(scenario)));
+    Unit& gants = test::unit_with(gs, Side::B, "Termagants");
+    Unit& legionaries = test::unit_with(gs, Side::A, "Aspiring Champion");
+    test::row_at(gants, 20, 30, +1);
+    test::row_below(legionaries, gants.models.front(), 4.0f);
+    const UnitId shooter = legionaries.id;
+    const UnitId target = gants.id;
+    start_game_paced(gs);
+    lt::drive(gs, [](const GameState& g) { return lt::deciding<decision::Shoot>(g, Side::A); });
+    ASSERT_TRUE(lt::deciding<decision::Shoot>(gs, Side::A));
+    gs.command_points = {1, 1};
+
+    std::optional<GameAction> use;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* u = std::get_if<action::UseStratagem>(&a);
+        if (u != nullptr && u->unit == shooter && stratagem_label(gs, u->stratagem) == "LET THE GALAXY BURN") use = a;
+    }
+    ASSERT_TRUE(use.has_value());
+    const Model& flamer = test::model_of(*gs.find_unit(shooter), "Legionary w/ other weapon");
+    const auto weapon = static_cast<std::uint32_t>(test::weapon_index(flamer, "Flamer"));
+    const GameAction shoot =
+        action::Shoot{shooter, ShootingType::Normal, {ShotDeclaration{flamer.id, weapon, 0, target}}};
+    const GameState before = gs;
+    const std::vector<client::AttackForecast> plain = ai::forecast_attack(gs, shoot);
+    const std::vector<client::AttackForecast> gained = ai::forecast_attack_with(gs, *use, shoot);
+    EXPECT_EQ(gs, before);
+    ASSERT_EQ(plain.size(), 1u);
+    ASSERT_EQ(gained.size(), 1u);
+    EXPECT_EQ(gained.front().target, target);
+    EXPECT_NEAR(gained.front().damage / plain.front().damage, 6.0 / 3.5, 0.01);
+
+    gs.command_points = {0, 0};
+    EXPECT_TRUE(ai::forecast_attack_with(gs, *use, shoot).empty());
 }

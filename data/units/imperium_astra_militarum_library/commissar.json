@@ -224,5 +224,63 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 1,
+        "points": 30
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Commissar",
+        "fixed": [],
+        "slots": [
+          {
+            "name": "Bolt Pistol",
+            "default": "Bolt pistol",
+            "options": [
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Chainsword",
+            "default": "Chainsword",
+            "options": [
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

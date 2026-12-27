@@ -127,6 +127,17 @@ private:
 [[nodiscard]] bool model_visible(TerrainView& view, const Model& observer, const Unit& observed_unit,
                                  const Model& observed, std::span<const PosedModel> blockers);
 
+// A clear line of sight (06.01, 13.09-13.11) from `observer` to a model of `target`, for display: the client draws its
+// attack lines along one, so a legal shot isn't drawn through a wall (D-190 part 27). It runs to the closest visible
+// model, between two points of the two bases, the line nearest to centre to centre first. nullopt when no model of the
+// target is visible (indirect fire), or when only a line narrower than the sampled ones is clear.
+struct SightLine {
+    Position from;
+    Position to;
+    friend bool operator==(const SightLine&, const SightLine&) = default;
+};
+[[nodiscard]] std::optional<SightLine> clear_sight_line(const GameState& state, const Model& observer, const Unit& target);
+
 // Why `target` (an enemy unit) is not visible to `observer`, for the reasons the engine gives and the client shows.
 enum class VisibilityProblemKind : std::uint8_t {
     None,     // visible

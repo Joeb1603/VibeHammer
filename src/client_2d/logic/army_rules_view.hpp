@@ -144,6 +144,7 @@ struct StratagemRow {
     bool faction = false;
     bool usable = false;  // a legal answer of the side's uses it now
     std::string why;      // "Usable now", or why not: the CP (15.01), the window's refusal, its WHEN
+    bool refused = false;  // its WHEN is now (the side's window) and `why` is what stops it: a limit, or no unit to target
     friend bool operator==(const StratagemRow&, const StratagemRow&) = default;
 };
 // The side's faction stratagems (in record order), then the core ten (15.02-15.12); empty with army rules off.

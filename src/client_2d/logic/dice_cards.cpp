@@ -162,8 +162,18 @@ std::vector<EffectLine> attack_notes(const core::GameState& state, const AttackC
                      "model", "models"), EffectKind::Info});
     const std::optional<core::ShootingType> shooting =
         c.melee ? std::nullopt : std::optional<core::ShootingType>(c.shooting_type);
-    for (EffectLine& line : effect_lines(*p, sels, c.context, shooting,
-                                         state.find_unit(batch->target))) {
+    // D-190 part 27: critical_lines says what a critical hit does, so the abilities it names are left out here.
+    core::WeaponProfile rest = *p;
+    if (batch->profile.skill && !batch->profile.snap_shooting) {
+        const auto& in_play = batch->profile.attack_time_abilities;
+        std::erase_if(rest.abilities, [&in_play](const core::WeaponAbility& x) {
+            const bool critical = std::holds_alternative<core::ability::LethalHits>(x) ||
+                                  std::holds_alternative<core::ability::SustainedHits>(x);
+            return critical && std::any_of(in_play.begin(), in_play.end(),
+                                           [&x](const core::WeaponAbility& y) { return y.index() == x.index(); });
+        });
+    }
+    for (EffectLine& line : effect_lines(rest, sels, c.context, shooting, state.find_unit(batch->target))) {
         if (line.kind != EffectKind::Info) notes.push_back(std::move(line));
     }
     // D-073: 10.06 / 17.03 and the D-011 cap.
@@ -225,6 +235,92 @@ std::string strength_vs_toughness(int s, int t) {
     return st + " is lower than " + tt + ", so each wound roll needs a 5+.";
 }
 
+// An ability a rule grants the weapon, as core's weapon_abilities has it for this model now; not one the profile has
+// itself (the same ability with another X, [ANTI-VEHICLE 4+] beside [ANTI-INFANTRY 4+], is a grant to show).
+struct GrantedAbility {
+    core::WeaponAbility ability;
+    std::string source;  // the rule's name, "" when it has none to show
+};
+
+std::vector<GrantedAbility> granted_abilities(const core::GameState& state, const AttackContext& c,
+                                              const core::WeaponSelection& sel, const core::WeaponProfile& p) {
+    const core::Unit* attacker = c.attacker ? state.find_unit(*c.attacker) : nullptr;
+    const core::Model* model = core::find_model(state, sel.attacker);
+    if (attacker == nullptr || model == nullptr) return {};
+    std::vector<GrantedAbility> out;
+    const core::WeaponAbilities in_play = core::weapon_abilities(state, *attacker, *model, p);
+    for (const core::SourcedAbility& g : in_play.granted()) {
+        if (std::find(p.abilities.begin(), p.abilities.end(), g.ability) != p.abilities.end()) continue;
+        out.push_back({g.ability, modifier_source_name(state, g.source)});
+    }
+    return out;
+}
+
+// D-190 part 27 (Joe's playtest of 2026-12-26: "does this have critical hits then"): what a critical hit or wound does
+// for these attacks and the ability that does it, with the rule that grants one the weapon hasn't itself: "Critical hit
+// (6): wounds without a wound roll, [LETHAL HITS] (Onslaught)". Nothing when a critical changes nothing.
+std::vector<EffectLine> critical_lines(const core::GameState& state, const AttackContext& c, core::RollKind roll) {
+    const core::AttackBatch* batch = current_batch(c);
+    if (batch == nullptr) return {};
+    const core::AttackProfile& ap = batch->profile;
+    const bool hit = roll == core::RollKind::Hit;
+    // Torrent makes no hit rolls, and snap shooting's hits are never critical (15.09).
+    if (hit && (!ap.skill || ap.snap_shooting)) return {};
+
+    std::vector<GrantedAbility> grants;
+    if (!batch->selections.empty() && batch->selections.front() < c.selections.size()) {
+        const core::WeaponSelection& sel = c.selections[batch->selections.front()];
+        if (const core::WeaponProfile* p = selection_profile(state, sel)) grants = granted_abilities(state, c, sel, *p);
+    }
+    // " (Onslaught)" for the ability when a rule grants it: compared without its target condition, which an attack's
+    // abilities have met and dropped (24.01). The weapon's own [SUSTAINED HITS 1] isn't a granted [SUSTAINED HITS 2].
+    const auto source = [&grants](const core::WeaponAbility& ability) -> std::string {
+        for (const GrantedAbility& g : grants) {
+            core::WeaponAbility granted = g.ability;
+            std::visit([](auto& x) { if constexpr (requires { x.only_against; }) x.only_against = {}; }, granted);
+            if (granted == ability && !g.source.empty()) return " (" + g.source + ")";
+        }
+        return {};
+    };
+    // 24.02: of several [SUSTAINED HITS X], only the one core applies.
+    const std::optional<core::DiceExpr> random_x = core::random_sustained_hits(ap);
+    const auto applied = [&ap, &random_x](const core::ability::SustainedHits& s) {
+        return random_x ? s.random == random_x : !s.random && s.x == core::sustained_hits(ap);
+    };
+    const bool devastating = core::devastating_wounds(ap);
+    std::vector<std::string> does;
+    for (const core::WeaponAbility& a : ap.attack_time_abilities) {
+        if (hit && std::holds_alternative<core::ability::LethalHits>(a)) {
+            // 24.23: with [DEVASTATING WOUNDS] too, the attacker chooses (D-104).
+            does.push_back((devastating ? "can wound without a wound roll, " : "wounds without a wound roll, ") +
+                           weapon_ability_label(a) + source(a));
+        } else if (const auto* s = std::get_if<core::ability::SustainedHits>(&a); hit && s != nullptr && applied(*s)) {
+            const std::string x = s->random ? core::to_string(*s->random) : std::to_string(s->x);
+            does.push_back("+" + x + (x == "1" ? " hit, " : " hits, ") + weapon_ability_label(a) + source(a));
+        } else if (!hit && std::holds_alternative<core::ability::DevastatingWounds>(a)) {
+            does.push_back("mortal wounds instead of a save, " + weapon_ability_label(a) + source(a));
+        }
+    }
+    if (hit && ap.precision_on_critical_hit) does.push_back("can be allocated to a CHARACTER, [PRECISION]");
+    if (!hit && ap.critical_wound_ap) does.push_back("AP " + std::to_string(*ap.critical_wound_ap));
+    // 10.07 (D-103): an indirect hit roll that fails whatever the skill is never critical.
+    const int lowest = hit ? ap.unmodified_hit_fails_to + 1 : 1;
+    const int on = std::max(lowest, hit ? ap.critical_hit_on : ap.critical_wound_on);
+    // M163 (D-169): a lower threshold for a roll that succeeds.
+    const int on_success = std::max(lowest, hit ? ap.critical_hit_on_success : ap.critical_wound_on_success);
+    // A critical always succeeds, so a lower threshold alone matters too ([ANTI]: wounds on a 4+ whatever the T).
+    if (does.empty() && on < 6) does.push_back(hit ? "always hits" : "always wounds");
+    const std::string when = on_success < on ? "a successful " + plus(on_success) : on < 6 ? plus(on) : std::string("6");
+    std::vector<EffectLine> out;
+    std::vector<std::string> said;  // an ability the weapon has and a rule grants too is said once (24.02)
+    for (const std::string& what : does) {
+        if (std::find(said.begin(), said.end(), what) != said.end()) continue;
+        said.push_back(what);
+        out.push_back({(hit ? "Critical hit (" : "Critical wound (") + when + "): " + what, EffectKind::Active});
+    }
+    return out;
+}
+
 // D-181 (item 12): the attacker's weapon line and the target's profile for an attack roll, the stats that decide the
 // roll marked, and the working. nullopt when the batch, its weapon or its target can't be found (a destroyed model).
 std::optional<Matchup> attack_matchup(const core::GameState& state, const AttackContext& c, core::RollKind roll) {
@@ -252,20 +348,10 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
         m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(a);
     }
     // Look A (D-190, Joe's playtest of 2026-12-26): an ability a rule grants the weapon, beside its own with the rule
-    // that grants it ("[LETHAL HITS] (Onslaught)"), as core's weapon_abilities has it for this model now.
-    if (const core::Unit* attacker = c.attacker ? state.find_unit(*c.attacker) : nullptr) {
-        if (const core::Model* model = core::find_model(state, sel.attacker)) {
-            const core::WeaponAbilities in_play = core::weapon_abilities(state, *attacker, *model, *p);
-            for (const core::SourcedAbility& g : in_play.granted()) {
-                // The same ability with another X ([ANTI-VEHICLE 4+] beside [ANTI-INFANTRY 4+]) is a grant to show.
-                const bool own = std::any_of(p->abilities.begin(), p->abilities.end(),
-                                             [&g](const core::WeaponAbility& a) { return a == g.ability; });
-                if (own) continue;
-                const std::string source = modifier_source_name(state, g.source);
-                m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(g.ability) +
-                                       (source.empty() ? std::string() : " (" + source + ")");
-            }
-        }
+    // that grants it ("[LETHAL HITS] (Onslaught)").
+    for (const GrantedAbility& g : granted_abilities(state, c, sel, *p)) {
+        m.attacker.keywords += (m.attacker.keywords.empty() ? "" : " ") + weapon_ability_label(g.ability) +
+                               (g.source.empty() ? std::string() : " (" + g.source + ")");
     }
 
     // The target's profile: the first group in allocation order when known (its Sv, InSv and W), else its first model.
@@ -555,7 +641,9 @@ void mark_reroll(DiceCard& card, const core::event::DiceRerolled& e) {
 }
 
 DiceCard hit_card(const core::GameState& state, const AttackContext& c, const core::HitRolls& rolls) {
-    DiceCard card{"Hit rolls", attack_purpose(state, c), "", "", "05.01", core::Side::A, {}, attack_notes(state, c)};
+    DiceCard card{"Hit rolls", attack_purpose(state, c), "", "", "05.01", core::Side::A, {}};
+    card.notes = critical_lines(state, c, core::RollKind::Hit);
+    append(card.notes, attack_notes(state, c));
     if (c.attacker) card.roller = side_of(state, *c.attacker, core::Side::A);
     identify(card, core::RollKind::Hit, c.attacker);
     card.need = hit_need(c);
@@ -578,7 +666,6 @@ DiceCard hit_card(const core::GameState& state, const AttackContext& c, const co
     if (hits == 0) card.result += ", so there is nothing to wound or save";  // D-181 (item 6)
     if (rolls.sustained_hits > 0) {
         card.result += ", " + std::to_string(rolls.sustained_hits) + " of them from Sustained Hits";
-        card.need += "; Sustained Hits: each critical hit scores extra hits";
     }
     return card;
 }
@@ -588,7 +675,8 @@ DiceCard wound_card(const core::GameState& state, const AttackContext& c, const 
     if (c.attacker) card.roller = side_of(state, *c.attacker, core::Side::A);
     identify(card, core::RollKind::Wound, c.attacker);
     card.need = wound_need(c, rolls.required);
-    card.notes = record_lines(state, c, AttackRoll::Wound);  // M153 (D-155)
+    card.notes = critical_lines(state, c, core::RollKind::Wound);
+    append(card.notes, record_lines(state, c, AttackRoll::Wound));  // M153 (D-155)
     card.matchup = attack_matchup(state, c, core::RollKind::Wound);  // D-181 (item 12)
     int wounds = 0;
     int criticals = 0;
@@ -607,7 +695,6 @@ DiceCard wound_card(const core::GameState& state, const AttackContext& c, const 
     if (criticals > 0) card.result += " (" + std::to_string(criticals) + " critical)";
     if (rolls.automatic > 0) {
         card.result += ", " + std::to_string(rolls.automatic) + " of them automatic (Lethal Hits)";
-        card.need += "; Lethal Hits: each critical hit wounds without a roll";
     }
     if (rolls.rolls.empty()) {
         card.result = rolls.automatic > 0 ? plural(rolls.automatic, "automatic wound", "automatic wounds") +
@@ -1283,13 +1370,20 @@ DiceCard prompt_card(const core::GameState& state, const std::vector<LogEntry>& 
         case core::RollKind::Hit:
             card.purpose = attack_purpose(state, c);
             card.need = hit_need(c);
-            card.notes = attack_notes(state, c);
+            card.notes = critical_lines(state, c, info->roll);
+            append(card.notes, attack_notes(state, c));
             card.matchup = attack_matchup(state, c, info->roll);  // D-181 (item 12)
             break;
         case core::RollKind::Wound:
             card.purpose = attack_purpose(state, c);
             card.need = wound_need(c, info->need.value_or(0));
-            card.notes = record_lines(state, c, AttackRoll::Wound);  // M153 (D-155)
+            // D-190 part 27: 24.23's automatic wounds are made before the wound rolls, so the card says so before them.
+            if (const int made = state.flow.attack ? state.flow.attack->automatic_wounds : 0; made > 0) {
+                card.notes.push_back({plural(made, "automatic wound", "automatic wounds") +
+                                          " already, from critical hits (Lethal Hits)", EffectKind::Active});
+            }
+            append(card.notes, critical_lines(state, c, info->roll));
+            append(card.notes, record_lines(state, c, AttackRoll::Wound));  // M153 (D-155)
             card.matchup = attack_matchup(state, c, info->roll);  // D-181 (item 12)
             break;
         case core::RollKind::Save:

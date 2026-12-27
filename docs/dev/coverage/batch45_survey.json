@@ -4348,6 +4348,22 @@
     "M202"
    ],
    "record": "M207"
+  },
+  {
+   "n": 261,
+   "source": "wargear",
+   "faction": "astra_militarum",
+   "kind": "wargear_ability",
+   "detachment": null,
+   "name": "Death Korps of Krieg Medi-pack",
+   "hash": "fnv1a64:f698b50062c5cf76",
+   "keys": 1,
+   "reader": "not_measured",
+   "cases": [
+    "X10"
+   ],
+   "engine": [],
+   "record": "M209"
   }
  ]
 }

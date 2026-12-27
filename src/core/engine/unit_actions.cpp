@@ -5,9 +5,11 @@
 // conditions, and the EFFECT's tags and operation markers (core/engine/mission_state.hpp), with a marker's removal as
 // its player's decision in the End of Turn step.
 
+#include <stdexcept>
 #include <string>
 #include <utility>
 
+#include "core/engine/action_forecast.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/internal.hpp"
 #include "core/engine/mission_state.hpp"
@@ -169,3 +171,18 @@ void complete_actions_at_end_of_turn(GameState& state, Events& events) {
 }
 
 }  // namespace wh40k::core::detail
+
+namespace wh40k::core {
+
+void complete_action_on_scratch(GameState& scratch, UnitId unit, std::size_t action,
+                                const std::optional<MissionSubject>& subject, std::optional<std::size_t> marker) {
+    Unit* u = scratch.find_unit(unit);
+    if (u == nullptr || action >= scratch.actions.size()) {
+        throw std::logic_error("D-293: complete_action_on_scratch needs a unit on the battlefield and an action");
+    }
+    u->performing = PerformingAction{action, subject};
+    detail::Events events;
+    detail::complete_action(scratch, *u, events, marker);
+}
+
+}  // namespace wh40k::core

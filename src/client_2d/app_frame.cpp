@@ -205,9 +205,10 @@ void App::bot_tick() {
         in.state = &session_->state();
         in.step = session_->history().size();
         in.bot_sides = bot_sides_;
-        // D-181 (items 5, 9): the phase notice and the round summary hold the bot too.
+        // D-181 (items 5, 9): the phase notice and the round summary hold the bot too; D-190 part 28: so does the
+        // stratagem drawer.
         in.popup_open = dice_.active() || end_warning_.has_value() || phase_notice_.has_value() ||
-                        round_summary_.has_value() || leaving_.has_value();
+                        round_summary_.has_value() || leaving_.has_value() || stratagems_open_;
         in.paused = watch_.paused();
         in.step_once = watch_.step_requested();
         std::optional<ai::BotChoice> c = driver_.tick(GetTime(), in);

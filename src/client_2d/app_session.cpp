@@ -100,6 +100,7 @@ void App::start_session(GameSession session) {
     reset_deployment_editor();  // M76: the placement and "Auto-place the rest" belong to the old game
     quiet_windows_.clear();     // D-282: the old game's windows
     open_sheet_.reset();  // D-034
+    stratagems_open_ = false;  // D-190 part 28: the old game's drawer, and its side
     notice_open_ = false;  // M145 (D-147): opened again by a new game only
     fit_pending_ = true;
     scroll_log_ = true;
@@ -291,6 +292,7 @@ bool App::load_replay(const fs::path& requested) {
         ++generation_;
         ++game_generation_;  // D-181 (item 9): a new game, not an undo
         frame_ = 0;
+        stratagems_open_ = false;
         mode_ = Mode::Replay;
         status_ = replay.description;
         fit_pending_ = true;
@@ -343,7 +345,7 @@ void App::open_notice(bool open) {
 
 void App::open_stratagems(std::optional<core::Side> side) {
     if (!side) return;
-    stratagems_open_ = true;
+    stratagems_open_ = has_view() && static_cast<bool>(state().army_rules);
     stratagems_side_ = *side;
 }
 

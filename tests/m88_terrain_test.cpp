@@ -902,3 +902,61 @@ TEST(M88_Replay, TheTerrainReplayShowsCoverADetourAndAHiddenTargetWithCoreOnly) 
     EXPECT_GT(hidden_refused, 0);
     EXPECT_EQ(gs, r.final_state);
 }
+
+// ---- D-190 part 27: a clear line of sight to draw an attack along ----
+
+// Centre to centre when nothing is in the way; round the end of a wall that covers the centres; none behind a wall that
+// hides the whole unit.
+TEST(D190_SightLine, RunsWhereTheModelCanSee_1310) {
+    const auto open = v1_shooting({}, 6.0f, 18.0f);
+    const Model& observer = open.units[0].models[0];
+    const std::optional<SightLine> straight = clear_sight_line(open, observer, open.units[1]);
+    ASSERT_TRUE(straight.has_value());
+    EXPECT_EQ(straight->from, observer.position);
+    EXPECT_TRUE(std::any_of(open.units[1].models.begin(), open.units[1].models.end(),
+                            [&](const Model& m) { return m.position == straight->to; }));
+
+    // One target, straight ahead of the first Intercessor, and a wall whose end covers the line between their centres.
+    const auto wall_to = [](float x1) {
+        const TerrainShape shape = rect_in(0.0f, x1, 12.0f, 12.3f);
+        GameState gs = v1_shooting({area("Ruin", shape, {dense_wall("Wall", shape)})}, 6.0f, 18.0f, 10.0f);
+        gs.units[0].models.resize(1);
+        gs.units[1].models.resize(1);
+        return gs;
+    };
+    const GameState round = wall_to(10.2f);
+    const std::optional<SightLine> line = clear_sight_line(round, round.units[0].models[0], round.units[1]);
+    ASSERT_TRUE(line.has_value());
+    // Past the wall's end where it crosses it, and between the two bases.
+    const float t = (in(12.15f) - line->from.y) / (line->to.y - line->from.y);
+    EXPECT_GT(line->from.x + t * (line->to.x - line->from.x), in(10.2f));
+    EXPECT_LE(centre_distance(line->from, round.units[0].models[0].position), in(1.0f));
+    EXPECT_LE(centre_distance(line->to, round.units[1].models[0].position), in(1.0f));
+
+    // Wherever the engine sees the target, down to a sliver past the wall's end, there is a line to draw.
+    int slivers = 0;
+    for (float x1 = 10.0f; x1 < 11.5f; x1 += 0.02f) {
+        const GameState gs = wall_to(x1);
+        const bool visible = visibility_problem(gs, gs.units[0].models[0], gs.units[1]).kind == VisibilityProblemKind::None;
+        EXPECT_EQ(clear_sight_line(gs, gs.units[0].models[0], gs.units[1]).has_value(), visible) << x1;
+        slivers += visible ? 1 : 0;
+    }
+    EXPECT_GT(slivers, 10);
+
+    const GameState hidden = wall_to(24.0f);
+    EXPECT_FALSE(clear_sight_line(hidden, hidden.units[0].models[0], hidden.units[1]).has_value());
+}
+
+// The segments between points of the two bases: the first that a 1 mm line takes past a model's base and a wall.
+TEST(D190_SightLine, TakesTheFirstClearSegment_0601) {
+    const Position from{in(0.0f), in(0.0f), 0.0f};
+    const auto to = [](float x) { return Position{in(x), in(10.0f), 0.0f}; };
+    const std::vector<SightSegment> segments{{from, to(0.0f)}, {from, to(4.0f)}, {from, to(-8.0f)}};
+    const std::vector<PosedModel> screen{PosedModel{ModelId{9}, Position{0.0f, in(5.0f), 0.0f}, Base{BaseShape::Round, 32.0f}}};
+    const TerrainShape wall = rect_in(1.0f, 6.0f, 6.0f, 6.3f);
+    const std::vector<const TerrainShape*> walls{&wall};
+    EXPECT_EQ(first_clear_segment(segments, {}, {}), 0u);
+    EXPECT_EQ(first_clear_segment(segments, screen, {}), 1u);
+    EXPECT_EQ(first_clear_segment(segments, screen, walls), 2u);
+    EXPECT_EQ(first_clear_segment(std::span(segments).first(2), screen, walls), 2u);  // none
+}

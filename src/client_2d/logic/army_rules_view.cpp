@@ -552,10 +552,29 @@ std::vector<StratagemRow> stratagem_list(const core::GameState& state, core::Sid
                 sets.empty() ? core::faction_when_problem(state, side, s, moment)
                              : core::faction_stratagem_problem(state, side, s, moment, sets.front(), std::nullopt);
             row.why = problem ? *problem : std::string("Not offered here: no unit can be its target now (15.01)");
+            row.refused = !sets.empty() || !problem;
         } else if (window_for_side && window->unit) {
-            const std::optional<std::string> problem =
-                core::forecast_stratagem_problem(state, side, s, window->timing, window->unit, *window->unit);
+            // The rolls 15.02 and 15.04 name: at any other window their WHEN is what is said.
+            const bool on_roll =
+                (s == core::Stratagem::CommandReroll && window->timing == core::WindowTiming::AfterRoll &&
+                 window->roll != core::RollKind::BattleShock && window->roll != core::RollKind::Surge) ||
+                (s == core::Stratagem::InsaneBravery && window->timing == core::WindowTiming::BeforeRoll &&
+                 window->roll == core::RollKind::BattleShock);
+            std::optional<std::string> problem;
+            if (on_roll) {
+                // The open roll's own check: a use of it on the roll's unit (its first die), as submitting it would be.
+                core::action::UseStratagem use;
+                use.stratagem = s;
+                use.unit = *window->unit;
+                if (s == core::Stratagem::CommandReroll) use.die = std::size_t{0};
+                const core::ValidationResult r = core::validate_action(state, side, use);
+                if (!r.reasons.empty()) problem = r.reasons.front();
+            } else {
+                problem = core::forecast_stratagem_problem(state, side, s, window->timing, window->unit, *window->unit);
+            }
             row.why = problem ? *problem : std::string("Not offered in this window");
+            // A roll's unit is the only one its stratagem can target: 15.01's limits on it, or 01.07's.
+            row.refused = on_roll && (row.why.starts_with("15.01: ") || row.why.starts_with("01.07: "));
         } else {
             std::string when = row.card.when;
             if (!when.empty() && when.front() >= 'A' && when.front() <= 'Z') {

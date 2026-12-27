@@ -163,6 +163,73 @@ std::string move_type_words(core::MoveType type) {
     }
 }
 
+namespace {
+
+template <class T>
+concept NamesUnit = requires(const T& a) { a.unit; };
+template <class T>
+concept NamesAttacker = requires(const T& a) { a.attacker; } && !std::same_as<T, core::action::ChooseAttacker>;
+template <class T>
+concept NamesTarget = requires(const T& a) { a.target; };
+template <class T>
+concept NamesTargets = requires(const T& a) { a.targets; };
+template <class T>
+concept NamesTransport = requires(const T& a) { a.transport; };
+template <class T>
+concept NamesEnemy = requires(const T& a) { a.enemy; };
+
+}  // namespace
+
+std::vector<core::UnitId> action_units(const core::GameState& state, const core::GameAction& action) {
+    std::vector<core::UnitId> out;
+    const auto add = [&](const auto& id) {
+        std::optional<core::UnitId> unit;
+        if constexpr (std::convertible_to<decltype(id), std::optional<core::UnitId>>) unit = id;
+        if (!unit || state.find_unit(*unit) == nullptr) return;
+        if (std::find(out.begin(), out.end(), *unit) == out.end()) out.push_back(*unit);
+    };
+    std::visit(
+        [&](const auto& a) {
+            using T = std::decay_t<decltype(a)>;
+            if constexpr (NamesUnit<T>) add(a.unit);
+            if constexpr (NamesAttacker<T>) add(a.attacker);
+            // D-189 (M174b): a surge move to an objective instead of a surge target only holds the closest enemy's place.
+            bool aimed = true;
+            if constexpr (std::same_as<T, core::action::StartSurgeMove>) aimed = !a.instead;
+            if constexpr (NamesTarget<T>) {
+                if (aimed) add(a.target);
+            }
+            if constexpr (std::same_as<T, core::action::SelectAttackBatch>) {
+                if (state.flow.attack && a.batch < state.flow.attack->batches.size()) {
+                    add(state.flow.attack->batches[a.batch].target);
+                }
+            }
+            if constexpr (NamesTargets<T>) {
+                for (const auto& t : a.targets) add(t);
+            }
+            if constexpr (NamesTransport<T>) add(a.transport);
+            if constexpr (NamesEnemy<T>) add(a.enemy);
+            if constexpr (std::same_as<T, core::action::SelectRuleTargets>) {
+                for (const core::UnitId u : a.units) add(u);
+            }
+            if constexpr (std::same_as<T, core::action::UseStratagem>) {
+                for (const core::UnitId u : a.also) add(u);
+            }
+            if constexpr (std::same_as<T, core::action::DeclareCharge>) add(a.harpooned);
+            if constexpr (std::same_as<T, core::action::RetargetAttacks>) {
+                for (const core::AttackRetarget& r : a.retargets) add(r.target);
+            }
+            if constexpr (std::same_as<T, core::action::StartAction>) {
+                if (a.subject && a.subject->kind == core::SubjectKind::Unit) add(core::UnitId{a.subject->index});
+            }
+            if constexpr (std::same_as<T, core::action::HealWound>) {
+                if (const core::Unit* u = core::find_unit_of_model(state, a.model)) add(u->id);
+            }
+        },
+        action);
+    return out;
+}
+
 std::string action_label(const core::GameState& state, const core::GameAction& action) {
     namespace a = core::action;
     return std::visit(
@@ -349,8 +416,11 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // M167 (D-173): the stated cost multiplied first (Striding Colossus), by the target's player.
                 const int stated = core::stratagem_base_cost(state, x.stratagem, x.mode);
                 const core::Unit* target = core::find_unit_anywhere(state, x.unit);
-                const int own = target != nullptr ? core::stated_cost(state, target->side, stated, targets) : stated;
-                const int cost = core::discounted_cost(state, own, x.discount);
+                // The side using it, whose answer is pending: its target can be an enemy unit.
+                const int cost = target == nullptr
+                                     ? core::discounted_cost(state, stated, x.discount)
+                                     : core::stratagem_use_total(state, state.pending ? state.pending->side : target->side,
+                                                                 x.stratagem, x.mode, targets, x.discount);
                 const std::string changed = x.discount ? ", " + core::record_name(state, x.discount->record) : "";
                 const std::string head =
                     core::stratagem_label(state, x.stratagem) + " (" + std::to_string(cost) + " CP" + changed + ")";

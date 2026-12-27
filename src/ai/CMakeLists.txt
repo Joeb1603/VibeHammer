@@ -27,6 +27,7 @@ add_library(wh40k_ai STATIC
     normal/movement.cpp
     normal/normal_bot.cpp
     normal/card_picks.cpp
+    normal/mission_actions.cpp
     normal/mission_values.cpp
     normal/objectives.cpp
     normal/reserves.cpp

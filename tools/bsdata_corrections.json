@@ -2356,6 +2356,21 @@
         "docs/wahapedia/Enhancements.csv: Pantheon of Woe (000001129): Singularity Matrix 45, Quantum Goad 45, Animus Damper 35, Reletavistic Tether 40, each \"<datasheet> model only\"",
         "BSData at the pin gives Pantheon of Woe no enhancement; Cosmic Distortion's Restrictions give each NECRONS MONSTER unit its Necrodermal Binding at its points (D-210 ruling 3: M185 adds them, M190 makes them compulsory)"
       ]
+    },
+    {
+      "id": "a8a0-8fe7-898-e0f3",
+      "entry": "Tech-Priest Enginseer: the bare Lone Operative link (Imperium - Astra Militarum - Library)",
+      "kind": "drop_links",
+      "expect": "Lone Operative",
+      "value": null,
+      "in": [
+        "f556-a33d-dc90-d6fc"
+      ],
+      "sources": [
+        "docs/wahapedia/Datasheets_abilities.csv: datasheet 000001396 (Tech-Priest Enginseer, Astra Militarum) has the core ability 000008346 (Leader), Enginseer, Omnissiah's Blessing and Vengeance for the Omnissiah; no Lone Operative of its own",
+        "BSData's Enginseer (the same datasheet): \"While this model is within 3\\\" of one or more friendly Astra Militarum Vehicle units, this model has the Lone Operative ability\": the link is that ability's definition, not the model's own (as the Primaris Psyker's Feel No Pain, case X5, D-230); the datasheet ability's record applies it",
+        "M201 (D-231): with the link the model always has Lone Operative (24.24), whether or not a VEHICLE is near; M206 (D-236) found it"
+      ]
     }
   ]
 }

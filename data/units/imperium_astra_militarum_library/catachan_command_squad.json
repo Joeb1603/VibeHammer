@@ -697,5 +697,187 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 60
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Veteran Guardsman",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Lasgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Master vox",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Lasgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Regimental standard",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Lasgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Medi-pack",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Lasgun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Grenade launcher",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Grenade launcher"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Heavy flamer",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Heavy flamer"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Meltagun",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Meltagun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Plasma gun",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Plasma gun"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Veteran Guardsman w/ Sniper rifle",
+        "fixed": [
+          "Close combat weapon",
+          "Laspistol",
+          "Sniper rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Catachan Commander",
+        "fixed": [
+          "Close combat weapon"
+        ],
+        "slots": [
+          {
+            "name": "Laspistol",
+            "default": "Laspistol",
+            "options": [
+              {
+                "name": "Laspistol",
+                "weapons": [
+                  "Laspistol"
+                ]
+              },
+              {
+                "name": "Bolt pistol",
+                "weapons": [
+                  "Bolt pistol"
+                ]
+              },
+              {
+                "name": "Plasma pistol",
+                "weapons": [
+                  "Plasma pistol"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Melee Weapon",
+            "default": "None",
+            "options": [
+              {
+                "name": "None",
+                "weapons": []
+              },
+              {
+                "name": "Boltgun",
+                "weapons": [
+                  "Boltgun"
+                ]
+              },
+              {
+                "name": "Chainsword",
+                "weapons": [
+                  "Chainsword"
+                ]
+              },
+              {
+                "name": "Power fist",
+                "weapons": [
+                  "Power fist"
+                ]
+              },
+              {
+                "name": "Power weapon",
+                "weapons": [
+                  "Power weapon"
+                ]
+              }
+            ]
+          }
+        ],
+        "limits": []
+      }
+    ],
+    "unit_limits": []
   }
 }

@@ -182,7 +182,9 @@ void App::draw_tooltip(const HoveredModel& h) {
     const Rectangle board = board_area();
     const ImVec2 mouse = ImGui::GetIO().MousePos;
     const float w = std::max(hover_card_width_, em * 24.5f);
-    const float x = std::max(board.x, std::min(mouse.x + em, board.x + board.width - w));
+    float right = board.x + board.width;
+    if (stratagems_open_) right = std::min(right, static_cast<float>(GetScreenWidth()) - drawer_width());
+    const float x = std::max(board.x, std::min(mouse.x + em, right - w));
     const bool below = mouse.y + em * 1.2f + hover_card_height_ <= board.y + board.height;
     const float y = below ? mouse.y + em * 1.2f : std::max(0.0f, mouse.y - em * 0.8f - hover_card_height_);
     ImGui::SetNextWindowPos(ImVec2(x, y));

@@ -538,7 +538,11 @@ guard against clearly weaker or slower, replacing D-092's keep rule); tests pin 
 the end of the battle's scorings (`late_cards`, `ForecastPoints::end`) and a unit alone on an objective worth VP kept out
 of the attack groups (`keep_holders`), all on. D-194 has the bot's units of five models or more stand in two ranks over one long line
 (`ranks`, the move score's shape term, `normal/formation_shape.hpp`, and two-rank candidates on areas, beside partners
-and in terrain), on at 0.05; tests pin the older bot with `wh40k::test::without_d194`. The whole-codebase review's fixes (D-183): write a file the player keeps through
+and in terrain), on at 0.05; tests pin the older bot with `wh40k::test::without_d194`. D-293 (the fourth playtest) has the bot play a mission-pack game for its VP (the user's
+measure: VP scored, not win rate): it performs the mission's actions (`mission_actions`, `normal/mission_actions.hpp`),
+counts its cards' VP for destroying a unit (`kill_cards`, core's `kill_values`), and plays such a game at full aggression
+with the objective a charge ends on counted (`mission_aggression`, `mission_charge`, through `mission_weights`);
+`charge_aggression` weighs its charges' own losses as its move score does; `wh40k::test::without_d293`. The whole-codebase review's fixes (D-183): write a file the player keeps through
 `write_text_file` (`core/data/text_file.hpp`), look a datasheet up in a catalogue with `offered_at` / `offered_by_path`
 (a frozen path is the file it was copied from), and use `point_around` for a point round a centre, never the standard
 library's sine and cosine. M174 added psychic levels, tokens, terrain and the other conditions (D-187): a psyker level
@@ -688,7 +692,9 @@ Data Screed not in play, 22.02; Magos Questoris waits for M228's Sacristan Pledg
 D-231) reads the BSData profile types the fetch tool skipped (PF1), for every faction: a datasheet's own profile type
 (Orders, a psychic or aura section, Bondsman) as an ability, profiles inside info groups, and a weapon-shaped type as a
 weapon (C'tan Powers); the keys it adds to finished catalogues have records (the inert `"section_listed"`, the
-Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance).
+Bondsman abilities not in play outside an Imperial Knights army, Unnatural Resistance); four hull kits' footprints (the
+Leman Russ, Baneblade, Chimera and Taurox, awaiting the user's spot-check) and the fetch tool's sixth list-building pass
+(twelve infantry datasheets).
 M186 wrote the Necrons detachments' texts with no new case (D-212): 69 records in
 `data/rules/necrons/` (the four army rules left, and eleven detachments' rules, stratagems and enhancements; each tested
 as `AR_<Rule>`, `D212_Survey`), and `load_rule_records` reads a record file whole (content after its JSON refused, the

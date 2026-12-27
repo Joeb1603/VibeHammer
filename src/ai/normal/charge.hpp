@@ -104,8 +104,10 @@ struct ChargeObjectives {
                                             const ChargeObjectives& objectives);
 // With `objectives`, the objective terms of the unit where it stands (D-086's, as the move score's: the enemy scoring
 // denied at the end of our turn and ours held through its next turn, at the share of the unit left then).
+// D-293 (charge_aggression): our own losses count x `our_loss` (charge_loss_weight), as the move score's line counts them
+// x (1 - aggression).
 [[nodiscard]] double hold_value(analysis::OddsCache& cache, const core::GameState& state, core::UnitId unit,
-                                const ChargeObjectives* objectives = nullptr);
+                                const ChargeObjectives* objectives = nullptr, double our_loss = 1.0);
 
 // The value of the position after `unit`'s charge move against `targets` (`after_commit`: the charge resolved,
 // Fights First set), for its side; `turns` as turns_left of the state the charge was planned from. D-066 (M56):
@@ -119,7 +121,7 @@ struct ChargeObjectives {
 [[nodiscard]] double charged_value(analysis::OddsCache& cache, const core::GameState& after_commit, core::UnitId unit,
                                    std::span<const core::UnitId> targets, int turns,
                                    const ChargeCredit* credit = nullptr,
-                                   const ChargeObjectives* objectives = nullptr);
+                                   const ChargeObjectives* objectives = nullptr, double our_loss = 1.0);
 
 // M43's seam: what declaring a charge with `unit` is worth from `state`.
 // - `state`: `unit`'s side to act, at its Charge decision, or earlier in the same turn (a Shoot or MoveUnits
@@ -141,6 +143,7 @@ struct ChargeProspect {
     std::array<bool, 13> success_by_roll{};     // [n]: a roll of n has a legal charge move
     std::array<double, 13> value_by_roll{};     // [n]: its value (the best set), hold where it fails
     std::array<int, 13> engaged_by_roll{};      // [n]: models it ends engaged
+    std::array<double, 13> kill_cards_by_roll{};  // D-293 [n]: the cards' VP for the kill, already in value_by_roll
     std::vector<ChargePartner> partners;        // D-083 part 3 (M81): the best set's partners (one target), if any
 };
 // D-066 (M56): `losses_from`, the enemy unit our shooting is at (the losses come off its front); nullopt: the
@@ -154,7 +157,29 @@ struct ChargeProspect {
                                                             std::optional<core::UnitId> losses_from = std::nullopt,
                                                             const ArmyPlan* plan = nullptr,
                                                             const ChargeObjectives* objectives = nullptr,
-                                                            bool crushing_impact = false, bool deadly_demise = false);
+                                                            bool crushing_impact = false, bool deadly_demise = false,
+                                                            double kill_cards = 0.0, double our_loss = 1.0);
+// The Charge decision's pricing, for whoever weighs a charge against something else (D-293: the actions): its army plan
+// and its prospect for one unit with every key as decide_charge reads it.
+[[nodiscard]] ArmyPlan charge_plan(analysis::OddsCache& cache, const core::GameState& state, core::Side side,
+                                   const MoveWeights& weights);
+[[nodiscard]] std::optional<ChargeProspect> decided_charge_prospect(analysis::OddsCache& cache, const core::GameState& state,
+                                                                    core::UnitId unit, std::uint64_t seed,
+                                                                    const MoveWeights& weights, const ArmyPlan& plan);
+// D-182 (shooter_charge): why `unit` keeps shooting instead of making that charge, or nullopt.
+[[nodiscard]] std::optional<std::string> shooter_stays(analysis::OddsCache& cache, const core::GameState& state,
+                                                       const ChargeProspect& prospect, const MoveWeights& weights);
+// D-293 (charge_aggression): what one share of our own losses counts in the charge decisions: 1 - charge_aggression x
+// aggression (MoveWeights), so a charge is weighed as the move score weighs the unit's line; 1 with the key at 0.
+[[nodiscard]] double charge_loss_weight(const MoveWeights& weights);
+// D-293 (kill_cards): the key as the shooting aim and the charges read it: MoveWeights::kill_cards while the bot reads
+// the cards (mission_forecast above 0, D-136), else 0.
+[[nodiscard]] double kill_cards_weight(const MoveWeights& weights);
+// D-293 (kill_cards): what the mission's cards score for destroying the charge's targets in the fight that follows
+// (core::kill_values at the scorings after this turn, by `unit`): the best one target's, x the chance the charger's
+// best melee wipes it out (each chance spends every attack on one target), at the VP rate (vp_share) x `kill_cards`. 0 outside a mission-pack game read from its cards.
+[[nodiscard]] double charge_kill_card_value(analysis::OddsCache& cache, const core::GameState& after, core::UnitId unit,
+                                            std::span<const core::UnitId> targets, double kill_cards);
 // M104 (D-106): with the deadly_demise key on, a charge move's value adds 24.08's value (deadly_demise_value) for each
 // charge target with the ability, at the models `unit`'s best melee attacks on it are expected to destroy.
 [[nodiscard]] double charge_deadly_demise_value(analysis::OddsCache& cache, const core::GameState& after,

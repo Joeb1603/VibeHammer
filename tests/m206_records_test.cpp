@@ -504,10 +504,6 @@ TEST(AR_Enginseer, LoneOperativeWithinThreeInchesOfAVehicle) {
     GameState gs = battle({am("tech_priest_enginseer", 20.0f), am("scout_sentinels", 40.0f)});
     Unit& e = unit_with(gs, Side::A, "Tech-Priest Enginseer");
     Unit& s = unit_with(gs, Side::A, "Scout Sentinel");
-    // BSData links the bare core Lone Operative on the datasheet (its definition for this ability, D-236 section 4):
-    // taken off here, so the record's own condition is what is read.
-    const auto bare = [](const AbilityText& a) { return a.name == "Lone Operative"; };
-    e.abilities.erase(std::remove_if(e.abilities.begin(), e.abilities.end(), bare), e.abilities.end());
     row_at(e, 20.0f, 10.0f);
     row_at(s, 20.0f, 20.0f);
     EXPECT_FALSE(lone_operative_mm(gs, e).has_value());
@@ -810,6 +806,67 @@ TEST(AR_PrecisionDrop, OnlyASetUpWithinEightInchesBarsTheCharge) {
     const GameState beyond = at(gs, Stage::MoveUnits, Side::A);
     ASSERT_FALSE(is_engaged(beyond, *beyond.find_unit(id)));
     EXPECT_TRUE(triggered_effects(beyond, t, rec).empty());
+}
+
+// A Primaris Psyker leading a Kasrkin unit, on the battlefield, up to the start of side B's Shooting phase, its Psychic
+// Barrier used: its D6 is pending.
+GameState barrier_used() {
+    Json psyker = am("primaris_psyker", 30.0f);
+    psyker["attached_to"] = 0;
+    psyker.erase("formation");
+    GameState gs = battle({am("kasrkin", 20.0f), psyker});
+    const std::uint32_t rec = record_index(gs, "Psychic Barrier (Psychic)");
+    gs.first_turn = Side::B;
+    start_game_paced(gs);
+    drive(gs, [rec](const GameState& g) { return rule_offer(g, Side::A, rec, 0).has_value(); });
+    EXPECT_EQ(gs.flow.stage, Stage::StartOfShootingPhase);
+    EXPECT_EQ(turn_side(gs), Side::B);
+    paced(gs, *rule_offer(gs, Side::A, rec, 0));
+    EXPECT_TRUE(deciding<decision::RollDice>(gs, Side::A));
+    return gs;
+}
+
+// Malign Wardings: "While this model is leading a unit, models in that unit have the Feel No Pain 4+ ability against
+// Psychic Attacks."
+TEST(AR_MalignWardings, TheLedUnitHasFeelNoPainAgainstPsychicAttacksOnly) {
+    Json psyker = am("primaris_psyker", 30.0f);
+    psyker["attached_to"] = 0;
+    psyker.erase("formation");
+    const GameState gs = battle({am("kasrkin", 20.0f), psyker});
+    const Unit& k = *std::find_if(gs.units.begin(), gs.units.end(), [](const Unit& u) { return u.side == Side::A; });
+    for (const Model& m : k.models) {
+        EXPECT_EQ(model_feel_no_pain(gs, k, m, WoundOrigin{false, true}), std::optional<int>(4)) << m.type_name;
+        EXPECT_FALSE(model_feel_no_pain(gs, k, m, WoundOrigin{false, false}).has_value()) << m.type_name;
+    }
+}
+
+// Psychic Barrier: "at the start of your opponent's Shooting phase, you can roll one D6 ... on a 2+, until the end of the
+// phase, models in this PSYKER's unit have a 4+ invulnerable save."
+TEST(AR_PsychicBarrier, OnATwoPlusTheUnitHasAFourPlusInvulnerableSaveForThePhase) {
+    GameState gs = barrier_used();
+    ScriptedDice two{std::vector<int>{2}};
+    apply_action_paced(gs, Side::A, neutral(gs), two);
+    const auto unit = [](const GameState& g) -> const Unit& {
+        return *std::find_if(g.units.begin(), g.units.end(), [](const Unit& u) { return u.side == Side::A; });
+    };
+    for (const Model& m : unit(gs).models) EXPECT_EQ(model_invuln_save(gs, unit(gs), m).value, 4) << m.type_name;
+    drive(gs, [](const GameState& g) { return g.flow.stage >= Stage::Charge; });
+    const Model& trooper = unit(gs).models.front();
+    EXPECT_NE(model_invuln_save(gs, unit(gs), trooper).value, 4);
+}
+
+// "... on a 1, this PSYKER's unit suffers D3 mortal wounds": a psychic ability's, so Malign Wardings' Feel No Pain 4+ is
+// rolled against each (22.03).
+TEST(AR_PsychicBarrier, OnAOneItsUnitSuffersPsychicMortalWounds) {
+    GameState gs = barrier_used();
+    ScriptedDice dice{std::vector<int>{1, 3}};  // the D6, then the D3: 2 mortal wounds
+    apply_action_paced(gs, Side::A, neutral(gs), dice);
+    for (int i = 0; i < 4 && dice.remaining() > 0; ++i) apply_action_paced(gs, decider(gs), neutral(gs), dice);
+    EXPECT_EQ(dice.remaining(), 0u);
+    drive(gs, [](const GameState& g) {
+        const auto* r = g.pending ? std::get_if<decision::RollDice>(&g.pending->kind) : nullptr;
+        return r != nullptr && r->roll == RollKind::FeelNoPain && g.pending->side == Side::A;
+    }, 5);
 }
 
 // 22.03: a psychic ability's mortal wounds are inflicted by a psychic attack (Malign Wardings' Feel No Pain reads it).

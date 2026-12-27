@@ -366,5 +366,91 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 10,
+        "points": 80
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Recon Sergeant",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Recon Trooper w/ Lasgun",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Recon Trooper w/ Autostubber",
+        "fixed": [
+          "Autostubber",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Recon Trooper w/ Vox-caster",
+        "fixed": [
+          "Lasgun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Recon Trooper w/ Long-las",
+        "fixed": [
+          "Long-las",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Recon Trooper w/ Plasma gun",
+        "fixed": [
+          "Plasma gun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Recon Trooper w/ Meltagun",
+        "fixed": [
+          "Meltagun",
+          "Close combat weapon"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_types": [
+          "Recon Trooper w/ Plasma gun",
+          "Recon Trooper w/ Meltagun"
+        ],
+        "max": 1
+      }
+    ]
   }
 }

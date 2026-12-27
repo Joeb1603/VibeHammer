@@ -91,6 +91,7 @@ void App::open_menu() {
     reset_deployment_editor();  // M76
     measure_.reset();
     open_sheet_.reset();
+    stratagems_open_ = false;
     dice_.clear();
     before_dice_.reset();
     undo_groups_.clear();

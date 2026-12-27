@@ -676,7 +676,7 @@ std::optional<PlannedMove> choose(MoveScoreContext& ctx, const GameState& origin
         std::optional<Simulated> sim = simulate_on(*scratch, side, c);
         if (!sim) continue;
         ++refined;
-        const bool cp = prospects && prospected < kChargeProspects && r.score.p_charge > 0.0;
+        const bool cp = prospects && prospected < kChargeProspects && (r.score.p_charge > 0.0 || r.score.may_charge);
         if (cp) ++prospected;
         const MoveScore s = refine_move_score(ctx, PlannedEnd{type, c.ends, c.longest_mm}, sim->after, seed, cp);
         if (!best || s.total > best->score.total + kBetter) {

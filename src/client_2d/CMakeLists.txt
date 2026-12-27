@@ -11,6 +11,7 @@ add_executable(wh40k_client_2d
     app_layout.cpp
     app_panels.cpp
     app_session.cpp
+    app_stratagems.cpp
     app_tooltips.cpp
     army_builder_screen.cpp
     board_font.cpp

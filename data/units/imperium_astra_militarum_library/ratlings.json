@@ -139,5 +139,51 @@
         }
       ]
     }
+  },
+  "list_building": {
+    "points": [
+      {
+        "min_models": 5,
+        "points": 60
+      },
+      {
+        "min_models": 6,
+        "points": 100
+      }
+    ],
+    "max_copies": {
+      "default": 3,
+      "incursion": 2
+    },
+    "wargear": [
+      {
+        "model_type": "Ratlings",
+        "fixed": [
+          "Close combat weapon",
+          "Sniper rifle"
+        ],
+        "slots": [],
+        "limits": []
+      },
+      {
+        "model_type": "Ratling w/ tankstopper rifle",
+        "fixed": [
+          "Close combat weapon",
+          "Tankstopper rifle"
+        ],
+        "slots": [],
+        "limits": []
+      }
+    ],
+    "unit_limits": [
+      {
+        "model_type": "Ratling w/ tankstopper rifle",
+        "max": 1,
+        "below_models": {
+          "models": 10,
+          "max": 0
+        }
+      }
+    ]
   }
 }

@@ -123,6 +123,10 @@ public:
         return nullptr;
     }
     [[nodiscard]] std::optional<core::UnitId> hovered_reaction_unit() const noexcept { return hovered_reaction_unit_; }
+    // D-190 part 27: the units the action button under the mouse names (last frame), for the board's rings.
+    [[nodiscard]] const std::vector<core::UnitId>& hovered_units() const noexcept { return hovered_units_; }
+    // Once the board has drawn them: a panel that isn't drawn (a dice card in its place) leaves no ring behind.
+    void clear_hovered_units() noexcept { hovered_units_.clear(); }
     // D-099 (M97): the enemy unit and the model of the selection button under the mouse (last frame), for the board.
     [[nodiscard]] const std::optional<EffectChoice>& hovered_effect() const noexcept { return hovered_effect_; }
 
@@ -155,6 +159,8 @@ private:
     std::vector<core::GameAction> draw_move(const GameSession& session, const MoveCard& card);
     std::optional<core::GameAction> draw_reaction(const GameSession& session);  // D-190 part 25
     std::optional<core::GameAction> draw_secondary();                           // D-190 part 26
+    // The last button drawn is `action`'s: while the mouse is on it, the units it names are ringed on the board.
+    void note_hover(const core::GameState& gs, const core::GameAction& action);
     void sync_cards(const GameSession& session);
     void sync(const GameSession& session);  // rebuild the editors when the game moves on
     std::optional<core::GameAction> draw_mission_picks(const GameSession& session);  // M133 (D-135)
@@ -169,6 +175,7 @@ private:
     StratagemPicks stratagems_;               // M95: the reaction window's picks (D-096)
     bool quiet_offer_ = false;                // D-282: the window offers "Not again this phase"
     MissionPicks missions_;                   // M133: the secondary choice and card selections (D-135)
+    std::vector<core::UnitId> hovered_units_;  // D-190 part 27
     std::optional<core::UnitId> hovered_reaction_unit_;  // M96 (D-097)
     // D-181 (item 8): per step, whether each unit asked about can shoot now (shooter_refusal_text found nothing).
     std::map<std::uint32_t, bool> can_shoot_;

@@ -13,9 +13,9 @@
 
 namespace wh40k::client {
 
-namespace {
-
 namespace theme = app::theme;
+
+namespace {
 
 ImVec4 unit_colour(const core::GameState& gs, core::UnitId id) {
     const core::Unit* u = gs.find_unit(id);
@@ -38,23 +38,6 @@ void rule() {
     ImGui::GetWindowDrawList()->AddLine(p, ImVec2(right_edge(), p.y), ImGui::GetColorU32(theme::kLine));
 }
 
-// The width of the price chip after a title ("1 CP"), drawn at `p`.
-void price_chip(const std::string& price, ImVec2 p, float height) {
-    const theme::FontScope mono(theme::fonts().mono, 0.9f);
-    const ImVec2 t = ImGui::CalcTextSize(price.c_str());
-    const float pad = ImGui::GetFontSize() * 0.5f;
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    const float h = t.y + pad * 0.8f;
-    const ImVec2 a(p.x, p.y + (height - h) * 0.5f);
-    dl->AddRect(a, ImVec2(a.x + t.x + pad * 2.0f, a.y + h), ImGui::GetColorU32(theme::kAmber));
-    dl->AddText(ImVec2(a.x + pad, a.y + (h - t.y) * 0.5f), ImGui::GetColorU32(theme::kAmber), price.c_str());
-}
-float price_width(const std::string& price) {
-    if (price.empty()) return 0.0f;
-    const theme::FontScope mono(theme::fonts().mono, 0.9f);
-    return ImGui::CalcTextSize(price.c_str()).x + ImGui::GetFontSize();
-}
-
 // A row to pick from: a full-width box, its label wrapped, amber when picked. True when clicked.
 bool pick_row(const std::string& label, bool picked) {
     const ImVec2 at = ImGui::GetCursorScreenPos();
@@ -74,6 +57,22 @@ bool pick_row(const std::string& label, bool picked) {
 }
 
 }  // namespace
+
+void price_chip(const std::string& price, ImVec2 p, float height) {
+    const theme::FontScope mono(theme::fonts().mono, 0.9f);
+    const ImVec2 t = ImGui::CalcTextSize(price.c_str());
+    const float pad = ImGui::GetFontSize() * 0.5f;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const float h = t.y + pad * 0.8f;
+    const ImVec2 a(p.x, p.y + (height - h) * 0.5f);
+    dl->AddRect(a, ImVec2(a.x + t.x + pad * 2.0f, a.y + h), ImGui::GetColorU32(theme::kAmber));
+    dl->AddText(ImVec2(a.x + pad, a.y + (h - t.y) * 0.5f), ImGui::GetColorU32(theme::kAmber), price.c_str());
+}
+float price_width(const std::string& price) {
+    if (price.empty()) return 0.0f;
+    const theme::FontScope mono(theme::fonts().mono, 0.9f);
+    return ImGui::CalcTextSize(price.c_str()).x + ImGui::GetFontSize();
+}
 
 void draw_panel_row(const PanelRow& row) {
     const float em = ImGui::GetFontSize();

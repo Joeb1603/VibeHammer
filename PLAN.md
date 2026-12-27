@@ -1637,7 +1637,10 @@ the coverage report rather than merging it.
    chassis, Taurox; the rest stay data absences), list building for the 16 that load without it, the fetch tool reading
    the BSData profile types it skips for every faction (PF1: "Orders", "Hero of Hades Hive", Necrons' "C'tan Powers"
    and "Triarch Abilities", ...), WG1 (abilities on non-weapon wargear) taken from M181d, the X5 corrections, the
-   Crucible's newly keyed rows.
+   Crucible's newly keyed rows. ✅ Done: D-231, in three pull requests.
+   - Results: four hull kits (Leman Russ, Baneblade, Chimera, Taurox) from forum measurements, for the user's
+     spot-check; 13 of the 16 have list building (the Bullgryn Squad by M181d; the Crucible's three stay out); PF1 for
+     every faction; 35 records for the keys this added to finished catalogues; the survey's row 261 added.
 3. **M202: Orders** (xhigh, D-232). OR1-OR4 on test-only records; the client's words and the bot's issuing.
    - Acceptance: every Orders form read strictly with its refusals and played on test-only records (`D232_*`,
      `tests/data/rules/d232_*.json`), the JSON round trips, each form worded without raw JSON (`M153_Cards`,
@@ -1661,15 +1664,32 @@ the coverage report rather than merging it.
    - Results: 51 records in `data/rules/imperium_astra_militarum/` for 50 texts (3 army rules with Signal Flares'
      Designation Force copy, 46 datasheet abilities, the Engine Speaker); three forms (a triggered core ability of the
      unit for its entry's lifetime, Covert Stealth Team; a model_destroyed rule of friendly units measured to where the
-     model was, Vengeance for the Omnissiah; a selected model's name, Omnissiah's Blessing with Engine Speaker); Airborne Insertion moved to M208 with EM1 (D-236 section 3); own
-     decisions in D-236 section 4.
+     model was, Vengeance for the Omnissiah; a selected model's name, Omnissiah's Blessing with Engine
+     Speaker); Airborne Insertion moved to M208 with EM1 (D-236 section 3); own decisions in D-236 section 4.
 8. **M207: the Orders records** (high). The 48 rows of OR1-OR4 (after M202; the Orders lines after M201; 4 rows after M203).
 9. **M208: the records of M203's and M204's cases** (high). 33 rows (Airborne Insertion from M206, D-236).
-10. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
-11. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
+10. **M213: transport capacities** (high, D-243). By the coordinator's ruling of 2026-12-26: its own small milestone,
+    after the pull requests queued then and before M209. 25 datasheets of fourteen factions have a transport capacity our
+    block (D-113, D-139, D-211) can't hold, so it is display text (`"transport_text"`): no unit can embark, and a
+    DEDICATED TRANSPORT (marked *) can't be in a legal list (18.01). 21 of them load:
+    - wording the reader doesn't know (a typo, "the", a datasheet's name or its singular as a keyword, a second pool
+      with costs): Chaos Land Raider (Chaos Space Marines; Emperor's Children), Chaos Rhino* (Emperor's Children),
+      Sororitas Rhino*, Stormraven Gunship (Grey Knights), Kapricus Carrier*, Gorkanaut, Morkanaut, Hunta Rig, Kill Rig;
+    - one of several keyword sets, or of several named units: Inquisitorial Chimera*, Taurox Prime*, Archaeopter
+      Transvector, Thunderhawk Gunship, Ynnari Raider*, Ynnari Venom*;
+    - an exclusion with exceptions: Falcon, Wave Serpent*;
+    - a condition on W: Hierophant, Tyrannocyte*; one load or another: Tyrannocyte*, Orion Assault Dropship.
+
+    Four don't load for want of a footprint: Immolator*, Skorpius Dunerider*, Manta, Tidewall Shieldline.
+    - Acceptance: each of the 21 has a `"transport"` block, or its reason in D-243; the first two of the four are read
+      by the same forms; embarking (18.01) tested in the muster checks and in play for each new form, the failure cases
+      too; a legal list with each DEDICATED TRANSPORT; Rapid Deployment's shock disembark tested through play; no
+      capacity read before changes; the coverage reports regenerated; the full `ctest` and both identity sets.
+11. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
+12. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
     Defence Line.
-12. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
-13. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
+13. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
+14. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
 
 M201-M206 can run at once; M207-M210 start as what they need merges (D-230 section 3).
 
@@ -1812,6 +1832,23 @@ turn.
 or slower (D-186's standard), and fewer units in a line (D-194 section 5); the older bot-game pins played with
 `wh40k::test::without_d194`; the full `ctest` green.
 
+### The fourth playtest: secondary cards and charges (D-293)
+
+From the user's playtest of 2026-12-26 ("in general the bots just dont seem to be scoring much vp", "was a boring game",
+"needs to be a balance of fun and not shit") and their yes the same evening to the coordinator's three fixes: play the
+secondary cards properly, value objectives over the whole game, get melee units charging more. The coordinator's
+thread, bot, arena and tests only.
+
+**Scope.** First `kill_cards` (what the cards score for destroying an enemy unit, core's read-only `kill_values`, counts in
+the shooting aim and the charges) and `charge_aggression` (the charge decisions weigh our own losses as the move score
+does); discarding dead cards was tried and dropped. Then, by the user's measure of the same night (the VP the bot scores,
+not its win rate) and D-294's failing scenarios, in the coordinator's order: the mission's actions (`mission_actions`),
+the charges it passed up and the weakly held centre (`mission_aggression`, `mission_charge`), home under attack (read, not
+changed) and moving units to score the secondary cards held.
+
+**Done when:** the VP gained a turn on D-294's tuning scenarios is up by more than twice the error, the held-out ones agree,
+and one run of full games over the matrix confirms it; `wh40k::test::without_d293` for older pins; the full `ctest` green.
+
 ### M226: the Imperial Knights' texts with no new form (D-256)
 
 Batch 4.6 (D-250, the coordinator's approval of 2026-12-26): the survey's 49 rows "M226" (the draft's 50 but Magos
@@ -1836,8 +1873,10 @@ Questoris left for M228 (it reads Sacristan Pledge's use, an M228 row).
 Scope by the batch's design (M200, section 3 and section 5's M201 row), in three pull requests: (1) PF1, the BSData
 profile types the fetch tool skipped, for every faction, with profiles inside info groups, and a record or a stated
 reason for each key it adds to a finished catalogue (done: D-231 sections 1-4); (2) the footprints of the hulls with a
-source and the X5 links; (3) list building for the infantry datasheets, after M181d's fourth pass merges.
-Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged, full `ctest`, the coverage reports regenerated.
+source and the X5 links (done: D-231 section 5); (3) list building for the infantry datasheets, a sixth pass on M181d's
+fifth (D-231 section 7).
+Acceptance: `D231_*` and `AR_` tests, the batch surveys unchanged but for a key this brings in (row 261), full `ctest`,
+the coverage reports regenerated.
 
 ### Batch 4.6: the Knights, Imperial and Chaos (M220 onwards)
 

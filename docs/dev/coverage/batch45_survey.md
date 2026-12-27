@@ -12,9 +12,9 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | M206 | 50 | 51 | 50 |
 | M207 | 48 | 54 | 2 |
 | M208 | 33 | 33 | 0 |
-| M209 | 49 | 77 | 33 |
+| M209 | 50 | 78 | 34 |
 | M210 | 7 | 7 | 0 |
-| all | 260 | 313 | 158 |
+| all | 261 | 314 | 159 |
 
 "Need no new case": no case of M202, M203, M204 or M210 (an X case is no engine work). Texts needing a case of each engine milestone (a text can need several): M202 48, M203 30, M204 20; the long tail (M210) 7.
 
@@ -51,7 +51,7 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | X5 | M201 | data | a link the fetch tool keeps that BSData hides or the app drops: the Primaris Psyker's bare Feel No Pain (refuses its datasheet at build), the COMMAND SQUADs' Feel No Pain 4+ (BSData shows it only while a Loyal Protector has joined) | 1 |
 | X7 | M201 | load | the datasheet doesn't load yet (a hull without a sourced footprint, 17.02): read from its file, its hash the text's, the reader not run; M201 makes it load where a footprint is sourced | 41 |
 | X9 | M201 | data | a BSData profile type the fetch tool skips ("Orders", "Hero of Hades Hive"): M201 reads every faction's skipped profile types into the datasheet files (PF1, D-230 ruling 4), so the text gets an inventory key; its hash BSData's text's, the reader not run | 17 |
-| X10 | M201 | data | an ability on non-weapon wargear (a vox-caster, a medi-pack, a standard, a shield): not selectable today (D-179 section 2, D-200 section 4: no inventory key); M181d builds its key (WG1, D-230 ruling 4) and M201 takes it for Astra Militarum; its hash the text's, the reader not run | 22 |
+| X10 | M201 | data | an ability on non-weapon wargear (a vox-caster, a medi-pack, a standard, a shield): not selectable today (D-179 section 2, D-200 section 4: no inventory key); M181d builds its key (WG1, D-230 ruling 4) and M201 takes it for Astra Militarum; its hash the text's, the reader not run | 23 |
 
 
 ## The rules inventory (not applied at M200)
@@ -338,3 +338,4 @@ Every rule text not applied in the Astra Militarum catalogue at M200 (its own da
 | 258 | wargear ability |  | Vox-caster | 1 | not measured | X10 | M209 | two texts (a full stop apart) |
 | 259 | wargear ability |  | Vox-caster | 2 | not measured | X10 | M209 | two texts (a full stop apart) |
 | 260 | wargear ability |  | Vox-relay beacon | 1 | not measured | X10 OR3 | M207 | a token at the start of the battle (D-187) |
+| 261 | wargear ability |  | Death Korps of Krieg Medi-pack | 1 | not measured | X10 | M209 | Death Korps of Krieg; returns models (D-151's form); added by M201 part 3 (D-231 section 7), once the datasheet's wargear is selectable |
