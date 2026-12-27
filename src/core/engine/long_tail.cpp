@@ -966,6 +966,14 @@ std::optional<PendingDecision> rule_shoot_decision(const GameState& state) {
     return PendingDecision{u->side, decision::RuleShoot{r.record, r.unit, r.target}};
 }
 
+void allow_rule_shooting(GameState& state, RuleShooting shooting) {
+    if (state.flow.rule_shooter) {
+        state.flow.rule_shooters_next.push_back(std::move(shooting));
+    } else {
+        state.flow.rule_shooter = std::move(shooting);
+    }
+}
+
 std::vector<GameAction> legal_for(const GameState& state, const decision::RuleShoot& d) {
     std::vector<GameAction> out{action::DeclineRuleShooting{d.unit}};  // "can": declining first
     const Unit* u = state.find_unit(d.unit);
@@ -1007,7 +1015,10 @@ std::optional<std::string> rule_shot_problem(const GameState& state, const actio
     }
     for (const ShotDeclaration& s : a.shots) {
         // M204 (D-234, SD1): a shoot on death: only its destroyed models shoot, at the destroyer or any target.
-        if (r != nullptr && !r->models.empty() && std::find(r->models.begin(), r->models.end(), s.model) == r->models.end()) {
+        const bool kept = std::any_of(state.flow.fighting_dead.begin(), state.flow.fighting_dead.end(),
+                                      [&d](const FightOnDeathEntry& e) { return e.shoot && e.unit == d.unit; });
+        if (kept && r != nullptr && !r->models.empty() &&
+            std::find(r->models.begin(), r->models.end(), s.model) == r->models.end()) {
             return "D-234: only the models " + name + " kept in play shoot (not model " + std::to_string(s.model.v) + ")";
         }
         if (s.target != d.target && !(r != nullptr && r->any_target)) {
@@ -1180,6 +1191,7 @@ void cancel_rule_unit_attacks(GameState& state, UnitId unit) {
         end_firing_deck(state);
     }
     if (state.flow.rule_shooter && state.flow.rule_shooter->unit == unit) state.flow.rule_shooter.reset();
+    std::erase_if(state.flow.rule_shooters_next, [unit](const RuleShooting& r) { return r.unit == unit; });  // D-234
 }
 
 void drop_attacks_at(GameState& state, UnitId attacker, UnitId target, const std::string& rule, Events& events) {

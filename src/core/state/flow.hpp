@@ -482,8 +482,8 @@ struct RuleShooting {
     // or stem; empty: any). M204 (D-234, SD1): a shoot on death's `models` are the destroyed ones back in their unit
     // (without `any_target`, at the destroyer alone). JSON "any_target", "models", "weapons", omitted when false / empty.
     bool any_target = false;
-    std::vector<ModelId> models;
-    std::vector<std::string> weapons;
+    std::vector<ModelId> models{};
+    std::vector<std::string> weapons{};
     // M207 (D-237): only an unmodified 6 hits (RecordShootStep::hits_on_sixes). JSON omitted when false.
     bool hits_on_sixes = false;
     friend bool operator==(const RuleShooting&, const RuleShooting&) = default;
@@ -505,6 +505,9 @@ struct FightOnDeathEntry {
     UnitId destroyer{};
     bool at_destroyer = false;
     bool normal_only = false;
+    // Whether its unit had been selected to shoot this phase before it was kept in play (UnitPhaseFlags::selected_to_shoot,
+    // put back once the model is removed: only the model shot). JSON omitted when false.
+    bool had_shot = false;
     friend bool operator==(const FightOnDeathEntry&, const FightOnDeathEntry&) = default;
 };
 
@@ -653,6 +656,9 @@ struct FlowState {
     // shooting out of phase, until its unit shoots. Each omitted from JSON when empty or absent.
     std::vector<SetBackUpEntry> set_back_ups{};
     std::optional<RuleShooting> rule_shooter{};
+    // M204 (D-234, SD1): the other units a rule lets shoot at the same moment (two units' models kept in play by a shoot on
+    // death, or one beside Guns Blazing), each in turn once the one before has shot. JSON omitted when empty.
+    std::vector<RuleShooting> rule_shooters_next{};
     // M168b (D-175, Codex review): the end of the phase's other rules (its records' rules and its window) wait for the
     // set back up rolls of the models destroyed before it. JSON "phase_end_rules_waiting", omitted when false.
     bool phase_end_rules_waiting = false;

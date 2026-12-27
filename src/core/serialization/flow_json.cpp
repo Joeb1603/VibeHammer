@@ -943,6 +943,7 @@ void to_json(Json& j, const FightOnDeathEntry& v) {
         j["destroyer"] = v.destroyer;
         if (v.at_destroyer) j["at_destroyer"] = true;
         if (v.normal_only) j["normal_only"] = true;
+        if (v.had_shot) j["had_shot"] = true;
     }
 }
 void from_json(const Json& j, FightOnDeathEntry& v) {
@@ -957,6 +958,7 @@ void from_json(const Json& j, FightOnDeathEntry& v) {
     v.destroyer = v.shoot ? j.at("destroyer").get<UnitId>() : UnitId{};
     v.at_destroyer = j.value("at_destroyer", false);
     v.normal_only = j.value("normal_only", false);
+    v.had_shot = j.value("had_shot", false);
 }
 
 void to_json(Json& j, const DeadlyDemiseInProgress& v) {
@@ -1102,6 +1104,7 @@ void to_json(Json& j, const FlowState& v) {
     }
     if (!v.set_back_ups.empty()) j["set_back_ups"] = v.set_back_ups;  // M168b (D-175)
     if (v.rule_shooter) j["rule_shooter"] = *v.rule_shooter;
+    if (!v.rule_shooters_next.empty()) j["rule_shooters_next"] = v.rule_shooters_next;  // D-234: omitted when empty
     if (v.phase_end_rules_waiting) j["phase_end_rules_waiting"] = true;  // M168b (D-175)
     if (v.reopen_window) j["reopen_window"] = *v.reopen_window;          // M181b (D-199)
 }
@@ -1236,6 +1239,7 @@ void from_json(const Json& j, FlowState& v) {
     if (const auto it = j.find("set_back_ups"); it != j.end()) it->get_to(v.set_back_ups);
     v.rule_shooter.reset();
     if (const auto it = j.find("rule_shooter"); it != j.end()) v.rule_shooter = it->get<RuleShooting>();
+    v.rule_shooters_next = j.value("rule_shooters_next", std::vector<RuleShooting>{});  // D-234
     v.phase_end_rules_waiting = false;
     if (const auto it = j.find("phase_end_rules_waiting"); it != j.end()) {  // M168b (D-175)
         if (!it->is_boolean()) throw DataError("state JSON: D-175: \"phase_end_rules_waiting\" is true or false");

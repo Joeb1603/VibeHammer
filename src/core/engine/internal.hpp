@@ -1023,6 +1023,8 @@ void make_set_back_up_roll(GameState& state, DiceSource& dice, Events& events);
 void describe_set_back_up_roll(const GameState& state, RollDiceInfo& info);
 // A rule's shooting (FlowState::rule_shooter, decision::RuleShoot) and charge out of phase.
 [[nodiscard]] std::optional<PendingDecision> rule_shoot_decision(const GameState& state);
+// M204 (D-234, SD1): lets a rule's unit shoot now, or once the units already allowed to have shot.
+void allow_rule_shooting(GameState& state, RuleShooting shooting);
 [[nodiscard]] std::vector<GameAction> legal_for(const GameState& state, const decision::RuleShoot& d);
 [[nodiscard]] std::optional<std::string> rule_shot_problem(const GameState& state, const action::Shoot& a);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::DeclineRuleShooting& a);

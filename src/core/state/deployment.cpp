@@ -1246,7 +1246,7 @@ std::optional<action::DeployUnit> scan_near(const GameState& state, const SetUpV
     if (!where.ingress_marker_wholly) {
         for (const Base& base : bases) slack = std::max({slack, base.diameter_mm, base.length_mm});
     }
-    const float e = kIngressEdgeMm;
+    const float e = where.ingress_edge_mm;  // 20.04's 6", or a record's wider edge (M204, D-234, RS1)
     std::vector<PosedModel> candidate(models.size());
     const std::size_t n = models.size();
     std::size_t last_per_rank = 0;
