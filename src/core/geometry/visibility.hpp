@@ -2,6 +2,7 @@
 
 // 06.01 Visibility: line of sight between two models (D-017).
 
+#include <cstddef>
 #include <span>
 
 #include "core/geometry/coherency.hpp"  // PlacedModel
@@ -54,6 +55,16 @@ inline constexpr float kLineOfSightWidthMm = 1.0f;
 // proof of exactness.
 [[nodiscard]] bool fully_visible_past(const PosedModel& observer, const PosedModel& observed,
                                       std::span<const TerrainShape* const> terrain);
+
+// D-190 part 27: the first of these segments (each from a point of one base to a point of the other) that a 1 mm line
+// takes past the blockers and the terrain, tested once each as has_line_of_sight tests a candidate line; the segments'
+// count when none does.
+struct SightSegment {
+    Position from;
+    Position to;
+};
+[[nodiscard]] std::size_t first_clear_segment(std::span<const SightSegment> segments, std::span<const PosedModel> blockers,
+                                              std::span<const TerrainShape* const> terrain);
 
 namespace visibility_detail {
 // M65: D-017's code run on posed models that all have round bases (the posed overload's round case, without copying

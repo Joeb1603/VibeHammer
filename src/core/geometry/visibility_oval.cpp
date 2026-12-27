@@ -471,6 +471,23 @@ void add_vertex_shapes(const Shape& from, const Shape& to, const std::vector<con
 
 }  // namespace
 
+std::size_t first_clear_segment(std::span<const SightSegment> segments, std::span<const PosedModel> blockers,
+                                std::span<const TerrainShape* const> terrain) {
+    TerrainBlockers near;
+    for (const PosedModel& b : blockers) near.round.push_back(shape_of(b, kHalfWidthMm));
+    for (const TerrainShape* t : terrain) {
+        if (t->is_circle()) {
+            near.round.push_back(circle_terrain_shape(*t, kHalfWidthMm));
+        } else {
+            near.polygons.push_back(t);
+        }
+    }
+    for (std::size_t i = 0; i < segments.size(); ++i) {
+        if (clear_of(oval_detail::to_vec(segments[i].from), oval_detail::to_vec(segments[i].to), near)) return i;
+    }
+    return segments.size();
+}
+
 bool has_line_of_sight(const PosedModel& observer, const PosedModel& observed, std::span<const PosedModel> blockers,
                        std::span<const TerrainShape* const> terrain) {
     const Shape from = shape_of(observer, 0.0);

@@ -296,11 +296,10 @@ std::optional<SightLine> clear_line_between(const Model& observer, const Model& 
     std::stable_sort(lines.begin(), lines.end(), [&off_centre](const SightLine& a, const SightLine& b) {
         return off_centre(a) < off_centre(b);
     });
-    const Base point{BaseShape::Round, 0.1f};  // a point of the base: the line between two of them
-    for (const SightLine& l : lines) {
-        if (has_line_of_sight(PosedModel{observer.id, l.from, point}, PosedModel{m.id, l.to, point}, blockers, terrain)) return l;
-    }
-    return std::nullopt;
+    std::vector<SightSegment> segments;
+    for (const SightLine& l : lines) segments.push_back(SightSegment{l.from, l.to});
+    const std::size_t clear = first_clear_segment(segments, blockers, terrain);
+    return clear < lines.size() ? std::optional<SightLine>(lines[clear]) : std::nullopt;
 }
 
 }  // namespace
