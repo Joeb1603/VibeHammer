@@ -89,7 +89,8 @@ std::vector<RollChip> roll_chips(const core::GameState& state, std::span<const c
                             "The Strength or the wound roll is modified."));
 
     const std::vector<core::AllocationGroup> groups = core::create_allocation_groups(
-        state, *target, core::save_against(state, core::find_unit_of_model(state, shown.attacker)->id, shown, kind));
+        state, *target, core::save_against(state, core::find_unit_of_model(state, shown.attacker)->id, shown,
+                                           profile, kind));
     if (!groups.empty()) {
         const auto saves = [&](int ap) {
             return lowest_passing([&](int d) {

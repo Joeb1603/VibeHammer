@@ -483,6 +483,7 @@ void App::draw_ui() {
     // A dice card fills the action panel: the card of an offer goes beside it, while the mouse rests on the offer (D-190
     // part 23: it used to cover the board's corner for as long as the window was open).
     if (has_view() && !notice_open_ && dice_cover_panel() && dice_offer_hovered()) draw_decision_cards(true);
+    if (open_sheet_) esc_used_ = true;  // the datasheet's (it closes on it below), not the dice card's behind it
     if (has_view()) draw_datasheets();  // D-034
     if (has_view() && log_window_) draw_log_window();  // D-185 (item 3)
     if (controls_open_) draw_controls_window();       // D-185 (item 9)
@@ -496,7 +497,7 @@ void App::draw_ui() {
     }
     set_up_hover();
     // D-281: an Esc that closes the Menu or Settings is theirs (settings_open_ is off already in the frame it closes).
-    dice_.set_window_esc(!menu_open_ && !settings_focused_);
+    dice_.set_window_esc(!menu_open_ && !settings_focused_ && !esc_used_);
     // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
     // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
     const bool asking = leaving_.has_value();
@@ -510,8 +511,8 @@ void App::draw_ui() {
             draw_round_summary();  // D-181 (item 9): before the next round's first notice
         } else if (!dice_.active()) {
             // D-181 (item 5): after the last card of the phase before; it is the action panel's (draw_action_window).
-            if (phase_notice_ && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
-                                  ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false))) {
+            if (phase_notice_ && !open_sheet_ && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+                                                  ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false))) {
                 phase_notice_.reset();
             }
         }

@@ -447,6 +447,8 @@ std::vector<UsedRule> used_rules(const core::GameState& state, const core::Unit&
     if (!core::records_in_play(state)) return out;
     for (const core::RuleUse& use : state.rule_uses) {
         if (use.side != unit.side || (use.unit && *use.unit != unit.id) || use.limit == core::RuleLimit::None) continue;
+        // A doctrine selected (D-180) or one option of a choice chosen (D-164) spends that one, not the whole rule.
+        if (use.option || is_doctrine_definition(state, use.record, use.effect)) continue;
         UsedRule used{core::record_name(state, use.record), std::string(core::limit_words(use.limit))};
         if (std::find(out.begin(), out.end(), used) == out.end()) out.push_back(std::move(used));
     }

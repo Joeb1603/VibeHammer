@@ -84,7 +84,7 @@ void App::draw_datasheets() {
     for (const std::string& tag : unit_tag_lines(state(), u->id)) notes.mission.push_back("Tag: " + tag);
     // What it is worth to the other side now, made again only when the game has moved on (core copies the state once).
     const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
-    const std::tuple<std::uint32_t, std::uint64_t, std::size_t> key{u->id.v, generation_, step};
+    const std::tuple<std::uint32_t, std::uint64_t, std::size_t, bool> key{u->id.v, generation_, step, showing_held_state()};
     if (sheet_worth_key_ != key) {
         sheet_worth_key_ = key;
         const std::optional<TargetPanelView> worth = target_panel_view(state(), u->id, std::nullopt);

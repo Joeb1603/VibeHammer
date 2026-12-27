@@ -21,6 +21,7 @@
 #include "rules_help.hpp"
 #include "secondary_choice.hpp"
 #include "session.hpp"
+#include "support/army_rules_helpers.hpp"
 #include "test_helpers.hpp"
 #include "timeline.hpp"
 #include "turn_story.hpp"
@@ -180,6 +181,53 @@ TEST(D190_ProfileStats, ARandomDamageIsNotDoubled) {
     const std::string s = profile_stats(p);
     EXPECT_TRUE(s.ends_with("  D6+1")) << s;
     EXPECT_EQ(s.find("DD6"), std::string::npos) << s;
+}
+
+// D-166: "do not make an Advance roll; instead add 8\" to M": the row says so, and names no roll.
+TEST(D190_MoveRow, AnAdvanceWithoutARollSaysSo_0906) {
+    using namespace wh40k::test;
+    nlohmann::json scenario = with_stock_rules(small_battle(
+        {unit_json("chaos_chaos_space_marines/legionaries.json",
+                   {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
+                    {"Legionary w/ boltgun", 4, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
+                   30.0f)},
+        {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 20.0f)}));
+    add_test_record(scenario, Side::A, "d166_flank_speed", {"Legionaries"});
+    const GameState gs = build(scenario);
+    const UnitId legion = gs.units.front().id;
+    const std::vector<GameAction> legal{action::StartMove{legion, MoveType::Normal, std::nullopt},
+                                        action::StartMove{legion, MoveType::Advance, std::nullopt}};
+    GameState moving = gs;
+    moving.pending = PendingDecision{Side::A, decision::MoveUnits{}};
+    BoardInteraction board(moving, legal);
+    const ClickResult r = board.click(moving, legion);
+    ASSERT_GE(r.menu.size(), 2u);
+    EXPECT_EQ(r.menu[0].detail, "Up to 6\"");
+    EXPECT_EQ(r.menu[1].detail, "6\" + 8\", without a roll");
+}
+
+// 15.02: Command Re-roll on a battle-shock roll is told between the test and its re-roll: only the last result stays.
+TEST(D190_BattleLog, ATestReRolledWithAStratagemIsToldOnce) {
+    const GameState gs = wh40k::test::load_v1_scenario();
+    const Unit& unit = gs.units.front();
+    event::BattleShockRolled failed{unit.id, {}};
+    failed.roll.becomes_battle_shocked = true;
+    const event::BattleShockRolled passed{unit.id, {}};
+    event::StratagemUsed used;
+    used.side = unit.side;
+    used.stratagem = Stratagem::CommandReroll;
+    used.unit = unit.id;
+    std::vector<LogEntry> log(2);
+    log[0].events = {event::TurnStarted{}, failed};
+    log[1].events = {used, event::DiceRerolled{RollKind::BattleShock, unit.id, std::nullopt, {1, 2}, {6, 6}, passed}};
+    const std::vector<StoryLine> whole = turn_story(gs, log, log.size(), true);
+    ASSERT_EQ(whole.size(), 2u);
+    EXPECT_EQ(whole[0].kind, StoryKind::Stratagem);
+    EXPECT_NE(whole[1].text.find("passed its battle-shock test"), std::string::npos) << whole[1].text;
+    EXPECT_GE(whole[1].dice.size(), 3u);  // the first roll, the re-roll and the roll as it stands
+    const std::vector<StoryLine> turn = turn_story(gs, log, log.size());
+    ASSERT_EQ(turn.size(), 1u);
+    EXPECT_EQ(turn[0].kind, StoryKind::Stratagem);
 }
 
 // A record's limited uses, each once with its limit in words; none with army rules off.

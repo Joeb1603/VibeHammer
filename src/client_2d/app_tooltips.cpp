@@ -208,8 +208,10 @@ void App::draw_tooltip(const HoveredModel& h) {
     ImGui::SameLine(ImGui::GetStyle().WindowPadding.x + std::max(name_end + em, em * 23.0f - ImGui::GetStyle().WindowPadding.x - wounds_w));
     {
         const theme::FontScope mono(theme::fonts().mono, 0.95f);
+        ImGui::PushTextWrapPos(-1.0f);  // on one line past a long name, which ends at the wrap position
         ImGui::TextColored(m.wounds_remaining < m.characteristics.wounds ? theme::kAmber : theme::kTextDim, "%s",
                            wounds.c_str());
+        ImGui::PopTextWrapPos();
     }
     {
         const theme::FontScope mono(theme::fonts().mono, 0.88f);

@@ -83,6 +83,8 @@ std::string leadership_faces(const core::LeadershipRoll& r) {
     return faces(dice);
 }
 
+constexpr const char* kPassedTest = "passed its battle-shock test";
+
 class Teller {
 public:
     Teller(const core::GameState& state, bool whole) : state_(state), whole_(whole) {}
@@ -201,18 +203,12 @@ public:
                                                     : "failed a charge (rolled " + std::to_string(charge_roll_) + ")");
         } else if (const auto* b = rolled_event<e::BattleShockRolled>(ev)) {
             // A roll changed after it was made is told once, as it ended.
-            if (rerolled_event<e::BattleShockRolled>(ev) != nullptr && !attack_ && !lines_.empty() &&
-                (lines_.back().text == shocked_text(b->unit) ||
-                 lines_.back().text == unit_display_name(state_, b->unit) + " passed its battle-shock test")) {
-                // Its rolls stay, before the new one.
-                dice_.insert(dice_.begin(), lines_.back().dice.begin(), lines_.back().dice.end());
-                lines_.pop_back();
-            }
+            if (rerolled_event<e::BattleShockRolled>(ev) != nullptr && !attack_) forget_test(b->unit);
             if (b->roll.becomes_battle_shocked) {
                 close();
                 push(side_of(b->unit), entry, shocked_text(b->unit), b->unit);
             } else if (whole_) {
-                add(b->unit, entry, "passed its battle-shock test");
+                add(b->unit, entry, kPassedTest);
             }
         } else if (const auto* a = std::get_if<e::UnitArrived>(&ev)) {
             add(a->unit, entry, "arrived from reserves");
@@ -297,6 +293,19 @@ private:
         if (!now.empty()) keep(now);
     }
     std::string shocked_text(core::UnitId unit) const { return unit_display_name(state_, unit) + " is battle-shocked"; }
+    // The line of `unit`'s battle-shock test just made, taken back: its rolls go before the new one's. The stratagem or
+    // rule that changed the roll was told after it.
+    void forget_test(core::UnitId unit) {
+        for (std::size_t i = lines_.size(); i-- > 0;) {
+            const StoryLine& l = lines_[i];
+            if (l.text == shocked_text(unit) || l.text == unit_display_name(state_, unit) + " " + kPassedTest) {
+                dice_.insert(dice_.begin(), l.dice.begin(), l.dice.end());
+                lines_.erase(lines_.begin() + static_cast<std::ptrdiff_t>(i));
+                return;
+            }
+            if (l.kind != StoryKind::Stratagem && l.kind != StoryKind::Rule) return;
+        }
+    }
     void push(std::optional<core::Side> side, std::size_t entry, std::string text, core::UnitId unit) {
         StoryLine l = line(StoryKind::Unit, side, entry, std::move(text), unit_display_name(state_, unit).size());
         l.unit = unit;

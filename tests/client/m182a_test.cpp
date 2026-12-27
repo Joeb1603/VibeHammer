@@ -255,6 +255,27 @@ TEST(D201_Doctrines, AUnitsActiveDoctrineIsShownWithItsLifetimeAndWhatItDoes) {
     EXPECT_EQ(doctrine_status_text(once), "Selected 2 times this battle; can be selected again");
 }
 
+// D-190 part 26: a doctrine selected (D-180) or one option of a choice chosen (D-164) is spent alone, so the datasheet
+// doesn't show the whole rule as used; the rule's own use still is.
+TEST(D190_UsedRules, ADoctrineSelectedOrAnOptionChosenIsNotTheWholeRuleUsed) {
+    GameState gs = librarian_battle();
+    const std::optional<DoctrineRef> assault = find_doctrine(*gs.army_rules, Side::A, "assault");
+    ASSERT_TRUE(assault.has_value());
+    const auto used = [&gs] { return used_rules(gs, *game_unit(gs, "Intercessor Squad")); };
+    gs.rule_uses.push_back(RuleUse{assault->record, assault->effect, Side::A, std::nullopt, RuleLimit::OncePerBattle});
+    EXPECT_TRUE(used().empty());
+    const std::vector<RecordEffect>& effects = gs.army_rules->records[assault->record].effects;
+    const auto own = std::find_if(effects.begin(), effects.end(), [](const RecordEffect& e) { return e.doctrine.empty(); });
+    ASSERT_NE(own, effects.end());
+    RuleUse use{assault->record, static_cast<std::uint32_t>(own - effects.begin()), Side::A, std::nullopt, RuleLimit::OncePerBattle};
+    use.option = 1;
+    gs.rule_uses.push_back(use);
+    EXPECT_TRUE(used().empty());
+    use.option.reset();
+    gs.rule_uses.push_back(use);
+    EXPECT_EQ(used().size(), 1u);
+}
+
 TEST(D201_Doctrines, NothingWithArmyRulesOff) {
     const GameState gs = load_v1_scenario();
     EXPECT_TRUE(unit_rule_state_lines(gs, gs.units.front()).empty());
