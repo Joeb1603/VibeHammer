@@ -2731,12 +2731,110 @@ int StratagemPicks::cost(core::Stratagem s) const {
 }
 
 bool StratagemPicks::pickable(std::size_t die) const {
-    return info_ && !info_->whole_roll && die < info_->pickable.size() && info_->pickable[die];
+    if (!info_ || info_->whole_roll) return false;
+    if (die < info_->pickable.size() && info_->pickable[die]) return true;
+    return std::any_of(info_->rule_options.begin(), info_->rule_options.end(), [die](const core::RuleOption& o) {
+        return die < o.pickable.size() && o.pickable[die];
+    });
 }
 
 void StratagemPicks::pick(std::size_t die) {
     if (!pickable(die)) return;
     picked_ = picked_ == die ? std::nullopt : std::optional<std::size_t>(die);
+    picked_by_hand_ = picked_.has_value();
+}
+
+void StratagemPicks::click(std::size_t die) {
+    if (picked_ == die && !picked_by_hand_) {
+        picked_by_hand_ = true;
+        return;
+    }
+    pick(die);
+}
+
+std::vector<RollOffer> StratagemPicks::roll_offers() const {
+    std::vector<RollOffer> out;
+    if (!info_ || reaction_window()) return out;
+    const auto face = [this](std::size_t die) {
+        return die < info_->faces.size() ? std::to_string(info_->faces[die]) : std::string("die");
+    };
+    const auto dice_words = [&face](const std::vector<std::size_t>& dice) {
+        std::string s;
+        for (std::size_t i = 0; i < dice.size(); ++i) {
+            s += (i == 0 ? "" : i + 1 == dice.size() ? " and the " : ", the ") + face(dice[i]);
+        }
+        return s;
+    };
+    const std::string reroll_what = info_->whole_roll ? "Re-roll the whole roll"
+                                    : picked_        ? "Re-roll the " + face(*picked_)
+                                                     : std::string();
+    if (const auto plain = command_reroll()) {
+        out.push_back({*plain, "Command Re-roll", std::to_string(cost(core::Stratagem::CommandReroll)) + " CP", reroll_what,
+                       picked_.has_value()});
+    }
+    for (const ReactionChoice& c : discounted()) {
+        // "Command Re-roll (0 CP, Lord of Chaos): re-roll die 2 (a 1)": the price is what its brackets say.
+        const auto& u = std::get<core::action::UseStratagem>(c.action);
+        const std::size_t open = c.label.find(" (");
+        const std::size_t close = c.label.find("):", open == std::string::npos ? 0 : open);
+        const bool cut = open != std::string::npos && close != std::string::npos;
+        out.push_back({c.action, cut ? c.label.substr(0, open) : c.label,
+                       cut ? c.label.substr(open + 2, close - open - 2) : std::string(),
+                       u.stratagem == core::Stratagem::CommandReroll ? reroll_what : std::string("Use it"),
+                       picked_ && u.die == picked_});
+    }
+    // A rule's answers on one die wait for that die's pick, unless it is the rule's only answer.
+    std::vector<RollOffer> on_other_dice;
+    for (const RuleChoice& c : rules_) {
+        const auto& use = std::get<core::action::UseRule>(c.action);
+        const auto same_rule = [&use](const RuleChoice& x) {
+            const auto& o = std::get<core::action::UseRule>(x.action);
+            return o.record == use.record && o.effect == use.effect && o.block == use.block;
+        };
+        const core::RuleOption* option = nullptr;
+        for (const core::RuleOption& o : info_->rule_options) {
+            if (o.ref == core::RuleBlockRef{use.record, use.effect, use.block}) option = &o;
+        }
+        const std::size_t colon = c.label.find(": ");
+        RollOffer offer{c.action, option != nullptr ? option->name : c.label.substr(0, colon), "", "", false};
+        if (option != nullptr && option->limit != core::RuleLimit::None) offer.price = std::string(core::limit_words(option->limit));
+        if (option != nullptr && option->set_to) {
+            offer.what = "Change the " + dice_words(use.dice) + " to a " + std::to_string(*option->set_to);
+        } else if (option != nullptr && option->whole_roll) {
+            offer.what = "Re-roll the whole roll";
+        } else if (use.dice.size() > 3) {
+            offer.what = "Re-roll " + std::to_string(use.dice.size()) + " dice";
+        } else {
+            offer.what = "Re-roll the " + dice_words(use.dice);
+        }
+        const bool only = std::count_if(rules_.begin(), rules_.end(), same_rule) == 1;
+        const bool picked = picked_ && std::find(use.dice.begin(), use.dice.end(), *picked_) != use.dice.end();
+        // Every die of a whole roll is changed with it; several dice re-rolled one by one aren't the picked die's answer.
+        offer.on_picked = picked_ && ((picked && use.dice.size() == 1) || (option != nullptr && option->whole_roll));
+        if (use.dice.size() != 1 || only || picked) {
+            out.push_back(std::move(offer));
+        } else {
+            on_other_dice.push_back(std::move(offer));
+        }
+    }
+    // Several dice added together are one answer, named by its first die: a pick of another of them shows every answer.
+    if (picked_ && out.empty()) out = std::move(on_other_dice);
+    std::stable_partition(out.begin(), out.end(), [](const RollOffer& o) { return o.on_picked; });
+    return out;
+}
+
+bool StratagemPicks::space_uses() const {
+    if (!picked_by_hand()) return false;
+    const std::vector<RollOffer> offers = roll_offers();
+    return !offers.empty() && offers.front().on_picked;
+}
+
+bool StratagemPicks::needs_pick() const {
+    if (!info_ || reaction_window() || info_->whole_roll || picked_) return false;
+    for (std::size_t i = 0; i < info_->faces.size(); ++i) {
+        if (pickable(i)) return true;
+    }
+    return false;
 }
 
 bool StratagemPicks::reroll_ready() const {

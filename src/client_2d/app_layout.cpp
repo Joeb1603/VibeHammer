@@ -379,8 +379,9 @@ void App::draw_ui() {
         if (!reasons_.empty()) draw_reasons(board_area().width);
     }
     draw_menu_popups();
-    // Look A (D-190, part 3): a dice card fills the action panel, so the cards go beside it, as before.
-    if (has_view() && !notice_open_ && dice_cover_panel()) draw_decision_cards(true);
+    // A dice card fills the action panel: the card of an offer goes beside it, while the mouse rests on the offer (D-190
+    // part 23: it used to cover the board's corner for as long as the window was open).
+    if (has_view() && !notice_open_ && dice_cover_panel() && dice_offer_hovered()) draw_decision_cards(true);
     if (has_view()) draw_datasheets();  // D-034
     if (has_view() && log_window_) draw_log_window();  // D-185 (item 3)
     if (controls_open_) draw_controls_window();       // D-185 (item 9)
@@ -393,6 +394,8 @@ void App::draw_ui() {
         dice_.set_panel(action_area());  // Look A (D-190): the cards fill the action panel
     }
     set_up_hover();
+    // D-281: an Esc that closes the Menu or Settings is theirs (settings_open_ is off already in the frame it closes).
+    dice_.set_window_esc(!menu_open_ && !settings_focused_);
     // D-183: while "Leave this game?" asks, nothing else pops up: a dice card, a notice or the round summary takes the
     // focus when it is drawn, which would close the question, and Enter or Space would answer it behind.
     const bool asking = leaving_.has_value();
@@ -639,7 +642,7 @@ void App::draw_action_window(float w, float h) {
     ImGui::BeginChild("##actioncontent", ImVec2(0.0f, -foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_step_line();  // in a replay too (the phase bar's second row showed it in both)
     ImGui::PushTextWrapPos(0.0f);
-    if (!dice_cover_panel()) draw_selected_unit();
+    if (!dice_cover_panel() && !move_panel_shown()) draw_selected_unit();
     draw_action_content();
     if (!notice_open_ && !dice_cover_panel()) draw_decision_cards(false);  // M153 (D-155); look A (D-190, part 3)
     ImGui::PopTextWrapPos();
@@ -653,6 +656,12 @@ void App::draw_action_window(float w, float h) {
         }
     }
     ImGui::End();
+}
+
+bool App::move_panel_shown() const {
+    // The move's own panel (DecisionPanel::draw_move) names the unit: the selected unit isn't shown over it.
+    return mode_ == Mode::Play && session_ && session_->pending() && menu_.empty() && !bot_deciding() &&
+           std::holds_alternative<core::decision::MoveModels>(session_->pending()->kind);
 }
 
 bool App::menu_footer_shown() const {
@@ -980,6 +989,8 @@ void App::draw_phase_bar(float controls_x) {
     if (t.result) return;
     // The phases: "1 COMMAND" ... centred between the left block and the scores, numbers dim; done phases dimmed, the
     // current one underlined in the turn side's colour across the bar's foot.
+    const std::optional<core::Side> player = human_side();
+    const bool mine_now = !player || !t.turn || *player == *t.turn;  // amber in your turn, their colour in theirs
     const theme::FontScope font(theme::fonts().heading, 1.1f);
     const float gap = em * 2.0f;
     float total = 0.0f;
@@ -1009,7 +1020,8 @@ void App::draw_phase_bar(float controls_x) {
         const float end = nx + ImGui::CalcTextSize(names[i].c_str()).x;
         if (now) {
             dl->AddRectFilled(ImVec2(origin.x + x - em * 0.3f, origin.y + bar_height_ - std::max(2.0f, em * 0.16f)),
-                              ImVec2(origin.x + end + em * 0.3f, origin.y + bar_height_), ImGui::GetColorU32(turn_colour));
+                              ImVec2(origin.x + end + em * 0.3f, origin.y + bar_height_),
+                              ImGui::GetColorU32(mine_now ? theme::kAmber : turn_colour));
         }
         x = end + gap;
     }
@@ -1079,12 +1091,30 @@ void App::draw_next_bar() {
         ImGui::TextColored(theme::kAmber, "%s", step.c_str());
     }
     // The keys on the right; the sentence takes what is left and is cut with "..." (its full text on the hover).
-    const char* keys[][2] = {{"Space", "main action"}, {"Esc", "back"}, {"L", "log"}};
+    // D-190 part 23: the keys that do something now, by what they do ("Z reset", "Space confirm move"), not "main action".
+    std::vector<std::pair<std::string, std::string>> keys;
+    if (!t.result && (window_popup_card() != nullptr || card_window_picks() != nullptr)) {
+        if (const StratagemPicks* picks = panel_.stratagem_picks(*session_)) {
+            bool any = false;  // a charge roll is re-rolled whole: no die to pick
+            for (std::size_t i = 0; i < picks->info().faces.size(); ++i) any = any || picks->pickable(i);
+            if (any) keys.push_back({"1-9", "pick a die"});
+        }
+        const StratagemPicks* offered = panel_.stratagem_picks(*session_);
+        if (offered != nullptr && offered->space_uses()) keys.push_back({"Space", "use it"});
+        keys.push_back({"Esc", "keep the roll"});
+    } else if (!t.result && (roll_prompt_card() || window_prompt_card())) {
+        keys = {{"Space", "roll"}};
+    } else if (!t.result) {
+        if (drag_ && drag_->can_turn) keys.push_back({"Q E", "turn"});
+        for (const auto& k : DecisionPanel::pinned_keys()) keys.push_back(k);
+        if (!menu_.empty()) keys.push_back({"Esc", "back"});
+    }
+    keys.push_back({"L", "log"});
     float keys_w = 0.0f;
     const ImGuiStyle& style = ImGui::GetStyle();
     for (const auto& k : keys) {
-        keys_w += ImGui::CalcTextSize(k[0]).x + style.FramePadding.x * 2.0f + style.ItemSpacing.x * 0.5f +
-                  ImGui::CalcTextSize(k[1]).x + style.ItemSpacing.x * 2.0f;
+        keys_w += ImGui::CalcTextSize(k.first.c_str()).x + style.FramePadding.x * 2.0f + style.ItemSpacing.x * 0.5f +
+                  ImGui::CalcTextSize(k.second.c_str()).x + style.ItemSpacing.x * 2.0f;
     }
     ImGui::SameLine(0.0f, ImGui::GetFontSize());
     const float room = ImGui::GetWindowWidth() - ImGui::GetCursorPosX() - keys_w - style.WindowPadding.x;
@@ -1108,12 +1138,12 @@ void App::draw_next_bar() {
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kRaised);
         {
             const theme::FontScope mono(theme::fonts().mono, 0.85f);
-            ImGui::SmallButton(k[0]);
+            ImGui::SmallButton(k.first.c_str());
         }
         ImGui::PopStyleColor(3);
         ImGui::SameLine(0.0f, style.ItemSpacing.x * 0.5f);
         ImGui::AlignTextToFramePadding();
-        ImGui::TextDisabled("%s", k[1]);
+        ImGui::TextDisabled("%s", k.second.c_str());
         ImGui::SameLine(0.0f, style.ItemSpacing.x * 2.0f);
     }
     ImGui::End();

@@ -124,7 +124,8 @@ void App::draw_decision() {
     panel_.set_undo_step_available(undo_groups_.last_group_is_move_step(*session_));
     // D-185 (item 9): Enter and Space press the bar's main button, unless a card, notice or question answers them.
     panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !leaving_ &&
-                    !menu_footer_shown());  // D-190 layout pass 2: Space fires the weapon choice
+                    !menu_footer_shown() &&  // D-190 layout pass 2: Space fires the weapon choice
+                    !drag_);  // part 23: Space, Z and A don't end or change a move while a model is held
     const std::vector<core::GameAction> actions = panel_.draw(*session_, selected_model_, &board_);
     if (panel_.take_undo_step_request()) {
         undo_last();

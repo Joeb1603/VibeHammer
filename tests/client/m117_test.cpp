@@ -31,7 +31,7 @@ TEST(M117_Help, TheHitRollNotesNameADamagedAttacker) {
     const auto lines = hit_modifier_lines(std::vector<WeaponSelection>{damaged, WeaponSelection{}}, -1);
     ASSERT_EQ(lines.size(), 1u);
     EXPECT_EQ(lines[0].text, "Damaged attacker: -1 to hit (24.39) (1 of 2 models)");
-    EXPECT_EQ(lines[0].kind, EffectKind::Active);
+    EXPECT_EQ(lines[0].kind, EffectKind::Hurts);
     // With an engaged MONSTER/VEHICLE target too: both lines and the cap (D-011).
     damaged.hit_modifier = -2;
     damaged.hit_modifier_rules = {HitModifierRule::EngagedMonsterTarget, HitModifierRule::Damaged};

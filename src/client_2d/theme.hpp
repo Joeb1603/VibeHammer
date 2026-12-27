@@ -56,6 +56,8 @@ void section(const char* text);
 bool main_button(const std::string& label, const char* key, const ImVec2& size);
 // A quiet button beside it: outlined, the panel's colour.
 bool quiet_button(const char* label, const ImVec2& size);
+// The same with its key in a chip ("Reset  Z"); the chip is left out where the button is too narrow for it.
+bool quiet_button(const std::string& label, const char* key, const ImVec2& size);
 
 // Upper case (ASCII), for the small labels.
 [[nodiscard]] std::string upper(std::string text);

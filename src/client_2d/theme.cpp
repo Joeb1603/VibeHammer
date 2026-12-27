@@ -98,10 +98,22 @@ void apply_style(ImGuiStyle& style) {
 
 void load_fonts(const fs::path& data_root, float size) {
     const fs::path dir = data_root / "data" / "fonts";
-    g_fonts.text = add_font(dir / "Barlow-Regular.ttf", size);
-    g_fonts.heading = add_font(dir / "BarlowCondensed-SemiBold.ttf", size);
+    // Barlow has no arrows: each of its fonts takes the glyphs it lacks from JetBrains Mono ("Havocs → Tyrannofex").
+    const auto with_arrows = [&](const char* file) {
+        ImFont* font = add_font(dir / file, size);
+        std::error_code error;
+        const fs::path mono = dir / "JetBrainsMono.ttf";
+        if (font != nullptr && fs::exists(mono, error)) {
+            ImFontConfig merge;
+            merge.MergeMode = true;
+            ImGui::GetIO().Fonts->AddFontFromFileTTF(mono.string().c_str(), size, &merge);
+        }
+        return font;
+    };
+    g_fonts.text = with_arrows("Barlow-Regular.ttf");
+    g_fonts.heading = with_arrows("BarlowCondensed-SemiBold.ttf");
     g_fonts.mono = add_font(dir / "JetBrainsMono.ttf", size);
-    g_fonts.bold = add_font(dir / "Barlow-SemiBold.ttf", size);
+    g_fonts.bold = with_arrows("Barlow-SemiBold.ttf");
     if (g_fonts.text) ImGui::GetIO().FontDefault = g_fonts.text;
 }
 
@@ -174,6 +186,36 @@ bool main_button(const std::string& label, const char* key, const ImVec2& size) 
         dl->AddRect(k0, k1, ink, 0.0f, ImDrawFlags_None, 1.2f);
         const FontScope mono(fonts().mono, 0.75f);
         dl->AddText(ImVec2(k0.x + pad * 0.5f, k0.y + pad * 0.3f), ink, key);
+    }
+    return pressed;
+}
+
+bool quiet_button(const std::string& label, const char* key, const ImVec2& size) {
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const bool pressed = quiet_button(("##quiet" + label).c_str(), size);
+    const FontScope font(fonts().heading, 1.1f);
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const bool off = (ImGui::GetItemFlags() & ImGuiItemFlags_Disabled) != 0;
+    const ImU32 ink = ImGui::GetColorU32(off ? kLine : kText);
+    const ImU32 dim = ImGui::GetColorU32(off ? kLine : kTextDim);
+    ImVec2 key_size(0.0f, 0.0f);
+    {
+        const FontScope mono(fonts().mono, 0.75f);
+        key_size = ImGui::CalcTextSize(key);
+    }
+    const float pad = ImGui::GetFontSize() * 0.35f;
+    const ImVec2 text = ImGui::CalcTextSize(label.c_str());
+    // A button too narrow for both keeps its words and drops the key.
+    const bool chip = text.x + pad * 4.0f + key_size.x <= size.x;
+    const float total = text.x + (chip ? pad * 2.5f + key_size.x : 0.0f);
+    const float x = at.x + std::max(pad * 0.5f, (size.x - total) * 0.5f);
+    dl->AddText(ImVec2(x, at.y + (size.y - text.y) * 0.5f), ink, label.c_str());
+    if (chip) {
+        const ImVec2 k0(x + text.x + pad * 1.5f, at.y + (size.y - key_size.y) * 0.5f - pad * 0.3f);
+        const ImVec2 k1(k0.x + key_size.x + pad, k0.y + key_size.y + pad * 0.6f);
+        dl->AddRect(k0, k1, dim, 0.0f, ImDrawFlags_None, 1.0f);
+        const FontScope mono(fonts().mono, 0.75f);
+        dl->AddText(ImVec2(k0.x + pad * 0.5f, k0.y + pad * 0.3f), dim, key);
     }
     return pressed;
 }

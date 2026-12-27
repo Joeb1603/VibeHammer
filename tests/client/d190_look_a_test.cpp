@@ -3,14 +3,17 @@
 
 #include <gtest/gtest.h>
 
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <span>
+#include <string>
 #include <vector>
 
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/units.hpp"
+#include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/engine/replay.hpp"
 #include "core/rules/scoring_forecast.hpp"
@@ -21,6 +24,8 @@
 #include "timeline.hpp"
 #include "datasheet_view.hpp"
 #include "head_to_head.hpp"
+#include "move_card.hpp"
+#include "stratagem_picks.hpp"
 #include "action_text.hpp"
 #include "board_interaction.hpp"
 #include "choice_groups.hpp"
@@ -569,4 +574,104 @@ TEST(D190_MissionRows, BriefsUseTheShortWords) {
 // Look A (D-190, layout pass 2): a row's brief starts with "Hold", not "You hold".
 TEST(D190_MissionRows, ABriefStartsWithHold) {
     EXPECT_EQ(short_words("you control at least one central objective"), "hold a central objective");
+}
+
+// ==== D-190 part 23 (the review of 2026-12-26) ====
+
+// The move card: its checks are open before anything moves, then ticked or crossed by core's own reasons.
+TEST(D190_MoveCard, TheChecksAreCoresReasonsSortedByWhatTheyAreAbout) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t open = 0;
+    std::size_t good = 0;
+    std::size_t bad = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MoveCard> card = move_card(gs);
+        const bool moving = gs.pending && std::holds_alternative<decision::MoveModels>(gs.pending->kind);
+        EXPECT_EQ(card.has_value(), moving && gs.flow.move.has_value()) << "frame " << f;
+        if (!card) continue;
+        EXPECT_FALSE(card->heading.empty());
+        EXPECT_EQ(card->started, !gs.flow.move->paths.empty());
+        EXPECT_EQ(card->problems, move_end_problems(gs));
+        std::size_t crossed = 0;
+        for (const MoveCheck& c : card->checks) {
+            EXPECT_EQ(c.text.find("D-0"), std::string::npos) << c.text;
+            if (c.state == CheckState::Open) ++open;
+            if (c.state == CheckState::Good) ++good;
+            if (c.state == CheckState::Bad && c.text.find("points") == std::string::npos) ++crossed;
+            if (!card->started) EXPECT_EQ(c.state, CheckState::Open) << c.text;
+        }
+        // Once a model has moved, a problem always crosses a check, and only a problem does.
+        if (card->started) EXPECT_EQ(crossed > 0, !card->problems.empty()) << "frame " << f;
+        bad += crossed;
+    }
+    EXPECT_GT(open, 0u);
+    EXPECT_GT(good, 0u);
+    EXPECT_GT(bad, 0u);
+}
+
+// The move's worth reads who would hold each objective where the models stand now, not the control stored as the last
+// phase ended (14.02): a unit moved onto an objective its side doesn't hold yet is told it scores.
+TEST(D190_MoveCard, MovingOntoAnObjectiveScoresBeforeThePhaseEnds_1402) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t taken = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        const GameState& gs = t.frame(f).state;
+        const std::optional<MoveCard> card = move_card(gs);
+        if (!card || !card->started || !card->problems.empty()) continue;
+        const Unit& unit = *gs.find_unit(card->unit);
+        if (turn_side(gs) != unit.side) continue;
+        const bool scores = std::any_of(card->checks.begin(), card->checks.end(),
+                                        [](const MoveCheck& c) { return c.state == CheckState::Points; });
+        // The objectives this side would take with the models where they stand, and doesn't control yet.
+        const bool takes = std::any_of(
+            gs.mission->objectives.begin(), gs.mission->objectives.end(), [&](const ObjectiveArea& area) {
+                return area.controller != unit.side &&
+                       determine_control(area, level_of_control(gs, area), true).controller == unit.side;
+            });
+        if (scores && takes) ++taken;
+    }
+    EXPECT_GT(taken, 0u);
+}
+
+// Codex on PR 215: the cards of one source share its cap, so a move is never told more than they can score together.
+TEST(D190_MoveCard, TheMovesWorthKeepsTheCapsTheCardsShare) {
+    const Timeline t = m134_timeline();
+    ASSERT_TRUE(t.error().empty()) << t.error();
+    std::size_t capped = 0;
+    for (std::size_t f = 0; f < t.size(); ++f) {
+        GameState gs = t.frame(f).state;
+        const std::optional<MoveCard> plain = move_card(gs);
+        if (!plain || !plain->started) continue;
+        const Side side = gs.find_unit(plain->unit)->side;
+        // Every card of this side twice, and room for 1 VP more this battle round from each source.
+        std::array<int, 2> used{};
+        const std::size_t r = static_cast<std::size_t>(gs.flow.battle_round - 1);
+        const std::vector<ScoringCard> cards = gs.mission->cards;
+        for (const ScoringCard& c : cards) {
+            if (c.side != side) continue;
+            ScoringCard again = c;
+            again.vp_by_round.clear();
+            gs.mission->cards.push_back(again);
+            if (r < c.vp_by_round.size()) used[c.kind == CardKind::Primary ? 0 : 1] += c.vp_by_round[r];
+        }
+        gs.mission->vp_caps.primary.round = used[0] + 1;
+        gs.mission->vp_caps.secondary.round = used[1] + 1;
+        const std::optional<MoveCard> card = move_card(gs);
+        ASSERT_TRUE(card.has_value());
+        for (const MoveCheck& c : card->checks) {
+            if (c.state != CheckState::Points) continue;
+            const std::size_t arrow = c.detail.find("\u2192 ");
+            ASSERT_NE(arrow, std::string::npos) << c.detail;
+            EXPECT_LE(std::stoi(c.detail.substr(arrow + std::string("\u2192 ").size())), 2) << "frame " << f << ": " << c.detail;
+            ++capped;
+        }
+    }
+    EXPECT_GT(capped, 0u);
+}
+
+TEST(D190_PlainText, AnArrowIsDrawnAsOne) {
+    EXPECT_EQ(plain_text("Save 3+ -> 4+"), "Save 3+ \u2192 4+");
 }

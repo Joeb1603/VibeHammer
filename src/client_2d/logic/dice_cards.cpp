@@ -1564,7 +1564,9 @@ std::string name_ids(std::string_view text, const core::GameState& now, const co
 }
 
 std::string plain_text(std::string_view text) {
-    const std::string stripped = plain_text_codes(text);
+    std::string stripped = plain_text_codes(text);
+    // An arrow is written "->" in the log and the cards, and shown as one (D-190 part 23).
+    for (std::size_t at = 0; (at = stripped.find("->", at)) != std::string::npos; at += 3) stripped.replace(at, 2, "\u2192");
     if (t_names == nullptr || !t_names->now_) return stripped;
     const core::GameState* now = t_names->now_();
     if (now == nullptr) return stripped;
