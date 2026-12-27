@@ -177,6 +177,15 @@ void App::draw_tooltip(const HoveredModel& h) {
     const float em = ImGui::GetFontSize();
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(em * 0.9f, em * 0.8f));
     ImGui::PushStyleColor(ImGuiCol_PopupBg, theme::kPanel);
+    // Below the mouse, or above it near the board's foot, and over the board only: the action panel's forecast is read
+    // with the target hovered. By the size it was drawn at last.
+    const Rectangle board = board_area();
+    const ImVec2 mouse = ImGui::GetIO().MousePos;
+    const float w = std::max(hover_card_width_, em * 24.5f);
+    const float x = std::max(board.x, std::min(mouse.x + em, board.x + board.width - w));
+    const bool below = mouse.y + em * 1.2f + hover_card_height_ <= board.y + board.height;
+    const float y = below ? mouse.y + em * 1.2f : std::max(0.0f, mouse.y - em * 0.8f - hover_card_height_);
+    ImGui::SetNextWindowPos(ImVec2(x, y));
     ImGui::BeginTooltip();
     ImGui::PushTextWrapPos(em * 23.0f);
     const auto line = [](const ImVec4& colour, const std::string& text) {
@@ -239,6 +248,8 @@ void App::draw_tooltip(const HoveredModel& h) {
     ImGui::TextDisabled("Right-click: datasheet");
     ImGui::PopTextWrapPos();
     const ImVec2 p = ImGui::GetWindowPos();
+    hover_card_width_ = ImGui::GetWindowWidth();
+    hover_card_height_ = ImGui::GetWindowHeight();
     const ImVec4 edge = u.side == core::Side::A ? theme::kSideA : theme::kSideB;
     ImGui::GetWindowDrawList()->AddRectFilled(p, ImVec2(p.x + ImGui::GetWindowWidth(), p.y + 3.0f * ui_scale()),
                                               ImGui::GetColorU32(edge));

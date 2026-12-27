@@ -400,4 +400,73 @@ ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& 
     return out;
 }
 
+std::optional<std::size_t> draw_secondary_choice(const SecondaryChoice& choice, std::optional<std::size_t> picked) {
+    std::optional<std::size_t> clicked;
+    const float em = ImGui::GetFontSize();
+    {
+        const theme::FontScope font(theme::fonts().heading, 0.95f);
+        ImGui::TextColored(theme::kAmber, "%s", choice.moment.c_str());
+    }
+    {
+        const float chip = price_width(choice.price);
+        const theme::FontScope font(theme::fonts().heading, 1.7f);
+        const float width = ImGui::GetContentRegionAvail().x;
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        const float room = std::max(em * 4.0f, width - chip - em * 0.6f);
+        const float text_w = std::min(ImGui::CalcTextSize(choice.question.c_str()).x, room);
+        const float line = ImGui::GetTextLineHeight();
+        ImGui::PushTextWrapPos(ImGui::GetCursorPosX() + room);
+        ImGui::TextUnformatted(choice.question.c_str());
+        ImGui::PopTextWrapPos();
+        if (!choice.price.empty()) price_chip(choice.price, ImVec2(p.x + text_w + em * 0.6f, p.y), line);
+    }
+    dim_text(choice.help);
+    gap();
+    if (choice.asks_about_one) {
+        theme::section("THE CARD");
+        for (const std::string& line : choice.options.front().lines) ImGui::TextWrapped("%s", line.c_str());
+        return clicked;
+    }
+    theme::section("YOUR CARDS");
+    for (std::size_t i = 0; i < choice.options.size(); ++i) {
+        ImGui::PushID(static_cast<int>(i));
+        if (pick_row(choice.options[i].card, picked == i)) clicked = i;
+        if (ImGui::IsItemHovered() && !choice.options[i].lines.empty()) {
+            ImGui::BeginTooltip();
+            ImGui::PushTextWrapPos(em * 26.0f);
+            for (const std::string& line : choice.options[i].lines) ImGui::TextUnformatted(line.c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+        ImGui::PopID();
+        gap(0.25f);
+    }
+    return clicked;
+}
+
+void draw_casualty_card(const core::GameState& gs, core::UnitId unit, int damage_left, bool random, bool forced) {
+    {
+        const theme::FontScope font(theme::fonts().heading, 0.95f);
+        ImGui::TextColored(theme::kAmber, "%s", "CASUALTIES");
+    }
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.7f);
+        ImGui::TextWrapped("%s", "Who takes the damage?");
+    }
+    ImGui::TextColored(unit_colour(gs, unit), "%s", unit_display_name(gs, unit).c_str());
+    gap(0.3f);
+    draw_panel_row({"Damage left to place", (random ? "up to " : "") + std::to_string(damage_left), {}, false});
+    rule();
+    gap();
+    if (damage_left > 0) {
+        ImGui::TextWrapped("%s", "Click the model that takes the next damage. It keeps taking damage until it is destroyed.");
+        if (forced) dim_text("Only one model can take it.");
+        gap(0.3f);
+        dim_text("Or let the game choose: models furthest from the enemy first, special models last.");
+    } else {
+        ImGui::TextWrapped("%s", "All the damage is placed.");
+    }
+    if (random) dim_text("The damage is rolled when you confirm.");
+}
+
 }  // namespace wh40k::client

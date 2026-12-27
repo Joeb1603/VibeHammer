@@ -491,6 +491,8 @@ void DecisionPanel::sync_cards(const GameSession& session) {
     if (reaction_ && reaction_->offers.size() == 1 && reaction_->offers.front().choices.size() == 1) {
         reaction_pick_ = ReactionPick{};
     }
+    secondary_ = secondary_choice(gs, view_.buttons);
+    secondary_pick_.reset();
     fight_order_ = fight_order(gs, you_, &session.log());
     named_areas_ = named_terrain_areas(gs, view_.buttons);
     // The units that can be picked to fight, each with its one way to (a unit with two is picked on the board).
@@ -614,6 +616,36 @@ std::optional<core::GameAction> DecisionPanel::draw_reaction(const GameSession& 
     return chosen;
 }
 
+std::optional<core::GameAction> DecisionPanel::draw_secondary() {
+    // D-190 part 26: keeping the cards is the main action until one is picked; scoring or redrawing asks about one card.
+    // As a reaction's, the keys wait half a second, so one pressed for the step before never answers this one.
+    const SecondaryChoice& c = *secondary_;
+    const int frame = ImGui::GetFrameCount();
+    if (reaction_frame_ != frame - 1) reaction_since_ = ImGui::GetTime();
+    reaction_frame_ = frame;
+    const bool ready = ImGui::GetTime() - reaction_since_ > 0.5;
+    const std::optional<std::size_t> clicked = draw_secondary_choice(c, secondary_pick_);
+    set_headline(c.question);
+    const SecondaryOption* option = c.asks_about_one  ? &c.options.front()
+                                    : secondary_pick_ ? &c.options[*secondary_pick_]
+                                                      : nullptr;
+    std::optional<core::GameAction> chosen;
+    if (option == nullptr || c.keep_is_main) {
+        const bool other = option != nullptr && side_button(c.verb, "");
+        if (primary_button(c.keep, true) || (ready && primary_key(keys_))) chosen = c.keep_action;
+        if (other) chosen = option->action;
+    } else {
+        const std::string yes = c.asks_about_one ? c.verb : c.verb + " " + option->card;
+        if (primary_button(yes, true) || (ready && primary_key(keys_))) chosen = option->action;
+        if (side_button(c.keep, "Esc") ||
+            (ready && keys_ && esc_ && ImGui::IsKeyPressed(ImGuiKey_Escape, false))) {
+            chosen = c.keep_action;
+        }
+    }
+    if (clicked) secondary_pick_ = secondary_pick_ == clicked ? std::nullopt : clicked;
+    return chosen;
+}
+
 std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
                                                   std::optional<core::ModelId> selected_model,
                                                   BoardInteraction* board) {
@@ -635,6 +667,10 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
     }
     if (reaction_) {
         if (auto a = draw_reaction(session)) return {*a};
+        return {};
+    }
+    if (secondary_) {
+        if (auto a = draw_secondary()) return {*a};
         return {};
     }
     if (board != nullptr && board->active()) return draw_board_mode(session, *board, selected_model);
@@ -1009,6 +1045,29 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
 
     // D-029: while picking a target the headline says so; otherwise it is the decision.
     const std::string prompt = board.prompt(gs);
+    if (const CasualtyPicks* picks = board.casualty_picks(); picks != nullptr && picks->preview()) {
+        // D-190 part 26: whose models take the damage, as its own card (D-051, D-058, D-069, D-185).
+        const core::CasualtyPreview& preview = *picks->preview();
+        draw_casualty_card(gs, picks->target(), preview.damage_left, preview.random_damage.has_value(),
+                           preview.options.size() == 1);
+        set_headline(picks->done() ? "Press Space to confirm the casualties." : "Click who takes the damage, or press Space.");
+        std::optional<core::GameAction> main = board.confirm();
+        std::string label = "Confirm casualties";
+        for (const core::GameAction& a : board.step_buttons()) {
+            if (main || !std::holds_alternative<core::action::OrderCasualties>(a)) continue;
+            main = a;
+            label = board.default_order_label();
+        }
+        const bool undo = board.can_undo_pick() && side_button("Undo pick", "");
+        if (main && (primary_button(label, true) || primary_key(keys_))) chosen = *main;
+        ImGui::EndTable();
+        if (undo) {
+            board.undo_pick(gs);
+            return {};
+        }
+        if (chosen) return {*chosen};
+        return {};
+    }
     std::vector<core::UnitId> charging = board.chosen_targets();
     if (charge_ && charging.empty() && charge_only_) {
         charging = std::get<core::action::StartChargeMove>(*charge_only_).targets;
@@ -1027,29 +1086,9 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     // D-032: the same for a fight's melee weapons.
     MeleePlan* custom_fight = board.custom_melee() ? board.melee_plan() : nullptr;
     if (custom_fight != nullptr) draw_melee_grid(gs, *custom_fight, selected_model);
-    // D-051: how much damage is still to be placed, in a coloured box under the hint.
-    if (const CasualtyPicks* picks = board.casualty_picks(); picks != nullptr && picks->preview()) {
-        const int left = picks->preview()->damage_left;
-        // D-069: with a random D the preview takes its maximum, so the damage left is "up to".
-        const bool random = picks->preview()->random_damage.has_value();
-        const std::string text = left > 0 ? "Damage left to allocate: " + std::string(random ? "up to " : "") +
-                                                std::to_string(left) + (random ? " (rolled when you confirm)" : "")
-                                          : std::string("All damage allocated: confirm the casualties");
-        const ImVec4 colour = left > 0 ? ImVec4(0.75f, 0.35f, 0.10f, 1.0f) : ImVec4(0.20f, 0.55f, 0.30f, 1.0f);
-        ImGui::PushStyleColor(ImGuiCol_Button, colour);
-        ImGui::PushStyleColor(ImGuiCol_ButtonHovered, colour);
-        ImGui::PushStyleColor(ImGuiCol_ButtonActive, colour);
-        ImGui::Button(text.c_str());  // a label, not a control
-        ImGui::PopStyleColor(3);
-        // The "So far: model n -d ..." text line was removed (D-051): the board's marks show the same.
-    }
-
     ImGui::TableNextColumn();
     bool back = false;
-    bool undo_pick = false;
-    // D-185 (item 9): at a casualty decision on the board, Enter or Space confirms the picks once they are complete,
-    // else uses the default order (the sidebar's bar does the same).
-    std::optional<core::GameAction> key_casualties;
+    // The casualty card's amber button: the picks once they are complete, else the default order (Enter or Space).
     std::optional<std::pair<std::string, core::GameAction>> main_confirm;
     {
         ButtonRow row(&hover_);
@@ -1073,8 +1112,6 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             // One unit can fight: Space picks it, as a click on it does.
             main_confirm = std::pair{"Fight with " + unit_name(gs, fighters_.begin()->first), fighters_.begin()->second};
         }
-        // D-051: take back the last casualty pick.
-        if (board.can_undo_pick() && row.button("Undo pick")) undo_pick = true;
         // D-100 (M98): 15.05 / 15.06's selection keeps its buttons beside the board's clicks (the model chosen on the
         // board narrows them to its answers); hovering one outlines its enemy unit and model, as in the bar (M97).
         hovered_effect_.reset();
@@ -1101,8 +1138,7 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         std::string group;  // look A (D-190, the layout pass): a faction stratagem's name over its targets' buttons
         for (std::size_t i = 0; i < steps.size(); ++i) {
             ImGui::PushID(static_cast<int>(i));
-            const bool default_order = std::holds_alternative<core::action::OrderCasualties>(steps[i]);
-            const std::string full_label = default_order ? board.default_order_label() : action_label(gs, steps[i]);
+            const std::string full_label = action_label(gs, steps[i]);
             std::string label = full_label;
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && !core::is_core_stratagem(use->stratagem)) {
@@ -1122,11 +1158,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
                 row.restart();
                 ImGui::Spacing();
             }
-            // D-058 (M47): "Use default order", or "Default order for the rest" after picks (it keeps them).
             // A grouped stratagem's button shows its target alone; its summary is still looked up by the whole label.
             if (row.button(label, &full_label)) chosen = steps[i];
-            if (default_order) ImGui::SetItemTooltip("%s", kDefaultCasualtyOrderText);
-            if (default_order && !key_casualties) key_casualties = steps[i];
             // D-099 (M97): an Explosives button at the Shoot step: its unit is outlined in gold while hovered.
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && use->stratagem == core::Stratagem::Explosives) {
@@ -1189,10 +1222,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
     if (custom_fight != nullptr && (primary_button("Fight", custom == nullptr) || (key && custom == nullptr))) {
         chosen = custom_fight->expand();
     }
-    if (key && !chosen && end_actions.empty() && key_casualties) chosen = *key_casualties;
     ImGui::EndTable();
     if (back) board.cancel();  // after drawing: the plans being edited belong to the board
-    if (undo_pick) board.undo_pick(gs);
     if (!end_actions.empty()) return end_actions;
     if (chosen) return {*chosen};
     return {};

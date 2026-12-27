@@ -3,6 +3,8 @@
 #include "army_rules_view.hpp"
 
 #include <algorithm>
+#include <cmath>
+#include <cstdio>
 #include <type_traits>
 #include <variant>
 
@@ -10,6 +12,7 @@
 #include "casualty_plan.hpp"
 #include "core/engine/movement.hpp"
 #include "core/rules/attacks.hpp"
+#include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/fight.hpp"
 #include "core/rules/shooting.hpp"
@@ -156,6 +159,31 @@ void add_cancel(std::vector<MenuEntry>& menu) {
     menu.push_back(std::move(cancel_entry));
 }
 
+// D-190 part 26: a move as the panel's row draws it: "Advance", under it how far ("5\" + D6\""). The whole label stays the
+// hover's. The slowest model's M (03.01: each model moves up to its own).
+void describe_move(const core::GameState& state, const core::Unit& unit, core::MoveType type, MenuEntry& entry) {
+    if (type != core::MoveType::Normal && type != core::MoveType::Advance && type != core::MoveType::FallBack) return;
+    std::optional<float> slowest;
+    for (const core::Model& m : unit.models) {
+        const float mm = m.characteristics.move_mm ? core::model_move(state, unit, m).value_mm : 0.0f;
+        slowest = slowest ? std::min(*slowest, mm) : mm;
+    }
+    if (!slowest) return;
+    char text[16];
+    std::snprintf(text, sizeof text, "%g\"", static_cast<double>(std::round(core::mm_to_inches(*slowest) * 100.0f) / 100.0f));
+    const std::string m = text;
+    entry.short_label = type == core::MoveType::Normal    ? "Normal move"
+                        : type == core::MoveType::Advance ? "Advance"
+                                                          : "Fall back";
+    if (type != core::MoveType::Advance) {
+        entry.detail = "Up to " + m;
+    } else if (unit.phase_flags.advance_roll) {
+        entry.detail = m + " + " + std::to_string(*unit.phase_flags.advance_roll) + "\", the roll kept";
+    } else {
+        entry.detail = m + " + D6\", rolled when you pick it";
+    }
+}
+
 // A menu entry for an action; a shooting type gets its help (D-037), and a MONSTER/VEHICLE unit's Normal or Advance
 // move the help for 17.01 (D-073, core's moves_through_non_monster_enemies).
 MenuEntry action_entry(const core::GameState& state, const core::GameAction& action) {
@@ -168,6 +196,7 @@ MenuEntry action_entry(const core::GameState& state, const core::GameAction& act
             })) {
             entry.help.push_back(monsters_moving_help());
         }
+        if (u != nullptr) describe_move(state, *u, m->move_type, entry);
     }
     return entry;
 }
@@ -496,13 +525,12 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
                        "choose per model). Snap shooting hits only on an unmodified 6 (15.09).";
             }
             if (choices.empty()) return name + " has no target in range. Click it again to pick another unit.";
-            return "Click a target for the " + name + ", then pick a weapon (or Custom... to choose per model). "
-                   "Click the " + name + " again to pick another unit.";
+            return "Click an enemy to fire at. Click the " + name + " again to pick another unit.";
         }
         case Mode::CustomShot:
             return "Choose each model's weapon and target, then Shoot. Esc or Back returns to picking a target.";
         case Mode::Melee:
-            return "Click an engaged enemy unit, then pick a melee weapon (or Custom... to choose per model).";
+            return "Click an enemy unit it is fighting.";
         case Mode::CustomMelee:
             return "Choose each model's melee weapon and target (every model that can fight must), then Fight. "
                    "Esc or Back returns to picking a target.";

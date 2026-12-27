@@ -1019,7 +1019,9 @@ std::string profile_stats(const core::WeaponProfile& weapon) {
     out += std::string("  ") + skill + (weapon.skill ? std::to_string(*weapon.skill) + "+" : std::string(" N/A"));
     out += "  S" + std::to_string(weapon.strength);
     out += "  AP" + std::to_string(weapon.armour_penetration);
-    out += "  D" + core::to_string(weapon.damage);
+    // "D2", but a rolled damage alone: "D6+1", as datasheets write it.
+    const std::string damage = core::to_string(weapon.damage);
+    out += "  " + (damage.empty() || damage.front() != 'D' ? "D" + damage : damage);
     return out;
 }
 

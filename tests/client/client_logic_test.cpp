@@ -719,6 +719,11 @@ TEST(M16_BoardInteraction, AtTheStartOnlyTheIntercessorsAreClickableAndOfferThei
     ASSERT_EQ(r.menu.size(), 3u);  // Normal and Advance, in legal order, then Cancel (D-038)
     EXPECT_EQ(r.menu[0].label, "Normal: Intercessor Squad");
     EXPECT_EQ(r.menu[1].label, "Advance: Intercessor Squad");
+    // D-190 part 26: the panel's rows: the move, and how far under it.
+    EXPECT_EQ(r.menu[0].short_label, "Normal move");
+    EXPECT_EQ(r.menu[0].detail, "Up to 6\"");
+    EXPECT_EQ(r.menu[1].short_label, "Advance");
+    EXPECT_EQ(r.menu[1].detail, "6\" + D6\", rolled when you pick it");
     EXPECT_EQ(r.menu[2].label, "Cancel");
     EXPECT_TRUE(r.menu[2].cancel);
     const ClickResult chosen = board.choose(session.state(), r.menu[0].action);
