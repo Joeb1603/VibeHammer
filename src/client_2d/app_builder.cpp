@@ -50,20 +50,16 @@ void App::start_custom_battle() {
 }
 
 void App::draw_builder() {
-    const BuilderRequest r = builder_screen_.draw(*builder_, settings_, status_);
+    const BuilderRequest r = builder_screen_.draw(*builder_, status_, preview_.has_value());
     settings_.custom_battle = builder_->settings();  // M75: the builder opens on its last setup
-    settings_.army_rules = builder_->army_rules();
     if (r.datasheet) {
         preview_ = builder_->preview_unit(r.datasheet->first, r.datasheet->second);
         if (!preview_) builder_screen_.set_message("The datasheet can be shown once the unit's own problems are fixed.");
     }
     if (preview_) draw_preview();
-    switch (r.kind) {
-        case BuilderRequest::Kind::None: break;
-        case BuilderRequest::Kind::Back: open_menu(); break;
-        case BuilderRequest::Kind::Start:
-            start_custom_battle();  // on failure the builder stays open with the reason
-            break;
+    if (r.kind == BuilderRequest::Kind::Done) {
+        open_menu();
+        start_screen_.show_new_battle();  // the lists as they are now
     }
 }
 

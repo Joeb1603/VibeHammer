@@ -452,7 +452,7 @@ void App::sync_board() {
         const core::UnitId target = keep_aim_->target;
         keep_aim_.reset();
         if (const ClickResult r = board_.aim_again(session_->state(), shooter, target); !r.menu.empty()) {
-            selected_unit_ = shooter.unit;
+            selected_unit_ = target;  // ringed, as a click on it leaves it
             menu_unit_ = target;
             apply(r);
             if (const core::Unit* u = session_->state().find_unit(target); u != nullptr && !u->models.empty()) {

@@ -1146,7 +1146,7 @@ std::vector<GroupView> ArmyBuilder::groups(Side side, std::size_t unit) const {
                 SlotView slot;
                 slot.name = w->slots[s].name;
                 for (const core::WargearOption& o : w->slots[s].options) {
-                    slot.options.push_back(OptionView{o.name, o.points, core::option_refusal(*sheet, o)});
+                    slot.options.push_back(OptionView{o.name, o.points, core::option_refusal(*sheet, o), o.weapons});
                 }
                 if (fit.fits()) slot.chosen = fit.options[s];
                 v.slots.push_back(std::move(slot));

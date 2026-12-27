@@ -92,7 +92,7 @@ board; **Incursion objectives** is the same battle without terrain, on objective
 
 ## Armies
 
-![The army builder on the mission pack](docs/images/army_builder.png)
+![The army builder: the roster, the selected unit and the datasheets to add](docs/images/army_builder.png)
 
 - **Any faction**: 36 faction catalogues (the Space Marine chapters under Space Marines), 1,003 datasheets that load,
   at Incursion (1,000 points) or Strike Force (2,000).
@@ -114,7 +114,7 @@ effect once it is written up as a record the engine reads (`data/rules/`). So fa
 | Space Marines | Gladius Task Force, the fifteen 1-DP detachments, and the twelve detachments of the Black Templars, Blood Angels, Dark Angels and Space Wolves; Combat Doctrines, the datasheet abilities, the other chapters' detachments and four rules of those above (Devout Push, Singular Will, Master of Wolves, Tactical Focus) are in progress |
 | Everyone else | Mostly shown as text, marked "not applied" (the game says so before it starts); datasheets shared with the factions above, such as Chaos Daemons and Chaos Knights, keep their applied abilities |
 
-The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** switch on the start screen and in the builder turns them off for a core-rules-only game.
+The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** switch on the New battle page turns them off for a core-rules-only game.
 
 ## The bot
 

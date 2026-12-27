@@ -15,6 +15,7 @@ The client's mouse input can't be scripted, so in a cloud session check the UI t
 Flags added in M75–M76 (custom battles, D-082):
 - `--builder 1` opens the army builder. With it, `--select <unit id>` selects a builder unit (its id in the battle,
   side A's units first) and `--open-slot <group>:<slot>` opens one of its wargear combos.
+  The builder shows one side at a time (D-190 part 33): the selected unit's, else Side A.
 - `--army-a <file>`, `--army-b <file>` (army lists; a side without one keeps its stock army), `--first A|B` and
   `--deploy auto|hand` start a custom battle, or preload the builder with `--builder 1`. They can't be combined with
   `--scenario`, `--replay` or `--load`, and `--builder 1` not with `--menu 1`.
@@ -26,11 +27,11 @@ Flag added in M133 (the client for missions, D-135):
 - `--mission-pack <a>,<b>[,<layout 1-3>]` plays the custom battle on the mission pack: Side A's and Side B's force
   dispositions (`take_and_hold`, `purge_the_foe`, `reconnaissance`, `priority_assets`, `disruption`) and the matchup's
   layout (1-3 in the matrix's order, default 1). With `--army-a` / `--army-b` (or the stock lists) it starts the game
-  (the roll-off for the Attacker first); with `--builder 1` it preloads the builder's mission row. `--first` and
+  (the roll-off for the Attacker first); with `--builder 1` it preloads the New battle page's mission (D-190 part 33: the builder has none). `--first` and
   `--deploy` don't apply (the roll-offs decide the first turn, every unit is set up by hand).
 
 Flags added in M140 (the army builder for every faction, D-142), with `--builder 1`:
-- `--open-add A|B[:<search>]` opens that side's add-unit list, its search box filled with `<search>`.
+- `--open-add A|B[:<search>]` shows that side with its add-unit list's search box filled with `<search>`.
 - `--open-detachments A|B` opens that side's detachments combo (the side's list must be a roster: an `--army-a` /
   `--army-b` file in format 2).
 - `--army-a` / `--army-b` take an army file of any faction catalogue (its `"faction"` the faction index's id, such as
@@ -41,7 +42,7 @@ Added in M141 (importing a roster, D-143):
 - `--army-a` / `--army-b` also take a roster exported by New Recruit or BattleScribe (`.ros`, `.rosz` or New Recruit's
   JSON), imported as the builder's Import does (its faction, the battle size the export's). For screenshots:
   `--builder 1 --army-a tests/data/rosters/m141_mismatches.ros --army-b tests/data/rosters/m141_orks_incursion.rosz`
-  (the import line under each side's problems; its tooltip lists the entries not imported).
+  (the import line in the box under each side's units; its tooltip lists the entries not imported).
 
 Flag added in M95 (reaction windows, D-096):
 - `--dice-popups 0|1` sets "Show dice pop-ups" for the run (a scripted run's defaults have it on). With 0 a human's
@@ -123,7 +124,7 @@ turned 180 degrees about the centre, Delete removes, Ctrl+Z undoes and Ctrl+S sa
 problem with the layout, if any (`layout_preview_state`), and the selected item's exact rectangle.
 
 Added in M145 (the rules inventory, D-147):
-- `--army-rules 0|1` sets the builder's "Army rules" checkbox (on by default) for a custom battle (`--army-a`,
+- `--army-rules 0|1` sets the New battle page's "Army rules" switch (on by default) for a custom battle (`--army-a`,
   `--army-b`, `--first`, `--deploy`, `--mission-pack`) or the builder (`--builder 1`): on, the battle carries each
   side's rules inventory (`GameState::army_rules`), read by the pre-game notice and the datasheet window's labels.
 - `--open-notice 1` opens the pre-game notice over the game the run starts (an interactive battle start opens it
