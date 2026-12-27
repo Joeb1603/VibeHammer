@@ -10,6 +10,7 @@
     {
       "who": "unit",
       "while": {
+        "from": "unit",
         "objective": "any",
         "any_of": [
           {

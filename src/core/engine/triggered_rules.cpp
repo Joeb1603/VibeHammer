@@ -286,18 +286,20 @@ bool move_ended_near(const GameState& state, const RecordAttachment& a, const Re
     if (!o.moves.empty() && (!t.move || !contains(o.moves, *t.move))) return false;
     // M179 (D-196, F2): "an enemy unit that was engaged with this unit ends a fall-back move".
     if (o.fell_back_from && !contains(t.left, holder->id)) return false;
+    // M206 (D-236): "from": "unit": measured from every model of the rule's unit.
+    const std::vector<ModelId> own = o.from_unit ? std::vector<ModelId>{} : a.models;
     // M203 (D-233, CN4; Codex on PR 204): wholly within N" of the rule's models, or disembarked from its TRANSPORT, as
     // measured_from reads them.
     if (o.units->wholly_within_in > 0 || o.units->disembarked_from) {
         RecordUnitFilter m203;
         m203.wholly_within_in = o.units->wholly_within_in;
         m203.disembarked_from = o.units->disembarked_from;
-        if (!measured_from(state, m203, *holder, a.models, *moved, nullptr)) return false;
+        if (!measured_from(state, m203, *holder, own, *moved, nullptr)) return false;
     }
     if (o.units->within_in == 0) return true;
     const float range = inches_to_mm(static_cast<float>(o.units->within_in));
     return std::any_of(holder->models.begin(), holder->models.end(), [&](const Model& m) {
-        if (!a.models.empty() && !contains(a.models, m.id)) return false;
+        if (!own.empty() && !contains(own, m.id)) return false;
         const std::optional<float> d = model_distance_to_unit(pose_of(m), *moved);
         return d && within(*d, range);
     });

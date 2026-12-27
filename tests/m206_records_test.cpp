@@ -818,6 +818,104 @@ TEST(D236_Survey, TheDatasheetsRecordsAreInPlayWithTheirUnits) {
     }
 }
 
+// "This unit" of an attached unit is the whole of it (19.01): each of these three is measured from every model, the part
+// without the ability too.
+namespace {
+
+// The unit `file` with the leader `leader` attached.
+GameState led_by(const std::string& file, const std::string& leader) {
+    Json l = am(leader, 30.0f);
+    l["attached_to"] = 0;
+    l.erase("formation");
+    return battle({am(file, 20.0f), l});
+}
+Unit& side_a_unit(GameState& gs) {
+    return *std::find_if(gs.units.begin(), gs.units.end(), [](const Unit& u) { return u.side == Side::A; });
+}
+// The models of the unit with the rule of `record` (`with`) or without it, set at `x`,`y` in a line across.
+void place_part(GameState& gs, std::uint32_t record, bool with, float x, float y) {
+    const auto a = std::find_if(gs.army_rules->attachments.begin(), gs.army_rules->attachments.end(),
+                                [record](const RecordAttachment& r) { return r.record == record && r.side == Side::A; });
+    ASSERT_NE(a, gs.army_rules->attachments.end());
+    ASSERT_FALSE(a->models.empty());
+    float at_x = x;
+    for (Model& m : side_a_unit(gs).models) {
+        const bool has_it = std::find(a->models.begin(), a->models.end(), m.id) != a->models.end();
+        if (has_it != with) continue;
+        m.position = Position{in(at_x), in(y)};
+        at_x += 2.0f;
+    }
+}
+
+}  // namespace
+
+// Cadia Stands!: "while ... this unit is within range of an objective, this unit can re-roll battle-shock rolls": the
+// Shock Troops alone on it, their Command Squad off it.
+TEST(AR_CadiaStands, TheLedUnitsModelsOnTheObjectiveCount) {
+    GameState gs = led_by("cadian_shock_troops", "cadian_command_squad");
+    const std::uint32_t rec = record_index(gs, "Cadia Stands!");
+    place_part(gs, rec, false, 5.0f, 10.0f);
+    place_part(gs, rec, true, 5.0f, 20.0f);
+    const auto rerolls = [rec](const GameState& g, const Unit& u) {
+        const std::vector<RuleBlockRef> r = record_roll_rules(g, u, nullptr, RecordRoll::BattleShock);
+        return std::any_of(r.begin(), r.end(), [rec](const RuleBlockRef& x) { return x.record == rec; });
+    };
+    gs.mission = Mission{};
+    gs.mission->objectives.push_back(ObjectiveArea{"Far", Position{in(50.0f), in(30.0f)}, in(6.0f)});
+    EXPECT_FALSE(rerolls(gs, side_a_unit(gs)));
+    gs.mission->objectives.push_back(ObjectiveArea{"Here", Position{in(5.0f), in(10.0f)}, in(6.0f)});
+    EXPECT_TRUE(rerolls(gs, side_a_unit(gs)));
+}
+
+// Signal Flares: "this unit can select one visible enemy unit within 12\"": within 12" of the leader alone.
+TEST(AR_SignalFlares, MeasuredFromTheWholeLedUnit) {
+    const auto offered = [](float leader_y) {
+        GameState gs = led_by("krieg_combat_engineers", "krieg_command_squad");
+        const std::uint32_t rec = record_index(gs, "Signal Flares");
+        place_part(gs, rec, true, 5.0f, 5.0f);
+        place_part(gs, rec, false, 5.0f, leader_y);
+        row_at(unit_with(gs, Side::B, "Termagants"), 10.0f, 25.0f);
+        detail::Trigger t;
+        t.kind = RecordTrigger::StartOfPhase;
+        return !triggered_effects(at(gs, Stage::StartOfShootingPhase, Side::A), t, rec).empty();
+    };
+    EXPECT_TRUE(offered(17.0f));
+    EXPECT_FALSE(offered(7.0f));
+}
+
+// Screening Line: "if an enemy unit ends a move within 8\" of this unit": within 8" of Lord Marshal Dreir alone.
+TEST(AR_ScreeningLine, MeasuredFromTheWholeLedUnit) {
+    const auto heard = [](float leader_y) {
+        GameState gs = led_by("death_riders", "lord_marshal_dreir");
+        const std::uint32_t rec = record_index(gs, "Screening Line");
+        place_part(gs, rec, true, 5.0f, 5.0f);
+        place_part(gs, rec, false, 9.0f, leader_y);
+        Unit& t = unit_with(gs, Side::B, "Termagants");
+        row_at(t, 10.0f, 22.0f);
+        detail::Trigger trigger;
+        trigger.kind = RecordTrigger::EndsMove;
+        trigger.unit = t.id;
+        trigger.move = MoveType::Normal;
+        return triggered_effects(at(gs, Stage::MoveUnits, Side::B), trigger, rec);
+    };
+    EXPECT_EQ(heard(16.0f), std::set<std::uint32_t>{0});
+    EXPECT_TRUE(heard(8.0f).empty());
+}
+
+// M206 (D-236): "from": "unit" goes with what it measures, and only "unit" is known.
+TEST(D236_Forms, FromTheWholeUnitIsRefusedWithoutAMeasure) {
+    Json cadia = record_json("cadia_stands");
+    EXPECT_TRUE(parse_rule_record(cadia, "cadia").effects.at(0).while_from_unit);
+    cadia["effects"][0]["while"]["from"] = "trigger";
+    EXPECT_PRED2(has, record_refusal(cadia), "D-236");
+    cadia["effects"][0]["while"] = Json{{"from", "unit"}};
+    EXPECT_PRED2(has, record_refusal(cadia), "D-236");
+    Json line = record_json("screening_line");
+    EXPECT_TRUE(parse_rule_record(line, "line").effects.at(0).trigger->from_unit);
+    line["effects"][0]["when"]["from"] = "trigger";
+    EXPECT_PRED2(has, record_refusal(line), "D-233");
+}
+
 // Precision Drop: only a set-up 24.09 (more than 8" from every enemy unit) would not allow is a precision drop, and bars
 // the charge; an ordinary Deep Strike just beyond 8" does not.
 TEST(AR_PrecisionDrop, OnlyASetUpWithinEightInchesBarsTheCharge) {

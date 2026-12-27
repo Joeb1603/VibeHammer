@@ -4760,6 +4760,13 @@ void read_effect_parts(RecordEffect& e, const Json& j, const std::string& where)
             e.while_on_battlefield = true;
             w.erase("on_battlefield");
         }
+        if (w.is_object() && w.contains("from")) {  // M206 (D-236)
+            if (w.at("from") != "unit" || w.size() < 2) {
+                fail(where, "D-236: a \"while\"'s \"from\": \"unit\" measures its other parts from the rule's whole unit");
+            }
+            e.while_from_unit = true;
+            w.erase("from");
+        }
         if (!w.is_object() || (w.empty() && !e.while_on_battlefield)) fail(where, "D-164: \"while\" is a condition");
         if (!w.empty()) {
             e.while_unit = unit_filter(w, where + " while");
@@ -6134,8 +6141,11 @@ std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool st
     std::vector<MoveType> moves;
     bool from_unit = false;
     if (rest.contains("from")) {
-        if (!any_move || rest.at("from") != "unit") {
-            fail(where, "D-233: \"from\": \"unit\" measures an ends_any_move trigger's units from the rule's whole unit");
+        // M206 (D-236): an ends_move trigger's too ("if an enemy unit ends a move within 8\" of this unit": Screening Line).
+        const bool ends_move = w.contains("on") && w.at("on") == "ends_move" && !stratagem;
+        if ((!any_move && !ends_move) || rest.at("from") != "unit") {
+            fail(where, "D-233: \"from\": \"unit\" measures an ends_any_move or a rule's ends_move trigger's units from the "
+                        "rule's whole unit");
         }
         from_unit = true;
         rest.erase("from");
@@ -6158,6 +6168,7 @@ std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool st
         if (!has_trigger(o, RecordTrigger::Deployed)) fail(where, "D-233: {\"on_battlefield\": \"itself\"} is a deployed trigger's");
         o.on_battlefield_itself = true;
     }
+    o.from_unit = from_unit;
     if (any_move) {
         o.moves = std::move(moves);
         if (!units.is_null()) {
@@ -6166,7 +6177,6 @@ std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool st
                 fail(where, "D-233: an ends_any_move trigger's \"units\" are enemy units (\"side\": \"enemy\")");
             }
         }
-        o.from_unit = from_unit;
     }
     return o;
 }
