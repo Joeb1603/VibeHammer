@@ -67,6 +67,7 @@ void App::frame() {
     // M76 (D-082 part 2): the zone of a human setting a unit up is highlighted.
     const std::optional<core::Side> zone =
         deploying_human() ? std::optional<core::Side>(session_->pending()->side) : std::nullopt;
+    if (!board_.custom_shot()) firing_.reset();  // D-190 part 29: the next plan opens with its own tab and row
     draw_board(
         state(), camera_, [this](core::UnitId id) { return board_.greyed(id); }, emphasised, ui_scale(),
         [this](core::UnitId unit, core::ModelId model) { return board_.model_dimmed(unit, model); }, zone,

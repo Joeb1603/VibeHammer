@@ -765,7 +765,9 @@ ClickResult BoardInteraction::click(const core::GameState& state, core::UnitId u
             }
             // D-031: per-model weapons and targets are chosen after the target, starting from the first weapon.
             if (!result.menu.empty()) {
-                result.menu.push_back(MenuEntry{"Custom...", result.menu.front().action, true});
+                MenuEntry custom{"Custom...", result.menu.front().action, true};
+                custom.target = unit;  // D-190 part 29: the first model may fire elsewhere, so the shots don't tell it
+                result.menu.push_back(std::move(custom));
             }
             add_cancel(result.menu);
             return result;
@@ -949,7 +951,10 @@ ClickResult BoardInteraction::choose(const core::GameState& state, const MenuEnt
     }
     // D-031: a copy of the shooter's plan whose unit-wide choice is the entry's weapon at its target; the
     // panel edits each model's choice on it. shot_ stays as it was, for going back.
-    const core::ShotDeclaration& first = s->shots.front();
+    // Its first shot at the unit clicked: the first model may be one that can't reach it and fires elsewhere.
+    const auto there = std::find_if(s->shots.begin(), s->shots.end(),
+                                    [&](const core::ShotDeclaration& d) { return !entry.target || d.target == *entry.target; });
+    const core::ShotDeclaration& first = there != s->shots.end() ? *there : s->shots.front();
     ShotPlan plan = *shot_;
     for (const ShotOption& o : plan.options()) {
         if (o.declaration == first) {
