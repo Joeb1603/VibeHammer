@@ -62,34 +62,20 @@ void App::draw_builder() {
 }
 
 void App::draw_preview() {
-    const ImGuiIO& io = ImGui::GetIO();
-    const float em = ImGui::GetFontSize();
-    ImGui::SetNextWindowPos(ImVec2(io.DisplaySize.x * 0.5f, io.DisplaySize.y * 0.45f), ImGuiCond_Appearing,
-                            ImVec2(0.5f, 0.5f));
-    ImGui::SetNextWindowSize(ImVec2(std::min(em * 44.0f, io.DisplaySize.x * 0.9f), std::min(em * 30.0f, io.DisplaySize.y * 0.8f)),
-                             ImGuiCond_Appearing);
-    const ImVec4 colour = to_imvec(side_color(preview_->side));
-    ImGui::PushStyleColor(ImGuiCol_TitleBg, ImVec4(colour.x * 0.6f, colour.y * 0.6f, colour.z * 0.6f, 1.0f));
-    ImGui::PushStyleColor(ImGuiCol_TitleBgActive, colour);
-    bool open = true;
-    const std::string title = "Datasheet: " + preview_->name + "##builder_sheet";
-    const bool visible = ImGui::Begin(title.c_str(), &open, ImGuiWindowFlags_NoCollapse);
-    ImGui::PopStyleColor(2);
-    if (visible) {
-        // M145 (D-147): labelled from the side's rules inventory when the battle will carry it.
-        std::optional<core::ArmyRulesState> rules;
-        if (builder_->army_rules()) {
-            try {
-                rules.emplace();
-                rules->sides[core::side_index(preview_->side)] = builder_->inventory(preview_->side);
-            } catch (const std::exception&) {
-                rules.reset();
-            }
+    // M145 (D-147): labelled from the side's rules inventory when the battle will carry it.
+    std::optional<core::ArmyRulesState> rules;
+    if (builder_->army_rules()) {
+        try {
+            rules.emplace();
+            rules->sides[core::side_index(preview_->side)] = builder_->inventory(preview_->side);
+        } catch (const std::exception&) {
+            rules.reset();
         }
-        draw_datasheet(datasheet_view(*preview_, rules ? &*rules : nullptr), {}, {}, scores_of(*preview_));
     }
-    ImGui::End();
-    if (!open) preview_.reset();
+    SheetNotes notes;
+    notes.colour = to_imvec(side_color(preview_->side));
+    notes.scores = scores_of(*preview_);
+    if (!draw_sheet_panel(datasheet_view(*preview_, rules ? &*rules : nullptr), notes)) preview_.reset();
 }
 
 void App::open_menu() {
@@ -104,7 +90,7 @@ void App::open_menu() {
     drag_.reset();
     reset_deployment_editor();  // M76
     measure_.reset();
-    open_sheets_.clear();
+    open_sheet_.reset();
     dice_.clear();
     before_dice_.reset();
     undo_groups_.clear();

@@ -123,7 +123,7 @@ void App::draw_decision() {
     // D-039: "Undo last step" in a move, while the last input moved this unit's models.
     panel_.set_undo_step_available(undo_groups_.last_group_is_move_step(*session_));
     // D-185 (item 9): Enter and Space press the bar's main button, unless a card, notice or question answers them.
-    panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !leaving_ &&
+    panel_.set_keys(!waiting_for_dice() && !phase_notice_ && !round_summary_ && !notice_open_ && !open_sheet_ && !leaving_ &&
                     !menu_footer_shown() &&  // D-190 layout pass 2: Space fires the weapon choice
                     !drag_);  // part 23: Space, Z and A don't end or change a move while a model is held
     panel_.set_esc(!menu_open_ && !settings_focused_);
@@ -378,7 +378,7 @@ void App::draw_replay_controls() {
 std::size_t App::log_line_chars() const {
     const float avg = ImGui::CalcTextSize("abcdefghijklmnopqrstuvwxyz").x / 26.0f;
     const float width =
-        panel_width() - 3.0f * ImGui::GetStyle().WindowPadding.x - ImGui::GetStyle().ScrollbarSize;
+        log_drawer_width() - 3.0f * ImGui::GetStyle().WindowPadding.x - ImGui::GetStyle().ScrollbarSize;
     return static_cast<std::size_t>(std::max(20.0f, width / std::max(1.0f, avg)));
 }
 
@@ -396,47 +396,46 @@ void App::refresh_log_cache() {
     const auto heading = [](const std::string& words, const std::string& label) {
         return "-- " + (words.empty() ? label : words);
     };
-    const auto event_line = [](const core::GameEvent& e) {
-        return LogLine{plain_text(format_event(e)), false, is_roll_event(e)};
+    const std::size_t chars = log_line_chars();
+    const auto add_event = [&](const core::GameEvent& e) {
+        bool first = true;
+        for (std::string& part : ai::wrap_words(plain_text(format_event(e)), chars)) {
+            log_lines_.push_back(LogLine{(first ? "" : "    ") + part});
+            first = false;
+        }
     };
     auto add_entry = [&](const std::string& label, const std::string& words, bool first,
                          const std::vector<core::GameEvent>& events) {
-        if (!first) log_lines_.push_back(LogLine{heading(words, label), true, false});
-        for (const auto& e : events) log_lines_.push_back(event_line(e));
+        if (!first) log_lines_.push_back(LogLine{heading(words, label), true});
+        for (const auto& e : events) add_event(e);
     };
     if (mode_ == Mode::Play) {
-        const std::size_t chars = log_line_chars();
         for (std::size_t i = 0; i < count; ++i) {
-            log_lines_.push_back(LogLine{heading(session_->log()[i].heading, session_->log()[i].label), true, false});
+            log_lines_.push_back(LogLine{heading(session_->log()[i].heading, session_->log()[i].label), true});
             // M45: the bot's note for this action (a move's placements and commit share its start's note).
             if (const ai::BotLogNote* note = bot_log_.at(i)) {
                 bool first = true;
                 for (std::string& part : ai::wrap_words(plain_text(note->line), chars)) {
-                    log_lines_.push_back(LogLine{(first ? "" : "    ") + part, false, false, note});
+                    log_lines_.push_back(LogLine{(first ? "" : "    ") + part, false, note});
                     first = false;
                 }
             }
-            for (const auto& e : session_->log()[i].events) log_lines_.push_back(event_line(e));
+            for (const auto& e : session_->log()[i].events) add_event(e);
         }
     } else {
         for (std::size_t f = 0; f <= frame_; ++f) {
             add_entry(timeline_.frame(f).label, timeline_.frame(f).heading, f == 0, timeline_.frame(f).events);
         }
     }
-    dice_lines_.clear();
-    for (std::size_t i = 0; i < log_lines_.size(); ++i) {
-        if (log_lines_[i].roll) dice_lines_.push_back(i);
-    }
 }
 
-void App::draw_log_lines(bool dice_only) {
-    const int n = static_cast<int>(dice_only ? dice_lines_.size() : log_lines_.size());
+void App::draw_log_lines() {
+    const int n = static_cast<int>(log_lines_.size());
     ImGuiListClipper clipper;  // only the visible lines are drawn
     clipper.Begin(n);
     while (clipper.Step()) {
         for (int i = clipper.DisplayStart; i < clipper.DisplayEnd; ++i) {
-            const LogLine& line = log_lines_[dice_only ? dice_lines_[static_cast<std::size_t>(i)]
-                                                       : static_cast<std::size_t>(i)];
+            const LogLine& line = log_lines_[static_cast<std::size_t>(i)];
             if (line.label) {
                 ImGui::TextDisabled("%s", line.text.c_str());
             } else if (line.bot != nullptr) {
@@ -460,20 +459,220 @@ void App::draw_bot_log_line(const LogLine& line) {
     }
 }
 
-void App::draw_logs() {
-    refresh_log_cache();
-    if (ImGui::BeginTabBar("logs")) {
-        for (const bool dice : {false, true}) {
-            if (ImGui::BeginTabItem(dice ? "Dice" : "Events")) {
-                ImGui::BeginChild(dice ? "dice" : "events");
-                draw_log_lines(dice);
-                if (scroll_log_) ImGui::SetScrollHereY(1.0f);
-                ImGui::EndChild();
-                ImGui::EndTabItem();
-            }
-        }
-        ImGui::EndTabBar();
+const std::vector<StoryLine>& App::battle_log_now() {
+    std::size_t count = frame_ + 1;
+    if (mode_ == Mode::Play) count = before_dice_ && dice_.active() ? log_before_dice_ : session_->log().size();
+    const std::pair<std::uint64_t, std::size_t> key{generation_, count};
+    if (battle_log_key_ == key) return battle_log_;
+    if (!battle_log_key_ || battle_log_key_->first != generation_) log_dice_flipped_.clear();
+    battle_log_key_ = key;
+    if (mode_ == Mode::Play) {
+        battle_log_ = turn_story(state(), session_->log(), count, true);
+    } else {
+        std::vector<LogEntry> entries;
+        for (std::size_t f = 0; f < count; ++f) entries.push_back(LogEntry{timeline_.frame(f).label, timeline_.frame(f).events});
+        battle_log_ = turn_story(state(), entries, count, true);
     }
+    return battle_log_;
+}
+
+void App::draw_log_line(const StoryLine& line, std::size_t index, bool open_dice) {
+    const float em = ImGui::GetFontSize();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const ImVec2 start = ImGui::GetCursorScreenPos();
+    const float right = start.x + ImGui::GetContentRegionAvail().x;
+    const float line_h = ImGui::GetTextLineHeight() * 1.2f;
+    const float badge = em * 1.35f;
+    // The square badge: the unit's number in its side's colour, or what the line is about.
+    std::string mark;
+    ImVec4 fill = theme::kLine;
+    bool outline = false;
+    const auto side_colour = [](std::optional<core::Side> side) {
+        return !side ? theme::kLine : *side == core::Side::B ? theme::kSideB : theme::kSideA;
+    };
+    switch (line.kind) {
+        case StoryKind::Unit: {
+            const auto style = line.unit ? unit_style(state(), *line.unit) : std::nullopt;
+            mark = style ? style->label : "";
+            fill = side_colour(line.side);
+            break;
+        }
+        case StoryKind::Stratagem: mark = "S"; fill = theme::kAmber; outline = true; break;
+        case StoryKind::Rule: mark = "R"; fill = side_colour(line.side); outline = true; break;
+        case StoryKind::Scoring: mark = "VP"; fill = theme::kBone; break;
+        case StoryKind::CommandPoints: mark = "+"; fill = side_colour(line.side); break;
+        case StoryKind::Dice: outline = true; break;
+    }
+    const ImVec2 b0(start.x, start.y);
+    const ImVec2 b1(start.x + badge, start.y + badge);
+    if (outline) {
+        dl->AddRect(b0, b1, ImGui::GetColorU32(fill), 0.0f, 0, std::max(1.0f, em * 0.09f));
+    } else {
+        dl->AddRectFilled(b0, b1, ImGui::GetColorU32(fill));
+    }
+    {
+        const theme::FontScope mono(theme::fonts().mono, mark.size() > 1 ? 0.72f : 0.85f);
+        const ImVec2 size = ImGui::CalcTextSize(mark.c_str());
+        dl->AddText(ImVec2(b0.x + (badge - size.x) * 0.5f, b0.y + (badge - size.y) * 0.5f),
+                    ImGui::GetColorU32(outline ? fill : theme::kBg), mark.c_str());
+    }
+    // The sentence, wrapped by hand: its first part is bold, and "dice" ends it.
+    const float left = start.x + em * 2.1f;
+    float x = left;
+    float y = start.y + (badge - ImGui::GetTextLineHeight()) * 0.5f;
+    const float space = ImGui::CalcTextSize(" ").x;
+    for (std::size_t i = 0; i < line.text.size();) {
+        const std::size_t end = std::min(line.text.find(' ', i), line.text.size());
+        const std::string word = line.text.substr(i, end - i);
+        const theme::FontScope font(i < line.bold ? theme::fonts().bold : theme::fonts().text);
+        const float width = ImGui::CalcTextSize(word.c_str()).x;
+        if (x > left && x + width > right) {
+            x = left;
+            y += line_h;
+        }
+        const ImVec4 colour = line.open ? theme::kAmber : line.kind == StoryKind::Scoring && i < line.bold ? theme::kBone : theme::kText;
+        dl->AddText(ImVec2(x, y), ImGui::GetColorU32(colour), word.c_str());
+        x += width + space;
+        i = end + 1;
+    }
+    const bool shown = !line.dice.empty() && open_dice;
+    if (!line.dice.empty()) {
+        const float width = ImGui::CalcTextSize("dice").x + em * 0.7f;
+        if (x + width > right) {
+            x = left;
+            y += line_h;
+        }
+        const float s = em * 0.26f;
+        const ImVec2 c(x + s, y + ImGui::GetTextLineHeight() * 0.55f);
+        const ImU32 dim = ImGui::GetColorU32(theme::kTextDim);
+        if (shown) {
+            dl->AddTriangleFilled(ImVec2(c.x - s, c.y - s * 0.6f), ImVec2(c.x + s, c.y - s * 0.6f), ImVec2(c.x, c.y + s), dim);
+        } else {
+            dl->AddTriangleFilled(ImVec2(c.x - s * 0.6f, c.y - s), ImVec2(c.x + s, c.y), ImVec2(c.x - s * 0.6f, c.y + s), dim);
+        }
+        dl->AddText(ImVec2(x + em * 0.7f, y), dim, "dice");
+    }
+    const float bottom = std::max(b1.y, y + line_h);
+    ImGui::PushID(static_cast<int>(index));
+    if (ImGui::InvisibleButton("##line", ImVec2(std::max(1.0f, right - start.x), bottom - start.y)) && !line.dice.empty()) {
+        if (!log_dice_flipped_.erase(index)) log_dice_flipped_.insert(index);
+    }
+    ImGui::PopID();
+    if (ImGui::IsItemHovered()) {
+        if (!line.dice.empty()) ImGui::SetMouseCursor(ImGuiMouseCursor_Hand);
+        // M45: why the bot did it.
+        const ai::BotLogNote* note = mode_ == Mode::Play ? bot_log_.at(line.entry) : nullptr;
+        if (note != nullptr && ImGui::BeginTooltip()) {
+            ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+            ImGui::TextDisabled("Why the bot did it");
+            ImGui::TextUnformatted(plain_text(note->reason).c_str());
+            ImGui::PopTextWrapPos();
+            ImGui::EndTooltip();
+        }
+    }
+    if (shown) {
+        const theme::FontScope mono(theme::fonts().mono, 0.85f);
+        const float pad = em * 0.6f;
+        const float gap = em * 0.25f;
+        const float wrap = std::max(1.0f, right - left - 2.0f * pad);
+        float height = 2.0f * pad - gap;
+        float width = 0.0f;
+        for (const std::string& d : line.dice) {
+            const ImVec2 size = ImGui::CalcTextSize(d.c_str(), nullptr, false, wrap);
+            height += size.y + gap;
+            width = std::max(width, size.x);
+        }
+        const ImVec2 box(left, ImGui::GetCursorScreenPos().y);
+        dl->AddRectFilled(box, ImVec2(box.x + width + 2.0f * pad, box.y + height), ImGui::GetColorU32(theme::kRaised));
+        float at = box.y + pad;
+        for (const std::string& d : line.dice) {
+            dl->AddText(ImGui::GetFont(), ImGui::GetFontSize(), ImVec2(left + pad, at), ImGui::GetColorU32(theme::kText),
+                        d.c_str(), nullptr, wrap);
+            at += ImGui::CalcTextSize(d.c_str(), nullptr, false, wrap).y + gap;
+        }
+        ImGui::Dummy(ImVec2(1.0f, height));
+    }
+    const ImVec2 rule = ImGui::GetCursorScreenPos();
+    dl->AddLine(rule, ImVec2(right, rule.y), ImGui::GetColorU32(theme::kLine));
+    ImGui::Dummy(ImVec2(1.0f, em * 0.25f));
+}
+
+void App::draw_log_story(StoryFilter filter) {
+    const std::vector<StoryLine>& lines = battle_log_now();
+    const core::Side them = core::opponent(human_side().value_or(core::Side::A));
+    std::string heading;
+    bool first_dice = true;
+    bool any = false;
+    for (std::size_t i = lines.size(); i-- > 0;) {
+        const StoryLine& line = lines[i];
+        if (!story_shows(line, filter, them)) continue;
+        any = true;
+        std::string now = story_heading(line, human_side());
+        if (now != heading) {
+            heading = std::move(now);
+            ImGui::Dummy(ImVec2(0.0f, ImGui::GetFontSize() * 0.3f));
+            theme::section(heading.c_str());
+            const ImVec2 p = ImGui::GetCursorScreenPos();
+            ImGui::GetWindowDrawList()->AddLine(p, ImVec2(p.x + ImGui::GetContentRegionAvail().x, p.y),
+                                                ImGui::GetColorU32(theme::kLine));
+            ImGui::Dummy(ImVec2(1.0f, ImGui::GetFontSize() * 0.25f));
+        }
+        // The newest rolls are open, every roll under "Dice"; a click opens or closes one.
+        const bool open = filter == StoryFilter::Dice || (first_dice && !line.dice.empty());
+        if (!line.dice.empty()) first_dice = false;
+        draw_log_line(line, i, open != log_dice_flipped_.contains(i));
+    }
+    if (!any) ImGui::TextDisabled("Nothing yet.");
+}
+
+void App::draw_logs() {
+    const float em = ImGui::GetFontSize();
+    ImGui::AlignTextToFramePadding();
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.1f);
+        ImGui::TextUnformatted("BATTLE LOG");
+    }
+    ImGui::SameLine(ImGui::GetContentRegionMax().x - em * 5.6f);
+    if (theme::quiet_button("Close", "L", ImVec2(em * 5.6f, std::round(ImGui::GetFrameHeight() * 1.1f)))) log_window_ = false;
+    // The filters, wrapped where they don't fit.
+    const std::string theirs = human_side() ? "Their turns" : side_name(core::Side::B) + "'s turns";
+    const std::array<std::pair<std::string, std::optional<StoryFilter>>, 6> filters{{{"All", StoryFilter::All},
+                                                                                    {"Dice", StoryFilter::Dice},
+                                                                                    {"Stratagems & rules", StoryFilter::Rules},
+                                                                                    {"Scoring", StoryFilter::Scoring},
+                                                                                    {theirs, StoryFilter::TheirTurns},
+                                                                                    {"Every step", std::nullopt}}};
+    const float gap = std::round(em * 0.35f);
+    for (std::size_t i = 0; i < filters.size(); ++i) {
+        const auto& [label, filter] = filters[i];
+        const bool on = log_filter_ == filter;
+        const float width = std::round(ImGui::CalcTextSize(label.c_str()).x + em * 1.2f);
+        if (i > 0) {
+            ImGui::SameLine(0.0f, gap);
+            if (ImGui::GetCursorPosX() + width > ImGui::GetContentRegionMax().x) ImGui::NewLine();
+        }
+        ImGui::PushStyleColor(ImGuiCol_Button, ImVec4(0.0f, 0.0f, 0.0f, 0.0f));
+        ImGui::PushStyleColor(ImGuiCol_Border, on ? theme::kText : theme::kLine);
+        ImGui::PushStyleColor(ImGuiCol_Text, on ? theme::kText : theme::kTextDim);
+        ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+        if (ImGui::Button(label.c_str(), ImVec2(width, 0.0f))) {
+            log_filter_ = filter;
+            scroll_log_ = true;
+        }
+        ImGui::PopStyleVar();
+        ImGui::PopStyleColor(3);
+        if (!filter) ImGui::SetItemTooltip("Every step the game took, with the bot's notes, oldest first.");
+    }
+    ImGui::BeginChild("##log_lines");
+    if (log_filter_) {
+        draw_log_story(*log_filter_);
+        if (scroll_log_) ImGui::SetScrollY(0.0f);  // the newest is at the top
+    } else {
+        refresh_log_cache();
+        draw_log_lines();
+        if (scroll_log_) ImGui::SetScrollHereY(1.0f);
+    }
+    ImGui::EndChild();
     scroll_log_ = false;
 }
 

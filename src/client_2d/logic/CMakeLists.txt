@@ -36,6 +36,7 @@ add_library(wh40k_client_logic STATIC
     fight_order.cpp
     reaction_card.cpp
     turn_story.cpp
+    word_case.cpp
     move_plan.cpp
     ring_outline.cpp
     overlay_plan.cpp
