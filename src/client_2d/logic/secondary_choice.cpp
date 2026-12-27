@@ -45,7 +45,6 @@ std::optional<SecondaryChoice> secondary_choice(const core::GameState& state,
             c.verb = "Redraw";
             c.keep = "Keep it";
             c.asks_about_one = true;
-            c.keep_is_main = true;
             break;
         case core::SecondaryStep::Swap:
             c.moment = "END OF " + whose + " COMMAND PHASE";
