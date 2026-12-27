@@ -41,6 +41,8 @@ class StartScreen {
 public:
     // Re-reads the scenario, replay and army folders and the save (when the screen is shown).
     void refresh(const std::filesystem::path& data_root, const std::filesystem::path& save);
+    // The page the army builder goes back to.
+    void show_new_battle() { page_ = Page::NewBattle; }
     // Draws the screen over the whole window and edits `settings` (and the builder's battle) in place.
     StartRequest draw(AppSettings& settings, const StartContext& ctx);
 

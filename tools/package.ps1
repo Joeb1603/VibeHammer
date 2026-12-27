@@ -78,14 +78,15 @@ How to play
        or Strike Force (2000 points), with its detachments, Warlord, enhancements, the datasheets'
        points, unit sizes, wargear options and limits), or Import... a roster exported by New
        Recruit or BattleScribe (.rosz, .ros or New Recruit's JSON: put it in a "rosters" folder
-       next to VibeHammer.exe to pick it from the list, or type its path), then play hotseat,
-       against the bot or bot vs bot on the 44" x 60" battlefield. With "Army rules" ticked the
-       armies' own rules are played (Chaos Space Marines, Tyranids, and the Space Marines'
-       detachments, the shared ones and every chapter's own, so far). The Mission row picks
-       the objective mission, points destroyed, or the Mission pack (see below). Deployment:
-       "Auto-place" sets the armies up for you; "Place by hand" has the sides set up one unit at
-       a time (drag a unit, Shift-drag one model, Q / E turn an oval; the bot sets its own units
-       up). Save and Load keep your lists in an "armies" folder created next to the exe.
+       next to VibeHammer.exe to pick it from the list, or type its path). Save and Lists...
+       keep your lists in an "armies" folder created next to the exe. "Use this list" goes back
+       to the New battle page.
+     - New battle's Mission card picks the objective mission, points destroyed, or the Mission
+       pack (see below), and the set-up: "Placed for you", or "By hand", which
+       has the sides set up one unit at a time (drag a unit, Shift-drag one model, Q / E
+       turn an oval; the bot sets its own units up). With "Army rules" on, the armies' own rules
+       are played (Chaos Space Marines, Tyranids, and the Space Marines' detachments, the shared
+       ones and every chapter's own, so far). The battlefield is 44" x 60" outside the pack.
      - Scenarios: ready-made battles (below), against the bot, hotseat or bot vs bot.
      - Continue (when there is a saved game), Watch a replay, Settings, Quit.
   3. Follow the decision panel at the top; click the board to pick units, targets and moves.
@@ -112,11 +113,10 @@ How to play
      Shift+mouse wheel 5 degrees; let go without moving to turn it where it stands.
 
 The mission pack
-  On the New battle page, press "Change" on the Mission card (in the army builder: the Mission
-  row) and choose "Mission pack", a force disposition for each
-  side (Take and Hold, Purge the Foe, Reconnaissance, Priority Assets, Disruption) and one of
-  the matchup's three layouts. Each side gets its primary mission card from the matrix; the
-  layout sets the battlefield, the deployment zones, the objectives and the terrain. The game
+  On the New battle page, press "Change" on the Mission card and choose "Mission pack", a force
+  disposition for each side (Take and Hold, Purge the Foe, Reconnaissance, Priority Assets,
+  Disruption) and one of the matchup's three layouts. Each side gets its primary mission card
+  from the matrix; the layout sets the battlefield, the deployment zones, the objectives and the terrain. The game
   starts with a roll-off for Attacker and Defender, each player chooses Tactical or two Fixed
   secondary missions (kept secret until both have chosen), the Defender sets up first, a
   roll-off decides the first turn, and all five battle rounds are played: most VP wins. The

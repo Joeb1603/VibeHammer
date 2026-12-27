@@ -78,6 +78,7 @@ struct OptionView {
     std::string name;
     int points = 0;                        // the option's own points (D-079), per model
     std::optional<std::string> refusal;    // D-079: why it can't be picked (greyed out); nullopt: pickable
+    std::vector<std::string> weapons;      // what it gives a model ("2 heavy bolters": Heavy bolter)
 };
 
 struct SlotView {

@@ -17,6 +17,7 @@ add_library(wh40k_client_logic STATIC
     casualty_picks.cpp
     casualty_plan.cpp
     battlefield_view.cpp
+    builder_view.cpp
     decision_view.cpp
     deploy_card.cpp
     deploy_plan.cpp

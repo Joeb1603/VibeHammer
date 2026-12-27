@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <cmath>
 #include <cstdarg>
 #include <string>
 #include <system_error>
@@ -287,6 +288,79 @@ bool quiet_button(const char* label, const ImVec2& size) {
     const bool pressed = ImGui::Button(label, size);
     ImGui::PopStyleVar();
     ImGui::PopStyleColor(4);
+    return pressed;
+}
+
+ImU32 ink(const ImVec4& c, float alpha) { return ImGui::GetColorU32(ImVec4(c.x, c.y, c.z, c.w * alpha)); }
+
+void wordmark(float scale) {
+    const float gap = ImGui::GetFontSize() * 0.088f * scale;
+    const FontScope font(fonts().heading, scale);
+    ImVec2 at = ImGui::GetCursorScreenPos();
+    const float x = at.x;
+    for (const char* c = "VIBEHAMMER"; *c != '\0'; ++c) {
+        ImGui::GetWindowDrawList()->AddText(at, ink(kText), c, c + 1);
+        at.x += ImGui::CalcTextSize(c, c + 1).x + gap;
+    }
+    ImGui::Dummy(ImVec2(at.x - x, ImGui::GetFontSize()));
+}
+
+void text_right(const std::string& text, float right, float y, const ImVec4& colour) {
+    ImGui::GetWindowDrawList()->AddText(ImVec2(right - ImGui::CalcTextSize(text.c_str()).x, y), ink(colour), text.c_str());
+}
+
+bool link(const char* id, const std::string& text, const ImVec4& colour) {
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const ImVec2 size = ImGui::CalcTextSize(text.c_str());
+    const bool pressed = ImGui::InvisibleButton(id, size);
+    const bool over = ImGui::IsItemHovered();
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    dl->AddText(at, ink(over ? kText : colour), text.c_str());
+    if (over) dl->AddLine(ImVec2(at.x, at.y + size.y), ImVec2(at.x + size.x, at.y + size.y), ink(kText));
+    return pressed;
+}
+
+bool segment(const char* text, bool chosen, bool first) {
+    if (!first) ImGui::SameLine(0.0f, 0.0f);
+    ImGui::PushStyleColor(ImGuiCol_Button, chosen ? kHover : kBg);
+    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, kHover);
+    ImGui::PushStyleColor(ImGuiCol_ButtonActive, kRaised);
+    ImGui::PushStyleColor(ImGuiCol_Border, kLine);
+    ImGui::PushStyleColor(ImGuiCol_Text, chosen ? kText : kTextDim);
+    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
+    const float em = ImGui::GetFontSize();
+    const bool pressed = ImGui::Button(text, ImVec2(ImGui::CalcTextSize(text).x + em * 1.8f, em * 2.1f));
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor(5);
+    return pressed && !chosen;
+}
+
+float segment_width(const char* text) { return ImGui::CalcTextSize(text).x + ImGui::GetFontSize() * 1.8f; }
+
+bool toggle(const char* name, const char* note, bool& value, const char* help) {
+    const float em = ImGui::GetFontSize();
+    const ImVec2 at = ImGui::GetCursorScreenPos();
+    const float w = ImGui::GetContentRegionAvail().x;
+    const float h = std::round(em * 2.1f);
+    const bool pressed = ImGui::InvisibleButton(name, ImVec2(w, h));
+    const bool over = ImGui::IsItemHovered();
+    item_tooltip("%s", help);
+    if (pressed) value = !value;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
+    const float text_y = at.y + (h - em) * 0.5f;
+    dl->AddText(ImVec2(at.x, text_y), ink(kText), name);
+    const float sw = em * 2.0f;
+    const float sh = em * 1.05f;
+    const ImVec2 s0(at.x + w - sw, at.y + (h - sh) * 0.5f);
+    const float note_x = at.x + ImGui::CalcTextSize(name).x + em;
+    if (note[0] != '\0' && note_x + ImGui::CalcTextSize(note).x < s0.x - em * 0.5f) {
+        dl->AddText(ImVec2(note_x, text_y), ink(kTextDim), note);
+    }
+    dl->AddRectFilled(s0, ImVec2(s0.x + sw, s0.y + sh), ink(value ? kAmber : over ? kHover : kLine),
+                      sh * 0.5f);
+    const float cx = value ? s0.x + sw - sh * 0.5f : s0.x + sh * 0.5f;
+    dl->AddCircleFilled(ImVec2(cx, s0.y + sh * 0.5f), sh * 0.38f, ink(value ? kBg : kTextDim));
+    dl->AddLine(ImVec2(at.x, at.y + h), ImVec2(at.x + w, at.y + h), ink(kLine, 0.6f));
     return pressed;
 }
 

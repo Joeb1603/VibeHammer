@@ -21,7 +21,7 @@ namespace theme = app::theme;
 using core::Side;
 
 const ImVec4& side_ink(Side side) { return side == Side::A ? theme::kSideA : theme::kSideB; }
-ImU32 ink(const ImVec4& c, float alpha = 1.0f) { return ImGui::GetColorU32(ImVec4(c.x, c.y, c.z, c.w * alpha)); }
+
 
 std::string file_label(const std::string& path) { return fs::path(path).stem().string(); }
 
@@ -48,69 +48,6 @@ void enum_combo(const char* label, E& value, const E (&values)[N], const char* (
         if (ImGui::Selectable(name(v), v == value)) value = v;
     }
     ImGui::EndCombo();
-}
-
-// A text ending at the right edge of the line, at the given height.
-void text_right(const std::string& text, float right, float y, const ImVec4& colour) {
-    ImGui::GetWindowDrawList()->AddText(ImVec2(right - ImGui::CalcTextSize(text.c_str()).x, y), ink(colour), text.c_str());
-}
-
-// A text that acts as a button: "CHANGE \u203a".
-bool link(const char* id, const std::string& text, const ImVec4& colour) {
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    const ImVec2 size = ImGui::CalcTextSize(text.c_str());
-    const bool pressed = ImGui::InvisibleButton(id, size);
-    const bool over = ImGui::IsItemHovered();
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    dl->AddText(at, ink(over ? theme::kText : colour), text.c_str());
-    if (over) dl->AddLine(ImVec2(at.x, at.y + size.y), ImVec2(at.x + size.x, at.y + size.y), ink(theme::kText));
-    return pressed;
-}
-
-// One choice of a row of joined boxes ("Incursion \u00b7 1000 | Strike Force \u00b7 2000"). True when picked.
-bool segment(const char* text, bool chosen, bool first) {
-    if (!first) ImGui::SameLine(0.0f, 0.0f);
-    ImGui::PushStyleColor(ImGuiCol_Button, chosen ? theme::kHover : theme::kBg);
-    ImGui::PushStyleColor(ImGuiCol_ButtonHovered, theme::kHover);
-    ImGui::PushStyleColor(ImGuiCol_ButtonActive, theme::kRaised);
-    ImGui::PushStyleColor(ImGuiCol_Border, theme::kLine);
-    ImGui::PushStyleColor(ImGuiCol_Text, chosen ? theme::kText : theme::kTextDim);
-    ImGui::PushStyleVar(ImGuiStyleVar_FrameBorderSize, 1.0f);
-    const float em = ImGui::GetFontSize();
-    const bool pressed = ImGui::Button(text, ImVec2(ImGui::CalcTextSize(text).x + em * 1.8f, em * 2.1f));
-    ImGui::PopStyleVar();
-    ImGui::PopStyleColor(5);
-    return pressed && !chosen;
-}
-
-float segment_width(const char* text) { return ImGui::CalcTextSize(text).x + ImGui::GetFontSize() * 1.8f; }
-
-// A setting with its switch on the right, a few words beside its name and the rest on hover.
-bool toggle(const char* name, const char* note, bool& value, const char* help) {
-    const float em = ImGui::GetFontSize();
-    const ImVec2 at = ImGui::GetCursorScreenPos();
-    const float w = ImGui::GetContentRegionAvail().x;
-    const float h = std::round(em * 2.1f);
-    const bool pressed = ImGui::InvisibleButton(name, ImVec2(w, h));
-    const bool over = ImGui::IsItemHovered();
-    theme::item_tooltip("%s", help);
-    if (pressed) value = !value;
-    ImDrawList* dl = ImGui::GetWindowDrawList();
-    const float text_y = at.y + (h - em) * 0.5f;
-    dl->AddText(ImVec2(at.x, text_y), ink(theme::kText), name);
-    const float sw = em * 2.0f;
-    const float sh = em * 1.05f;
-    const ImVec2 s0(at.x + w - sw, at.y + (h - sh) * 0.5f);
-    const float note_x = at.x + ImGui::CalcTextSize(name).x + em;
-    if (note[0] != '\0' && note_x + ImGui::CalcTextSize(note).x < s0.x - em * 0.5f) {
-        dl->AddText(ImVec2(note_x, text_y), ink(theme::kTextDim), note);
-    }
-    dl->AddRectFilled(s0, ImVec2(s0.x + sw, s0.y + sh), ink(value ? theme::kAmber : over ? theme::kHover : theme::kLine),
-                      sh * 0.5f);
-    const float cx = value ? s0.x + sw - sh * 0.5f : s0.x + sh * 0.5f;
-    dl->AddCircleFilled(ImVec2(cx, s0.y + sh * 0.5f), sh * 0.38f, ink(value ? theme::kBg : theme::kTextDim));
-    dl->AddLine(ImVec2(at.x, at.y + h), ImVec2(at.x + w, at.y + h), ink(theme::kLine, 0.6f));
-    return pressed;
 }
 
 // Opens a card: a bordered child on the panel colour. End it with end_card.
@@ -150,7 +87,7 @@ void draw_map(const core::GameState& s, const ImVec2& at, const ImVec2& box) {
     dl->PushClipRect(o, end, true);
     if (s.deployment_map) {
         const auto zone = [&](const core::ZoneShape& z, const ImVec4& colour) {
-            for (const core::TerrainShape& p : z.parts) shape(p, ink(colour, 0.38f), 0);
+            for (const core::TerrainShape& p : z.parts) shape(p, theme::ink(colour, 0.38f), 0);
             for (const core::TerrainShape& c : z.cutouts) shape(c, IM_COL32(47, 50, 44, 255), 0);
         };
         zone(s.deployment_map->attacker_zone, theme::kSideA);
@@ -162,26 +99,26 @@ void draw_map(const core::GameState& s, const ImVec2& at, const ImVec2& box) {
             const float t0 = static_cast<float>(i) / kDashes;
             const float t1 = static_cast<float>(i + 1) / kDashes;
             dl->AddLine(ImVec2(a.x + (b.x - a.x) * t0, a.y + (b.y - a.y) * t0),
-                        ImVec2(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1), ink(theme::kTextDim, 0.8f), 1.5f);
+                        ImVec2(a.x + (b.x - a.x) * t1, a.y + (b.y - a.y) * t1), theme::ink(theme::kTextDim, 0.8f), 1.5f);
         }
     } else {
         for (const Side side : {Side::A, Side::B}) {
             const auto& zone = s.side(side).deployment_zone;
             if (!zone) continue;
             const core::Rect r = core::zone_rect(f, *zone);
-            dl->AddRectFilled(to({r.min_x, r.max_y}), to({r.max_x, r.min_y}), ink(side_ink(side), 0.38f));
+            dl->AddRectFilled(to({r.min_x, r.max_y}), to({r.max_x, r.min_y}), theme::ink(side_ink(side), 0.38f));
         }
     }
-    for (const core::TerrainArea& area : s.terrain) shape(area.shape, ink(theme::kTextDim, 0.16f), ink(theme::kTextDim, 0.5f));
+    for (const core::TerrainArea& area : s.terrain) shape(area.shape, theme::ink(theme::kTextDim, 0.16f), theme::ink(theme::kTextDim, 0.5f));
     if (s.mission) {
         for (const core::ObjectiveArea& ob : s.mission->objectives) {
             const float r = std::max(3.0f, ImGui::GetFontSize() * 0.24f);
-            dl->AddCircleFilled(to(ob.centre), r, ink(theme::kBg));
-            dl->AddCircle(to(ob.centre), r, ink(theme::kText), 0, 1.5f);
+            dl->AddCircleFilled(to(ob.centre), r, theme::ink(theme::kBg));
+            dl->AddCircle(to(ob.centre), r, theme::ink(theme::kText), 0, 1.5f);
         }
     }
     dl->PopClipRect();
-    dl->AddRect(o, end, ink(theme::kLine));
+    dl->AddRect(o, end, theme::ink(theme::kLine));
 }
 
 }  // namespace
@@ -301,20 +238,9 @@ void StartScreen::draw_rail(const StartContext& ctx, float width, StartRequest& 
     const float pad = em * 2.4f;
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const float height = ImGui::GetWindowHeight();
-    dl->AddLine(ImVec2(width - 1.0f, 0.0f), ImVec2(width - 1.0f, height), ink(theme::kLine));
+    dl->AddLine(ImVec2(width - 1.0f, 0.0f), ImVec2(width - 1.0f, height), theme::ink(theme::kLine));
     ImGui::SetCursorPos(ImVec2(pad, em * 3.0f));
-    {
-        // The name spaced out, as large as the rail has room for.
-        const char* letters = "VIBEHAMMER";
-        const theme::FontScope font(theme::fonts().heading, 2.5f);
-        const float gap = em * 0.22f;
-        ImVec2 at = ImGui::GetCursorScreenPos();
-        for (const char* c = letters; *c != '\0'; ++c) {
-            dl->AddText(at, ink(theme::kText), c, c + 1);
-            at.x += ImGui::CalcTextSize(c, c + 1).x + gap;
-        }
-        ImGui::Dummy(ImVec2(at.x - ImGui::GetCursorScreenPos().x, ImGui::GetFontSize()));
-    }
+    theme::wordmark(2.5f);
     ImGui::SetCursorPosX(pad);
     ImGui::TextColored(theme::kTextDim, "11th edition rules engine");
     theme::item_tooltip("Version %s", ctx.version.c_str());
@@ -329,15 +255,15 @@ void StartScreen::draw_rail(const StartContext& ctx, float width, StartRequest& 
         const bool pressed = ImGui::InvisibleButton(name, ImVec2(width - 1.0f, row));
         ImGui::EndDisabled();
         const bool over = enabled && ImGui::IsItemHovered();
-        if (selected || over) dl->AddRectFilled(at, ImVec2(at.x + width - 1.0f, at.y + row), ink(theme::kRaised));
-        if (selected) dl->AddRectFilled(at, ImVec2(at.x + em * 0.22f, at.y + row), ink(theme::kAmber));
+        if (selected || over) dl->AddRectFilled(at, ImVec2(at.x + width - 1.0f, at.y + row), theme::ink(theme::kRaised));
+        if (selected) dl->AddRectFilled(at, ImVec2(at.x + em * 0.22f, at.y + row), theme::ink(theme::kAmber));
         {
             const theme::FontScope font(theme::fonts().heading, 1.4f);
             const float h = ImGui::GetFontSize();
             const ImVec4& colour = !enabled ? theme::kLine : quiet && !selected && !over ? theme::kTextDim : theme::kText;
-            dl->AddText(ImVec2(at.x + pad, at.y + (row - h) * 0.5f), ink(colour), name);
+            dl->AddText(ImVec2(at.x + pad, at.y + (row - h) * 0.5f), theme::ink(colour), name);
         }
-        text_right(note, at.x + width - pad, at.y + (row - em) * 0.5f, theme::kTextDim);
+        theme::text_right(note, at.x + width - pad, at.y + (row - em) * 0.5f, theme::kTextDim);
         return pressed;
     };
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
@@ -358,7 +284,7 @@ void StartScreen::draw_rail(const StartContext& ctx, float width, StartRequest& 
     ImGui::SameLine();
     const std::string controls = "F1 controls";
     ImGui::SetCursorPosX(width - pad - ImGui::CalcTextSize(controls.c_str()).x);
-    if (link("##controls", controls, theme::kTextDim)) out.kind = StartRequest::Kind::Controls;
+    if (theme::link("##controls", controls, theme::kTextDim)) out.kind = StartRequest::Kind::Controls;
 }
 
 bool StartScreen::page_action(const std::string& label, bool enabled, float width) {
@@ -409,17 +335,17 @@ void StartScreen::draw_new_battle(AppSettings& s, const StartContext& ctx, Start
                                          "Two players at one computer, each acting when the panel names their side.",
                                          "The bot plays both sides."};
     float total = em * 1.2f;
-    for (const auto& [size, label] : sizes) total += segment_width(label.c_str());
-    for (const auto& [mode, label] : kModes) total += segment_width(label);
+    for (const auto& [size, label] : sizes) total += theme::segment_width(label.c_str());
+    for (const auto& [mode, label] : kModes) total += theme::segment_width(label);
     ImGui::SetCursorPos(ImVec2(right - total, top + em * 0.1f));
     for (std::size_t i = 0; i < 2; ++i) {
-        if (segment(sizes[i].second.c_str(), b.battle_size() == sizes[i].first, i == 0)) b.set_battle_size(sizes[i].first);
+        if (theme::segment(sizes[i].second.c_str(), b.battle_size() == sizes[i].first, i == 0)) b.set_battle_size(sizes[i].first);
         theme::item_tooltip("Both armies are built for one battle size. A side still on its stock list takes the stock "
                             "list for the size.");
     }
     ImGui::SameLine(0.0f, em * 1.2f);
     for (std::size_t i = 0; i < 3; ++i) {
-        if (segment(kModes[i].second, b.play_mode() == kModes[i].first, i == 0)) b.set_play_mode(kModes[i].first);
+        if (theme::segment(kModes[i].second, b.play_mode() == kModes[i].first, i == 0)) b.set_play_mode(kModes[i].first);
         theme::item_tooltip("%s", kModeHelp[i]);
     }
 
@@ -468,7 +394,7 @@ void StartScreen::draw_new_battle(AppSettings& s, const StartContext& ctx, Start
         const ImVec2 at = ImGui::GetCursorScreenPos();
         const ImVec2 tick[] = {ImVec2(at.x - em * 1.05f, at.y + em * 0.6f), ImVec2(at.x - em * 0.8f, at.y + em * 0.85f),
                                ImVec2(at.x - em * 0.35f, at.y + em * 0.3f)};
-        ImGui::GetWindowDrawList()->AddPolyline(tick, 3, ink(theme::kGood), ImDrawFlags_None, 1.8f);
+        ImGui::GetWindowDrawList()->AddPolyline(tick, 3, theme::ink(theme::kGood), ImDrawFlags_None, 1.8f);
     }
     ImGui::TextColored(problem ? theme::kBad : theme::kGood, "%s", shown.c_str());
     if (problem) theme::item_tooltip("%s", problem->c_str());
@@ -493,7 +419,7 @@ void StartScreen::draw_army(ArmyBuilder& b, Side side, AppSettings& s, const ImV
     begin_card("##army", size);
     ImDrawList* dl = ImGui::GetWindowDrawList();
     const ImVec2 p0 = ImGui::GetWindowPos();
-    dl->AddRectFilled(p0, ImVec2(p0.x + size.x, p0.y + std::max(3.0f, em * 0.2f)), ink(colour));
+    dl->AddRectFilled(p0, ImVec2(p0.x + size.x, p0.y + std::max(3.0f, em * 0.2f)), theme::ink(colour));
     const float w = ImGui::GetContentRegionAvail().x;
     const float x = ImGui::GetCursorPosX();
     theme::section(card.owner.c_str());
@@ -502,7 +428,7 @@ void StartScreen::draw_army(ArmyBuilder& b, Side side, AppSettings& s, const ImV
         const std::string change = "CHANGE \u203a";
         ImGui::SameLine();
         ImGui::SetCursorPosX(x + w - ImGui::CalcTextSize(change.c_str()).x);
-        if (link("##change", change, colour)) ImGui::OpenPopup("change");
+        if (theme::link("##change", change, colour)) ImGui::OpenPopup("change");
     }
     draw_change(b, side, s, out);
     theme::heading(app::fit_one_line(card.title, w * 0.6f).c_str(), 1.7f);
@@ -520,9 +446,9 @@ void StartScreen::draw_army(ArmyBuilder& b, Side side, AppSettings& s, const ImV
         const float bar = w - ImGui::CalcTextSize(points.c_str()).x - em * 0.8f;
         const float share = std::min(1.0f, static_cast<float>(card.points) / static_cast<float>(std::max(1, card.limit)));
         const float y0 = at.y + h * 0.5f - em * 0.18f;
-        dl->AddRectFilled(ImVec2(at.x, y0), ImVec2(at.x + bar, y0 + em * 0.36f), ink(theme::kLine));
-        dl->AddRectFilled(ImVec2(at.x, y0), ImVec2(at.x + bar * share, y0 + em * 0.36f), ink(over ? theme::kBad : colour));
-        text_right(points, at.x + w, at.y, over ? theme::kBad : theme::kTextDim);
+        dl->AddRectFilled(ImVec2(at.x, y0), ImVec2(at.x + bar, y0 + em * 0.36f), theme::ink(theme::kLine));
+        dl->AddRectFilled(ImVec2(at.x, y0), ImVec2(at.x + bar * share, y0 + em * 0.36f), theme::ink(over ? theme::kBad : colour));
+        theme::text_right(points, at.x + w, at.y, over ? theme::kBad : theme::kTextDim);
         ImGui::Dummy(ImVec2(w, h));
     }
     ImGui::Dummy(ImVec2(0.0f, em * 0.25f));
@@ -537,12 +463,12 @@ void StartScreen::draw_army(ArmyBuilder& b, Side side, AppSettings& s, const ImV
         const ArmyCardRow& r = card.rows[i];
         const ImVec2 at = ImGui::GetCursorScreenPos();
         const float y = at.y + (row - em) * 0.5f;
-        dl->AddText(ImVec2(at.x, y), ink(theme::kText), app::fit_one_line(r.text, w - em * 3.5f).c_str());
+        dl->AddText(ImVec2(at.x, y), theme::ink(theme::kText), app::fit_one_line(r.text, w - em * 3.5f).c_str());
         {
             const theme::FontScope font(theme::fonts().mono, 0.95f);
-            text_right(std::to_string(r.points), at.x + w, y, theme::kTextDim);
+            theme::text_right(std::to_string(r.points), at.x + w, y, theme::kTextDim);
         }
-        dl->AddLine(ImVec2(at.x, at.y + row), ImVec2(at.x + w, at.y + row), ink(theme::kLine, 0.6f));
+        dl->AddLine(ImVec2(at.x, at.y + row), ImVec2(at.x + w, at.y + row), theme::ink(theme::kLine, 0.6f));
         ImGui::Dummy(ImVec2(w, row));
     }
     ImGui::PopStyleVar();
@@ -579,7 +505,7 @@ void StartScreen::draw_change(ArmyBuilder& b, Side side, AppSettings& s, StartRe
     for (const ArmyFile& f : files) {
         ImGui::PushID(f.path.c_str());
         // The file beside the name: a faction's stock lists for the two battle sizes have the same name.
-        text_right(file_label(f.path), ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x,
+        theme::text_right(file_label(f.path), ImGui::GetCursorScreenPos().x + ImGui::GetContentRegionAvail().x,
                    ImGui::GetCursorScreenPos().y, theme::kTextDim);
         if (ImGui::Selectable(f.name.c_str(), b.source(side) == f.path)) {
             refused(b.load(side, resolve_data_path(b.data_root(), f.path)));
@@ -614,7 +540,7 @@ void StartScreen::draw_mission(ArmyBuilder& b, const ImVec2& size) {
         const std::string change = "CHANGE \u203a";
         ImGui::SameLine();
         ImGui::SetCursorPosX(x + w - ImGui::CalcTextSize(change.c_str()).x);
-        if (link("##change", change, theme::kTextDim)) ImGui::OpenPopup("mission");
+        if (theme::link("##change", change, theme::kTextDim)) ImGui::OpenPopup("mission");
     }
     draw_mission_change(b);
     const float y = ImGui::GetCursorPosY();
@@ -647,7 +573,7 @@ void StartScreen::draw_mission(ArmyBuilder& b, const ImVec2& size) {
             const std::optional<std::size_t> at = b.pack_layout_index();
             if (n > 1) {
                 ImGui::SameLine(0.0f, em * 0.5f);
-                if (link("##shuffle", "Shuffle", theme::kAmber)) {
+                if (theme::link("##shuffle", "Shuffle", theme::kAmber)) {
                     // Another of the matchup's layouts; which one doesn't matter to the game's dice.
                     const std::size_t turn = 1 + static_cast<std::size_t>(ImGui::GetFrameCount()) % (n - 1);
                     note_ = b.set_pack_layout((at.value_or(0) + turn) % n).value_or(std::string());
@@ -724,16 +650,16 @@ void StartScreen::draw_mission_change(ArmyBuilder& b) {
 void StartScreen::draw_play_options(AppSettings& s) {
     theme::section("PLAY OPTIONS");
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
-    toggle("Army rules", "faction and unit rules", s.army_rules,
+    theme::toggle("Army rules", "faction and unit rules", s.army_rules,
            "Play the armies with their army rules, detachment rules, enhancements, stratagems and datasheet and wargear "
            "abilities. The notice before the game says which are applied. Off: only the core rules.");
-    toggle("Show dice pop-ups", "press Roll for your rolls", s.show_dice,
+    theme::toggle("Show dice pop-ups", "press Roll for your rolls", s.show_dice,
            "On: you make your own rolls with the dice card's Roll button. Off: your rolls are made for you, as the bot's "
            "always are.");
-    toggle("Wait for me on the bot's dice", "", s.wait_on_bot_dice,
+    theme::toggle("Wait for me on the bot's dice", "", s.wait_on_bot_dice,
            "Against the bot, each of its rolls stays on screen until you press Continue (Enter or Space), so you can see "
            "what it rolled; also with the dice pop-ups off. Off: its dice go on by themselves at the bot's speed.");
-    toggle("Explain the bot's phases", "", s.phase_notices,
+    theme::toggle("Explain the bot's phases", "", s.phase_notices,
            "At the start of each of the bot's phases, a short note on what happens in it and what you may be asked to roll, "
            "with OK.");
     ImGui::PopStyleVar();
@@ -797,7 +723,7 @@ void StartScreen::draw_replays(StartRequest& out) {
             replay_index_ = i;
             watch = ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left);
         }
-        if (i < replay_dates_.size()) text_right(replay_dates_[i], at.x + row_w - em * 0.4f, at.y, theme::kTextDim);
+        if (i < replay_dates_.size()) theme::text_right(replay_dates_[i], at.x + row_w - em * 0.4f, at.y, theme::kTextDim);
     }
     ImGui::EndChild();
     ImGui::Dummy(ImVec2(0.0f, em * 0.4f));
@@ -814,16 +740,16 @@ void StartScreen::draw_settings(AppSettings& s) {
     ImGui::BeginChild("##settings", ImVec2(std::min(ImGui::GetContentRegionAvail().x, em * 46.0f), 0.0f));
     draw_play_options(s);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
-    toggle("Offer stratagems", "", s.offer_stratagems,
+    theme::toggle("Offer stratagems", "", s.offer_stratagems,
            "Ask you whenever you can use a stratagem or a rule of your army. Off: they are declined for you.");
-    toggle("Skip steps with nothing to do", "", s.skip_empty_steps,
+    theme::toggle("Skip steps with nothing to do", "", s.skip_empty_steps,
            "When ending the step or passing is the only thing a side can do, do it for them.");
-    toggle("Fix illegal moves", "", s.fix_moves,
+    theme::toggle("Fix illegal moves", "", s.fix_moves,
            "A model dropped where it can't go goes to the nearest spot it can, shown while dragging.");
     const std::string casualties = std::string("The defending side's allocation order and casualty order take their "
                                                "defaults. The default casualty order: ") + kDefaultCasualtyOrderText;
-    toggle("Allocate damage automatically", "", s.auto_allocate, casualties.c_str());
-    toggle("Warn before ending shooting with shots left", "", s.warn_end_shooting,
+    theme::toggle("Allocate damage automatically", "", s.auto_allocate, casualties.c_str());
+    theme::toggle("Warn before ending shooting with shots left", "", s.warn_end_shooting,
            "Asks once more when you end the step while a unit could still shoot.");
     ImGui::PopStyleVar();
     ImGui::Dummy(ImVec2(0.0f, em * 0.8f));
