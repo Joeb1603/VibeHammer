@@ -431,7 +431,7 @@ std::optional<std::size_t> draw_secondary_choice(const SecondaryChoice& choice, 
         ImGui::PushID(static_cast<int>(i));
         if (pick_row(choice.options[i].card, picked == i)) clicked = i;
         if (ImGui::IsItemHovered() && !choice.options[i].lines.empty()) {
-            ImGui::BeginTooltip();
+            app::theme::begin_tooltip();
             ImGui::PushTextWrapPos(em * 26.0f);
             for (const std::string& line : choice.options[i].lines) ImGui::TextUnformatted(line.c_str());
             ImGui::PopTextWrapPos();

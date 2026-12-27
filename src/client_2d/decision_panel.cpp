@@ -130,7 +130,7 @@ public:
         }
         if (hover_ != nullptr && *hover_ && ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) {
             if (const std::string text = (*hover_)(hover_key != nullptr ? *hover_key : label); !text.empty()) {
-                ImGui::BeginTooltip();
+                app::theme::begin_tooltip();
                 ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
                 ImGui::TextUnformatted(text.c_str());
                 ImGui::PopTextWrapPos();
@@ -449,7 +449,7 @@ void DecisionPanel::draw_pinned_main() {
     }
     g_pin_hovered = ImGui::IsItemHovered();
     ImGui::EndDisabled();
-    if (!g_pin_tooltip.empty() && ImGui::BeginItemTooltip()) {
+    if (!g_pin_tooltip.empty() && app::theme::begin_item_tooltip()) {
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
         ImGui::TextUnformatted(g_pin_tooltip.c_str());
         ImGui::PopTextWrapPos();
@@ -1017,7 +1017,7 @@ std::optional<core::GameAction> DecisionPanel::draw_mission_picks(const GameSess
             if (secondary) {
                 bool picked = missions_.fixed_picked(i);
                 if (ImGui::Checkbox(missions_.fixed_cards()[i].c_str(), &picked)) missions_.toggle_fixed(i);
-                if (ImGui::BeginItemTooltip()) {
+                if (app::theme::begin_item_tooltip()) {
                     ImGui::PushTextWrapPos(em * 30.0f);
                     ImGui::TextColored(kHighlight, "%s as a Fixed mission", missions_.fixed_cards()[i].c_str());
                     for (const std::string& line : missions_.fixed_lines(i)) ImGui::TextUnformatted(line.c_str());
@@ -1290,7 +1290,7 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     // Every reason, on hover (the first is under the verdict and on the board).
     const auto all_reasons = [&] {
         if (problems.size() < 2 || !ImGui::IsItemHovered()) return;
-        ImGui::BeginTooltip();
+        app::theme::begin_tooltip();
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
         for (const core::SetUpProblem& p : problems) ImGui::BulletText("%s", p.reason.c_str());
         ImGui::PopTextWrapPos();

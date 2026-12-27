@@ -165,7 +165,7 @@ void tag(const std::string& text, const ImVec4& ink, const ImVec4& edge, bool fi
 }
 
 void tooltip_text(const std::string& text) {
-    if (text.empty() || !ImGui::BeginItemTooltip()) return;
+    if (text.empty() || !theme::begin_item_tooltip()) return;
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
     ImGui::TextUnformatted(text.c_str());
     ImGui::PopTextWrapPos();
@@ -353,7 +353,7 @@ void App::draw_sheet_abilities(const DatasheetView& v, const SheetNotes& notes) 
         ImGui::EndGroup();
         ImGui::GetWindowDrawList()->AddRectFilled(at, ImVec2(at.x + std::max(2.0f, em * 0.12f), ImGui::GetItemRectMax().y),
                                                   ImGui::GetColorU32(bar));
-        if (ImGui::BeginItemTooltip()) {
+        if (theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 32.0f);
             if (!hover.empty()) ImGui::TextUnformatted(hover.c_str());
             ImGui::PopTextWrapPos();

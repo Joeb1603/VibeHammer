@@ -856,6 +856,19 @@ ClickResult BoardInteraction::start_targets(core::UnitId unit) {
     return {};
 }
 
+std::optional<core::action::Shoot> BoardInteraction::shooter() const {
+    if (!shot_ || !actor_ || (mode_ != Mode::Shoot && mode_ != Mode::CustomShot)) return std::nullopt;
+    return a::Shoot{*actor_, shot_->type(), {}};
+}
+
+ClickResult BoardInteraction::aim_again(const core::GameState& state, const core::action::Shoot& shooter,
+                                        core::UnitId target) {
+    const core::GameAction same = shooter;
+    if (!shooter.shots.empty() || std::find(legal_.begin(), legal_.end(), same) == legal_.end()) return {};
+    (void)choose(state, same);
+    return click(state, target);
+}
+
 ClickResult BoardInteraction::choose(const core::GameState& state, const core::GameAction& action) {
     if (const auto* s = std::get_if<a::Shoot>(&action); s != nullptr && s->shots.empty()) {
         actor_ = s->unit;  // a shooting template: this unit shoots; now pick a target

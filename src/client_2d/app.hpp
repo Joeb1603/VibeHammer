@@ -988,6 +988,7 @@ private:
     bool hover_set_ = false;
     AttackViewHold attack_hold_;        // D-159: the attack drawn on the board, kept while its dice show
     std::optional<std::pair<PositionOverrides, FacingOverrides>> dragged_to_;  // what the dragged move's card was made for
+    std::optional<std::pair<core::action::Shoot, core::UnitId>> keep_aim_;  // the shooter and target to pick again
     double dragged_at_ = 0.0;                                                  // and when
     SightLines preview_sight_;          // D-190 part 27: the hovered choice's shots, kept while nothing moves
     // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.

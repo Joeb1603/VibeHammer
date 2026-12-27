@@ -98,10 +98,12 @@ TEST(D190_StratagemDrawer, EachStratagemIsInOneGroupAndEachUseIsLegal_1501) {
                 later += static_cast<int>(d.later.size());
                 for (const DrawerCard& c : d.now) {
                     EXPECT_TRUE(c.row.usable);
+                    std::set<std::string> labels;
                     for (const DrawerUse& u : c.uses) {
                         ++offered;
                         EXPECT_TRUE(validate_action(gs, side, u.action).ok()) << c.name << ": " << u.label;
                         EXPECT_FALSE(u.label.empty());
+                        EXPECT_TRUE(labels.insert(u.label).second) << c.name << ": " << u.label;
                     }
                 }
                 for (const DrawerCard& c : d.core_rest) EXPECT_FALSE(c.row.faction);
@@ -226,4 +228,13 @@ TEST(D190_StratagemDrawer, EmptyWithArmyRulesOff) {
 TEST(D190_StratagemDrawer, ARecordsNameIsWrittenAsTheMockupsWriteIt) {
     EXPECT_EQ(title_case("LET THE GALAXY BURN"), "Let the Galaxy Burn");
     EXPECT_EQ(title_case("Fire Overwatch"), "Fire Overwatch");
+}
+
+// D-190 part 30: the price stands beside the name, so the sentence doesn't end with it.
+TEST(D190_StratagemDrawer, ASummaryLeavesOutThePrice) {
+    EXPECT_EQ(without_cost("Re-roll one of your rolls (1CP)."), "Re-roll one of your rolls.");
+    EXPECT_EQ(without_cost("One unit (not CP)."), "One unit (not CP).");
+    EXPECT_EQ(without_cost("Its Torrent weapons make 6 attacks."), "Its Torrent weapons make 6 attacks.");
+    EXPECT_EQ(without_cost("CP)."), "CP).");
+    EXPECT_EQ(without_cost(""), "");
 }

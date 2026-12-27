@@ -64,7 +64,7 @@ bool App::menu_entry(const MenuEntry& e, bool* hovered) const {
     const bool clicked = ImGui::Selectable("##entry", false, ImGuiSelectableFlags_None, ImVec2(0.0f, height));
     const bool over = ImGui::IsItemHovered();
     if (hovered != nullptr) *hovered = over;
-    if (over && ImGui::BeginTooltip()) {
+    if (over && theme::begin_tooltip()) {
         ImGui::PushTextWrapPos(em * 26.0f);
         ImGui::TextUnformatted(e.label.c_str());
         if (!e.detail.empty()) ImGui::TextDisabled("%s", e.detail.c_str());
@@ -661,7 +661,7 @@ void App::draw_top_bar_end(float controls_x) {
             put(std::to_string((*vp)[1]), b);
             ImGui::SetCursorPos(ImVec2(vp_start, y));
             ImGui::InvisibleButton("##vp", ImVec2(x - vp_start, h));
-            if (ImGui::BeginItemTooltip()) {  // D-190: the Battle section's lines, on hover
+            if (theme::begin_item_tooltip()) {  // D-190: the Battle section's lines, on hover
                 ImGui::PushTextWrapPos(em * 30.0f);
                 draw_mission_info(s, true);
                 draw_points_and_terrain(s, true);
@@ -878,7 +878,7 @@ void App::draw_selected_unit() {
     }
     if (ImGui::IsItemClicked()) open_sheet(u->id);
     const DatasheetView v = datasheet_view(*u, state().army_rules ? &*state().army_rules : nullptr);
-    if (ImGui::BeginItemTooltip()) {
+    if (theme::begin_item_tooltip()) {
         constexpr ImGuiTableFlags kTable = ImGuiTableFlags_RowBg | ImGuiTableFlags_SizingFixedFit;
         if (!v.stats.empty() && ImGui::BeginTable("##selected_stats", 8, kTable)) {
             ImGui::TableSetupColumn("Model");
@@ -926,7 +926,7 @@ void App::draw_selected_unit() {
         std::string t;
         for (const std::string& tag : tags) t += (t.empty() ? "" : "  \u00b7  ") + tag;
         ImGui::TextColored(theme::kBone, "%s", t.c_str());
-        if (ImGui::BeginItemTooltip()) {
+        if (theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(em * 28.0f);
             for (const std::string& l : unit_rule_state_lines(state(), *u)) ImGui::BulletText("%s", l.c_str());
             ImGui::PopTextWrapPos();
@@ -1129,7 +1129,7 @@ void App::draw_phase_bar(float controls_x) {
         left_end = ImGui::GetItemRectMax().x - origin.x;
         if (over && ImGui::IsItemHovered()) {
             // D-283: the whole result (the engine's reason, the VP) on hover.
-            ImGui::BeginTooltip();
+            theme::begin_tooltip();
             ImGui::PushTextWrapPos(em * 32.0f);
             if (over->vp) ImGui::TextUnformatted(over->vp->c_str());
             if (over->points) ImGui::TextUnformatted(over->points->c_str());
@@ -1586,7 +1586,7 @@ void App::draw_plan_marks() {
 }
 
 void App::draw_card_tooltip(const StratagemCard& card, const std::string& summary) {
-    ImGui::BeginTooltip();
+    theme::begin_tooltip();
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
     if (!summary.empty()) {  // D-181 section 10: the sentence first
         ImGui::TextColored(ImVec4(0.55f, 0.85f, 1.0f, 1.0f), "%s", summary.c_str());
@@ -1698,7 +1698,7 @@ void App::draw_decision_cards(bool floating) {
         }
         ImGui::SetCursorPos(at);
         ImGui::Dummy(ImVec2(1.0f, ImGui::GetTextLineHeight()));
-        if (hovered && ImGui::BeginTooltip()) {
+        if (hovered && theme::begin_tooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
             if (cards[i].stratagem) draw_stratagem_card(*cards[i].stratagem, cards[i].discount);
             if (cards[i].rule) draw_rule_card(*cards[i].rule);
@@ -1790,7 +1790,7 @@ void App::draw_mission_info(const core::GameState& s, bool in_tooltip) {
             return;
         }
         ImGui::TextDisabled("%s: %zu (hover)", heading, count);
-        if (ImGui::BeginItemTooltip()) {
+        if (theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
             draw_entries();
             ImGui::PopTextWrapPos();
@@ -1909,7 +1909,7 @@ void App::draw_army(const core::GameState& s, core::Side side) {
             open_sheet(u.id);
         }
         if (ImGui::IsItemHovered()) list_hovered_unit_ = u.id;  // D-190 part 27: ringed on the board
-        if (ImGui::BeginItemTooltip()) {
+        if (theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
             ImGui::TextUnformatted(unit_display_name(s, u.id).c_str());
             if (const std::optional<UnitStatus> status = unit_status(s, u.id)) {
@@ -2089,7 +2089,7 @@ void App::overlay_toggle(RingKind kind, bool* value) {
     ImGui::PopStyleColor();
     ImGui::Unindent(size + ImGui::GetStyle().ItemSpacing.x);
     ImGui::EndGroup();
-    if (ImGui::BeginItemTooltip()) {
+    if (theme::begin_item_tooltip()) {
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
         ImGui::TextColored(to_imvec(ring_color(kind)), "%s", label.c_str());
         ImGui::TextUnformatted(std::string(ring_meaning(kind)).c_str());

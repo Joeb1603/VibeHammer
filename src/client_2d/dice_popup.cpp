@@ -187,7 +187,7 @@ void hover_tip(const CardPlacement& placement, std::string_view name) {
     if (!placement.hover || !ImGui::IsItemHovered(ImGuiHoveredFlags_DelayShort)) return;
     const std::string text = placement.hover(name);
     if (text.empty()) return;
-    ImGui::BeginTooltip();
+    app::theme::begin_tooltip();
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 24.0f);
     ImGui::TextUnformatted(text.c_str());
     ImGui::PopTextWrapPos();

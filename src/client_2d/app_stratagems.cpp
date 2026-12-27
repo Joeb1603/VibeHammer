@@ -68,7 +68,8 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
         }
         price_chip(card.price, ImVec2(p.x + name_w + em * 0.6f, p.y), name_h);
     }
-    const std::string summary = summaries_.for_name(state(), card.row.card.name);
+    // The price is beside the name: the sentence's "(1CP)" isn't said again.
+    const std::string summary = without_cost(summaries_.for_name(state(), card.row.card.name));
     if (now) {
         ImGui::TextUnformatted(summary.empty() ? plain_text(card.row.card.effect).c_str() : summary.c_str());
     }
@@ -77,9 +78,9 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
     ImGui::PopStyleColor();
     ImGui::PopTextWrapPos();
     if (now) {
-        // The unit picked on the board first, in amber; with one use only, that one. The rest are quiet, two to a row.
+        // The unit picked on the board first, in amber; with one use only and no unit acting, that one. The rest are quiet, two to a row.
         const std::optional<core::UnitId> picked = board_.actor() ? board_.actor() : selected_unit_;
-        const DrawerUse* main = card.uses.size() == 1 ? &card.uses.front() : nullptr;
+        const DrawerUse* main = card.uses.size() == 1 && !board_.actor() ? &card.uses.front() : nullptr;
         for (const DrawerUse& u : card.uses) {
             if (main == nullptr && picked == u.unit) main = &u;
         }
@@ -101,6 +102,7 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
             }
             if (theme::main_button(main->label, nullptr, ImVec2(room, tall))) chosen = main->action;
             hover(*main);
+            if (!main->full.empty()) theme::item_tooltip("%s", main->full.c_str());
         }
         const float gap = ImGui::GetStyle().ItemSpacing.x;
         const float half = std::floor((room - gap) * 0.5f);
@@ -113,7 +115,7 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
             if (second && !wide) ImGui::SameLine(0.0f, gap);
             if (theme::quiet_button(fit_one_line(u.label, room - em).c_str(), ImVec2(wide ? room : half, tall))) chosen = u.action;
             hover(u);
-            if (wide) theme::item_tooltip("%s", u.label.c_str());
+            if (wide || !u.full.empty()) theme::item_tooltip("%s", (u.full.empty() ? u.label : u.full).c_str());
             second = !wide && !second;
             ImGui::PopID();
         }
@@ -132,7 +134,19 @@ bool App::draw_drawer_card(const DrawerCard& card, float strength) {
     ImGui::PopID();
     if (!chosen) return false;
     stratagems_open_ = false;
+    // The unit and its target stay picked: the next Space fires the attack the gain was shown for.
+    keep_aim_.reset();
+    if (const auto shooter = board_.shooter()) {
+        std::optional<core::UnitId> at;
+        if (menu_focus_ && *menu_focus_ < menu_.size()) at = menu_[*menu_focus_].target;
+        if (const ShotPlan* plan = board_.custom_shot() ? board_.shot_plan() : nullptr; plan != nullptr && plan->unit_default()) {
+            at = plan->unit_default()->target;
+        }
+        if (at) keep_aim_ = std::pair{*shooter, *at};
+    }
+    const std::size_t before = session_->history().size();
     submit_all({*chosen});
+    if (session_->history().size() == before) keep_aim_.reset();  // refused
     return true;
 }
 
@@ -145,7 +159,7 @@ void App::draw_doctrine_list(core::Side side) {
     ImGui::PushTextWrapPos(0.0f);
     for (const DoctrineView& d : doctrines) {
         ImGui::TextColored(d.active_for.empty() ? theme::kText : theme::kGood, "%s", d.title.c_str());
-        if (ImGui::BeginItemTooltip()) {
+        if (theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
             ImGui::TextUnformatted(d.effect.c_str());
             ImGui::PopTextWrapPos();

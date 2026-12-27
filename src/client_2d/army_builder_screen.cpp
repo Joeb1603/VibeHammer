@@ -302,7 +302,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
     if (!unverified.empty()) {
         ImGui::TextColored(kUnverifiedColour, "Legality unverified: %zu %s (hover)", unverified.size(),
                            unverified.size() == 1 ? "limit" : "limits");
-        if (ImGui::BeginItemTooltip()) {
+        if (app::theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(em * 34.0f);
             ImGui::TextUnformatted("BSData marks these category limits unknown: their cap depends on the army's other "
                                    "units, so the engine can't check them. The list can still be played.");
@@ -322,7 +322,7 @@ void ArmyBuilderScreen::draw_side(ArmyBuilder& b, Side side, BuilderRequest& /*o
         ImGui::PushTextWrapPos(0.0f);
         ImGui::TextDisabled("%s", c.line.c_str());
         ImGui::PopTextWrapPos();
-        if (ImGui::BeginItemTooltip()) {
+        if (app::theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(em * 34.0f);
             ImGui::TextUnformatted("What the engine doesn't play yet. Refused weapons can't be taken; the "
                                    "rules below have no record yet, so a battle with army rules on lists them in its "
@@ -479,7 +479,7 @@ void ArmyBuilderScreen::draw_import_report(ArmyBuilder& b, Side side) {
     } else {
         ImGui::TextColored(kErrorColour, "%s", line.c_str());
     }
-    if (ImGui::BeginItemTooltip()) {
+    if (app::theme::begin_item_tooltip()) {
         ImGui::PushTextWrapPos(em * 40.0f);
         ImGui::Text("%s (%s), matched by BSData ids.", r->file.c_str(),
                     std::string(core::roster_format_name(r->format)).c_str());
@@ -917,7 +917,7 @@ void ArmyBuilderScreen::draw_faction_combo(ArmyBuilder& b, Side side) {
         if (f.chapter) ImGui::Indent(em * 1.2f);
         const bool other = b.list(core::opponent(side)).faction == f.id;
         if (ImGui::Selectable(f.name.c_str(), f.id == list.faction)) note(b.set_faction(side, f.id));
-        if (ImGui::BeginItemTooltip()) {
+        if (app::theme::begin_item_tooltip()) {
             ImGui::Text("%d datasheets, %d detachments%s.", f.datasheets, f.detachments,
                         f.stock ? "; stock lists" : "; starts on an empty roster");
             if (other) {
@@ -996,7 +996,7 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
                 note(b.set_detachment(side, d.name, on));
                 if (message_.empty()) message_ = b.take_notice();  // a disposition changed with it
             }
-            if (ImGui::BeginItemTooltip()) {
+            if (app::theme::begin_item_tooltip()) {
                 ImGui::PushTextWrapPos(em * 30.0f);
                 ImGui::Text("%s: %d DP. Force dispositions: %s. %d enhancements.", d.name.c_str(), d.dp,
                             dispositions.empty() ? "none" : dispositions.c_str(), d.enhancements);
@@ -1142,7 +1142,7 @@ void ArmyBuilderScreen::draw_add_unit(ArmyBuilder& b, Side side) {
                 ImGui::CloseCurrentPopup();
             }
             ImGui::EndDisabled();
-            if (ImGui::BeginItemTooltip()) {
+            if (app::theme::begin_item_tooltip()) {
                 ImGui::PushTextWrapPos(em * 30.0f);
                 if (v.refusal) ImGui::TextColored(kErrorColour, "%s", plain_first(*v.refusal).c_str());
                 if (!v.coverage.empty()) ImGui::TextDisabled("Engine coverage: %s.", v.coverage.c_str());
@@ -1197,7 +1197,7 @@ void ArmyBuilderScreen::draw_enhancement(ArmyBuilder& b, Side side, std::size_t 
             ImGui::BeginDisabled(o.refusal.has_value());
             if (ImGui::Selectable(o.label.c_str(), o.chosen)) note(b.set_enhancement(side, unit, o.record));
             ImGui::EndDisabled();
-            if ((o.refusal || !o.text.empty()) && ImGui::BeginItemTooltip()) {
+            if ((o.refusal || !o.text.empty()) && app::theme::begin_item_tooltip()) {
                 ImGui::PushTextWrapPos(em * 30.0f);
                 if (o.refusal) ImGui::TextColored(kErrorColour, "%s", plain_first(*o.refusal).c_str());
                 if (!o.text.empty()) ImGui::TextDisabled("%s", o.text.c_str());
@@ -1225,7 +1225,7 @@ void ArmyBuilderScreen::draw_selections(ArmyBuilder& b, Side side, std::size_t u
         ImGui::BeginDisabled(s->refusal.has_value());
         if (ImGui::Checkbox(("Split by " + s->rule).c_str(), &chosen)) note(b.set_split(side, unit, chosen));
         ImGui::EndDisabled();
-        if (s->refusal && ImGui::BeginItemTooltip()) {
+        if (s->refusal && app::theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(em * 30.0f);
             ImGui::TextColored(kErrorColour, "%s", plain_first(*s->refusal).c_str());
             ImGui::PopTextWrapPos();
@@ -1244,7 +1244,7 @@ void ArmyBuilderScreen::draw_selections(ArmyBuilder& b, Side side, std::size_t u
         ImGui::BeginDisabled(o.refusal.has_value());
         if (ImGui::Checkbox(("Selected by " + o.rule).c_str(), &chosen)) note(b.set_selected(side, unit, o.rule, chosen));
         ImGui::EndDisabled();
-        if (o.refusal && ImGui::BeginItemTooltip()) {
+        if (o.refusal && app::theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(em * 30.0f);
             ImGui::TextColored(kErrorColour, "%s", plain_first(*o.refusal).c_str());
             ImGui::PopTextWrapPos();
@@ -1274,7 +1274,7 @@ void ArmyBuilderScreen::draw_mark(ArmyBuilder& b, Side side, std::size_t unit) {
             ImGui::BeginDisabled(o.refusal.has_value());
             if (ImGui::Selectable(o.label.c_str(), o.chosen)) note(b.set_mark(side, unit, o.mark));
             ImGui::EndDisabled();
-            if (o.refusal && ImGui::BeginItemTooltip()) {
+            if (o.refusal && app::theme::begin_item_tooltip()) {
                 ImGui::PushTextWrapPos(em * 30.0f);
                 ImGui::TextColored(kErrorColour, "%s", plain_first(*o.refusal).c_str());
                 ImGui::PopTextWrapPos();

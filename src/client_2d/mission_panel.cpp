@@ -28,7 +28,7 @@ std::optional<int> forecast_of(const std::vector<CardForecast>& forecasts, std::
 
 // A card's hover: what it scores, then its VP in each battle round.
 void card_tooltip(const CardVpView& c, std::optional<int> now) {
-    if (!ImGui::BeginItemTooltip()) return;
+    if (!app::theme::begin_item_tooltip()) return;
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
     theme::heading(c.name.c_str(), 1.15f, theme::kBone);
     if (!c.active) ImGui::TextDisabled("No longer active: %s", c.status.c_str());
@@ -127,7 +127,7 @@ void one_line(const std::string& text, float right, ImVec4 colour, const std::st
     ImGui::TextColored(colour, "%s", shown.c_str());
     if (hover == "##") return;
     if (!hover.empty()) {
-        if (ImGui::BeginItemTooltip()) {
+        if (app::theme::begin_item_tooltip()) {
             ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
             ImGui::TextUnformatted(hover.c_str());
             ImGui::PopTextWrapPos();
@@ -161,7 +161,7 @@ void two_lines(const std::string& text, float right, ImVec4 colour, const std::s
     ImGui::SetCursorPosX(x);
     one_line(text.substr(split + 1), right, colour, "##");
     ImGui::EndGroup();
-    if (ImGui::BeginItemTooltip()) {
+    if (app::theme::begin_item_tooltip()) {
         ImGui::PushTextWrapPos(ImGui::GetFontSize() * 26.0f);
         ImGui::TextUnformatted((hover.empty() ? text : hover).c_str());
         ImGui::PopTextWrapPos();
@@ -300,7 +300,7 @@ void side_cards(const SideMissionView& s, const std::vector<CardForecast>& forec
 
 // The mission's own lines, the side's disposition, role and VP, and the caps: the section heading's hover.
 void mission_tooltip(const MissionPanelView& view, const SideMissionView* side) {
-    if (!ImGui::BeginItemTooltip()) return;
+    if (!app::theme::begin_item_tooltip()) return;
     ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
     theme::heading(view.mission.c_str(), 1.1f, theme::kBone);
     if (view.layout) ImGui::TextDisabled("%s", view.layout->c_str());
@@ -483,7 +483,7 @@ void draw_they_want_line(const MissionPanelView& view, const std::vector<CardFor
              now.empty() ? theme::kTextDim : theme::kText, "##");
     right_text(total, right, theme::kTextDim, y);
     ImGui::EndGroup();
-    if (ImGui::BeginItemTooltip()) {
+    if (app::theme::begin_item_tooltip()) {
         ImGui::PushTextWrapPos(em * 26.0f);
         if (!now.empty()) ImGui::TextUnformatted(("Were this turn to end now: " + now).c_str());
         if (!others.empty()) ImGui::TextDisabled("%s", ("Their other cards: " + others).c_str());
