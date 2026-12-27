@@ -554,9 +554,14 @@ std::vector<StratagemRow> stratagem_list(const core::GameState& state, core::Sid
             row.why = problem ? *problem : std::string("Not offered here: no unit can be its target now (15.01)");
             row.refused = !sets.empty() || !problem;
         } else if (window_for_side && window->unit) {
-            const bool on_roll = window->timing == core::WindowTiming::AfterRoll || window->timing == core::WindowTiming::BeforeRoll;
+            // The rolls 15.02 and 15.04 name: at any other window their WHEN is what is said.
+            const bool on_roll =
+                (s == core::Stratagem::CommandReroll && window->timing == core::WindowTiming::AfterRoll &&
+                 window->roll != core::RollKind::BattleShock && window->roll != core::RollKind::Surge) ||
+                (s == core::Stratagem::InsaneBravery && window->timing == core::WindowTiming::BeforeRoll &&
+                 window->roll == core::RollKind::BattleShock);
             std::optional<std::string> problem;
-            if (on_roll && (s == core::Stratagem::CommandReroll || s == core::Stratagem::InsaneBravery)) {
+            if (on_roll) {
                 // The open roll's own check: a use of it on the roll's unit (its first die), as submitting it would be.
                 core::action::UseStratagem use;
                 use.stratagem = s;
