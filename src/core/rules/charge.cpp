@@ -28,27 +28,33 @@ const ChargeInProgress* charge_in_progress(const GameState& state, const Unit& u
     return state.flow.charge && state.flow.charge->unit == unit.id ? &*state.flow.charge : nullptr;
 }
 
-// What is added to its Charge roll for a charge at `target` alone: a record's modifier (D-152) and [HARPOONED]'s (D-172).
-int charge_bonus_at(const GameState& state, const Unit& unit, const Unit& target) {
+// What is added to its Charge roll for a charge at `targets`: a record's modifier (D-152) and [HARPOONED]'s (D-172).
+int charge_bonus_at(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
     const ChargeInProgress* c = charge_in_progress(state, unit);
-    return record_charge_bonus(state, unit, {target.id}) + (c != nullptr && c->harpooned ? kHarpoonBonus : 0);
+    return record_charge_bonus(state, unit, targets) + (c != nullptr && c->harpooned ? kHarpoonBonus : 0);
 }
 
 }  // namespace
 
-std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit, const Unit& target) {
-    const std::optional<float> gap = unit_distance(unit, target);
-    if (!gap) return std::nullopt;
+std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
+    float gap = 0.0f;  // the farthest target's
+    for (const UnitId id : targets) {
+        const Unit* target = state.find_unit(id);
+        const std::optional<float> d = target != nullptr ? unit_distance(unit, *target) : std::nullopt;
+        if (!d) return std::nullopt;
+        gap = std::max(gap, *d);
+    }
+    if (targets.empty()) return std::nullopt;
     const ChargeInProgress* c = charge_in_progress(state, unit);
     const float skies = c != nullptr && c->take_to_the_skies.value_or(false) ? skies_reduction_mm(unit) : 0.0f;  // 21.03
-    const int inches = static_cast<int>(std::ceil((*gap + skies - EPS_MM) / MM_PER_INCH));
-    return std::max(2, inches - charge_bonus_at(state, unit, target));
+    const int inches = static_cast<int>(std::ceil((gap + skies - EPS_MM) / MM_PER_INCH));
+    return std::max(2, inches - charge_bonus_at(state, unit, targets));
 }
 
-std::optional<int> charge_reach_in(const GameState& state, const Unit& unit, const Unit& target) {
+std::optional<int> charge_reach_in(const GameState& state, const Unit& unit, const std::vector<UnitId>& targets) {
     if (!unit.phase_flags.charge_roll) return std::nullopt;
     const int roll = *unit.phase_flags.charge_roll;  // Into the Fray's change and 21.03's 2" are in it already
-    const int bonus = charge_bonus_at(state, unit, target);
+    const int bonus = charge_bonus_at(state, unit, targets);
     if (bonus == 0) return roll;
     const ChargeInProgress* c = charge_in_progress(state, unit);
     return std::clamp(roll + bonus, 0, c != nullptr && c->heroic == StratagemMode::IntoTheFray ? 6 : 12);

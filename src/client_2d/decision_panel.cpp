@@ -408,7 +408,9 @@ std::vector<std::pair<std::string, std::string>> DecisionPanel::pinned_keys() {
         return label.size() > 24 ? std::string("go on") : label;
     };
     std::vector<std::pair<std::string, std::string>> keys;
-    for (const PinSide& side : g_pin_sides) keys.push_back({side.key, short_name(side.label)});
+    for (const PinSide& side : g_pin_sides) {
+        if (!side.key.empty()) keys.push_back({side.key, short_name(side.label)});
+    }
     if (!g_pin_label.empty() && !g_pin_disabled && !g_pin_quiet) keys.push_back({"Space", short_name(g_pin_label)});
     return keys;
 }
@@ -419,6 +421,7 @@ void DecisionPanel::draw_pinned_main() {
     if (g_pin_label.empty()) {
         g_pin_clicked.clear();
         g_pin_side_clicked.clear();
+        ImGui::Dummy(ImVec2(0.0f, 0.0f));  // the caller moved the cursor to the foot: ImGui wants an item there
         return;
     }
     const float gap = ImGui::GetFontSize() * 0.5f;
@@ -483,6 +486,7 @@ void DecisionPanel::sync_cards(const GameSession& session) {
     reaction_ = reaction_card(gs, stratagems_);
     reaction_pick_.reset();
     reaction_forecasts_.clear();
+    reaction_frame_ = -2;  // a new card: its half second starts when it is drawn, even right after the last one
     // One answer only: it is picked, so Space uses it and Esc lets it happen.
     if (reaction_ && reaction_->offers.size() == 1 && reaction_->offers.front().choices.size() == 1) {
         reaction_pick_ = ReactionPick{};
@@ -503,6 +507,7 @@ void DecisionPanel::sync_cards(const GameSession& session) {
     charge_only_.reset();
     charge_risk_.clear();
     charges_.clear();
+    charger_.reset();
     if (const std::optional<core::UnitId> unit = picking_charge_targets(gs)) {
         charge_ = charge_card(gs, *unit);
         charge_risk_ = heroic_intervention_risk(gs, session.pending()->side);
@@ -529,6 +534,13 @@ void DecisionPanel::sync_cards(const GameSession& session) {
             return a.options.front().percent > b.options.front().percent;
         });
     }
+}
+
+bool DecisionPanel::pick_charger(core::UnitId unit) {
+    const bool listed =
+        std::any_of(charges_.begin(), charges_.end(), [&](const ChargeCard& c) { return c.unit == unit; });
+    if (listed) charger_ = unit;
+    return listed;
 }
 
 std::optional<core::GameAction> DecisionPanel::draw_reaction(const GameSession& session) {
@@ -575,16 +587,27 @@ std::optional<core::GameAction> DecisionPanel::draw_reaction(const GameSession& 
     const bool ready = ImGui::GetTime() - reaction_since_ > 0.5;
     const std::string price =
         reaction_pick_ ? card.offers[reaction_pick_->offer].price : std::string();
-    const bool use = primary_button(price.empty() ? "Use" : "Use \u00b7 " + price, true,
-                                    choice == nullptr ? "Pick one first." : nullptr);
-    if (choice == nullptr) g_pin_disabled = true;
+    const std::string yes = price.empty() ? "Use" : "Use \u00b7 " + price;
     const std::string no = card.reaction ? "Let it happen" : "Not now";
-    const bool decline = side_button(no, "Esc", "Use nothing here.");
     const bool esc = keys_ && esc_ && ready && ImGui::IsKeyPressed(ImGuiKey_Escape, false);
-    if (choice != nullptr && (use || (ready && primary_key(keys_)))) {
-        chosen = choice->action;
-    } else if (decline || esc) {
-        chosen = StratagemPicks::decline();
+    if (choice != nullptr && forecast && forecast->before == forecast->after) {
+        // It changes nothing in the attacks it answers: declining is the main action, so Space never spends CP on it.
+        const bool use = side_button(yes, "", "Use it all the same.");
+        const bool decline = primary_button(no, true, "Use nothing here.");
+        if (use) {
+            chosen = choice->action;
+        } else if (decline || esc || (ready && primary_key(keys_))) {
+            chosen = StratagemPicks::decline();
+        }
+    } else {
+        const bool use = primary_button(yes, true, choice == nullptr ? "Pick one first." : nullptr);
+        if (choice == nullptr) g_pin_disabled = true;
+        const bool decline = side_button(no, "Esc", "Use nothing here.");
+        if (choice != nullptr && (use || (ready && primary_key(keys_)))) {
+            chosen = choice->action;
+        } else if (decline || esc) {
+            chosen = StratagemPicks::decline();
+        }
     }
     if (drawn.clicked) reaction_pick_ = drawn.clicked;
     set_headline(card.reaction ? "Your reaction: the bot waits for your answer." : "Use a stratagem or rule here?");
@@ -1128,15 +1151,39 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
         }
     }
     if (!charges_.empty()) {  // D-190 part 25: before a charge, who can and how likely each is
-        if (const auto hovered = draw_charge_chances(gs, charges_)) hovered_reaction_unit_ = hovered;
+        const ChargeRows rows = draw_charge_chances(gs, charges_, charger_);
+        if (rows.hovered) hovered_reaction_unit_ = rows.hovered;
+        if (rows.clicked) charger_ = charger_ == rows.clicked ? std::nullopt : rows.clicked;
+        if (charger_) {
+            // A second way to charge ([HARPOONED]) stays a button of its own.
+            ButtonRow row(&hover_);
+            for (const core::GameAction& a : view_.buttons) {
+                const auto* d = std::get_if<core::action::DeclareCharge>(&a);
+                if (d == nullptr || d->unit != *charger_) continue;
+                if (!d->harpooned) {
+                    main_confirm = std::pair{std::string("Roll to charge"), a};
+                } else if (row.button(action_label(gs, a))) {
+                    chosen = a;
+                }
+            }
+            if (side_button("Cancel", "Esc", "Pick another unit.") ||
+                (keys_ && esc_ && ImGui::IsKeyPressed(ImGuiKey_Escape, false))) {
+                charger_.reset();
+            }
+        }
     }
     // The main action when nothing is left to do on the board.
     // D-185 (item 9): Enter or Space presses the last of them: Shoot or Fight while a custom plan is open, else the end.
     const bool key = primary_key(keys_);
     const bool editing = custom != nullptr || custom_fight != nullptr;
     if (main_confirm && (primary_button(main_confirm->first, true) || key)) chosen = main_confirm->second;
+    // While a unit can still charge, ending the phase is a quiet button without a key: one press of Space lost the charge.
+    const bool can_charge = !charges_.empty();
     const bool end_keyed = !editing && !main_confirm;
-    if (end && (primary_button(end->label, end_keyed) || (key && end_keyed))) end_actions = end->actions;
+    // With a unit picked to charge, it isn't there at all (Cancel first): it stood right under the units' rows.
+    if (end && !charger_ && (primary_button(end->label, end_keyed, nullptr, can_charge) || (key && end_keyed && !can_charge))) {
+        end_actions = end->actions;
+    }
     if (custom != nullptr && (primary_button("Shoot", true) || key)) chosen = custom->expand();
     if (custom_fight != nullptr && (primary_button("Fight", custom == nullptr) || (key && custom == nullptr))) {
         chosen = custom_fight->expand();

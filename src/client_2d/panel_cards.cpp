@@ -141,13 +141,16 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
                                      [&](const ChargeOption& o) { return o.target == id; });
         return it == card.options.end() ? nullptr : &*it;
     };
+    // The targets chosen as one set: a rule's modifier can depend on all of them.
+    const std::optional<ChargeSet> whole = charge_set(gs, card.unit, targets);
     if (targets.empty()) {
         dim_text("Click who to charge on the board.");
     } else {
         for (const core::UnitId t : targets) {
             if (const ChargeOption* o = option(t)) {
-                dim_text((targets.size() > 1 ? unit_player_name(gs, t) + ": needs " : "Needs ") + std::to_string(o->needed) +
-                         "\" (the closest models are " + o->distance + " apart).");
+                dim_text(targets.size() > 1 ? unit_player_name(gs, t) + " is " + o->distance + " away."
+                                            : "Needs " + std::to_string(o->needed) + "\" (the closest models are " +
+                                                  o->distance + " apart).");
             }
         }
     }
@@ -175,12 +178,11 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
             if (o.reached) draw_panel_row({unit_player_name(gs, o.target), o.distance + " away", {}, false});
         }
     } else {
-        int needed = 0;
-        for (const core::UnitId t : targets) {
-            if (const ChargeOption* o = option(t)) needed = std::max(needed, o->needed);
-        }
-        if (needed > 0) {
-            draw_panel_row({"Chance it worked (before rolling)", std::to_string(two_d6_percent(needed)) + "%", {}, false});
+        if (whole) {
+            draw_panel_row({"Chance it worked (before rolling)",
+                            (targets.size() > 1 ? std::to_string(whole->needed) + "+  " : std::string()) +
+                                std::to_string(whole->percent) + "%",
+                            {}, false});
         }
         std::string also;
         for (const ChargeOption& o : card.options) {
@@ -195,11 +197,8 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
     gap();
     theme::section(targets.empty() ? "HOW A CHARGE WORKS" : "THEN MAKE THE CHARGE MOVE");
     const std::string who = targets.empty() ? "the unit you charge" : unit_player_name(gs, targets.front());
-    std::optional<int> reach = card.max_in;  // with a rule's bonus for the targets chosen
-    for (std::size_t i = 0; i < targets.size(); ++i) {
-        const ChargeOption* o = option(targets[i]);
-        if (o != nullptr && o->max_in) reach = i == 0 || !reach ? *o->max_in : std::min(*reach, *o->max_in);
-    }
+    // With a rule's bonus for the targets chosen.
+    const std::optional<int> reach = whole && whole->max_in ? whole->max_in : card.max_in;
     const std::array<std::string, 3> steps{
         reach ? "Each model can move up to " + std::to_string(*reach) + "\"." : std::string("Move each model."),
         targets.size() > 1 ? "End in combat with every unit you charged, and with no unit you didn't."
@@ -226,25 +225,36 @@ void draw_charge_card(const core::GameState& gs, const ChargeCard& card, const s
     }
 }
 
-std::optional<core::UnitId> draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards) {
-    std::optional<core::UnitId> hovered;
-    if (cards.empty()) return hovered;
+ChargeRows draw_charge_chances(const core::GameState& gs, const std::vector<ChargeCard>& cards,
+                               std::optional<core::UnitId> picked) {
+    ChargeRows out;
+    if (cards.empty()) return out;
     gap();
     theme::section("WHO CAN CHARGE");
     for (const ChargeCard& c : cards) {
         if (c.options.empty()) continue;
         const ChargeOption& o = c.options.front();
+        const ImVec2 at = ImGui::GetCursorScreenPos();
         ImGui::BeginGroup();
         draw_panel_row({unit_player_name(gs, c.unit) + " \u2192 " + unit_player_name(gs, o.target),
                         std::to_string(o.needed) + "+  " + std::to_string(o.percent) + "%", {}, false});
         ImGui::EndGroup();
-        if (ImGui::IsItemHovered()) {
-            hovered = c.unit;
-            ImGui::SetTooltip("%s away: 2D6 must roll %d or more.", o.distance.c_str(), o.needed);
+        // The whole row is the button.
+        const ImVec2 size(right_edge() - at.x, std::max(1.0f, ImGui::GetItemRectMax().y - at.y));
+        const bool over = ImGui::IsWindowHovered() && ImGui::IsMouseHoveringRect(at, ImVec2(at.x + size.x, at.y + size.y));
+        if (over && ImGui::IsMouseClicked(ImGuiMouseButton_Left)) out.clicked = c.unit;
+        if (over || picked == c.unit) {
+            const float out_x = ImGui::GetStyle().WindowPadding.x * 0.5f;
+            ImGui::GetWindowDrawList()->AddRect(ImVec2(at.x - out_x, at.y), ImVec2(at.x + size.x + out_x, at.y + size.y),
+                                                ImGui::GetColorU32(picked == c.unit ? theme::kAmber : theme::kTextDim));
+        }
+        if (over) {
+            out.hovered = c.unit;
+            ImGui::SetTooltip("%s away: 2D6 must roll %d or more. Click to pick this unit.", o.distance.c_str(), o.needed);
         }
     }
     rule();
-    return hovered;
+    return out;
 }
 
 std::optional<core::UnitId> draw_fight_order(const core::GameState& gs, const FightOrder& order,
@@ -347,8 +357,9 @@ ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& 
         line = ImGui::GetTextLineHeight();
     }
     if (offer != nullptr && !offer->price.empty()) price_chip(offer->price, chip_at, line);
-    if (offer != nullptr && !offer->unit.empty() && card.situation.find(offer->unit) == std::string::npos) {
-        dim_text("For " + offer->unit + ".");
+    if (offer != nullptr && !offer->unit.empty() &&
+        (!offer->note.empty() || card.situation.find(offer->unit) == std::string::npos)) {
+        dim_text("For " + offer->unit + (offer->note.empty() ? "." : ": " + offer->note + "."));
     }
     dim_text(card.situation);
     gap();
@@ -377,7 +388,7 @@ ReactionDrawn draw_reaction_card(const core::GameState& gs, const ReactionCard& 
         for (const ReactionRow& r : reaction_rows(gs, *forecast)) draw_panel_row({r.label, r.before, r.after, r.better});
         rule();
         gap();
-        if (forecast->before == forecast->after) dim_text("Using it changes nothing in these attacks.");
+        if (forecast->before == forecast->after) dim_text("Using it changes none of these numbers.");
     }
     dim_text(effect);
     gap(0.4f);

@@ -59,8 +59,7 @@ std::optional<ChargeCard> charge_card(const core::GameState& state, core::UnitId
         // Rounded up, so a unit 7.02" away doesn't read as a 7's reach.
         std::snprintf(text, sizeof(text), "%.1f\"", std::ceil(static_cast<double>(in) * 10.0 - 0.005) / 10.0);
         o.distance = text;
-        o.needed = core::charge_roll_needed(state, *unit, other).value_or(2);
-        if (picking) o.max_in = core::charge_reach_in(state, *unit, other);
+        o.needed = core::charge_roll_needed(state, *unit, {other.id}).value_or(2);
         o.percent = two_d6_percent(o.needed);
         o.reached = std::find(reached.begin(), reached.end(), other.id) != reached.end();
         found.push_back({*d, o});
@@ -68,6 +67,28 @@ std::optional<ChargeCard> charge_card(const core::GameState& state, core::UnitId
     std::stable_sort(found.begin(), found.end(), [](const auto& a, const auto& b) { return a.first < b.first; });
     for (auto& f : found) card.options.push_back(std::move(f.second));
     return card;
+}
+
+std::optional<ChargeSet> charge_set(const core::GameState& state, core::UnitId id,
+                                    const std::vector<core::UnitId>& targets) {
+    const core::Unit* unit = state.find_unit(id);
+    if (unit == nullptr) return std::nullopt;
+    const std::optional<int> needed = core::charge_roll_needed(state, *unit, targets);
+    if (!needed) return std::nullopt;
+    return ChargeSet{*needed, two_d6_percent(*needed), core::charge_reach_in(state, *unit, targets)};
+}
+
+std::vector<std::string> charge_need_lines(const core::GameState& state, core::UnitId unit, std::size_t most) {
+    std::vector<std::string> out;
+    const std::optional<ChargeCard> card = charge_card(state, unit);
+    if (!card) return out;
+    for (const ChargeOption& o : card->options) {
+        if (out.size() == most) break;
+        if (o.needed > 12) continue;
+        out.push_back(std::to_string(o.needed) + "+ reaches " + unit_display_name(state, o.target) + " (" +
+                      std::to_string(o.percent) + "%)");
+    }
+    return out;
 }
 
 std::optional<core::TwoD6> last_charge_dice(const std::vector<LogEntry>& log, core::UnitId unit) {

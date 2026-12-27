@@ -38,14 +38,16 @@ inline constexpr int kHarpoonBonus = 2;
 [[nodiscard]] std::vector<UnitId> eligible_charge_targets(const GameState& state, const Unit& unit, int charge_roll,
                                                      std::optional<StratagemMode> heroic = std::nullopt);
 
-// The lowest 2D6 that puts `target` within the distance of `unit`'s charge (11.04 Before Moving), were it the only target:
-// a record's modifier and, in the charge in progress, [HARPOONED]'s bonus taken off, 21.03's 2" added when the unit takes
-// to the skies. At least 2; more than 12 when no roll can. Read-only, for display (D-024). nullopt: a unit has no models.
-[[nodiscard]] std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit, const Unit& target);
+// The lowest 2D6 that puts every one of `targets` within the distance of `unit`'s charge (11.04 Before Moving), were they
+// its targets: a record's modifier for that set and, in the charge in progress, [HARPOONED]'s bonus taken off, 21.03's 2" added when the unit takes
+// to the skies. At least 2; more than 12 when no roll can. Read-only, for display (D-024). nullopt: no targets, or a unit has no models.
+[[nodiscard]] std::optional<int> charge_roll_needed(const GameState& state, const Unit& unit,
+                                                    const std::vector<UnitId>& targets);
 
-// 11.04: how far, in inches, the unit's charge move at `target` alone can go once its Charge roll is made, with the same
+// 11.04: how far, in inches, the unit's charge move at `targets` can go once its Charge roll is made, with the same
 // modifiers and the roll's limits (02.02.01's 12; 15.11 Into the Fray's 6); nullopt before the roll. Read-only.
-[[nodiscard]] std::optional<int> charge_reach_in(const GameState& state, const Unit& unit, const Unit& target);
+[[nodiscard]] std::optional<int> charge_reach_in(const GameState& state, const Unit& unit,
+                                                 const std::vector<UnitId>& targets);
 
 // 11.04 While Moving: does a model moved from `start` to `end` (keeping its current facing) end its move closer to
 // one or more of `targets` (edge to edge, to the closest model of each target; "closer" means by more than EPS_MM)?

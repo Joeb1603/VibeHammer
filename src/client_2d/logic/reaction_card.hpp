@@ -50,6 +50,7 @@ struct ReactionOffer {
     std::string price;   // "1 CP"; empty for a rule
     std::string effect;  // what it does, from its card
     std::string unit;    // the unit it is for, when only one can use it: "Terminators 3"
+    std::string note;    // what is known of that unit's use: "6 shots, about 1.0 hits (only 6s hit)"
     std::vector<ReactionChoice> choices;
     std::vector<std::string> choice_names;  // "Legionaries 1"
     friend bool operator==(const ReactionOffer&, const ReactionOffer&) = default;
@@ -57,7 +58,7 @@ struct ReactionOffer {
 
 struct ReactionCard {
     std::string moment;     // "THEY JUST PICKED TARGETS"
-    bool reaction = false;  // in the opponent's turn: "YOUR REACTION"
+    bool reaction = false;  // in the opponent's turn, to something other than its own unit's doing: "YOUR REACTION"
     std::string situation;  // "Hive Tyrant 5 is shooting your Terminators 3 with its heavy venom cannon."; may be empty
     std::vector<ReactionOffer> offers;
     int command_points = 0;
