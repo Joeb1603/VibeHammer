@@ -449,6 +449,7 @@ private:
     bool deploying_human() const;
 
     // M110 (D-112): a "by hand" button of a unit in strategic reserves: the placement editor starts at core's proposal.
+    [[nodiscard]] PlacingView placing_view();  // D-190 part 38
     bool start_reserves_placement(const std::vector<core::GameAction>& actions);
 
     void reset_deployment_editor();
@@ -857,7 +858,7 @@ private:
     bool watching() const { return mode_ == Mode::Play && session_ && bot_sides_[0] && bot_sides_[1]; }
 
     // M48 (D-059): a tooltip for an item in the action bar. It waits for a longer rest than the default and
-    // opens below the bar's bottom edge, so it never covers the bot's status or reason lines.
+    // opens beside the panel, over the board, so it never covers the bot's status or reason lines.
     static void bar_tooltip(const char* text);
 
     // M45 (D-054): Step and the bot speed; in the watch bar and, against one bot, while it thinks or rolls.
@@ -1079,6 +1080,9 @@ private:
     std::vector<Circle> ring_circles_;  // this frame's rings, for the board tooltip
     // D-282: the step auras_ and decision_cards_ are for (a game), and whether the held state was shown then.
     std::optional<std::tuple<std::size_t, std::uint64_t, bool>> auras_key_;
+    // D-190 part 38: where the unit arriving from reserves may stand (arrival_area), kept for the step it was read at.
+    std::vector<core::Rect> arrival_area_;
+    std::optional<std::tuple<std::size_t, std::uint64_t, std::uint32_t>> arrival_key_;
     std::optional<std::tuple<std::size_t, std::uint64_t, bool>> decision_cards_key_;
     std::vector<DecisionCard> decision_cards_;
     std::vector<AuraView> auras_;       // M153 (D-155): this frame's auras, for the board's marks and tooltip

@@ -695,6 +695,22 @@ void DecisionPanel::note_hover(const core::GameState& gs, const core::GameAction
     if (ImGui::IsItemHovered()) hovered_units_ = action_units(gs, action);
 }
 
+std::optional<core::GameAction> DecisionPanel::draw_arrivals(const core::GameState& gs,
+                                                             const std::vector<core::GameAction>& offered) {
+    const ArrivalChooser arrivals = arrival_chooser(gs, offered);
+    if (arrivals.rows.empty()) return std::nullopt;
+    ImGui::Spacing();
+    theme::section(arrivals.heading.c_str());
+    const UnitRows rows = draw_deploy_rows(gs, arrivals.side, arrivals.rows);
+    if (rows.sheet) sheet_requested_ = rows.sheet;
+    if (rows.hovered) hovered_units_ = {*rows.hovered};
+    if (!rows.clicked) return std::nullopt;
+    for (std::size_t i = 0; i < arrivals.rows.size(); ++i) {
+        if (arrivals.rows[i].unit == *rows.clicked) return arrivals.actions[i];
+    }
+    return std::nullopt;
+}
+
 std::vector<core::GameAction> DecisionPanel::draw_move(const GameSession& session, const MoveCard& card) {
     // D-190 part 23 (the review of 2026-12-26), as the mockups' Movement and Charge panels: what moves and how far, the
     // checks as the models are dragged, and at the foot Reset (Z), Auto-place (A: a charge or fight move) and Confirm
@@ -940,18 +956,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
             case EditorKind::Path:
                 break;  // draw_move (D-190 part 23)
             case EditorKind::Deploy:
-                if (core::find_in_reserves(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr ||
-                    core::find_embarked(gs, std::get<core::action::DeployUnit>(t).unit) != nullptr ||  // M111 (D-113)
-                    std::holds_alternative<core::decision::SetUpByRule>(session.pending()->kind)) {    // M168b (D-175)
-                    // M110 (D-112): a unit from strategic reserves placed by hand (an ingress move, 24.31's set-up), or
-                    // one a rule sets up: its button opens the placement editor (main.cpp, draw_deploy), so the
-                    // template itself is chosen.
-                    ImGui::PushID(static_cast<int>(&t - view.templates.data()) + 500);
-                    if (ImGui::Button(action_label(gs, t).c_str())) chosen = t;
-                    note_hover(gs, t);
-                    ImGui::PopID();
-                    break;
-                }
+                if (is_arrival(gs, t)) break;  // a row of draw_arrivals below, which opens the placement editor
                 deploy_hint = true;  // D-081: a human places by hand with draw_deploy (M76); here only the buttons
                 break;
             case EditorKind::Shot:
@@ -971,23 +976,28 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
                            deployment_order_text(gs).c_str());
     }
     ImGui::TableNextColumn();
+    std::vector<core::GameAction> offered = view.templates;
+    offered.insert(offered.end(), view.buttons.begin(), view.buttons.end());
+    if (const auto arriving = draw_arrivals(gs, offered)) chosen = arriving;
+    std::vector<core::GameAction> buttons = view.buttons;
+    if (!lone) std::erase_if(buttons, [&](const core::GameAction& a) { return is_arrival(gs, a); });
     if (lone) {
         if (primary_button(action_label(gs, view.buttons.front()), true) || primary_key(keys_)) chosen = view.buttons.front();
         if (g_pin_hovered) hovered_units_ = action_units(gs, view.buttons.front());  // as it was drawn last frame
     } else {
         ButtonRow row(&hover_);
-        if (view.buttons.size() >= 7) {
+        if (buttons.size() >= 7) {
             // Look A (D-190, part 3): a long list (a rule's targets, a stratagem per unit and cost) grouped.
             std::vector<std::string> labels;
-            for (const core::GameAction& a : view.buttons) labels.push_back(action_label(gs, a));
+            for (const core::GameAction& a : buttons) labels.push_back(action_label(gs, a));
             grouped_buttons(
-                row, labels, [&](std::size_t i) { chosen = view.buttons[i]; },
-                [&](std::size_t i) { hovered_units_ = action_units(gs, view.buttons[i]); });
+                row, labels, [&](std::size_t i) { chosen = buttons[i]; },
+                [&](std::size_t i) { hovered_units_ = action_units(gs, buttons[i]); });
         } else {
-            for (std::size_t i = 0; i < view.buttons.size(); ++i) {
+            for (std::size_t i = 0; i < buttons.size(); ++i) {
                 ImGui::PushID(static_cast<int>(i));
-                if (row.button(action_label(gs, view.buttons[i]))) chosen = view.buttons[i];
-                note_hover(gs, view.buttons[i]);
+                if (row.button(action_label(gs, buttons[i]))) chosen = buttons[i];
+                note_hover(gs, buttons[i]);
                 ImGui::PopID();
             }
         }
@@ -1150,6 +1160,8 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             ImGui::PopID();
         }
         std::vector<core::GameAction> steps = board.step_buttons();
+        if (const auto arriving = draw_arrivals(gs, steps)) chosen = arriving;
+        std::erase_if(steps, [&](const core::GameAction& a) { return is_arrival(gs, a); });
         // D-181 (item 8): at the Shoot step, a faction stratagem that would do nothing isn't offered
         // (shoot_step_stratagem_does_nothing; the cards beside the bar leave it out too, D-185).
         if (gs.pending && std::holds_alternative<core::decision::Shoot>(gs.pending->kind)) {
@@ -1287,7 +1299,7 @@ DecisionPanel::DeployPick DecisionPanel::draw_deploy_chooser(const GameSession& 
     ImGui::PopStyleColor();
     app::theme::item_tooltip("%s", plain_text(deployment_order_text(gs)).c_str());
     ImGui::Spacing();
-    const UnitRows rows = draw_deploy_rows(gs, *chooser);
+    const UnitRows rows = draw_deploy_rows(gs, chooser->side, chooser->rows);
     out.unit = rows.clicked;
     out.sheet = rows.sheet;
     out.auto_rest = primary_button(kAutoRest, true, kAutoRestTooltip, true);
@@ -1310,24 +1322,9 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
     set_headline(card.prompt);
     ImGui::Spacing();
     ImGui::Spacing();
-    theme::section("CHECKS AS YOU DRAG");
-    for (const MoveCheck& c : card.checks) draw_check(c);
-    const DeployChoices choices = deploy_choices(view_.buttons, plan.unit());
-    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session.pending()->kind);
     ButtonRow row(&hover_);
-    if (choices.cannot_set_up) {  // D-081: core finds no legal spot; the player still may
-        // Only in the deployment is it destroyed: a unit a rule sets up goes back to where it was, or isn't added (D-175).
-        const std::string text = deploying ? plain_text(cannot_set_up_text(gs, plan.unit()))
-                                           : plain_text(action_label(gs, *choices.cannot_set_up)) + ".";
-        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
-        ImGui::TextWrapped("%s Or find a spot by hand.", text.c_str());
-        ImGui::PopStyleColor();
-        if (row.button("Can't be set up")) request = DeployRequest::CannotSetUp;
-        app::theme::item_tooltip("%s", text.c_str());
-        row.restart();
-        ImGui::Spacing();
-    }
-    // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now.
+    // D-181 (item 2): the unit in 1 to 4 ranks, round where it stands now. Above the checks: their reasons come and
+    // go, and the buttons must stay under the mouse.
     if (const int models = static_cast<int>(plan.models().size()); models > 1) {
         theme::section("FORMATION");
         for (int r = 1; r <= std::min(4, models); ++r) {
@@ -1340,6 +1337,22 @@ DecisionPanel::DeployRequest DecisionPanel::draw_deploy(const GameSession& sessi
                                      r == 1 ? "line" : "ranks");
             ImGui::PopID();
         }
+        row.restart();
+        ImGui::Spacing();
+    }
+    theme::section("CHECKS AS YOU DRAG");
+    for (const MoveCheck& c : card.checks) draw_check(c);
+    const DeployChoices choices = deploy_choices(view_.buttons, plan.unit());
+    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session.pending()->kind);
+    if (choices.cannot_set_up) {  // D-081: core finds no legal spot; the player still may
+        // Only in the deployment is it destroyed: a unit a rule sets up goes back to where it was, or isn't added (D-175).
+        const std::string text = deploying ? plain_text(cannot_set_up_text(gs, plan.unit()))
+                                           : plain_text(action_label(gs, *choices.cannot_set_up)) + ".";
+        ImGui::PushStyleColor(ImGuiCol_Text, kWarning);
+        ImGui::TextWrapped("%s Or find a spot by hand.", text.c_str());
+        ImGui::PopStyleColor();
+        if (row.button("Can't be set up")) request = DeployRequest::CannotSetUp;
+        app::theme::item_tooltip("%s", text.c_str());
         row.restart();
         ImGui::Spacing();
     }

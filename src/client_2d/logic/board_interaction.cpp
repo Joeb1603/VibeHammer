@@ -506,13 +506,13 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
             if (!waiting_for_click()) {
                 if (reserves) {
                     return "No units on the battlefield left to " + verb_ +
-                           ". Units in strategic reserves: an ingress move with their buttons, or they stay (20.04).";
+                           ". Bring in a unit from reserves below, or leave it there.";
                 }
                 return "No units left to " + verb_ + ".";
             }
             if (reserves) {
                 return "Click a unit to " + verb_ +
-                       ", or use the buttons for an ingress move of a unit in strategic reserves (20.04).";
+                       ", or bring one in from reserves below.";
             }
             return "Click a unit to " + verb_ + ".";
         }

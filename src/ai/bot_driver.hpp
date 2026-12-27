@@ -82,6 +82,8 @@ public:
 
     // What the bot is about to do, once it has decided (for "Bot (Tyranids) is thinking... - <reason>").
     [[nodiscard]] std::optional<std::string> pending_reason() const;
+    // The same choice's action (D-190 part 37: the panel names the unit the bot sets up); nullopt before it has decided.
+    [[nodiscard]] std::optional<core::GameAction> pending_action() const;
     [[nodiscard]] std::uint64_t generation() const noexcept { return generation_; }
 
     // Bot::decide on the calling thread, for --bot-steps and scripted runs (the memo is shared with tick).

@@ -810,11 +810,29 @@ void draw_role_labels(const core::GameState& state, const BoardCamera& cam, floa
         int tx = static_cast<int>(std::lround(c.x)) - w / 2;
         if (l.edge == core::BattlefieldEdge::West) tx = static_cast<int>(std::lround(c.x));
         if (l.edge == core::BattlefieldEdge::East) tx = static_cast<int>(std::lround(c.x)) - w;
-        const int ty = static_cast<int>(std::lround(c.y)) - size / 2;
+        int ty = static_cast<int>(std::lround(c.y)) - size / 2;
         // D-281: on a plate, as the objectives' labels, so a side's colour reads over its own zone's fill.
-        const Rectangle plate{static_cast<float>(tx - 4), static_cast<float>(ty - 2), static_cast<float>(w + 8),
-                              static_cast<float>(size + 4)};
-        space.take(plate);
+        const auto plate_at = [&](int x, int y) {
+            return Rectangle{static_cast<float>(x - 4), static_cast<float>(y - 2), static_cast<float>(w + 8),
+                             static_cast<float>(size + 4)};
+        };
+        // D-190 part 38: off the models standing there, along its own edge, the closest clear place first.
+        const bool along_x = l.edge == core::BattlefieldEdge::North || l.edge == core::BattlefieldEdge::South;
+        const Rectangle field = cam.to_screen(core::Rect{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm});
+        std::vector<Rectangle> places{plate_at(tx, ty)};
+        for (int step = 1; step <= 24; ++step) {
+            for (const int way : {1, -1}) {
+                const int by = way * step * size;
+                const Rectangle r = along_x ? plate_at(tx + by, ty) : plate_at(tx, ty + by);
+                if (r.x >= field.x && r.y >= field.y && r.x + r.width <= field.x + field.width &&
+                    r.y + r.height <= field.y + field.height) {
+                    places.push_back(r);
+                }
+            }
+        }
+        const Rectangle plate = space.place(places);
+        tx = static_cast<int>(std::lround(plate.x)) + 4;
+        ty = static_cast<int>(std::lround(plate.y)) + 2;
         DrawRectangleRec(plate, kPlate);
         const Color ink = l.decided ? ColorBrightness(side_color(l.side), 0.45f) : Color{225, 225, 215, 255};
         board_text(l.text.c_str(), tx, ty, size, ink);
@@ -830,7 +848,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
                 float ui_scale, const std::function<bool(core::UnitId, core::ModelId)>& model_dimmed,
                 std::optional<core::Side> highlighted_zone, std::optional<Rectangle> visible,
                 const std::vector<std::size_t>& named_areas,
-                const std::vector<std::pair<core::UnitId, std::string>>& unit_words) {
+                const std::vector<std::pair<core::UnitId, std::string>>& unit_words, const PlacingView& placing) {
     const core::Rect board{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     DrawRectangleRec(cam.to_screen(board), kBoardFill);
     if (state.deployment_map) {
@@ -843,6 +861,7 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
                              ColorAlpha(side_color(side), highlighted_zone == side ? 0.26f : 0.05f));
         }
     }
+    for (const core::Rect& r : placing.lit) DrawRectangleRec(cam.to_screen(r), ColorAlpha(side_color(placing.side), 0.26f));
     draw_terrain_areas(state, cam, ui_scale);  // M88 (D-087)
     draw_objectives(state, cam, ui_scale, nullptr);  // D-084 (M86)
     draw_grid(state.battlefield, cam);
@@ -878,6 +897,11 @@ void draw_board(const core::GameState& state, const BoardCamera& cam,
             const float mr = cam.to_px(std::max(model.base.diameter_mm, model.base.length_mm) * 0.5f);
             space.take_base(Rectangle{mc.x - mr, mc.y - mr, 2.0f * mr, 2.0f * mr});
         }
+    }
+    for (const core::BasePose& p : placing.bases) {
+        const Vector2 mc = cam.to_screen(p.position);
+        const float mr = cam.to_px(std::max(p.base.diameter_mm, p.base.length_mm) * 0.5f);
+        space.take_base(Rectangle{mc.x - mr, mc.y - mr, 2.0f * mr, 2.0f * mr});
     }
     // A move in progress: the places its models left and their paths are drawn over the board too (draw_move_in_progress),
     // so the labels keep clear of them (the recheck of 2026-12-27).

@@ -224,6 +224,9 @@ TEST(M168b_Editor, AUnitARuleSetsUpIsPlacedByHandWithTheRulesChecks) {
         return g.pending && g.pending->side == Side::A && std::holds_alternative<decision::SetUpByRule>(g.pending->kind);
     });
     const UnitId mines = std::get<decision::SetUpByRule>(gs.pending->kind).unit;
+    // D-190 part 38: no area is lit for a rule's set-up, so the hint points at the placement's checks, not the board.
+    EXPECT_EQ(decision_hint(gs).value_or("").find("the board shows"), std::string::npos);
+    EXPECT_NE(decision_hint(gs).value_or("").find("the checks beside the board"), std::string::npos);
     // The decision's template is the by-hand set-up the editor opens from.
     const std::vector<GameAction> legal = legal_actions(gs, Side::A);
     EXPECT_NE(std::find(legal.begin(), legal.end(), GameAction{action::DeployUnit{mines, {}}}), legal.end());

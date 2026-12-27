@@ -137,13 +137,109 @@ TEST(M110_Editor, AnIngressMoveByHand) {
     EXPECT_FALSE(ingress_view(gs, UnitId{1}));  // not in reserves
 }
 
+// D-190 part 38: the part of the battlefield lit up for an arrival: a point in it is one core's area allows.
+TEST(M110_Editor, TheAreaAnArrivalMayStandIn) {
+    const GameSession s = played_until(at_round2_move_units);
+    const GameState& gs = s.state();
+    const auto holds = [](const std::vector<Rect>& area, float x, float y) {
+        return std::any_of(area.begin(), area.end(), [&](const Rect& r) {
+            return x > r.min_x && x < r.max_x && y > r.min_y && y < r.max_y;
+        });
+    };
+    const float width = gs.battlefield.width_mm;
+    const float depth = gs.battlefield.depth_mm;
+    const float in3 = wh40k::test::in(3.1f);
+    const std::vector<Rect> edges = arrival_area(gs, kReserveMarines);
+    const std::vector<Rect> deep = arrival_area(gs, kTerminators);
+    EXPECT_FALSE(holds(edges, width * 0.5f, wh40k::test::in(10.1f)));  // more than 6" in from every edge
+    EXPECT_FALSE(holds(edges, in3, depth - in3));                      // Side B's zone, before battle round 3
+    const std::optional<IngressArea> area = ingress_area(gs, kTerminators);
+    ASSERT_TRUE(area);
+    ASSERT_FALSE(area->enemy_models.empty());
+    const auto from_enemies = [&](const Position& p) {
+        float least = width + depth;
+        for (const PosedModel& m : area->enemy_models) {
+            least = std::min(least, base_distance(m.pose(), BasePose{p, Base{}, 0.0f}));
+        }
+        return least;
+    };
+    // Every inch: Deep Strike may stand wherever no enemy model is within 8"; the others also need an edge.
+    int lit = 0;
+    for (float x = 0.6f; wh40k::test::in(x) < width; x += 1.0f) {
+        for (float y = 0.6f; wh40k::test::in(y) < depth; y += 1.0f) {
+            const Position p = wh40k::test::at(x, y);
+            const float gap = from_enemies(p) - area->keep_away_mm;
+            if (std::abs(gap) < wh40k::test::in(0.3f)) continue;  // the drawing's quarter inch
+            EXPECT_EQ(holds(deep, p.x, p.y), gap > 0.0f) << x << ", " << y;
+            if (holds(edges, p.x, p.y)) {
+                ++lit;
+                EXPECT_TRUE(holds(deep, p.x, p.y)) << x << ", " << y;
+            }
+        }
+    }
+    EXPECT_GT(lit, 0);
+    EXPECT_TRUE(arrival_area(gs, UnitId{1}).empty());  // not in reserves
+}
+
+// D-190 part 38: the units that can arrive as rows, one each, whose click opens the placement editor.
+TEST(M110_Panel, TheArrivalsAsRows) {
+    const GameSession s = played_until(at_round2_move_units);
+    const GameState& gs = s.state();
+    const BoardInteraction board(gs, legal_actions(gs, Side::A));
+    const ArrivalChooser rows = arrival_chooser(gs, board.step_buttons());
+    EXPECT_EQ(rows.heading, "ARRIVING FROM RESERVES");
+    ASSERT_EQ(rows.rows.size(), 2u);
+    EXPECT_EQ(rows.rows[0], (DeployRow{kReserveMarines, "Intercessor Squad 2", "5 models, 90 pts"}));
+    EXPECT_EQ(rows.rows[1], (DeployRow{kTerminators, "Chaos Terminator Squad 3", "5 models, 185 pts, Deep Strike"}));
+    ASSERT_EQ(rows.actions.size(), 2u);
+    EXPECT_EQ(rows.actions[1], (GameAction{action::DeployUnit{kTerminators, {}}}));
+    // Without a "by hand" template the row stands for core's proposal.
+    const std::optional<action::DeployUnit> proposal = propose_set_up(gs, kTerminators);
+    ASSERT_TRUE(proposal);
+    EXPECT_EQ(arrival_chooser(gs, {*proposal}).actions, (std::vector<GameAction>{*proposal}));
+    EXPECT_TRUE(arrival_chooser(gs, {action::EndShootStep{}}).rows.empty());
+}
+
+// D-190 part 37: an arrival's ranks stand along the battlefield edge it comes from (20.04: wholly within 6"), not its
+// side's own; before the battle they turn their back on the side's own edge wherever the unit is.
+TEST(M110_Editor, AnArrivalsRanksStandAlongTheClosestEdge) {
+    const GameSession s = played_until(at_round2_move_units);
+    const GameState& gs = s.state();
+    std::optional<DeployPlan> plan = DeployPlan::start(gs, kReserveMarines);
+    ASSERT_TRUE(plan);
+    const float width = gs.battlefield.width_mm;
+    const float depth = gs.battlefield.depth_mm;
+    const auto home_at = [&](const GameState& state, float x, float y) {
+        const Position c = plan->centre();
+        plan->translate(x - c.x, y - c.y);
+        return plan->ranks_home(state);
+    };
+    const float in3 = wh40k::test::in(3.0f);
+    EXPECT_EQ(home_at(gs, width * 0.5f, in3), BattlefieldEdge::South);
+    EXPECT_EQ(home_at(gs, width * 0.5f, depth - in3), BattlefieldEdge::North);
+    EXPECT_EQ(home_at(gs, in3, depth * 0.5f), BattlefieldEdge::West);
+    EXPECT_EQ(home_at(gs, width - in3, depth * 0.5f), BattlefieldEdge::East);
+    // At the east edge the five models stand in a column within 6" of it.
+    plan->arrange_in_ranks(1, wh40k::test::in(0.25f), plan->ranks_home(gs));
+    for (const DeployPlan::Placed& m : plan->models()) EXPECT_NEAR(m.position.x, width - in3, 0.1f);
+    GameState before = gs;
+    before.flow.battle_round = 0;
+    EXPECT_EQ(home_at(before, width - in3, depth * 0.5f), BattlefieldEdge::South);
+}
+
 TEST(M110_Panel, TheUnitsInReserves) {
     const GameState gs = fixture();
-    const std::vector<std::string> a = reserves_lines(gs, Side::A);
+    const std::vector<ReserveLine> a = reserves_lines(gs, Side::A);
     ASSERT_EQ(a.size(), 2u);
-    EXPECT_EQ(a[0], "Intercessor Squad 2 (2): 5 models, 90 pts");
-    EXPECT_EQ(a[1], "Chaos Terminator Squad 3 (3): 5 models, 185 pts, Deep Strike");
+    // D-190 part 38: without the ids the board never shows (D-185).
+    EXPECT_EQ(a[0], (ReserveLine{kReserveMarines, "Intercessor Squad 2: 5 models, 90 pts"}));
+    EXPECT_EQ(a[1], (ReserveLine{kTerminators, "Chaos Terminator Squad 3: 5 models, 185 pts, Deep Strike"}));
     EXPECT_EQ(reserves_lines(gs, Side::B).size(), 1u);
+    // The heading over them: they can't arrive before battle round 2 (20.03).
+    EXPECT_EQ(reserves_heading(gs, Side::A), "IN RESERVES UNTIL ROUND 2");
+    GameState later = gs;
+    later.flow.battle_round = 2;
+    EXPECT_EQ(reserves_heading(later, Side::A), "IN RESERVES");
     EXPECT_TRUE(contains(reserves_note(gs), "from battle round 2"));
     // D-065: the units in reserves have their numbers and shades (Side A's Intercessors 1 and 2).
     EXPECT_EQ(unit_display_name(gs, UnitId{1}), "Intercessor Squad 1");

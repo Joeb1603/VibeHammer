@@ -843,8 +843,8 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
     if (const auto* d = std::get_if<core::decision::SetUpByRule>(&state.pending->kind)) {
         // M168b (D-175): a rule's place_unit step.
         return core::record_name(state, d->record) + ": set up " + unit_name(state, d->unit) +
-               " where the rule says (the board shows the area), or it can't be set up: a unit the rule added is then "
-               "not added, and a unit from strategic reserves stays there.";
+               " where the rule says (the checks beside the board tell when it can stand there), or it can't be set "
+               "up: a unit the rule added is then not added, and a unit from strategic reserves stays there.";
     }
     if (const auto* d = std::get_if<core::decision::PlaceMarker>(&state.pending->kind)) {
         return core::record_name(state, d->record) + ": place a marker for " + unit_name(state, d->unit) +

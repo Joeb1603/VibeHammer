@@ -9,7 +9,8 @@ namespace wh40k::client::app {
 void App::open_sheet(core::UnitId unit) { open_sheet_ = unit; }
 
 const core::Unit* App::sheet_unit(core::UnitId id) const {
-    const core::Unit* u = state().find_unit(id);
+    // D-190 part 38: also one in strategic reserves or within a TRANSPORT.
+    const core::Unit* u = core::find_unit_anywhere(state(), id);
     return u != nullptr ? u : core::find_undeployed(state(), id);
 }
 

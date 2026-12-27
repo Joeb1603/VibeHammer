@@ -21,10 +21,13 @@ void App::bar_tooltip(const char* text) {
                               ImGuiHoveredFlags_NoSharedDelay | ImGuiHoveredFlags_AllowWhenDisabled)) {
         return;
     }
-    const float bar_bottom = ImGui::GetWindowPos().y + ImGui::GetWindowSize().y;
-    ImGui::SetNextWindowPos(ImVec2(ImGui::GetItemRectMin().x, bar_bottom + ImGui::GetStyle().ItemSpacing.y));
+    // Beside the panel, over the board: the panel reaches the window's foot, so there is no room below it (ImGui keeps a
+    // tooltip on the screen only where it places it itself).
+    const ImGuiStyle& style = ImGui::GetStyle();
+    const float right = ImGui::GetWindowPos().x - style.ItemSpacing.x;
+    ImGui::SetNextWindowPos(ImVec2(right, ImGui::GetItemRectMin().y), ImGuiCond_Always, ImVec2(1.0f, 0.0f));
     if (ImGui::BeginTooltip()) {
-        ImGui::PushTextWrapPos(ImGui::GetFontSize() * 30.0f);
+        ImGui::PushTextWrapPos(std::min(ImGui::GetFontSize() * 30.0f, right - style.WindowPadding.x * 2.0f));
         ImGui::TextUnformatted(text);
         ImGui::PopTextWrapPos();
         ImGui::EndTooltip();
@@ -33,28 +36,35 @@ void App::bar_tooltip(const char* text) {
 
 void App::draw_watch_buttons() {
     BotSpeed& speed = settings_.bot_speed;
-    if (ImGui::Button("Step")) watch_.apply(WatchCommand::Step, speed);
+    // Look A (D-190 part 37): the speeds as on the Settings page, and Step with its key.
+    constexpr BotSpeed kSpeeds[] = {BotSpeed::Slow, BotSpeed::Normal, BotSpeed::Fast, BotSpeed::Instant};
+    const float em = ImGui::GetFontSize();
+    const float room = ImGui::GetContentRegionAvail().x;
+    if (theme::quiet_button(std::string("Step"), "N", ImVec2(em * 7.0f, em * 2.1f))) watch_.apply(WatchCommand::Step, speed);
     bar_tooltip("The bot's next action now, also while paused; with the bot's dice showing, its next roll "
                 "(key N). Pause the bots in the sidebar (key P).");
-    ImGui::SameLine();
-    ImGui::SetNextItemWidth(ImGui::GetFontSize() * 7.0f);
-    int index = static_cast<int>(speed);
-    if (ImGui::Combo("Bot speed", &index, "Slow\0Normal\0Fast\0Instant\0")) speed = static_cast<BotSpeed>(index);
-    bar_tooltip("Changes the bot's pace at once (keys + and -). Slow is three times as long as Normal.");
+    float width = 0.0f;
+    for (const BotSpeed v : kSpeeds) width += theme::segment_width(bot_speed_name(v));
+    ImGui::SameLine(0.0f, em * 0.6f);
+    if (width > ImGui::GetContentRegionAvail().x) ImGui::NewLine();
+    // At a large UI scale in a small window the speeds can be wider than the panel: smaller, so all four show (as on the
+    // Settings page).
+    const theme::FontScope font(theme::fonts().text, std::clamp(room / width * 0.98f, 0.4f, 1.0f));
+    for (const BotSpeed v : kSpeeds) {
+        if (theme::segment(bot_speed_name(v), speed == v, v == kSpeeds[0])) speed = v;
+        bar_tooltip("The bot's pace, changed at once (keys + and -). Slow is three times as long as Normal.");
+    }
 }
 
 void App::draw_watch_bar() {
+    theme::section("WATCHING BOT VS BOT");
     draw_watch_buttons();
-    ImGui::SameLine();
-    chip("Watching bot vs bot", ImVec4(0.30f, 0.33f, 0.40f, 1.0f));
     // Look A (D-190, part 4): the status on its own line, so the column doesn't cut it off.
     const std::string status =
         session_->state().result ? std::string("Game over") : watch_status(watch_, settings_.bot_speed);
-    if (watch_.paused()) {
-        ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", status.c_str());
-    } else {
-        ImGui::TextDisabled("%s", status.c_str());
-    }
+    // Paused at a bot's decision, the panel below says so (part 37): not twice. While dice show, the panel is the roll's.
+    const bool said_below = watch_.paused() && !session_->state().result && bot_deciding() && !waiting_for_dice();
+    if (!said_below) ImGui::TextDisabled("%s", status.c_str());
     ImGui::Separator();
 }
 
@@ -62,33 +72,55 @@ void App::bot_reason_text(const char* prefix, const std::string& reason) {
     // D-185: the bot's reasons without their codes ("D-081 (M77): ..."), its units named as on the board.
     const std::string words = plain_text(reason);
     const std::string text = std::string(prefix) + ai::short_reason(words);
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
     ImGui::TextWrapped("%s", text.c_str());
-    bar_tooltip(words.c_str());  // M48: after a longer rest, below the bar
+    ImGui::PopStyleColor();
+    bar_tooltip(words.c_str());  // M48: after a longer rest, beside the panel
 }
 
 void App::draw_bot_thinking() {
+    // Look A (D-190 part 37): headed as the player's own decisions, in the bot's colour: whose turn it is, then what it
+    // is doing.
     const core::Side side = session_->pending()->side;
-    ImGui::PushFont(nullptr, ImGui::GetStyle().FontSizeBase * 1.25f);
-    const std::string tag = "Bot (" + session_->state().side(side).name + ")";
-    chip(tag.c_str(), to_imvec(side_color(side)));
-    ImGui::SameLine(0.0f, ImGui::GetFontSize() * 0.6f);
-    ImGui::AlignTextToFramePadding();
-    if (driver_.stopped()) {
-        ImGui::TextColored(ImVec4(1.0f, 0.5f, 0.5f, 1.0f), "has stopped");
-    } else {
-        ImGui::TextColored(ImVec4(1.0f, 0.85f, 0.3f, 1.0f), "%s", watch_.paused() ? "is paused" : "is thinking...");
+    {
+        const theme::FontScope font(theme::fonts().heading, 0.95f);
+        ImGui::TextColored(to_imvec(side_color(side)), "%s",
+                           theme::upper(std::string(side_name(side)) + " \u00b7 " + state().side(side).name + " (bot)").c_str());
     }
-    ImGui::PopFont();
-    if (!watching()) draw_watch_buttons();  // in bot vs bot they are on the watch bar
+    // In the deployment, the unit it sets up; why it stands there is on the hover (planning words, not for the panel).
+    const bool deploying = std::holds_alternative<core::decision::DeployUnits>(session_->pending()->kind);
+    std::string setting_up;
+    if (const std::optional<core::GameAction> a = driver_.pending_action()) {
+        if (const auto* d = std::get_if<core::action::DeployUnit>(&*a); d != nullptr && deploying) {
+            setting_up = "Setting up " + unit_player_name(state(), d->unit);
+        }
+    }
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.3f);
+        const std::string doing = driver_.stopped()     ? "Stopped"
+                                  : !setting_up.empty() ? setting_up
+                                  : watch_.paused()     ? "Paused"
+                                                        : "Thinking...";
+        ImGui::PushStyleColor(ImGuiCol_Text, driver_.stopped() ? theme::kBad : theme::kText);
+        ImGui::TextWrapped("%s", doing.c_str());
+        ImGui::PopStyleColor();
+    }
     const std::optional<std::string> next = driver_.pending_reason();
     if (driver_.stopped()) {
         std::string text;
         for (const std::string& r : driver_.stop_reasons()) text += (text.empty() ? "" : "; ") + r;
         if (!text.empty()) ImGui::TextWrapped("%s", text.c_str());
+    } else if (deploying) {
+        if (next) bar_tooltip(plain_text(*next).c_str());  // the heading's; no "Last: " between two set-ups either
+        if (watch_.paused() && !setting_up.empty()) ImGui::TextColored(theme::kTextDim, "Paused: press Step, or P to go on.");
     } else if (next) {
         bot_reason_text("Next: ", *next);  // M45: short, the full reason as a tooltip
     } else if (!bot_reason_.empty()) {
         bot_reason_text("Last: ", bot_reason_);
+    }
+    if (!watching()) {  // in bot vs bot they are on the watch bar
+        ImGui::Spacing();
+        draw_watch_buttons();
     }
 }
 
@@ -166,6 +198,7 @@ void App::draw_decision() {
         undo_last();
         return;
     }
+    if (const std::optional<core::UnitId> sheet = panel_.take_sheet_request()) open_sheet(*sheet);
     if (start_reserves_placement(actions)) return;  // M110 (D-112): an ingress move by hand
     if (panel_.take_cancel_request()) clear_selection();  // D-041
     if (panel_.take_quiet_request()) {  // D-282
@@ -217,11 +250,8 @@ void App::draw_deploy_decision() {
         case DecisionPanel::DeployRequest::Ranks:  // D-181 (item 2)
             if (deploy_plan_) {
                 deploy_drag_.reset();
-                // The front towards the battlefield's centre: north or south, or east or west on a map whose
-                // zones are on the short edges.
-                const core::Position middle{state().battlefield.width_mm * 0.5f, state().battlefield.depth_mm * 0.5f,
-                                            0.0f};
-                deploy_plan_->arrange_in_ranks(panel_.deploy_ranks(), 0.25f * core::MM_PER_INCH, middle);
+                deploy_plan_->arrange_in_ranks(panel_.deploy_ranks(), 0.25f * core::MM_PER_INCH,
+                                               deploy_plan_->ranks_home(state()));
             }
             break;
         case DecisionPanel::DeployRequest::Back:  // M110 (D-112): back to the decision (the unit stays in reserves)

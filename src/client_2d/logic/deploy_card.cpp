@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "action_text.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 #include "dice_cards.hpp"
@@ -122,11 +123,47 @@ std::optional<DeployChooser> deploy_chooser(const core::GameState& state) {
     return out;
 }
 
+bool is_arrival(const core::GameState& state, const core::GameAction& action) {
+    const auto* d = std::get_if<core::action::DeployUnit>(&action);
+    if (d == nullptr || !state.pending) return false;
+    return core::find_in_reserves(state, d->unit) != nullptr || core::find_embarked(state, d->unit) != nullptr ||
+           std::holds_alternative<core::decision::SetUpByRule>(state.pending->kind);
+}
+
+ArrivalChooser arrival_chooser(const core::GameState& state, const std::vector<core::GameAction>& offered) {
+    ArrivalChooser out;
+    if (!state.pending) return out;
+    out.side = state.pending->side;
+    for (const core::GameAction& a : offered) {
+        if (!is_arrival(state, a)) continue;
+        const auto& d = std::get<core::action::DeployUnit>(a);
+        const auto same = std::find_if(out.rows.begin(), out.rows.end(), [&](const DeployRow& r) { return r.unit == d.unit; });
+        if (same != out.rows.end()) {
+            if (d.models.empty()) out.actions[static_cast<std::size_t>(same - out.rows.begin())] = a;
+            continue;
+        }
+        const core::Unit* reserve = core::find_in_reserves(state, d.unit);
+        const core::EmbarkedUnit* embarked = core::find_embarked(state, d.unit);
+        const core::Unit* u = reserve != nullptr ? reserve : embarked != nullptr ? &embarked->unit
+                                                                                 : core::find_undeployed(state, d.unit);
+        std::string line = u != nullptr ? models_and_points_text(*u) : std::string();
+        if (reserve != nullptr && core::has_deep_strike(*reserve)) line += ", Deep Strike";
+        if (out.rows.empty()) {
+            out.heading = std::holds_alternative<core::decision::SetUpByRule>(state.pending->kind) ? "SETTING UP"
+                          : embarked != nullptr                                                    ? "DISEMBARKING"
+                          : state.flow.stage == core::Stage::PreBattle ? "SETTING UP FROM RESERVES"
+                                                                       : "ARRIVING FROM RESERVES";
+        }
+        out.rows.push_back({d.unit, unit_display_name(state, d.unit), std::move(line)});
+        out.actions.push_back(a);
+    }
+    return out;
+}
+
 DeployCard deploy_card(const core::GameState& state, const DeployPlan& plan,
                        const std::vector<core::SetUpProblem>& problems) {
     DeployCard card;
     card.unit = plan.unit();
-    const std::string name = unit_display_name(state, plan.unit());
     // M110 (D-112): a unit from strategic reserves; M111 (D-113): a disembarking one; M168b (D-175): one a rule sets up.
     const core::Unit* u = core::find_undeployed(state, plan.unit());
     const core::Unit* reserve = core::find_in_reserves(state, plan.unit());
@@ -172,8 +209,8 @@ DeployCard deploy_card(const core::GameState& state, const DeployPlan& plan,
     card.checks.push_back(check("The unit stays together (2\")", together));
     card.checks.push_back(check("No model on another, or in a wall", clear));
     if (!engaged.empty()) card.checks.push_back(check("Not in combat range of an enemy", engaged));
-    card.prompt = problems.empty() ? "Drag " + name + " where you want it, then place it."
-                                   : "Drag " + name + " to a spot where every check is ticked.";
+    card.prompt = problems.empty() ? "Drag it where you want it, then place it."
+                                   : "Drag it to a spot where every check is ticked.";
     return card;
 }
 

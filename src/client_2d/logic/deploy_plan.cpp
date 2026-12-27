@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
+#include <utility>
 #include <variant>
 
 #include "base_shape.hpp"
@@ -12,6 +14,8 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/primitives.hpp"
 #include "core/rules/core_abilities.hpp"
+#include "core/rules/record_effects.hpp"
+#include "core/state/battlefield_roles.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
 #include "unit_style.hpp"
@@ -195,17 +199,23 @@ void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, bool front_is_north) 
     arrange(ranks, gap_mm, false, front_is_north);
 }
 
-void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, const core::Position& toward) {
-    // The front faces `toward` along whichever axis is the further from the block's centre: north or south for a zone
-    // on a long edge, east or west for one on a short edge (Dawn of War, Sweeping Engagement).
+void DeployPlan::arrange_in_ranks(int ranks, float gap_mm, core::BattlefieldEdge home) {
+    const bool along_x = home == core::BattlefieldEdge::East || home == core::BattlefieldEdge::West;
+    arrange(ranks, gap_mm, along_x, home == core::BattlefieldEdge::South || home == core::BattlefieldEdge::West);
+}
+
+core::BattlefieldEdge DeployPlan::ranks_home(const core::GameState& state) const {
+    if (state.flow.battle_round == 0) return core::battlefield_edge_of(state, side_);
     const core::Position c = centre();
-    const float dx = toward.x - c.x;
-    const float dy = toward.y - c.y;
-    if (std::abs(dx) > std::abs(dy)) {
-        arrange(ranks, gap_mm, true, dx > 0.0f);
-    } else {
-        arrange(ranks, gap_mm, false, dy > 0.0f);
-    }
+    const std::pair<core::BattlefieldEdge, float> edges[] = {
+        {core::BattlefieldEdge::South, c.y},
+        {core::BattlefieldEdge::North, state.battlefield.depth_mm - c.y},
+        {core::BattlefieldEdge::West, c.x},
+        {core::BattlefieldEdge::East, state.battlefield.width_mm - c.x},
+    };
+    return std::min_element(std::begin(edges), std::end(edges),
+                            [](const auto& a, const auto& b) { return a.second < b.second; })
+        ->first;
 }
 
 void DeployPlan::arrange(int ranks, float gap_mm, bool along_x, bool front_positive) {
@@ -387,14 +397,87 @@ std::optional<IngressView> ingress_view(const core::GameState& state, core::Unit
     return v;
 }
 
-std::vector<std::string> reserves_lines(const core::GameState& state, core::Side side) {
-    std::vector<std::string> out;
-    for (const core::Unit& u : state.reserves) {
-        if (u.side != side) continue;
-        out.push_back(unit_display_name(state, u.id) + " (" + std::to_string(u.id.v) + "): " + models_and_points_text(u) +
-                      (core::has_deep_strike(u) ? ", Deep Strike" : ""));
+std::vector<core::Rect> arrival_area(const core::GameState& state, core::UnitId unit) {
+    std::vector<core::Rect> out;
+    if (state.flow.stage == core::Stage::PreBattle) return out;
+    const std::optional<core::IngressArea> area = core::ingress_area(state, unit);
+    if (!area) return out;
+    const core::Rect& f = area->field;
+    const core::RegionRef zone = core::zone_of(state, core::opponent(area->side));
+    const auto in_enemy_zone = [&](const core::Position& p) {
+        if (zone.geometry == nullptr) {
+            const core::Rect& z = area->enemy_zone;
+            return p.x > z.min_x && p.x < z.max_x && p.y > z.min_y && p.y < z.max_y;
+        }
+        return std::any_of(zone.geometry->inside.begin(), zone.geometry->inside.end(), [&](const core::TerrainShape& s) {
+            const std::vector<core::Position>& v = s.vertices;  // convex, counter-clockwise
+            for (std::size_t i = 0; i < v.size(); ++i) {
+                const core::Position& a = v[i];
+                const core::Position& b = v[(i + 1) % v.size()];
+                if ((b.x - a.x) * (p.y - a.y) - (b.y - a.y) * (p.x - a.x) < 0.0f) return false;
+            }
+            return !v.empty();
+        });
+    };
+    const float cell = core::inches_to_mm(0.25f);
+    const int columns = static_cast<int>(std::lround((f.max_x - f.min_x) / cell));
+    const int rows = static_cast<int>(std::lround((f.max_y - f.min_y) / cell));
+    std::vector<const core::PosedModel*> close;
+    for (int row = 0; row < rows; ++row) {
+        const float y0 = f.min_y + static_cast<float>(row) * cell;
+        const float y = y0 + 0.5f * cell;
+        close.clear();
+        for (const core::PosedModel& m : area->enemy_models) {
+            const float reach = area->keep_away_mm + 0.5f * std::max(m.base.diameter_mm, m.base.length_mm);
+            if (std::abs(m.position.y - y) <= reach) close.push_back(&m);
+        }
+        int from = -1;  // the first column of the strip being built
+        for (int column = 0; column <= columns; ++column) {
+            bool free = column < columns;
+            if (free) {
+                const core::Position p{f.min_x + (static_cast<float>(column) + 0.5f) * cell, y, 0.0f};
+                if (!area->deep_strike) {
+                    const float edge = std::min({p.x - f.min_x, f.max_x - p.x, p.y - f.min_y, f.max_y - p.y});
+                    free = edge < area->edge_mm && !(area->enemy_zone_barred && in_enemy_zone(p));
+                }
+                const core::BasePose point{p, core::Base{core::BaseShape::Round, 0.0f, 0.0f}, 0.0f};
+                free = free && std::none_of(close.begin(), close.end(), [&](const core::PosedModel* m) {
+                    return core::base_distance(m->pose(), point) <= area->keep_away_mm;
+                });
+            }
+            if (free && from < 0) from = column;
+            if (!free && from >= 0) {
+                out.push_back(core::Rect{f.min_x + static_cast<float>(from) * cell, y0,
+                                         f.min_x + static_cast<float>(column) * cell, y0 + cell});
+                from = -1;
+            }
+        }
     }
     return out;
+}
+
+std::vector<ReserveLine> reserves_lines(const core::GameState& state, core::Side side) {
+    std::vector<ReserveLine> out;
+    for (const core::Unit& u : state.reserves) {
+        if (u.side != side) continue;
+        out.push_back({u.id, unit_display_name(state, u.id) + ": " + models_and_points_text(u) +
+                                 (core::has_deep_strike(u) ? ", Deep Strike" : "")});
+    }
+    return out;
+}
+
+std::string reserves_heading(const core::GameState& state, core::Side side) {
+    if (state.flow.battle_round >= core::kFirstIngressRound) return "IN RESERVES";  // read every frame: no records then
+    const bool sooner = std::any_of(state.reserves.begin(), state.reserves.end(), [&](const core::Unit& u) {
+        if (u.side != side) return false;
+        const std::vector<core::RecordSetUpRule> rules = core::record_set_up_permissions(state, u);
+        return std::any_of(rules.begin(), rules.end(), [&](const core::RecordSetUpRule& r) {
+            return (r.permission.from_round == 1 || r.permission.round_plus > 0) &&
+                   (!r.permission.deep_strike || core::has_deep_strike(u));
+        });
+    });
+    if (sooner) return "IN RESERVES";
+    return "IN RESERVES UNTIL ROUND " + std::to_string(core::kFirstIngressRound);
 }
 
 std::string reserves_note(const core::GameState& state) {

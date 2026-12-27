@@ -66,9 +66,14 @@ public:
     // half, -y in the north), each model a base's width plus `gap_mm` from the next in its rank and a base's depth plus
     // `gap_mm` from the next rank, ovals at facing 0. Nothing is checked: core judges the spot as for any drag.
     void arrange_in_ranks(int ranks, float gap_mm, bool front_is_north);
-    // The same with the front facing `toward` (the battlefield's centre) along the axis it is further away on: north or
-    // south as above, or east or west (a zone on a short edge), ovals then at facing 90.
-    void arrange_in_ranks(int ranks, float gap_mm, const core::Position& toward);
+    // The same with the front facing away from the side's own battlefield edge (`home`): north or south as above, or east
+    // or west (a zone on a short edge), ovals then at facing 90. The edge, not the way to the battlefield's centre: a unit
+    // off to one side of its zone is as far from the centre sideways as forwards (D-190 part 37).
+    void arrange_in_ranks(int ranks, float gap_mm, core::BattlefieldEdge home);
+    // The `home` the ranks turn their back on (D-190 part 37): before the battle the side's own battlefield edge; in the
+    // battle (an ingress move, 20.04; a disembark; a rule's set-up) the edge closest to the unit, which may be any of the
+    // four, so that a unit arriving from the east or west edge stands along it.
+    [[nodiscard]] core::BattlefieldEdge ranks_home(const core::GameState& state) const;
 
     // The model whose base (at its facing) holds `p`, if any; the last in model order when bases overlap.
     [[nodiscard]] std::optional<core::ModelId> model_at(const core::Position& p) const;
@@ -129,9 +134,23 @@ struct IngressView {
 };
 [[nodiscard]] std::optional<IngressView> ingress_view(const core::GameState& state, core::UnitId unit);
 
-// M110 (D-112): the Game panel's lines for `side`'s units in strategic reserves, in id order: "Chaos Terminator Squad
-// (3): 5 models, 180 pts, Deep Strike". Empty when it has none.
-[[nodiscard]] std::vector<std::string> reserves_lines(const core::GameState& state, core::Side side);
+// D-190 part 38: where that unit's models may stand, for the board to light up: every quarter inch of the battlefield
+// ingress_view's `open` part holds that is not in the opponent's deployment zone while that is barred (of any shape) nor
+// within 8" of an enemy model, as disjoint strips (a drawing only: core's check is the rule). Empty where ingress_view is
+// nullopt.
+[[nodiscard]] std::vector<core::Rect> arrival_area(const core::GameState& state, core::UnitId unit);
+
+// M110 (D-112): `side`'s units in strategic reserves, in id order, each with its line: "Chaos Terminator Squad 3: 5
+// models, 180 pts, Deep Strike". Empty when it has none.
+struct ReserveLine {
+    core::UnitId unit;
+    std::string text;
+    friend bool operator==(const ReserveLine&, const ReserveLine&) = default;
+};
+[[nodiscard]] std::vector<ReserveLine> reserves_lines(const core::GameState& state, core::Side side);
+// D-190 part 38: the heading over those rows: "IN RESERVES UNTIL ROUND 2" while 20.03 keeps every one of them there, plain
+// "IN RESERVES" from then on, or when a rule may bring one in sooner (a record's set-up permission, D-166).
+[[nodiscard]] std::string reserves_heading(const core::GameState& state, core::Side side);
 // M110 (D-112): when they arrive, for the panel: "Units in strategic reserves arrive by an ingress move from battle round
 // 2 (20.03, 20.04); those not arrived by the end of battle round 3 are destroyed." with the battle round's part.
 [[nodiscard]] std::string reserves_note(const core::GameState& state);

@@ -90,8 +90,8 @@ TEST(D181_Ranks, AFrontToTheEastOrWestSetsTheRanksAlongX) {
     start_game(gs);
     DeployPlan plan = DeployPlan::start(gs, UnitId{3}).value();  // 10 Chaos Terminators
     const Position c = plan.centre();
-    // The battlefield's middle far to the east: the ranks stand one behind the other along x, the front to the east.
-    plan.arrange_in_ranks(2, wh40k::test::in(0.25f), Position{c.x + wh40k::test::in(30.0f), c.y, 0.0f});
+    // A zone on the west edge: the ranks stand one behind the other along x, the front to the east.
+    plan.arrange_in_ranks(2, wh40k::test::in(0.25f), BattlefieldEdge::West);
     std::vector<float> xs;
     for (const DeployPlan::Placed& m : plan.models()) {
         if (std::none_of(xs.begin(), xs.end(), [&](float x) { return std::fabs(x - m.position.x) < 0.01f; })) {
@@ -102,12 +102,17 @@ TEST(D181_Ranks, AFrontToTheEastOrWestSetsTheRanksAlongX) {
     EXPECT_GT(plan.models()[0].position.x, plan.models()[9].position.x);
     EXPECT_NEAR(plan.centre().x, c.x, 0.1f);
     EXPECT_NEAR(plan.centre().y, c.y, 0.1f);
-    // Towards the north it is as the bool form has it.
-    DeployPlan north = plan;
-    north.arrange_in_ranks(2, wh40k::test::in(0.25f), Position{c.x, c.y + wh40k::test::in(30.0f), 0.0f});
-    DeployPlan by_bool = plan;
-    by_bool.arrange_in_ranks(2, wh40k::test::in(0.25f), true);
-    EXPECT_EQ(north.models(), by_bool.models());
+    DeployPlan east = plan;
+    east.arrange_in_ranks(2, wh40k::test::in(0.25f), BattlefieldEdge::East);
+    EXPECT_LT(east.models()[0].position.x, east.models()[9].position.x);
+    // From the south or the north edge it is as the bool form has it, wherever in the zone the unit is.
+    for (const BattlefieldEdge home : {BattlefieldEdge::South, BattlefieldEdge::North}) {
+        DeployPlan by_edge = plan;
+        by_edge.arrange_in_ranks(2, wh40k::test::in(0.25f), home);
+        DeployPlan by_bool = plan;
+        by_bool.arrange_in_ranks(2, wh40k::test::in(0.25f), home == BattlefieldEdge::South);
+        EXPECT_EQ(by_edge.models(), by_bool.models());
+    }
 }
 
 // Codex's review of PR 133: four ranks of ten models are four nonempty rows (3, 3, 2, 2), round the unit's centre, and
