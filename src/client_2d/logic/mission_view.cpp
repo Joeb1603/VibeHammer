@@ -253,6 +253,81 @@ std::string short_words(std::string text) {
 
 namespace {
 
+// D-190 part 25 (the reviewer's recheck: long rows were cut before the part that matters): a long condition of the
+// cards' in a few words, so it fits the Mission panel's two lines; the exact wording is the row's hover, as the rest.
+std::string short_phrases(std::string text) {
+    static const std::vector<std::pair<std::string, std::string>> kPhrases{
+        {" (not counting AIRCRAFT or battle-shocked units)", ""},
+        {"no expansion objectives you don't control, if an expansion objective", "hold every expansion objective"},
+        {"exactly three table quarters", "exactly 3 table quarters"},
+        {"table quarters with one of your units wholly inside it and more than 6\" from the centre",
+         "quarters with a unit, 6\"+ from the centre"},
+        {"more of your units wholly within No Man's Land than enemy units wholly within No Man's Land",
+         "more units in No Man's Land than they have"},
+        {"an enemy unit surveilled this turn not within range of an objective with an operation marker in range",
+         "a surveilled unit, not on an objective with a marker"},
+        {"exactly one of your operation markers on the battlefield, if at least one of your units in a terrain area with that "
+         "marker and no enemy units in a terrain area with that marker",
+         "one of your markers left, your unit and no enemy in its area"},
+        {"exactly one of their operation markers on the battlefield, if at least one of your units in a terrain area with that "
+         "marker and no enemy units in a terrain area with that marker",
+         "one of their markers left, your unit and no enemy in its area"},
+        {"a pair of opposite battlefield edges each with a different one of your units within 6\" (one of them outside your "
+         "territory)",
+         "units within 6\" of two opposite edges, one outside your territory"},
+        {"more enemy units destroyed this turn than of your units destroyed in the previous turn",
+         "destroy more units than you lost last turn"},
+        {"an enemy CHARACTER model destroyed during the battle, if no enemy units with a CHARACTER model not yet destroyed",
+         "every enemy CHARACTER destroyed"},
+        {"each of those enemy CHARACTER models with 4 or more wounds destroyed this turn", "each of them with 4+ wounds"},
+        {"each of those objectives but your home, if you hold your home objective", "each of them but your home, if you hold home"},
+        {" of the centre, if no enemy units within 3\" of the centre", " of the centre, no enemy within 3\""},
+        {" of the centre, if no enemy units within 6\" of the centre", " of the centre, no enemy within 6\""},
+        {"t least one of your beacon units", " beacon unit"},
+        {"t least one of your units that completed the ", " unit completed "},
+        {"each of your units that completed the ", "each unit that completed "},
+        {" action this turn", " this turn"},
+        {"t least one of your units", " unit"},
+        {" of a battlefield edge", " of an edge"},
+        {" destroyed this turn that started the turn within range of ", " destroyed that began the turn on "},
+        {" destroyed this turn that started the turn in ", " destroyed that began the turn in "},
+        {" destroyed this turn by a unit within range of ", " destroyed by a unit on "},
+        {" that you didn't control at the start of the turn but your home", " you took this turn, not your home"},
+        {" with a starting strength of 13 or more", " of 13+ models"},
+        {" or more wounds", "+ wounds"},
+        {"operation markers", "markers"},
+        {"while the unit guarding it stays in range", "its guard in range"},
+        {"each of your units wholly within ", "each unit wholly in "},
+        {"each objective you hold you took this turn, not your home", "each objective you took this turn, not your home"},
+        {"each of those units within range of an objective in their territory", "each of them on an objective in their territory"},
+        {" within range of one of those objectives", " on one of them"},
+        {" within range of their home objective", " on their home objective"},
+        {" enemy unit destroyed that began", " enemy unit killed that began"},
+    };
+    for (const auto& [from, to] : kPhrases) {
+        // The first letter in either case: a phrase starts a row, or follows "Or: ".
+        for (const bool upper_case : {false, true}) {
+            std::string a = from;
+            std::string b = to;
+            const auto capital = [](std::string& w) {
+                if (!w.empty() && w[0] >= 'a' && w[0] <= 'z') w[0] = static_cast<char>(w[0] - 'a' + 'A');
+            };
+            if (upper_case) {
+                const std::string as_is = a;
+                capital(a);
+                capital(b);
+                if (a == as_is) continue;
+            }
+            for (std::size_t at = text.find(a); at != std::string::npos; at = text.find(a, at + b.size())) {
+                text.replace(at, a.size(), b);
+            }
+        }
+    }
+    return text;
+}
+
+}  // namespace
+
 // A row's words without the VP the panel shows beside them: "3 VP if you control ..." reads "You control ...", "+5 VP for
 // each objective ..." reads "Each objective ...", "or instead: 5 VP if ..." reads "Or: ...".
 std::string brief_row(std::string text) {
@@ -275,10 +350,12 @@ std::string brief_row(std::string text) {
         }
         text.erase(0, i);
     }
-    text = short_words(text);
+    text = short_phrases(short_words(text));
     if (lead.empty() && !text.empty() && text[0] >= 'a' && text[0] <= 'z') text[0] = static_cast<char>(text[0] - 'a' + 'A');
     return lead + text;
 }
+
+namespace {
 
 // The VP each row of each card gave this battle round, read from the session's log (core's MissionVpScored, one per row
 // scored, after the round's BattleRoundStarted); `known` is false when the log doesn't reach back to the round's start
@@ -376,6 +453,16 @@ std::vector<MissionRowView> card_rows_now(const core::GameState& state, std::siz
             MissionRowView v;
             v.text = row_text(b.rows[i]);
             v.brief = brief_row(v.text);
+            // The same condition at two moments (Display of Might): each says whose turn it is scored in.
+            const auto same_elsewhere = [&](const core::ScoringBlock& other) {
+                return other.trigger != b.trigger && std::any_of(other.rows.begin(), other.rows.end(), [&](const core::ScoringRow& row) {
+                    return brief_row(row_text(row)) == v.brief;
+                });
+            };
+            if (std::any_of(c.blocks.begin(), c.blocks.end(), same_elsewhere)) {
+                if (b.trigger == core::ScoringTrigger::EndOfYourTurn) v.brief = "Your turn: " + v.brief;
+                if (b.trigger == core::ScoringTrigger::EndOfOpponentsTurn) v.brief = "Their turn: " + v.brief;
+            }
             v.offer = offered_vp(v.text);
             if (passed) v.offer.clear();  // nothing more to win from it this battle round
             v.when = trigger_words(state, b);
@@ -802,7 +889,7 @@ std::string closest_units(const core::GameState& state, core::Side side, const s
         out += (n == 0 ? "Closest: " : ", ") + unit_display_name(state, near[n].unit) +
                (near[n].mm <= core::EPS_MM ? std::string(" (in range)")
                                           : " (" + std::to_string(inches) + "\") to " +
-                                                state.mission->objectives[near[n].objective].name + ")");
+                                                state.mission->objectives[near[n].objective].name);
     }
     return out;
 }
@@ -855,7 +942,11 @@ CommandPlan command_plan(const core::GameState& state, const MissionPanelView& v
                 }
                 if (phase_end) continue;  // scores as this phase ends, or not at all this turn
                 PlanItem item;
-                item.text = r.brief;
+                item.text = r.brief;  // an item stands alone: no "Or: "
+                if (item.text.rfind("Or: ", 0) == 0) item.text.erase(0, 4);
+                if (!item.text.empty() && item.text[0] >= 'a' && item.text[0] <= 'z') {
+                    item.text[0] = static_cast<char>(item.text[0] - 'a' + 'A');
+                }
                 if (r.status == RowStatus::AtRisk) {
                     if (group_on_track[ri]) continue;
                     item.vp = stated_vp(r.text);

@@ -8,6 +8,7 @@ add_library(wh40k_ai STATIC
     arena.cpp
     attack_forecast_ai.cpp
     head_to_head_ai.cpp
+    reaction_forecast_ai.cpp
     attach_plan.cpp
     bot.cpp
     bot_driver.cpp

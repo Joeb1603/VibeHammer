@@ -31,6 +31,8 @@
 #include "mission_view.hpp"
 #include "attack_forecast.hpp"
 #include "attack_forecast_ai.hpp"
+#include "reaction_forecast_ai.hpp"
+#include "turn_story.hpp"
 #include "head_to_head_ai.hpp"
 #include "attack_view.hpp"
 #include "auto_actions.hpp"
@@ -408,6 +410,9 @@ private:
     void draw_round_summary();
 
     void draw_phase_notice();
+    [[nodiscard]] bool phase_notice_shown() const;
+    void draw_turn_story();
+    void draw_command_head();
 
     // M48 (D-059): the dice card showing, if any, and whether a bot rolls it.
     ShownCard shown_card() const;
@@ -914,6 +919,10 @@ private:
     // D-181 (item 5): the (battle round, turn, phase) last seen, and the notice showing.
     std::tuple<int, int, int> phase_seen_{-1, -1, -1};
     std::optional<PhaseNotice> phase_notice_;
+    // D-190 part 25: the turn told in lines, made again when the shown log grows; the Command phase's own start.
+    std::optional<std::pair<std::uint64_t, std::size_t>> story_key_;
+    std::vector<StoryLine> story_;
+    CommandStart command_start_;
     // D-181 (item 9): the snapshot at the current battle round's start, the summary showing, and whether the battle's
     // end has had its summary.
     std::optional<RoundSnapshot> round_start_;

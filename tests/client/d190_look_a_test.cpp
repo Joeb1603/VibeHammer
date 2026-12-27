@@ -551,6 +551,7 @@ TEST(D190_CommandPlan, ThePlanIsTheRowsOfThisTurn) {
         for (const PlanItem& item : plan.plan) {
             ++items;
             EXPECT_FALSE(item.text.empty());
+            EXPECT_NE(item.text.rfind("Or: ", 0), 0u) << item.text;  // an item stands alone
             if (item.keep) keeping = true;
             if (!item.keep && !item.warning) EXPECT_FALSE(keeping) << "the rows to do come before the rows to keep";
             if (item.warning) EXPECT_NE(item.text.find("They score"), std::string::npos);

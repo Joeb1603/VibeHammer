@@ -27,6 +27,7 @@
 #include "deploy_plan.hpp"
 #include "dice_cards.hpp"
 #include "move_plan.hpp"
+#include "panel_cards.hpp"
 #include "rules_help.hpp"
 #include "terrain_view.hpp"
 
@@ -38,6 +39,7 @@ namespace theme = app::theme;
 
 // Look A part 7 (D-190): the last headline drawn, for the bar under the board (`DecisionPanel::last_headline`).
 std::string g_last_headline;
+bool g_quiet_headline = false;  // set_quiet_headline
 // Look A (D-190, the layout pass): the amber main action is drawn pinned at the action panel's foot, after the panel's
 // content: the decision names it (`g_pin_label`, this frame) and learns of a click on it the next frame
 // (`g_pin_clicked`, the label that was clicked, at the step it was clicked: `g_pin_clicked_step`), so a click only ever
@@ -167,7 +169,17 @@ void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pic
         if (groups.size() == 1) {
             // Look A (D-190, layout pass 2): a heading that holds every answer is a list, as the mockups draw a choice:
             // the heading small, then one full-width row per answer ("Termagants 1", not "select Termagants 1").
-            theme::section(theme::upper(g.heading).c_str());
+            // (the heading only when the decision's own headline doesn't name it already), two abreast when all fit.
+            if (theme::upper(g_last_headline).find(theme::upper(g.heading)) == std::string::npos) {
+                theme::section(theme::upper(g.heading).c_str());
+            }
+            const float full = ImGui::GetContentRegionAvail().x;
+            const float col_gap = ImGui::GetStyle().ItemSpacing.y;
+            const float half = (full - col_gap) * 0.5f;
+            const bool two = g.items.size() > 3 && std::all_of(g.items.begin(), g.items.end(), [&](const std::string& item) {
+                return ImGui::CalcTextSize(item.c_str()).x - ImGui::CalcTextSize("select ").x +
+                           ImGui::GetStyle().FramePadding.x * 3.0f <= half;
+            });
             for (std::size_t k = 0; k < g.items.size(); ++k) {
                 const std::size_t i = g.indices[k];
                 std::string shown = g.items[k];
@@ -176,8 +188,9 @@ void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pic
                     if (shown.front() >= 'a' && shown.front() <= 'z') shown.front() = static_cast<char>(shown.front() - 'a' + 'A');
                 }
                 ImGui::PushID(static_cast<int>(i));
+                if (two && k % 2 == 1) ImGui::SameLine(0.0f, col_gap);
                 const ImVec2 at = ImGui::GetCursorScreenPos();
-                const float w = ImGui::GetContentRegionAvail().x;
+                const float w = two ? half : full;
                 const float pad = ImGui::GetStyle().FramePadding.x * 1.5f;
                 // A label wider than the panel wraps inside its row (the playability review's finding 3).
                 const float wrap = std::max(1.0f, w - pad * 2.0f);
@@ -233,13 +246,14 @@ void headline(const core::GameState& gs, core::Side side, const std::string& tex
     }
     // Look A part 7 (D-190): the mockups' heading: whose input it is in small capitals in the side's colour, then what to
     // do in large plain text (no coloured button, no yellow line).
+    g_last_headline = body;
+    if (g_quiet_headline) return;
     {
         const theme::FontScope font(theme::fonts().heading, 0.95f);
         const Color c = side_color(side);
         ImGui::TextColored(ImVec4(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, 1.0f), "%s",
                            theme::upper(side_name + " \u00b7 " + gs.side(side).name).c_str());
     }
-    g_last_headline = body;
     const theme::FontScope font(theme::fonts().heading, 1.3f);
     ImGui::TextWrapped("%s", body.c_str());
     ImGui::Spacing();
@@ -342,30 +356,6 @@ void draw_check(const MoveCheck& check) {
     ImGui::Spacing();
 }
 
-// "Terminators 3 → Genestealers 2", each in its side's colour, large.
-void draw_matchup_title(const core::GameState& gs, core::UnitId from, const std::vector<core::UnitId>& to) {
-    const theme::FontScope font(theme::fonts().heading, 1.85f);
-    const auto colour = [&gs](core::UnitId id) {
-        const core::Unit* u = gs.find_unit(id);
-        return u != nullptr && u->side == core::Side::B ? theme::kSideB : theme::kSideA;
-    };
-    ImGui::PushTextWrapPos(0.0f);
-    ImGui::TextColored(to.empty() ? theme::kText : colour(from), "%s", unit_name(gs, from).c_str());
-    for (std::size_t i = 0; i < to.size(); ++i) {
-        const std::string name = unit_name(gs, to[i]);
-        const std::string joint = i == 0 ? "\u2192" : "+";
-        const float room = ImGui::GetWindowPos().x + ImGui::GetWindowWidth() - ImGui::GetStyle().WindowPadding.x -
-                           ImGui::GetItemRectMax().x;
-        if (ImGui::CalcTextSize((joint + "  " + name).c_str()).x + ImGui::GetStyle().ItemSpacing.x * 2.0f < room) {
-            ImGui::SameLine();
-        }
-        ImGui::TextColored(theme::kTextDim, "%s", joint.c_str());
-        ImGui::SameLine();
-        ImGui::TextColored(colour(to[i]), "%s", name.c_str());
-    }
-    ImGui::PopTextWrapPos();
-}
-
 // D-030: the bar's two columns, the decision on the left and its buttons on the right. The right column is
 // wide enough for `widest` (the primary button's label), within a third to a half of the bar.
 bool begin_bar(const std::string& widest) {
@@ -402,6 +392,8 @@ void DecisionPanel::clear_headline() {
     g_pin_quiet = false;
     g_pin_sides.clear();
 }
+
+void DecisionPanel::set_quiet_headline(bool on) { g_quiet_headline = on; }
 
 void DecisionPanel::set_headline(std::string text) { g_last_headline = std::move(text); }
 
@@ -471,6 +463,7 @@ void DecisionPanel::sync(const GameSession& session) {
     retargets_ = RetargetPicks(session.state());  // M93: inactive unless the decision is RetargetAttacks
     stratagems_ = StratagemPicks(session.state());  // M95: inactive unless a reaction window is pending
     quiet_offer_ = quiet_windows_for(session.state(), session.legal_offered()).has_value();  // D-282: once a step
+    sync_cards(session);                          // D-190 part 25
     missions_ = MissionPicks(session.state());      // M133: inactive unless a secondary choice or card selection
     auto_move_message_.clear();
     move_card_ = move_card(session.state());        // D-190 part 23: once a step (it forecasts the VP twice)
@@ -483,6 +476,122 @@ void DecisionPanel::sync(const GameSession& session) {
             casualties_.emplace(session.state(), c->target);
         }
     }
+}
+
+void DecisionPanel::sync_cards(const GameSession& session) {
+    const core::GameState& gs = session.state();
+    reaction_ = reaction_card(gs, stratagems_);
+    reaction_pick_.reset();
+    reaction_forecasts_.clear();
+    reaction_since_ = ImGui::GetTime();
+    // One answer only: it is picked, so Space uses it and Esc lets it happen.
+    if (reaction_ && reaction_->offers.size() == 1 && reaction_->offers.front().choices.size() == 1) {
+        reaction_pick_ = ReactionPick{};
+    }
+    fight_order_ = fight_order(gs, you_, &session.log());
+    named_areas_ = named_terrain_areas(gs, view_.buttons);
+    // The units that can be picked to fight, each with its one way to (a unit with two is picked on the board).
+    fighters_.clear();
+    std::vector<core::UnitId> two_ways;
+    for (const core::GameAction& a : view_.buttons) {
+        const auto* f = std::get_if<core::action::SelectToFight>(&a);
+        if (f != nullptr && !fighters_.emplace(f->unit, a).second) two_ways.push_back(f->unit);
+    }
+    for (const core::UnitId u : two_ways) fighters_.erase(u);
+    one_fighter_ = two_ways.empty() && fighters_.size() == 1;
+    charge_.reset();
+    charge_dice_.reset();
+    charge_only_.reset();
+    charge_risk_.clear();
+    charges_.clear();
+    if (const std::optional<core::UnitId> unit = picking_charge_targets(gs)) {
+        charge_ = charge_card(gs, *unit);
+        charge_risk_ = heroic_intervention_risk(gs, session.pending()->side);
+        const std::vector<LogEntry>& log = session.log();
+        for (auto e = log.rbegin(); e != log.rend() && !charge_dice_; ++e) {
+            for (const core::GameEvent& ev : e->events) {
+                if (const auto* r = std::get_if<core::event::ChargeRolled>(&ev); r != nullptr && r->unit == *unit) {
+                    charge_dice_ = r->roll;
+                }
+            }
+        }
+        // One legal set of targets: the charge is the panel's main action without a click on the board.
+        std::size_t moves = 0;
+        for (const core::GameAction& a : view_.buttons) {
+            if (!std::holds_alternative<core::action::StartChargeMove>(a)) continue;
+            charge_only_ = a;
+            ++moves;
+        }
+        if (moves != 1) charge_only_.reset();
+    } else if (session.pending() && std::holds_alternative<core::decision::Charge>(session.pending()->kind)) {
+        std::vector<core::UnitId> units;
+        for (const core::GameAction& a : view_.buttons) {
+            const auto* d = std::get_if<core::action::DeclareCharge>(&a);
+            if (d == nullptr || std::find(units.begin(), units.end(), d->unit) != units.end()) continue;
+            units.push_back(d->unit);
+            if (std::optional<ChargeCard> card = charge_card(gs, d->unit); card && !card->options.empty()) {
+                charges_.push_back(std::move(*card));
+            }
+        }
+        std::stable_sort(charges_.begin(), charges_.end(), [](const ChargeCard& a, const ChargeCard& b) {
+            return a.options.front().percent > b.options.front().percent;
+        });
+    }
+}
+
+std::optional<core::GameAction> DecisionPanel::draw_reaction(const GameSession& session) {
+    // D-190 part 25, as the mockups' reaction: the moment, the stratagem large with its price, what it changes, and at
+    // the foot "Let it happen" (Esc) and the amber "Use" (Space). With several to choose from none is picked for the
+    // player, and Space does nothing until one is; and neither key answers in the window's first half second, so a key
+    // still pressed for something else never spends CP.
+    const core::GameState& gs = session.state();
+    const ReactionCard& card = *reaction_;
+    std::optional<core::GameAction> chosen;
+    std::optional<ReactionForecast> forecast;
+    std::string effect;
+    const ReactionChoice* choice = nullptr;
+    if (reaction_pick_) {
+        const ReactionOffer& offer = card.offers[reaction_pick_->offer];
+        choice = &offer.choices[reaction_pick_->choice];
+        const std::pair key{reaction_pick_->offer, reaction_pick_->choice};
+        auto it = reaction_forecasts_.find(key);
+        if (it == reaction_forecasts_.end()) {
+            it = reaction_forecasts_.emplace(key, forecaster_ ? forecaster_(gs, choice->action) : std::nullopt).first;
+        }
+        forecast = it->second;
+        effect = offer.effect;
+        if (effect.empty() && hover_) effect = hover_(choice->label);
+    }
+    const ReactionDrawn drawn = draw_reaction_card(gs, card, reaction_pick_, forecast, effect);
+    hovered_reaction_unit_ = drawn.hovered ? drawn.hovered : choice != nullptr ? std::optional(choice->unit) : std::nullopt;
+    // D-282: a window that follows no roll comes back after each enemy move or fight; the player can decline the rest
+    // of this phase's like it at once.
+    if (quiet_offer_) {
+        ImGui::Spacing();
+        ButtonRow row(&hover_);
+        if (row.button("Not again this phase")) {
+            chosen = StratagemPicks::decline();
+            quiet_requested_ = true;
+        }
+        ImGui::SetItemTooltip("Decline, and decline this offer by itself for the rest of this phase.");
+    }
+    const bool ready = ImGui::GetTime() - reaction_since_ > 0.5;
+    const std::string price =
+        reaction_pick_ ? card.offers[reaction_pick_->offer].price : std::string();
+    const bool use = primary_button(price.empty() ? "Use" : "Use \u00b7 " + price, true,
+                                    choice == nullptr ? "Pick one first." : nullptr);
+    if (choice == nullptr) g_pin_disabled = true;
+    const std::string no = card.reaction ? "Let it happen" : "Not now";
+    const bool decline = side_button(no, "Esc", "Use nothing here.");
+    const bool esc = keys_ && esc_ && ready && ImGui::IsKeyPressed(ImGuiKey_Escape, false);
+    if (choice != nullptr && (use || (ready && primary_key(keys_)))) {
+        chosen = choice->action;
+    } else if (decline || esc) {
+        chosen = StratagemPicks::decline();
+    }
+    if (drawn.clicked) reaction_pick_ = drawn.clicked;
+    set_headline(card.reaction ? "Your reaction: the bot waits for your answer." : "Use a stratagem or rule here?");
+    return chosen;
 }
 
 std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
@@ -499,6 +608,15 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
     g_after_reset = !move_card_ && !session.history().empty() &&
                     std::holds_alternative<core::action::ResetUnitMove>(session.history().back().action);
     if (move_card_) return draw_move(session, *move_card_);
+    if (fight_order_) {
+        std::vector<core::UnitId> pickable;
+        for (const auto& f : fighters_) pickable.push_back(f.first);
+        if (const auto unit = draw_fight_order(gs, *fight_order_, pickable)) return {fighters_.at(*unit)};
+    }
+    if (reaction_) {
+        if (auto a = draw_reaction(session)) return {*a};
+        return {};
+    }
     if (board != nullptr && board->active()) return draw_board_mode(session, *board, selected_model);
     if (auto a = draw_sidebar_mode(session, selected_model)) return {*a};
     return {};
@@ -651,15 +769,6 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         ImGui::TableNextColumn();
         ButtonRow row(&hover_);
         if (row.button(stratagems_.decline_label())) chosen = StratagemPicks::decline();
-        // D-282: a window that follows no roll comes back after each enemy move or fight; the player can decline the
-        // rest of this phase's like it at once.
-        if (stratagems_.reaction_window() && quiet_offer_) {
-            if (row.button("Not again this phase")) {
-                chosen = StratagemPicks::decline();
-                quiet_requested_ = true;
-            }
-            ImGui::SetItemTooltip("Decline, and decline this offer by itself for the rest of this phase.");
-        }
         if (stratagems_.offers(core::Stratagem::CommandReroll)) {
             ImGui::BeginDisabled(!stratagems_.reroll_ready());
             if (row.button(stratagems_.reroll_label())) chosen = stratagems_.command_reroll();
@@ -682,18 +791,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
             if (row.button(rules[i].label)) chosen = rules[i].action;
             ImGui::PopID();
         }
-        // M96 (D-097): a window that follows no roll: one button per stratagem, mode and unit; the hovered button's unit
-        // is outlined on the board.
-        // Look A (D-190, part 3): a long list grouped by stratagem and cost, its units under each heading.
-        const std::vector<ReactionChoice> reactions = stratagems_.reactions(gs);
-        hovered_reaction_unit_.reset();
-        std::vector<std::string> labels;
-        for (const ReactionChoice& r : reactions) labels.push_back(r.label);
-        ImGui::PushID(200);
-        grouped_buttons(
-            row, labels, [&](std::size_t i) { chosen = reactions[i].action; },
-            [&](std::size_t i) { hovered_reaction_unit_ = reactions[i].unit; });
-        ImGui::PopID();
+        // A window that follows no roll is draw_reaction's (D-190 part 25).
         ImGui::EndTable();
         return chosen;
     }
@@ -756,7 +854,7 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
     if (!begin_bar(lone ? action_label(gs, view.buttons.front()) : std::string())) return std::nullopt;
 
     headline(gs, session.pending()->side, decision_headline(gs, *session.pending()));
-    if (const std::optional<std::string> hint = decision_hint(gs)) ImGui::TextWrapped("%s", hint->c_str());  // M113
+    if (const std::optional<std::string> hint = decision_hint(gs)) ImGui::TextWrapped("%s", plain_text(*hint).c_str());  // M113
     bool deploy_hint = false;
     for (const core::GameAction& t : view.templates) {
         switch (*editor_kind(t)) {
@@ -891,8 +989,18 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
 
     // D-029: while picking a target the headline says so; otherwise it is the decision.
     const std::string prompt = board.prompt(gs);
-    headline(gs, session.pending()->side, prompt.empty() ? decision_headline(gs, *session.pending()) : prompt);
-    ImGui::TextWrapped("%s", board.hint(gs).c_str());
+    std::vector<core::UnitId> charging = board.chosen_targets();
+    if (charge_ && charging.empty() && charge_only_) {
+        charging = std::get<core::action::StartChargeMove>(*charge_only_).targets;
+    }
+    if (charge_) {
+        // D-190 part 25: the charge's own card: who, how far, the roll, and what comes next.
+        draw_charge_card(gs, *charge_, charging, charge_dice_, charge_risk_);
+        set_headline(charging.empty() ? "Click who to charge." : "Press Space to charge, or click another target.");
+    } else {
+        headline(gs, session.pending()->side, prompt.empty() ? decision_headline(gs, *session.pending()) : prompt);
+        ImGui::TextWrapped("%s", board.hint(gs).c_str());
+    }
     // D-031: weapons are only chosen after the target; "Custom..." on the target edits them per model here.
     ShotPlan* custom = board.custom_shot() ? board.shot_plan() : nullptr;
     if (custom != nullptr) draw_shot_grid(gs, *custom, selected_model);
@@ -939,6 +1047,11 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             // Look A (D-190): a chosen target's declaration, and picks that are complete, are the panel's main action, at
             // its foot and Space's (Joe's playtest: the button was easy to miss, so the charge seemed stuck).
             main_confirm = std::pair{label, *confirm};
+        } else if (charge_only_ && board.chosen_targets().empty()) {
+            main_confirm = std::pair{action_label(gs, *charge_only_), *charge_only_};
+        } else if (one_fighter_ && !end) {
+            // One unit can fight: Space picks it, as a click on it does.
+            main_confirm = std::pair{"Fight with " + unit_name(gs, fighters_.begin()->first), fighters_.begin()->second};
         }
         // D-051: take back the last casualty pick.
         if (board.can_undo_pick() && row.button("Undo pick")) undo_pick = true;
@@ -1016,6 +1129,9 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
             }
             ImGui::PopID();
         }
+    }
+    if (!charges_.empty()) {  // D-190 part 25: before a charge, who can and how likely each is
+        if (const auto hovered = draw_charge_chances(gs, charges_)) hovered_reaction_unit_ = hovered;
     }
     // The main action when nothing is left to do on the board.
     // D-185 (item 9): Enter or Space presses the last of them: Shoot or Fight while a custom plan is open, else the end.

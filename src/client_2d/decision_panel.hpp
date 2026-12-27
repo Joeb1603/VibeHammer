@@ -23,6 +23,7 @@
 #include "melee_plan.hpp"
 #include "mission_picks.hpp"
 #include "move_card.hpp"
+#include "panel_cards.hpp"
 #include "reroll_picks.hpp"
 #include "retarget_picks.hpp"
 #include "stratagem_picks.hpp"
@@ -41,11 +42,22 @@ public:
     // D-185 (item 9): whether Enter or Space presses the bar's main button this frame (off while another window answers
     // them).
     void set_keys(bool on) noexcept { keys_ = on; }
+    void set_esc(bool on) noexcept { esc_ = on; }  // Esc declines a reaction (off while a menu's window answers it)
+    // D-190 part 25: the human's side ("you pick next"); nullopt in hotseat.
+    void set_you(std::optional<core::Side> you) {
+        if (you_ == you) return;
+        you_ = you;
+        synced_step_.reset();
+    }
+    // What a reaction's answer would change (wh40k_ai's forecast_reaction).
+    void set_reaction_forecaster(ReactionForecaster f) { forecaster_ = std::move(f); }
     // Look A part 7 (D-190): the headline the panel drew last ("Pick a target for the Havocs 3"), for the bar under the
     // board; cleared before each frame's panel.
     [[nodiscard]] static const std::string& last_headline();
     static void clear_headline();
     static void set_headline(std::string text);
+    // D-190 part 25: the headline goes to the bar under the board only (the Command phase has its own heading).
+    static void set_quiet_headline(bool on);
     // Look A (D-190, the layout pass): the amber main action the panel named this frame, drawn at the action panel's
     // foot (a click is answered the next frame, by the decision that named the same label); whether there was one last
     // frame (the panel keeps room for it).
@@ -95,6 +107,8 @@ public:
     }
     // M96 (D-097): the unit of the window's stratagem button under the mouse (last frame), for the board's outline.
     // D-099 (M97): also an Explosives button's unit at the Shoot step.
+    // The terrain areas the pending decision offers by name (named_terrain_areas), for the board's labels.
+    [[nodiscard]] const std::vector<std::size_t>& named_areas() const noexcept { return named_areas_; }
     [[nodiscard]] std::optional<core::UnitId> hovered_reaction_unit() const noexcept { return hovered_reaction_unit_; }
     // D-099 (M97): the enemy unit and the model of the selection button under the mouse (last frame), for the board.
     [[nodiscard]] const std::optional<EffectChoice>& hovered_effect() const noexcept { return hovered_effect_; }
@@ -126,6 +140,8 @@ private:
     void draw_melee_grid(const core::GameState& gs, MeleePlan& plan, std::optional<core::ModelId> selected_model);
     // D-190 part 23: a move in progress: its checks, and Reset / Auto-place / Confirm at the panel's foot.
     std::vector<core::GameAction> draw_move(const GameSession& session, const MoveCard& card);
+    std::optional<core::GameAction> draw_reaction(const GameSession& session);  // D-190 part 25
+    void sync_cards(const GameSession& session);
     void sync(const GameSession& session);  // rebuild the editors when the game moves on
     std::optional<core::GameAction> draw_mission_picks(const GameSession& session);  // M133 (D-135)
 
@@ -148,6 +164,23 @@ private:
     bool cancel_requested_ = false;  // D-041
     bool quiet_requested_ = false;   // D-282
     std::optional<MoveCard> move_card_;  // the pending move's, at the synced step
+    // D-190 part 25: the charge, fight order and reaction cards, at the synced step.
+    bool esc_ = true;
+    std::optional<core::Side> you_;
+    ReactionForecaster forecaster_;
+    std::optional<ReactionCard> reaction_;
+    std::optional<ReactionPick> reaction_pick_;
+    std::map<std::pair<std::size_t, std::size_t>, std::optional<ReactionForecast>> reaction_forecasts_;
+    double reaction_since_ = 0.0;  // when the window was first shown (ImGui's clock)
+    std::optional<FightOrder> fight_order_;
+    std::vector<std::size_t> named_areas_;
+    std::map<core::UnitId, core::GameAction> fighters_;
+    bool one_fighter_ = false;
+    std::optional<ChargeCard> charge_;
+    std::optional<core::TwoD6> charge_dice_;
+    std::optional<core::GameAction> charge_only_;
+    std::string charge_risk_;
+    std::vector<ChargeCard> charges_;  // the units that can declare a charge, the likeliest first
     std::string auto_move_message_;   // D-050: why the last Auto move found nothing (until the next step)
 };
 

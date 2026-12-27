@@ -203,17 +203,24 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
     }
 }
 
-// Look A part 11 (D-190, the mockups' Command phase): at the start of a human player's turn, what scores as the phase
-// ends and a numbered plan for the turn from their mission (command_plan), above the Command phase's own decision.
-void App::draw_command_plan() {
+// D-190 part 25, the mockups' Command phase: "START OF YOUR TURN", the phase large, the CP and what scores as it ends, and
+// the battle-shock tests, over the phase's own decision and the plan.
+void App::draw_command_head() {
     const core::GameState& gs = state();
     const std::optional<CommandPlan>& made = command_plan_now();
     if (!made) return;
     const CommandPlan& plan = *made;
     const core::Side side = core::turn_side(gs);
+    theme::section(human_side() ? "START OF YOUR TURN"
+                                : theme::upper("Start of " + gs.side(side).name + "'s turn").c_str());
+    {
+        const theme::FontScope font(theme::fonts().heading, 1.85f);
+        ImGui::TextUnformatted("Command phase");
+    }
+    ImGui::Spacing();
     const float avail = ImGui::GetContentRegionAvail().x;
     ImDrawList* dl = ImGui::GetWindowDrawList();
-    // Two tiles: CP now, and the VP as this phase ends.
+    // Two tiles: the CP gained and held, and the VP as this phase ends.
     {
         const ImVec2 a = ImGui::GetCursorScreenPos();
         const float gap = 8.0f * ui_scale();
@@ -244,11 +251,30 @@ void App::draw_command_plan() {
                         small.c_str());
             dl->PopClipRect();
         };
-        tile(0.0f, "CP", std::to_string(gs.command_points[core::side_index(side)]), "now", false);
+        const std::string now = std::to_string(gs.command_points[core::side_index(side)]);
+        if (command_start_.cp_gained > 0) {
+            tile(0.0f, "CP", "+" + std::to_string(command_start_.cp_gained), "now " + now, false);
+        } else {
+            tile(0.0f, "CP", now, "now", false);
+        }
         tile(w + gap, "AS THIS PHASE ENDS", "+" + std::to_string(plan.phase_end_vp) + " VP", plan.phase_end_names,
              plan.phase_end_vp > 0);
         ImGui::Dummy(ImVec2(avail, h));
     }
+    if (!command_start_.battle_shock.empty()) {
+        ImGui::Spacing();
+        ImGui::TextColored(theme::kTextDim, "%s", command_start_.battle_shock.c_str());
+    }
+    ImGui::Spacing();
+}
+
+// Look A part 11 (D-190, the mockups' Command phase): at the start of a human player's turn, what scores as the phase
+// ends and a numbered plan for the turn from their mission (command_plan), above the Command phase's own decision.
+void App::draw_command_plan() {
+    const std::optional<CommandPlan>& made = command_plan_now();
+    if (!made) return;
+    const CommandPlan& plan = *made;
+    ImDrawList* dl = ImGui::GetWindowDrawList();
     if (plan.plan.empty()) return;
     ImGui::Spacing();
     theme::section("PLAN FOR THIS TURN");
@@ -270,16 +296,29 @@ void App::draw_command_plan() {
         }
         ImGui::Indent(box + 10.0f * s);
         ImGui::PushTextWrapPos(ImGui::GetContentRegionMax().x);
+        ImGui::BeginGroup();
         {
             const theme::FontScope bold(theme::fonts().bold);
             ImGui::TextUnformatted(((item.keep ? "Keep: " : "") + item.text).c_str());
         }
         if (!item.vp.empty()) {
+            // The VP in a bone chip after the words, or under them where there is no room.
             const theme::FontScope mono(theme::fonts().mono, 0.85f);
-            ImGui::TextColored(item.warning ? theme::kSideB : theme::kBone, "%s", item.vp.c_str());
-            ImGui::SameLine();
+            const ImVec2 t = ImGui::CalcTextSize(item.vp.c_str());
+            const float chip = t.x + 10.0f * s;
+            const ImVec2 last = ImGui::GetItemRectMax();
+            const bool one_line = ImGui::GetItemRectSize().y < ImGui::GetTextLineHeight() * 2.0f;
+            const float edge = ImGui::GetWindowPos().x + ImGui::GetContentRegionMax().x;
+            if (one_line && last.x + 10.0f * s + chip < edge) ImGui::SameLine(0.0f, 10.0f * s);
+            const ImVec2 c = ImGui::GetCursorScreenPos();
+            dl->AddRect(c, ImVec2(c.x + chip, c.y + t.y + 3.0f * s),
+                        ImGui::GetColorU32(item.warning ? theme::kSideB : theme::kBone));
+            dl->AddText(ImVec2(c.x + 5.0f * s, c.y + 1.5f * s), ImGui::GetColorU32(item.warning ? theme::kSideB : theme::kBone),
+                        item.vp.c_str());
+            ImGui::Dummy(ImVec2(chip, t.y + 3.0f * s));
         }
-        ImGui::TextColored(theme::kTextDim, "%s", item.note.c_str());
+        ImGui::EndGroup();
+        if (!item.note.empty()) ImGui::SetItemTooltip("%s", item.note.c_str());  // when it scores, and what it counts now
         if (!item.closest.empty()) ImGui::TextColored(theme::kTextDim, "%s", item.closest.c_str());
         ImGui::PopTextWrapPos();
         ImGui::Unindent(box + 10.0f * s);
@@ -408,7 +447,11 @@ void App::draw_ui() {
         if (!dice_.active() && round_summary_) {
             draw_round_summary();  // D-181 (item 9): before the next round's first notice
         } else if (!dice_.active()) {
-            draw_phase_notice();  // D-181 (item 5): after the last card of the phase before
+            // D-181 (item 5): after the last card of the phase before; it is the action panel's (draw_action_window).
+            if (phase_notice_ && (ImGui::IsKeyPressed(ImGuiKey_Enter, false) ||
+                                  ImGui::IsKeyPressed(ImGuiKey_KeypadEnter, false))) {
+                phase_notice_.reset();
+            }
         }
     }
     draw_leave_warning();  // D-183: from a replay too, while a game waits behind it
@@ -636,20 +679,28 @@ void App::draw_action_window(float w, float h) {
     }
     const float em = ImGui::GetFontSize();
     const bool menu_foot = menu_footer_shown();
-    const float foot = menu_foot || DecisionPanel::pinned_last_frame()
+    const bool notice = phase_notice_shown();
+    const float foot = notice || menu_foot || DecisionPanel::pinned_last_frame()
                            ? std::round(ImGui::GetFrameHeight() * 1.6f + em * 1.2f)
                            : 0.0f;
     ImGui::BeginChild("##actioncontent", ImVec2(0.0f, -foot), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
     draw_step_line();  // in a replay too (the phase bar's second row showed it in both)
     ImGui::PushTextWrapPos(0.0f);
-    if (!dice_cover_panel() && !move_panel_shown()) draw_selected_unit();
-    draw_action_content();
-    if (!notice_open_ && !dice_cover_panel()) draw_decision_cards(false);  // M153 (D-155); look A (D-190, part 3)
+    if (notice) {
+        draw_phase_notice();
+    } else {
+        if (!dice_cover_panel() && !move_panel_shown() && !command_plan_now()) draw_selected_unit();
+        draw_action_content();
+    }
+    if (!notice && !notice_open_ && !dice_cover_panel()) draw_decision_cards(false);  // M153 (D-155); look A (D-190, part 3)
     ImGui::PopTextWrapPos();
     ImGui::EndChild();
     if (foot > 0.0f) {
         ImGui::SetCursorPosY(ImGui::GetWindowHeight() - foot + em * 0.5f);
-        if (menu_foot) {
+        if (notice) {
+            const ImVec2 size(ImGui::GetContentRegionAvail().x, std::round(ImGui::GetFrameHeight() * 1.6f));
+            if (theme::main_button("Continue", "Enter", size)) phase_notice_.reset();
+        } else if (menu_foot) {
             draw_menu_footer();
         } else {
             DecisionPanel::draw_pinned_main();
@@ -658,10 +709,18 @@ void App::draw_action_window(float w, float h) {
     ImGui::End();
 }
 
+bool App::phase_notice_shown() const {
+    return phase_notice_ && mode_ == Mode::Play && !dice_.active() && !round_summary_ && !leaving_;
+}
+
 bool App::move_panel_shown() const {
-    // The move's own panel (DecisionPanel::draw_move) names the unit: the selected unit isn't shown over it.
-    return mode_ == Mode::Play && session_ && session_->pending() && menu_.empty() && !bot_deciding() &&
-           std::holds_alternative<core::decision::MoveModels>(session_->pending()->kind);
+    // The move's own panel (DecisionPanel::draw_move) names the unit: the selected unit isn't shown over it. D-190 part
+    // 25: nor over a charge's, a reaction's or the fight order.
+    if (mode_ != Mode::Play || !session_ || !session_->pending() || !menu_.empty() || bot_deciding()) return false;
+    const auto& kind = session_->pending()->kind;
+    return std::holds_alternative<core::decision::MoveModels>(kind) ||
+           std::holds_alternative<core::decision::SelectChargeTargets>(kind) ||
+           std::holds_alternative<core::decision::UseStratagems>(kind) || session_->state().flow.fight_sequence.has_value();
 }
 
 bool App::menu_footer_shown() const {
@@ -825,8 +884,14 @@ void App::draw_action_content() {
             // Look A part 9: the choice the board's click asked for takes the panel until it is made or closed (so Space
             // never answers the decision behind it).
             if (menu_.empty()) {
-                draw_command_plan();
+                draw_command_head();
+                // A choice of the phase's (a rule's) stands over the plan; its lone "go on" is the panel's foot.
+                const bool lone = command_plan_now() && session_->legal_offered().size() == 1;
+                if (lone) draw_command_plan();
+                DecisionPanel::set_quiet_headline(lone);
                 draw_decision();
+                DecisionPanel::set_quiet_headline(false);
+                if (!lone) draw_command_plan();
             } else {
                 draw_panel_menu();
             }
@@ -843,6 +908,9 @@ void App::set_up_hover() {
         };
         dice_.set_hover(hover);
         panel_.set_hover(hover);
+        panel_.set_reaction_forecaster([](const core::GameState& gs, const core::GameAction& a) {
+            return ai::forecast_reaction(gs, a);  // D-190 part 25: on a scratch copy
+        });
         hover_set_ = true;
     }
 }
@@ -1073,6 +1141,8 @@ void App::draw_next_bar() {
         what = "Dice: the bot's roll, on the dice card.";  // not the human's to answer
     } else if (dice_.current() || roll_prompt_card() || window_prompt_card()) {
         what = "Dice: press Roll on the dice card, or answer it.";
+    } else if (phase_notice_shown()) {
+        what = "Press Enter to let the bot go on.";
     } else if (bot_deciding()) {
         what = "The bot is deciding for " + side_name(state().pending->side) + ".";
     } else if (!menu_.empty()) {
@@ -1110,6 +1180,8 @@ void App::draw_next_bar() {
         }
     } else if (!t.result && (roll_prompt_card() || window_prompt_card())) {
         keys = {{"Space", "roll"}};
+    } else if (!t.result && phase_notice_shown()) {
+        keys = {{"Enter", "go on"}};
     } else if (!t.result) {
         if (drag_ && drag_->can_turn) keys.push_back({"Q E", "turn"});
         for (const auto& k : DecisionPanel::pinned_keys()) keys.push_back(k);
@@ -1193,6 +1265,7 @@ void App::draw_sidebar() {
     mission_height_ = ImGui::GetCursorPosY() + ImGui::GetStyle().ItemSpacing.y;  // for the next frame
     ImGui::EndChild();
     ImGui::BeginChild("##armies", ImVec2(0.0f, armies), ImGuiChildFlags_None, ImGuiWindowFlags_NoBackground);
+    draw_turn_story();
     draw_unit_list(s);
     // M153 (D-155): each side's stratagems (15.01), with army rules on.
     if (s.army_rules) {
@@ -1247,6 +1320,39 @@ void App::draw_sidebar() {
     ImGui::SetItemTooltip("The whole log, in a window you can move and resize (L).");
 }
 
+void App::draw_turn_story() {
+    // D-190 part 25, the mockups' left column in the bot's turn: what it has done so far, the newest last.
+    if (mode_ != Mode::Play || !session_ || !human_side() || state().flow.battle_round < 1 || state().result) return;
+    if (core::turn_side(state()) == *human_side()) return;
+    const std::size_t count = before_dice_ && dice_.active() ? log_before_dice_ : session_->log().size();
+    const std::pair<std::uint64_t, std::size_t> key{generation_, count};
+    if (story_key_ != key) {
+        story_key_ = key;
+        story_ = turn_story(state(), session_->log(), count);
+    }
+    theme::section("THEIR TURN SO FAR");
+    if (story_.empty()) ImGui::TextDisabled("Nothing yet.");
+    constexpr std::size_t kLines = 4;
+    const std::size_t from = story_.size() > kLines ? story_.size() - kLines : 0;
+    for (std::size_t i = from; i < story_.size(); ++i) {
+        const StoryLine& l = story_[i];
+        const ImVec4 mark = l.side == core::Side::B ? theme::kSideB : theme::kSideA;
+        const float em = ImGui::GetFontSize();
+        const ImVec2 p = ImGui::GetCursorScreenPos();
+        ImGui::Indent(em * 0.8f);
+        ImGui::PushTextWrapPos(0.0f);
+        ImGui::TextColored(l.open ? theme::kAmber : i + 1 == story_.size() ? theme::kText : theme::kTextDim, "%s",
+                           l.text.c_str());
+        ImGui::PopTextWrapPos();
+        ImGui::Unindent(em * 0.8f);
+        ImGui::GetWindowDrawList()->AddRectFilled(ImVec2(p.x, p.y + em * 0.15f),
+                                                  ImVec2(p.x + em * 0.2f, ImGui::GetItemRectMax().y),
+                                                  ImGui::GetColorU32(mark));
+    }
+    if (from > 0) ImGui::TextDisabled("%zu more in the log (L)", from);
+    ImGui::Dummy(ImVec2(0.0f, ImGui::GetFontSize() * 0.4f));
+}
+
 const std::vector<CardForecast>& App::card_forecasts_now() {
     // Look A (D-190): core's forecast copies the state once, so it is made again only when the game has moved on.
     const std::size_t step = mode_ == Mode::Play && session_ ? session_->log().size() : frame_;
@@ -1284,6 +1390,9 @@ const std::optional<CommandPlan>& App::command_plan_now() {
             !bot_sides_[core::side_index(core::turn_side(gs))]) {
             if (const std::optional<MissionPanelView>& view = mission_view_now()) {
                 plan_ = command_plan(gs, *view, core::turn_side(gs), card_forecasts_now());
+                command_start_ = command_start(
+                    gs, session_->log(), before_dice_ && dice_.active() ? log_before_dice_ : session_->log().size(),
+                    core::turn_side(gs));
             }
         }
     }
