@@ -1,0 +1,33 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "7fb7-808e-aae6-534e",
+    "hash": "fnv1a64:90fbc901ffd3960a"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "while": {
+        "has_ability": "Master Vox"
+      },
+      "do": [
+        {
+          "order_also": {
+            "up_to": 2,
+            "units": {
+              "keywords": [
+                "REGIMENT"
+              ]
+            },
+            "if_to": {
+              "keywords": [
+                "REGIMENT"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

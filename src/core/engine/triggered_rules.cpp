@@ -468,7 +468,16 @@ std::vector<UnitId> select_candidates(const GameState& state, const RuleResoluti
 
 // M181b (D-199, F1, F4): an effect whose later step needs the unit its selection makes (Combat Embarkation's embark,
 // Miraculous Saviour's set-up engaged with it) is used only while that selection has a unit to select.
+// M207 (D-237): and an effect whose selections "become" the units of its later steps, only while each has a unit.
 bool selection_found(const GameState& state, const TriggeredRule& r, const RecordEffect& e) {
+    if (reassigns_unit(e)) {
+        RuleResolution res;
+        res.rule = r;
+        return std::all_of(e.steps.begin(), e.steps.end(), [&](const RecordStep& st) {
+            const auto* sel = std::get_if<RecordSelect>(&st);
+            return sel == nullptr || sel->becomes == RecordBecomes::Nothing || !select_candidates(state, res, *sel).empty();
+        });
+    }
     const bool needs = std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
         const auto* p = std::get_if<RecordPlaceUnit>(&st);
         const auto* em = std::get_if<RecordEmbarkStep>(&st);
@@ -1432,8 +1441,9 @@ void start_rule(GameState& state, const TriggeredRule& r, Events& events) {
 // The rule is resolved: the rules triggered by its use resolve next (Despoilers, Empyric Wellspring: "each time this
 // unit makes a Dark Pact"), before the window it was used in opens again.
 void finish_rule(GameState& state, Events& events) {
-    const RuleResolution res = running(state);
+    RuleResolution res = running(state);
     state.flow.rule_running.reset();
+    if (res.user) res.rule.unit = res.user;  // M207 (D-237): the unit whose rule it is
     if (is_stratagem_record(state, res.rule.record)) return;  // M149 (D-151): no rule triggers on a stratagem's use
     // M159 (D-165, own decision): a rule triggered by another rule's use triggers no rule itself, so no record loops
     // through rule_used (one naming its own rule, or two naming each other); every rider is one step from its rule.
@@ -1623,7 +1633,9 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         if (!held) return;
                     }
                 }
-                if (has_move_step(e)) {  // M150 (D-152): its Normal move needs a unit that can make one now
+                // M150 (D-152): its Normal move needs a unit that can make one now (M207, D-237: not where the unit that
+                // moves is selected first).
+                if (has_move_step(e) && !reassigns_unit(e)) {
                     // M160 (D-166, M4): or its Fall Back move, where the step makes one while the unit is engaged.
                     const Unit* u = r.unit ? state.find_unit(*r.unit) : nullptr;
                     if (u == nullptr || record_move_step_problem(state, *u, e)) return;
@@ -1920,7 +1932,8 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                     if (u->side == a.side) continue;
                     if (measures(*o.units) &&
                         (holder == nullptr || state.find_unit(u->id) == nullptr ||
-                         !measured_from(state, *o.units, *holder, a.models, *u, nullptr))) {
+                         !measured_from(state, *o.units, *holder, o.from_unit ? std::vector<ModelId>{} : a.models, *u,
+                                        nullptr))) {  // M207 (D-237): "from": "unit" (Reactive Command)
                         continue;
                     }
                     r.about = u->id;
@@ -1928,6 +1941,22 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         r.unit = holder->id;
                         if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
                     }
+                } else if (o.transport_within_in > 0) {
+                    // M207 (D-237): a friendly unit disembarked from a TRANSPORT within N" of the rule's models, on the
+                    // battlefield (Mechanised Spearhead): the TRANSPORT as it stands (never a destroyed one, own
+                    // decision: an emergency disembark's has left the battlefield).
+                    const Unit* from = u->turn_flags.disembarked_from ? state.find_unit(*u->turn_flags.disembarked_from)
+                                                                     : nullptr;
+                    RecordUnitFilter near;
+                    near.within_in = o.transport_within_in;
+                    if (u->side != a.side || holder == nullptr || army || state.find_unit(holder->id) == nullptr ||
+                        from == nullptr || is_destroyed(*from) ||
+                        !measured_from(state, near, *holder, a.models, *from, nullptr)) {
+                        continue;
+                    }
+                    r.about = u->id;
+                    r.unit = holder->id;
+                    if (e.who == RecordWho::Models) r.models = sources_in(*holder, a.models);
                 } else {
                     if (holder != nullptr ? holder->id != u->id : u->side != a.side) continue;
                     if (!army) r.unit = u->id;
@@ -2567,6 +2596,7 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
         if (shoot->at == RecordShootAt::Any) at = res.rule.unit;
         if (res.rule.unit && at && on_battlefield(state, *res.rule.unit) && on_battlefield(state, *at)) {
             RuleShooting r{res.rule.record, *res.rule.unit, *at, false, false, false, shoot->at == RecordShootAt::Any, {}, {}};
+            r.hits_on_sixes = shoot->hits_on_sixes;  // M207 (D-237)
             if (shoot->models) {
                 const Unit& own = *state.find_unit(*res.rule.unit);
                 for (const Model& m : own.models) {
@@ -4103,6 +4133,9 @@ void apply_details(GameState& state, Side side, const action::ChooseRuleOption& 
         write_core_grants(state, res.rule, effect_of(state, res.rule), x->selected, a.option);  // M158 (D-164)
         share_once(state, res.rule, *x);  // M203 (D-233, ST3)
     }
+    if (const auto* c = std::get_if<RecordChoose>(&effect_of(state, res.rule).steps.at(res.step)); c != nullptr && !c->as.empty()) {
+        renew_next_orders(state, res.rule, c->as);  // M207 (D-237): "The next Order", of this choice
+    }
     if (const auto* c = std::get_if<RecordChoose>(&effect_of(state, res.rule).steps.at(res.step)); c != nullptr && c->once_each) {
         // M158 (D-164, F2): each option once per battle.
         RuleUse use{res.rule.record, res.rule.effect, res.rule.side, std::nullopt, RuleLimit::OncePerBattle};
@@ -4175,6 +4208,16 @@ void select_rule_units(GameState& state, Side side, const std::vector<UnitId>& u
     // M176 (D-192, F5): "count": "all" with no unit of the filter selects none, without an event (as a count of none).
     if (!sel.all || !units.empty()) {
         events.push_back(event::RuleUnitsSelected{record_name(state, res.rule.record), side, sel.as, units});
+    }
+    if (sel.becomes != RecordBecomes::Nothing && !units.empty()) {
+        // M207 (D-237): the later steps' trigger's unit, or the unit they are of.
+        if (sel.becomes == RecordBecomes::Trigger) {
+            res.rule.about = units.front();
+        } else {
+            if (!res.user) res.user = res.rule.unit;
+            res.rule.unit = units.front();
+            res.rule.models.clear();
+        }
     }
     next_step(res);
 }

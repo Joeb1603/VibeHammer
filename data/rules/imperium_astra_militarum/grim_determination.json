@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "fbcd-274b-0196-b4f6",
+    "name": "Grim Determination",
+    "hash": "fnv1a64:5304c2b86231a498"
+  },
+  "effects": [
+    {
+      "while": {
+        "from": "unit",
+        "any_of": [
+          {
+            "keywords": [
+              "OFFICER"
+            ]
+          },
+          {
+            "models": {
+              "contains": [
+                "Lord Commissar"
+              ]
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "shocked_target": true
+        }
+      ]
+    },
+    {
+      "while": {
+        "from": "unit",
+        "any_of": [
+          {
+            "keywords": [
+              "OFFICER"
+            ]
+          },
+          {
+            "models": {
+              "contains": [
+                "Lord Commissar"
+              ]
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "order_lasting": {
+            "battle_shock": false
+          }
+        }
+      ]
+    }
+  ]
+}

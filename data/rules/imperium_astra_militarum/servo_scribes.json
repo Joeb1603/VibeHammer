@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "fbcd-274b-0196-b4f6",
+    "entry": "Servo-scribes",
+    "name": "Servo-scribes",
+    "hash": "fnv1a64:424f588967ca5b91"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "models": {
+        "types": [
+          "Lord Commissar"
+        ]
+      },
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "order_count": {
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

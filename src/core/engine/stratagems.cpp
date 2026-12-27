@@ -190,6 +190,16 @@ std::string when_text(Stratagem s) {
     return "15.01: unknown stratagem";
 }
 
+// 10.07 (M101, D-103): the batch's hit rolls are an [INDIRECT FIRE] weapon's in indirect shooting, whose unmodified 1-5
+// (or 1-3) fail. M207 (D-237): not a rule's shooting that needs an unmodified 6 by itself, whose hit rolls can be
+// re-rolled (the selections of the batch say so).
+bool indirect_hit_rolls(const AttackFlow& f, std::size_t batch) {
+    const AttackBatch& b = f.batches[batch];
+    if (!f.context.hits_on_sixes) return b.profile.unmodified_hit_fails_to > 1;
+    return std::any_of(b.selections.begin(), b.selections.end(),
+                       [&f](std::size_t i) { return f.selections[i].hit_fails_to > 1; });
+}
+
 // M95: a roll window's stratagems (15.02, 15.04), their target the window's unit. The reasons and their order are
 // M95's (tests pin the first reason).
 // M149 (D-151): `cost`: what this use costs (15.01.01's changes); absent: the stratagem's own.
@@ -238,7 +248,7 @@ std::optional<std::string> roll_problem(const GameState& state, Side side, Strat
             }
             // 10.07 (M101, D-103): "You cannot re-roll hit rolls" of an [INDIRECT FIRE] weapon in indirect shooting.
             if (roll_of(w) == RollKind::Hit && state.flow.attack && w.batch < state.flow.attack->batches.size() &&
-                state.flow.attack->batches[w.batch].profile.unmodified_hit_fails_to > 1) {
+                indirect_hit_rolls(*state.flow.attack, w.batch)) {
                 return "10.07: you cannot re-roll the hit rolls of an [INDIRECT FIRE] weapon in indirect shooting";
             }
             if (pickable_dice(state, w).empty()) {
@@ -587,7 +597,7 @@ bool hit_rerolls_barred(const GameState& state, const StratagemWindow& w) {
     if (roll_of(w) != RollKind::Hit || !state.flow.attack) return false;
     const AttackFlow& f = *state.flow.attack;
     return f.context.snap_shooting ||
-           (w.batch < f.batches.size() && f.batches[w.batch].profile.unmodified_hit_fails_to > 1);
+           (w.batch < f.batches.size() && indirect_hit_rolls(f, w.batch));
 }
 
 // The records' re-roll and set blocks that hold for the window's roll, in record order: an attack's hit, wound and

@@ -192,11 +192,30 @@ bool unit_within_of(const Unit& from, const Unit& u, float mm) {
     });
 }
 
+// OR3: `u` is within a marker range's distance of one of the side's markers of its name.
+bool near_order_marker(const GameState& s, const RecordOrders& r, Side side, const Unit& u) {
+    if (r.marker.empty()) return false;
+    const float near = inches_to_mm(static_cast<float>(r.range_in));
+    return std::any_of(s.markers.begin(), s.markers.end(), [&](const RuleMarker& mk) {
+        if (mk.side != side || !same_order(mk.name, r.marker)) return false;
+        const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
+        return std::any_of(u.models.begin(), u.models.end(),
+                           [&](const Model& t) { return within(base_distance(pose, pose_of(t)), near); });
+    });
+}
+
 // OR2/OR3: `u` is within range of the officer: within 6" (or the longest "order_range"'s "in") of the officer model (an
 // embarked one's TRANSPORT's models), or of a unit of a marker's or regardless range.
-bool in_range(const GameState& s, const Officer& o, const Unit& u) {
+// M207 (D-237): `order`: a range of some Orders alone ("orders") counts only for those. A marker's range is every
+// OFFICER's of its side, wherever the unit that set the marker up is ("While a friendly ... unit is within 6\" of that
+// token, OFFICER units from your army can issue Orders to that ... unit as if ...": Vox-relay beacon).
+bool in_range(const GameState& s, const Officer& o, const Unit& u, std::string_view order) {
     int in = 6;
-    for (const OrderBlockRef* b : blocks_of(o, OrderBlockKind::Range)) {
+    std::vector<const OrderBlockRef*> ranges = blocks_of(o, OrderBlockKind::Range);
+    std::erase_if(ranges, [&](const OrderBlockRef* b) {
+        return !b->block->orders.empty() && !listed_order(b->block->orders, order);
+    });
+    for (const OrderBlockRef* b : ranges) {
         if (b->block->marker.empty() && !b->block->regardless && !b->block->embarked) in = std::max(in, b->block->range_in);
     }
     const float mm = inches_to_mm(static_cast<float>(in));
@@ -206,19 +225,31 @@ bool in_range(const GameState& s, const Officer& o, const Unit& u) {
                            [&](const Model& t) { return within(base_distance(pose_of(*o.model), pose_of(t)), mm); })) {
         return true;
     }
-    for (const OrderBlockRef* b : blocks_of(o, OrderBlockKind::Range)) {
+    for (const OrderBlockRef* b : ranges) {
         const RecordOrders& r = *b->block;
         if (!r.units || !record_unit_matches(s, *r.units, o.unit->side, u)) continue;
-        if (r.regardless) return true;
-        if (r.marker.empty()) continue;
-        const float near = inches_to_mm(static_cast<float>(r.range_in));
-        const bool by_marker = std::any_of(s.markers.begin(), s.markers.end(), [&](const RuleMarker& mk) {
-            if (mk.side != o.unit->side || !same_order(mk.name, r.marker)) return false;
-            const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
-            return std::any_of(u.models.begin(), u.models.end(),
-                               [&](const Model& t) { return within(base_distance(pose, pose_of(t)), near); });
-        });
-        if (by_marker) return true;
+        if (r.regardless || near_order_marker(s, r, o.unit->side, u)) return true;
+    }
+    if (s.markers.empty()) return false;
+    const ArmyRulesState& ar = *s.army_rules;
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        if (!ar.records[ri].orders || ar.records[ri].stratagem) continue;
+        if (std::none_of(ar.attachments.begin(), ar.attachments.end(), [&](const RecordAttachment& a) {
+                return a.record == ri && a.side == o.unit->side;
+            })) {
+            continue;
+        }
+        for (const RecordEffect& e : ar.records[ri].effects) {
+            if (e.trigger || e.while_unit || e.when != RecordWhen::Always) continue;
+            for (const RecordBlock& b : e.blocks) {
+                const auto* r = std::get_if<RecordOrders>(&b);
+                if (r != nullptr && r->kind == OrderBlockKind::Range && r->units &&
+                    (r->orders.empty() || listed_order(r->orders, order)) &&
+                    record_unit_matches(s, *r->units, o.unit->side, u) && near_order_marker(s, *r, o.unit->side, u)) {
+                    return true;
+                }
+            }
+        }
     }
     return false;
 }
@@ -398,6 +429,9 @@ std::vector<OrderIssue> order_issues(const GameState& state, const RuleResolutio
         // OR4: "you can select one Order to affect this unit" (Warrior Elite): every Order of its side, no officer.
         if (state.find_unit(own->id) == nullptr || !receives(*own, side)) return out;
         for (const OrderRef& d : defs) {
+            // M207 (D-237, own decision): not an enhancement's Order, which its bearer alone selects ("Each time you
+            // select an Order for the bearer to issue, you can select the Order below").
+            if (ar.records[d.record].key.kind == RuleKind::Enhancement) continue;
             if (to_matches(state, d, side, *own)) out.push_back(OrderIssue{std::nullopt, own->id, d, own->id});
         }
         return out;
@@ -410,7 +444,7 @@ std::vector<OrderIssue> order_issues(const GameState& state, const RuleResolutio
             if (!issuable_by(ar, d, side, own->id, m.id)) continue;
             const auto consider = [&](const Unit& u) {
                 if (!receives(u, side) || !to_matches(state, d, side, u)) return;
-                if (!step.to_trigger && !in_range(state, *o, u)) return;
+                if (!step.to_trigger && !in_range(state, *o, u, d.name)) return;
                 if (!eligible(state, *o, d.name, u, step.uncounted)) return;
                 out.push_back(OrderIssue{m.id, own->id, d, u.id});
             };
@@ -463,9 +497,10 @@ std::optional<OrderAlso> order_also(const GameState& state, const RuleResolution
             }
             if (!record_unit_matches(state, keywords, side, u)) continue;
             if (a.units.within_in != 0 && !unit_within_of(*first, u, near)) continue;
-            if (!a.regardless && !in_range(state, *o, u)) continue;
+            if (!a.regardless && !in_range(state, *o, u, res.order)) continue;
             // "eligible": one its allowances name (an also unit is not counted: it is the same Order)
-            if (!eligible(state, *o, res.order, u, true)) continue;
+            // (M207, D-237: or every unit the rule names: Exemplary Officer).
+            if (!a.any_unit && !eligible(state, *o, res.order, u, true)) continue;
             out.candidates.push_back(u.id);
         }
         if (out.candidates.empty()) continue;

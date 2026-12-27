@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010638003",
+    "hash": "fnv1a64:498d27b9f369f5b8"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM"
+      ],
+      "order": "Duty and Honour!"
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "secure": {}
+        }
+      ]
+    }
+  ]
+}

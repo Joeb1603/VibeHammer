@@ -608,7 +608,12 @@ std::string when_words(const Json& when) {
                                                              : x == "deep_strike" ? "using Deep Strike"
                                                                                   : "by disembarking");
         }
-        return just + " after " + a_unit(units) + " is set up on the battlefield" + (how.empty() ? "" : " " + how);
+        // M207 (D-237): from a TRANSPORT near this model (Mechanised Spearhead), or measured from this unit whole.
+        if (when.contains("if") && when.at("if").contains("transport")) {
+            how += " from a TRANSPORT within " + text_of(when.at("if").at("transport").at("within_in")) + "\" of this model";
+        }
+        const std::string near = when.value("from", std::string()) == "unit" ? " of this unit" : "";
+        return just + " after " + a_unit(units) + near + " is set up on the battlefield" + (how.empty() ? "" : " " + how);
     }
     if (on == "declares_charge") return just + " after " + a_unit(units) + " declares a charge";
     if (on == "ends_charge_move") return just + " after " + a_unit(units) + " ends a Charge move";
@@ -687,6 +692,7 @@ std::string target_words(const Json& t) {
             std::string n = a.contains("exactly")  ? text_of(a.at("exactly"))
                             : a.contains("up_to")    ? "up to " + text_of(a.at("up_to"))
                             : a.contains("at_least") ? text_of(a.at("at_least")) + " or more"
+                            : a.contains("any")      ? std::string("any number of other")  // M207 (D-237)
                                                      : std::string("one");
             std::string part = n + " " + unit_words(units, n == "one" ? "unit" : "units");
             if (a.contains("within_in")) part += " within " + text_of(a.at("within_in")) + "\" of that unit";
@@ -1253,6 +1259,10 @@ std::optional<std::string> m168b_block_words(const Json& b) {
         const Json& x = b.at("marker_removal");
         std::string enemy = "an enemy model";
         if (x.contains("not_keywords")) enemy += " (not " + joined(x.at("not_keywords"), " or ") + ")";
+        if (x.contains("at")) {  // M207 (D-237): at the end of every phase
+            return "at the end of every phase, if " + enemy + " is within " + text_of(x.at("within_in")) + "\" of one of your " +
+                   x.at("name").get<std::string>() + "s, that token is removed from the battlefield";
+        }
         return "if " + enemy + " ends any kind of move within " + text_of(x.at("within_in")) + "\" of one of your " +
                x.at("name").get<std::string>() + "s, that marker is removed from the battlefield";
     }
@@ -1686,6 +1696,9 @@ std::optional<std::string> m203_block_words(const Json& b) {
                                                         : ", but only at that enemy unit (if it is an eligible target)";
         // M174b (D-189 section 6): snap or normal shooting, and when a unit can use normal shooting (Codex on PR 204).
         std::string how = " can shoot as if it were your Shooting phase";
+        if (x.contains("hits_on_sixes")) {  // M207 (D-237): Counterstrategist
+            return who + how + at + "; only an unmodified Hit roll of 6 scores a hit";
+        }
         if (x.contains("as")) {
             how = x.at("as") == "normal" ? " can shoot using normal shooting" : " can shoot using snap shooting";
             if (x.at("as") != "normal" && x.contains("normal_if")) {
@@ -1740,6 +1753,7 @@ std::optional<std::string> order_block_words(const Json& b) {
                                         : std::string("it can issue Orders to units within ")) +
                 text_of(r.at("in")) + "\" of it";
         }
+        if (r.contains("orders")) s += " (" + orders_words(r.at("orders"), " or ") + " alone)";  // M207 (D-237)
         return s + (r.value("command_phase", false) ? " in your Command phase" : "");
     }
     if (b.contains("order_eligible")) {
@@ -1767,6 +1781,7 @@ std::optional<std::string> order_block_words(const Json& b) {
              unit_words(units, "units");
         if (!within.is_null()) s += " within " + text_of(within) + "\" of that unit";
         if (a.value("regardless", false)) s += ", regardless of range";
+        if (a.contains("eligible")) s += ", whether or not it can issue Orders to them";  // M207 (D-237)
         if (a.value("next", false)) s += " (the next time only)";
         return s;
     }

@@ -693,6 +693,9 @@ AttackContext shooting_context(const GameState& state, const Unit& unit, Shootin
     // Rules).
     context.heavy_conditions_met = !context.snap_shooting && !is_engaged(state, unit) &&
                                    !unit.turn_flags.set_up_this_turn && !unit.turn_flags.moved_over_3in;
+    // M207 (D-237): a rule's shooting whose hits need an unmodified 6 (Counterstrategist).
+    context.hits_on_sixes = type != ShootingType::Snap && state.flow.rule_shooter &&
+                            state.flow.rule_shooter->unit == unit.id && state.flow.rule_shooter->hits_on_sixes;
     context.charged = unit.turn_flags.made_charge_move && !unit.turn_flags.no_charge_bonus;  // 24.21 [LANCE] (M99, D-101): any weapon with the ability
     return context;
 }

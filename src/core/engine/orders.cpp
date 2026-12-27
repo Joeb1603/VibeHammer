@@ -142,6 +142,22 @@ void spend_order_blocks(GameState& state, Side side, UnitId unit, const std::vec
     }
 }
 
+void renew_next_orders(GameState& state, const TriggeredRule& rule, const std::string& as) {
+    const ArmyRulesState& ar = *state.army_rules;
+    std::erase_if(state.rule_uses, [&](const RuleUse& u) {
+        if (u.side != rule.side || u.unit != rule.unit || u.record >= ar.records.size() ||
+            u.effect >= ar.records[u.record].effects.size()) {
+            return false;
+        }
+        const RecordEffect& e = ar.records[u.record].effects[u.effect];
+        return e.while_unit && e.while_unit->chosen_as == as &&
+               std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+                   const auto* o = std::get_if<RecordOrders>(&b);
+                   return o != nullptr && o->next;
+               });
+    });
+}
+
 void orders_after_battle_shock(GameState& state, const Unit& unit, Events& events) {
     if (!unit.battle_shocked || !state.army_rules || !orders_in_play(*state.army_rules)) return;
     const ArmyRulesState& ar = *state.army_rules;

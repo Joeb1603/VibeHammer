@@ -359,7 +359,8 @@ AttackValues attack_values(const WeaponProfile& weapon, const WeaponSelection& s
     }
     v.wound = roll_modifiers(ModifiedValue::WoundRoll, mods(ModifiedValue::WoundRoll, std::move(wound)),
                              ignores(ModifiedValue::WoundRoll));
-    v.unmodified_hit_fails_to = selection.hit_fails_to;  // 10.07 (M101, D-103)
+    // 10.07 (M101, D-103). M207 (D-237): a rule's shooting in which only an unmodified 6 hits.
+    v.unmodified_hit_fails_to = context.hits_on_sixes ? 5 : selection.hit_fails_to;
     // M161 (D-167, S2): a record's "hits are scored on unmodified Hit rolls of X+" when snap shooting (15.09: otherwise
     // only a 6 hits).
     if (v.snap_shooting && by_records && records->snap_hits_on < 6) v.snap_hits_on = records->snap_hits_on;

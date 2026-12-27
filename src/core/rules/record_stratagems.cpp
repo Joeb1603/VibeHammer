@@ -615,8 +615,12 @@ void add_also_sets(const GameState& state, Side side, const RuleRecord& r, Strat
         return;
     }
     const RecordTarget::Also& p = parts[part];
+    // M207 (D-237, own decision): a part of the main part's own units, in no relation to its unit ("Any number of ...
+    // units": FLEXIBLE COMMAND), lists each set once, its main part's unit the first in unit order.
+    const bool alike = p.units == r.stratagem->target.units && p.within_in == 0 && !p.visible && !p.engaged_with_same;
     std::vector<UnitId> cands;
     for (const Unit& u : state.units) {
+        if (alike && u.id.v < set.front().v) continue;
         if (u.side == side && !contains(set, u.id) && !also_problem(state, side, r, s, moment, p, set.front(), u.id)) {
             cands.push_back(u.id);
         }

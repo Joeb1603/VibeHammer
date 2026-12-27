@@ -1,0 +1,27 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3962-1fa9-7088-aedd",
+    "name": "Orders",
+    "hash": "fnv1a64:766284614ed7f526"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_allowance": {
+            "count": 2,
+            "units": {
+              "any_keywords": [
+                "REGIMENT",
+                "SQUADRON",
+                "TITANIC"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

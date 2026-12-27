@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "4d65-dad2-8df9-10fa",
+    "hash": "fnv1a64:62be6e9d00215213"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "order_eligible": {
+            "units": {
+              "keywords": [
+                "OGRYN"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

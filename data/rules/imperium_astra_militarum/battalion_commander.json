@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "7b32-186e-71f6-6727",
+    "hash": "fnv1a64:dfaa5327a1b42eec"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "rule": "Voice Of Command"
+          }
+        }
+      ]
+    },
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "grant": {
+            "keyword": "OFFICER"
+          }
+        }
+      ]
+    },
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "order_allowance": {
+            "count": 2,
+            "units": {
+              "keywords": [
+                "ASTRA MILITARUM"
+              ],
+              "any_keywords": [
+                "TITANIC",
+                "SQUADRON"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

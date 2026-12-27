@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "b7bb-68f4-3164-b885",
+    "hash": "fnv1a64:50ae637e9a1a2a28"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "order_with": "Take Cover!"
+        }
+      ]
+    }
+  ]
+}

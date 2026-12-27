@@ -1,0 +1,32 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "2dbd-2e75-155c-936f",
+    "hash": "fnv1a64:f4b1317cc35bc558"
+  },
+  "effects": [
+    {
+      "order": "Target Weak Spot",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "type": "ranged",
+              "target": {
+                "within_in": 12
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -119,6 +119,9 @@ struct RuleResolution {
     // them: every block that applies is resolved in turn (Codex on PR 196). Each omitted from JSON when empty.
     std::vector<RuleBlockRef> order_also_done;
     std::vector<UnitId> order_also_units;
+    // M207 (D-237): the rule's own unit, kept while a select step's unit "becomes" the one its later steps are of
+    // (`rule`.unit), and put back once the rule is resolved. Omitted from JSON when unset.
+    std::optional<UnitId> user;
     friend bool operator==(const RuleResolution&, const RuleResolution&) = default;
 };
 

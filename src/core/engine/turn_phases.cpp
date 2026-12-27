@@ -233,6 +233,7 @@ void on_leave_stage(GameState& state, Events& events) {
             remove_all_fighting_dead(state, events);  // M151 (D-153): app 05.04.05 "or until the end of the phase"
         }
         // M108 (D-110): 10.04-10.07 / 15.09 After Shooting: "until the end of the phase" (set only with actions).
+        remove_markers_at_end_of_phase(state, events);  // M207 (D-237)
         // M112 (D-114): 15.03 Epic Challenge's and 15.10 Smokescreen's "until the end of the phase" too.
         if (!state.actions.empty()) end_phase_actions(state);  // M120 (D-122): USE LIMIT's "this phase"
         for (Unit& u : state.units) {
@@ -246,6 +247,7 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.rules_passed.clear();
             u.phase_flags.stratagems.clear();  // M203 (D-233, CN4): "this phase" (set only with a record reading it)
             u.phase_flags.destroyed_unit = false;  // M164 (D-170): "this phase" (set only with a record reading it)
+            u.phase_flags.set_up = false;  // M207 (D-237): "this phase" (set only with a record reading it)
             u.phase_flags.destroyed_model = false;  // M174 (D-187, CN2): "this phase" (set only with a record reading it)
             // M150 (D-152): app 09.05.01's "in a phase" (recorded for every unit only with records in play).
             if (records_in_play(state)) u.phase_flags.made_normal_move = false;

@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3962-1fa9-7088-aedd",
+    "name": "Decisive Command",
+    "hash": "fnv1a64:28a215254b00bc23"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "while": {
+        "chosen": {
+          "as": "hero_of_hades_hive",
+          "option": 2
+        }
+      },
+      "do": [
+        {
+          "order_range": {
+            "in": 12,
+            "next": true
+          }
+        },
+        {
+          "order_also": {
+            "every": true,
+            "units": {
+              "within_in": 6
+            },
+            "regardless": true,
+            "first_in_phase": true,
+            "next": true
+          }
+        }
+      ]
+    }
+  ]
+}

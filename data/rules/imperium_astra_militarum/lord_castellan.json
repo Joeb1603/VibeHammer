@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "b6b2-9971-ec0c-349e",
+    "name": "Lord Castellan",
+    "hash": "fnv1a64:12731f8fc947d786"
+  },
+  "effects": [
+    {
+      "when": {
+        "while": {
+          "led": true
+        }
+      },
+      "who": "unit",
+      "do": [
+        {
+          "orders_at_once": 2
+        }
+      ]
+    }
+  ]
+}

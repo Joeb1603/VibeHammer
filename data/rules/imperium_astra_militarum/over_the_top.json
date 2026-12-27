@@ -1,0 +1,82 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009858003",
+    "hash": "fnv1a64:b7941c51d20ed264"
+  },
+  "cp": 2,
+  "when": {
+    "on": "start_of_phase",
+    "phase": "command",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "INFANTRY"
+      ]
+    },
+    "model": {
+      "any_of": [
+        {
+          "keywords": [
+            "OFFICER"
+          ]
+        },
+        {
+          "types": [
+            "Cadian Commander",
+            "Catachan Commander",
+            "Ibram Gaunt",
+            "Lord Commissar",
+            "Tempestor Prime"
+          ]
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "order_range": {
+            "regardless": true,
+            "units": {
+              "keywords": [
+                "INFANTRY",
+                "REGIMENT"
+              ]
+            },
+            "orders": [
+              "Move! Move! Move!"
+            ]
+          }
+        },
+        {
+          "order_also": {
+            "any": true,
+            "units": {
+              "keywords": [
+                "INFANTRY",
+                "REGIMENT"
+              ]
+            },
+            "if_to": {
+              "keywords": [
+                "INFANTRY",
+                "REGIMENT"
+              ]
+            },
+            "orders": [
+              "Move! Move! Move!"
+            ],
+            "regardless": true
+          }
+        }
+      ]
+    }
+  ]
+}

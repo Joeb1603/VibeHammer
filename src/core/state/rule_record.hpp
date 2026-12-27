@@ -154,6 +154,11 @@ enum class RecordEvent : std::uint8_t {
     // M203 (D-233, CN4): "was charged this turn": an enemy unit that selected it as a charge target ended a Charge move
     // this turn (UnitTurnFlags::was_charged; Jungle Fighters).
     WasCharged,
+    // M207 (D-237): this phase's "set_up" and "normal_move" (UnitPhaseFlags::set_up and made_normal_move: "each time that
+    // unit is set up on the battlefield this phase", "that has not made a Normal move ... this phase"), under the names
+    // of this turn's.
+    SetUpThisPhase,
+    NormalMoveThisPhase,
 };
 enum class RecordObjectiveRange : std::uint8_t { Any, Controlled, NotControlled, None };
 [[nodiscard]] std::string_view to_string(RecordEvent e);
@@ -963,6 +968,9 @@ struct RecordMarkerRemoval {
     std::string name;
     int within_in = 3;
     std::vector<std::string> not_keywords;
+    // M207 (D-237): "at": "end_of_phase": "at the end of every phase, if an enemy unit is within 1\" of a ... token you
+    // set up, that token is removed" (Vox-relay beacon), instead of as an enemy unit's move ends.
+    bool end_of_phase = false;
     friend bool operator==(const RecordMarkerRemoval&, const RecordMarkerRemoval&) = default;
 };
 // "overrides" is an effect's key (RecordEffect::overrides), not a block.
@@ -1163,6 +1171,9 @@ struct RecordOrderAlso {
     std::vector<std::string> orders;
     bool regardless = false;
     bool first_in_phase = false;
+    // M207 (D-237): "eligible": false: every unit named, whichever units the OFFICER can issue Orders to ("you can select
+    // up to two other PLATOON units ... That Order is also issued to each of those units": Exemplary Officer).
+    bool any_unit = false;
     friend bool operator==(const RecordOrderAlso&, const RecordOrderAlso&) = default;
 };
 
@@ -1170,7 +1181,7 @@ struct RecordOrders {
     OrderBlockKind kind = OrderBlockKind::Allowance;
     int count = 0;                         // an allowance's N, a count's added N, orders_at_once's N
     std::optional<RecordUnitFilter> units;  // an allowance's, a marker's or regardless range's, an eligible's
-    std::vector<std::string> orders;       // an allowance's "only", an eligible's "orders"
+    std::vector<std::string> orders;       // an allowance's "only", an eligible's and (M207, D-237) a range's "orders"
     bool command_phase = false;            // a count's
     int range_in = 0;                      // a range's "in", a marker's "within_in"
     std::string marker;                    // a range's
@@ -1363,6 +1374,9 @@ struct RecordOn {
     // the trigger fires ("if this unit is embarked within a Transport unit": Damocles-Class Uplink); its rule is found
     // while it is embarked, its steps' "from": "transport" measured from that TRANSPORT.
     bool embarked = false;
+    // M207 (D-237): set_up's "if": {"transport": {"within_in": N}}: a friendly unit disembarked from a TRANSPORT within
+    // N" of the rule's models ("Each time a friendly ... unit disembarks from a Transport within 6\" of this model").
+    int transport_within_in = 0;
     // M181 (D-198, F4): has_shot's "hit_with": the rule's models scored a hit with one of these weapons (a profile's name
     // or its stem, as `weapons` elsewhere; "if this model scored a hit with its Jindarii tox-cycler": Tox-cycler).
     std::vector<std::string> hit_with{};
@@ -1458,6 +1472,7 @@ struct RecordTest {
 // replaces its side's earlier selection of that name (Endless Ire's new focus of hatred).
 // M159 (D-165): "hit" with "psychic": hit by those attacks made with a [PSYCHIC] weapon (22.03; C9); the filter's
 // "within_in", "visible" and "engaged" measured `from` the trigger's unit ("from": "trigger").
+enum class RecordBecomes : std::uint8_t { Nothing, Trigger, Unit };
 struct RecordSelect {
     RecordUnitFilter units;
     bool hit = false;
@@ -1496,6 +1511,10 @@ struct RecordSelect {
     // TRANSPORT. If every model in that unit is within 3\" of this TRANSPORT").
     bool charge_targets = false;
     bool embark = false;
+    // M207 (D-237): "becomes": the unit selected is, for the effect's later steps, the trigger's unit ("trigger": the
+    // enemy unit the rule's shooting is at) or the unit the steps are of ("unit": "select one enemy unit ... and one
+    // friendly REGIMENT unit ... That REGIMENT unit can then either ...": Counterstrategist).
+    RecordBecomes becomes = RecordBecomes::Nothing;
     // M203 (D-233): AT3: with "hit", the units hit by attacks made with weapons with one of these abilities of their own
     // ("one or more of those attacks made with an Indirect Fire weapon scored a hit": Remorseless Barrage); CN5: "other":
     // true: never the rule's own unit ("one other IMPERIAL KNIGHTS model": the Knights' KC1).
@@ -1819,6 +1838,9 @@ struct RecordShootStep {
     RecordShootAt at = RecordShootAt::Trigger;
     std::optional<RecordUnitFilter> models;
     std::vector<std::string> weapons;
+    // M207 (D-237): "hits_on_sixes": true, with "at": "trigger": "an unmodified Hit roll of 6 is required to score a hit,
+    // irrespective of the attacking weapon's Ballistic Skill or any modifiers" (no snap shooting: Counterstrategist).
+    bool hits_on_sixes = false;
     friend bool operator==(const RecordShootStep&, const RecordShootStep&) = default;
 };
 // M174b (D-189, TP1): "embark": {"wholly_within_in": N}: the rule's unit embarks within a friendly TRANSPORT it is
@@ -2177,6 +2199,13 @@ struct RecordEffect {
 [[nodiscard]] inline bool has_move_step(const RecordEffect& e) {
     return !e.steps.empty() && std::holds_alternative<RecordMoveStep>(e.steps.back());
 }
+// M207 (D-237): a select step's unit "becomes" the trigger's or the unit of the effect's later steps.
+[[nodiscard]] inline bool reassigns_unit(const RecordEffect& e) {
+    return std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+        const auto* x = std::get_if<RecordSelect>(&st);
+        return x != nullptr && x->becomes != RecordBecomes::Nothing;
+    });
+}
 // M160 (D-166): the effect ends in a move into Strategic Reserves (its last step).
 [[nodiscard]] inline bool has_to_reserves_step(const RecordEffect& e) {
     return !e.steps.empty() && std::holds_alternative<RecordToReserves>(e.steps.back());
@@ -2246,7 +2275,7 @@ struct RecordTarget {
     // (15.01's one stratagem per unit per phase counts it; 01.07's battle-shock is its own player's).
     bool destroyer = false;
     // M203 (D-233, ST3): "also": the TARGET's further parts, each further units of its own filter beside the first (the
-    // main part, `units`): exactly N, up to N or at least N of them (one or more: 1), within N" of and visible to the main
+    // main part, `units`): exactly N, up to N, at least N or any number (D-237: all 0), within N" of and visible to the main
     // part's unit ("within_in", "visible": its models seeing it), or within Engagement Range of an enemy unit the main
     // part's unit is too ("engaged_with_same"); the TARGET's other conditions are every target's (own decision). Each
     // is a target of the use (15.01: UseStratagem::also, after the main part's).
@@ -2435,6 +2464,7 @@ struct RuleRecord {
     bool reads_hit_abilities = false;
     bool has_screen = false;             // M203 (D-233, CV1): a "screen" block
     bool reads_disembarked_from = false;
+    bool reads_set_up_phase = false;     // M207 (D-237): "this_phase": ["set_up"] (UnitPhaseFlags::set_up)
     bool reads_stratagems = false;
     // M173 (D-180): whether the record defines a Combat Doctrine or has a doctrine block, step or filter part (the
     // engine then reads the doctrines: record_effects' for_each_effect).

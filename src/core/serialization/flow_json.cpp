@@ -69,6 +69,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (v.destroyed_unit) j["destroyed_unit"] = true;                 // D-170: omitted when false
     if (!v.cannot_target.empty()) j["cannot_target"] = v.cannot_target;  // D-175: omitted when empty
     if (v.destroyed_model) j["destroyed_model"] = true;                  // D-187: omitted when false
+    if (v.set_up) j["set_up"] = true;                                    // D-237: omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -101,6 +102,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     v.destroyed_unit = j.value("destroyed_unit", false);  // D-170
     v.cannot_target = j.value("cannot_target", std::vector<UnitId>{});  // D-175
     v.destroyed_model = j.value("destroyed_model", false);  // D-187
+    v.set_up = j.value("set_up", false);                    // D-237
 }
 
 // ---- moves ----
@@ -367,12 +369,14 @@ void to_json(Json& j, const AttackContext& v) {
     j = Json{{"type", v.type}, {"heavy_conditions_met", v.heavy_conditions_met}};
     if (v.snap_shooting) j["snap_shooting"] = true;  // D-097 (15.09): omitted when false
     if (v.charged) j["charged"] = true;              // D-101 (24.21): omitted when false
+    if (v.hits_on_sixes) j["hits_on_sixes"] = true;  // D-237: omitted when false
 }
 void from_json(const Json& j, AttackContext& v) {
     j.at("type").get_to(v.type);
     j.at("heavy_conditions_met").get_to(v.heavy_conditions_met);
     v.snap_shooting = j.contains("snap_shooting") && j.at("snap_shooting").get<bool>();  // D-097
     v.charged = j.contains("charged") && j.at("charged").get<bool>();                    // D-101
+    v.hits_on_sixes = j.value("hits_on_sixes", false);                                   // D-237
 }
 
 void to_json(Json& j, const WeaponSelection& v) {
@@ -911,6 +915,7 @@ void to_json(Json& j, const RuleShooting& v) {
     if (v.any_target) j["any_target"] = true;               // D-233: omitted when false / empty
     if (!v.models.empty()) j["models"] = v.models;
     if (!v.weapons.empty()) j["weapons"] = v.weapons;
+    if (v.hits_on_sixes) j["hits_on_sixes"] = true;  // D-237: omitted when false
 }
 void from_json(const Json& j, RuleShooting& v) {
     j.at("record").get_to(v.record);
@@ -920,6 +925,7 @@ void from_json(const Json& j, RuleShooting& v) {
     v.normal = j.value("normal", false);
     v.normal_only = j.value("normal_only", false);
     v.any_target = j.value("any_target", false);  // D-233
+    v.hits_on_sixes = j.value("hits_on_sixes", false);  // D-237
     if (const auto it = j.find("models"); it != j.end()) it->get_to(v.models);
     if (const auto it = j.find("weapons"); it != j.end()) it->get_to(v.weapons);
 }
@@ -1539,6 +1545,7 @@ void to_json(Json& j, const RuleResolution& v) {
     if (v.order_unit) j["order_unit"] = *v.order_unit;
     if (!v.order_also_done.empty()) j["order_also_done"] = v.order_also_done;
     if (!v.order_also_units.empty()) j["order_also_units"] = v.order_also_units;
+    if (v.user) j["user"] = *v.user;  // M207 (D-237)
 }
 void from_json(const Json& j, RuleResolution& v) {
     v = RuleResolution{};
@@ -1584,6 +1591,8 @@ void from_json(const Json& j, RuleResolution& v) {
     if (const auto it = j.find("order_unit"); it != j.end()) v.order_unit = it->get<UnitId>();
     v.order_also_done = j.value("order_also_done", std::vector<RuleBlockRef>{});
     v.order_also_units = j.value("order_also_units", std::vector<UnitId>{});
+    v.user.reset();  // M207 (D-237)
+    if (const auto it = j.find("user"); it != j.end()) v.user = it->get<UnitId>();
 }
 void to_json(Json& j, const DeferredShooting& v) {
     j = Json{{"unit", v.unit}, {"context", v.context}, {"selections", v.selections}};
