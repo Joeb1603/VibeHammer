@@ -20,6 +20,7 @@
 #include "core/data/scenario_loader.hpp"
 #include "core/engine/engine.hpp"
 #include "core/engine/events.hpp"
+#include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/secondaries.hpp"
@@ -120,12 +121,9 @@ void move_unit(GameState& state, core::UnitId id, float x_in, float y_in) {
 void check_places(const GameState& state, core::UnitId id, const std::string& where) {
     const core::Unit& u = *state.find_unit(id);
     const std::string who = where + ": unit " + std::to_string(id.v) + " moved ";
+    const core::Rect field{0.0f, 0.0f, state.battlefield.width_mm, state.battlefield.depth_mm};
     for (const core::Model& m : u.models) {
-        const float r = 0.5f * std::max(m.base.diameter_mm, m.base.length_mm);  // an oval by its longest side
-        if (m.position.x < r || m.position.y < r || m.position.x > state.battlefield.width_mm - r ||
-            m.position.y > state.battlefield.depth_mm - r) {
-            throw DataError(who + "off the battlefield");
-        }
+        if (!core::wholly_within(field, core::pose_of(m))) throw DataError(who + "off the battlefield");
         for (const core::Unit& o : state.units) {
             if (o.id == id) continue;
             for (const core::Model& n : o.models) {
@@ -508,11 +506,12 @@ ScenarioRun play_scenario(const BotScenario& scenario, const ScenarioPlayer& pla
     return run;
 }
 
-SuiteRuns play_suite(const std::vector<BotScenario>& scenarios, const ScenarioPlayer& player, int seeds, int jobs) {
+SuiteRuns play_suite(const std::vector<BotScenario>& scenarios, const ScenarioPlayer& player, int seeds, int jobs,
+                     std::size_t step_cap) {
     const auto per = static_cast<std::size_t>(std::max(1, seeds));
     SuiteRuns out(scenarios.size(), std::vector<ScenarioRun>(per));
     in_parallel(scenarios.size() * per, jobs, [&](std::size_t i) {
-        out[i / per][i % per] = play_scenario(scenarios[i / per], player, i % per + 1);
+        out[i / per][i % per] = play_scenario(scenarios[i / per], player, i % per + 1, step_cap);
     });
     return out;
 }
@@ -681,7 +680,7 @@ std::vector<TuneKey> parse_tune(const std::string& text) {
 }
 
 TuneResult tune(const std::vector<BotScenario>& scenarios, const std::string& weights, const std::vector<TuneKey>& keys,
-                int seeds, int jobs) {
+                int seeds, int jobs, std::size_t step_cap) {
     const auto player = [](const std::string& text) {
         ScenarioPlayer p;
         apply_weights(text, p.config.move);
@@ -689,13 +688,14 @@ TuneResult tune(const std::vector<BotScenario>& scenarios, const std::string& we
     };
     TuneResult out;
     out.weights = weights;
-    SuiteRuns best = play_suite(scenarios, player(weights), seeds, jobs);
+    SuiteRuns best = play_suite(scenarios, player(weights), seeds, jobs, step_cap);
     out.problems = score_of(best).problems;
+    if (out.problems > 0) return out;  // nothing compares with a run cut short
     for (const TuneKey& key : keys) {
         const std::string base = out.weights;  // each value of a key is tried on the same base
         for (const std::string& value : key.values) {
             const std::string text = base + (base.empty() ? "" : ",") + key.key + "=" + value;
-            SuiteRuns runs = play_suite(scenarios, player(text), seeds, jobs);
+            SuiteRuns runs = play_suite(scenarios, player(text), seeds, jobs, step_cap);
             TuneStep step{key.key, value, compare_suites(best, runs), false};
             const int problems = score_of(runs).problems;
             out.problems += problems;

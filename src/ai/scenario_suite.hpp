@@ -103,7 +103,7 @@ struct ScenarioRun {
 // Every scenario with the seeds 1 to `seeds`: [scenario][seed - 1]. `jobs` threads; the same whatever `jobs` is.
 using SuiteRuns = std::vector<std::vector<ScenarioRun>>;
 [[nodiscard]] SuiteRuns play_suite(const std::vector<BotScenario>& scenarios, const ScenarioPlayer& player, int seeds,
-                                   int jobs);
+                                   int jobs, std::size_t step_cap = 5000);
 
 // Means per turn of the bot's, so that a long scenario counts as much as a short one.
 struct ScenarioScore {
@@ -151,9 +151,12 @@ struct TuneStep {
 struct TuneResult {
     std::string weights;  // the weights text with the values taken appended
     std::vector<TuneStep> steps;
-    int problems = 0;  // of every run played: never expected, and a value with any is not taken
+    // Of every run played: never expected. A value with any is not taken; with any on the weights it starts from, no value
+    // is tried.
+    int problems = 0;
 };
 [[nodiscard]] TuneResult tune(const std::vector<BotScenario>& scenarios, const std::string& weights,
-                              const std::vector<TuneKey>& keys, int seeds, int jobs);
+                              const std::vector<TuneKey>& keys, int seeds, int jobs,
+                              std::size_t step_cap = 5000);
 
 }  // namespace wh40k::ai

@@ -224,6 +224,7 @@ int run(const std::map<std::string, std::string>& flags) {
             print_change((s.key + "=" + s.value + (s.taken ? " (taken)" : "")).c_str(), s.change);
         }
         if (r.problems > 0) std::printf("PROBLEMS: %d runs stopped early; run without --tune to see them\n", r.problems);
+        if (r.steps.empty() && r.problems > 0) return 1;  // the settings it starts from: nothing was tried
         if (r.weights == from) {
             std::printf("Nothing tried is clearly better than the settings it started from.\n");
             return r.problems > 0 ? 1 : 0;
