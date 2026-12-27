@@ -857,7 +857,7 @@ private:
     bool watching() const { return mode_ == Mode::Play && session_ && bot_sides_[0] && bot_sides_[1]; }
 
     // M48 (D-059): a tooltip for an item in the action bar. It waits for a longer rest than the default and
-    // opens below the bar's bottom edge, so it never covers the bot's status or reason lines.
+    // opens beside the panel, over the board, so it never covers the bot's status or reason lines.
     static void bar_tooltip(const char* text);
 
     // M45 (D-054): Step and the bot speed; in the watch bar and, against one bot, while it thinks or rolls.

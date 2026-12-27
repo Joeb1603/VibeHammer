@@ -70,6 +70,10 @@ public:
     // or west (a zone on a short edge), ovals then at facing 90. The edge, not the way to the battlefield's centre: a unit
     // off to one side of its zone is as far from the centre sideways as forwards (D-190 part 37).
     void arrange_in_ranks(int ranks, float gap_mm, core::BattlefieldEdge home);
+    // The `home` the ranks turn their back on (D-190 part 37): before the battle the side's own battlefield edge; in the
+    // battle (an ingress move, 20.04; a disembark; a rule's set-up) the edge closest to the unit, which may be any of the
+    // four, so that a unit arriving from the east or west edge stands along it.
+    [[nodiscard]] core::BattlefieldEdge ranks_home(const core::GameState& state) const;
 
     // The model whose base (at its facing) holds `p`, if any; the last in model order when bases overlap.
     [[nodiscard]] std::optional<core::ModelId> model_at(const core::Position& p) const;
