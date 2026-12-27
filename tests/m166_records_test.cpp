@@ -869,6 +869,12 @@ TEST(AR_MalignPresence, AnEnemyStratagemOnAUnitWithin12InchesCostsOneMore) {
     EXPECT_TRUE(stratagem_increases(gs, Side::B, {legion.id}).empty());
     row_at(legion, 20, 28);
     EXPECT_EQ(stratagem_increases(gs, Side::B, {legion.id}).size(), 1u);
+    // D-190 part 28: the CP the use takes, as the stratagem drawer and the buttons say it.
+    const Stratagem s = Stratagem::Explosives;
+    const int stated = stratagem_base_cost(gs, s, std::nullopt);
+    EXPECT_EQ(stratagem_use_total(gs, Side::B, s, std::nullopt, {legion.id}, std::nullopt), stated + 1);
+    row_at(legion, 20, 40);
+    EXPECT_EQ(stratagem_use_total(gs, Side::B, s, std::nullopt, {legion.id}, std::nullopt), stated);
 }
 
 TEST(AR_NeuralDisruption, AnEnemyUnitWithin12InchesTakesABattleShockTest) {

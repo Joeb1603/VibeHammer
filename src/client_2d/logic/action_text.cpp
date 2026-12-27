@@ -416,8 +416,9 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                 // M167 (D-173): the stated cost multiplied first (Striding Colossus), by the target's player.
                 const int stated = core::stratagem_base_cost(state, x.stratagem, x.mode);
                 const core::Unit* target = core::find_unit_anywhere(state, x.unit);
-                const int own = target != nullptr ? core::stated_cost(state, target->side, stated, targets) : stated;
-                const int cost = core::discounted_cost(state, own, x.discount);
+                const int cost = target != nullptr ? core::stratagem_use_total(state, target->side, x.stratagem, x.mode, targets,
+                                                                               x.discount)
+                                                   : core::discounted_cost(state, stated, x.discount);
                 const std::string changed = x.discount ? ", " + core::record_name(state, x.discount->record) : "";
                 const std::string head =
                     core::stratagem_label(state, x.stratagem) + " (" + std::to_string(cost) + " CP" + changed + ")";

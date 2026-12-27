@@ -865,6 +865,12 @@ bool discount_uses_token(const GameState& state, std::optional<RuleBlockRef> dis
     return discount->effect < effects.size() && !effects[discount->effect].cost_marker.empty();
 }
 
+int stratagem_use_total(const GameState& state, Side side, Stratagem s, std::optional<StratagemMode> mode,
+                        const std::vector<UnitId>& targets, std::optional<RuleBlockRef> discount) {
+    const int own = stated_cost(state, side, stratagem_base_cost(state, s, mode), targets);
+    return capped_stratagem_cost(own, discounted_cost(state, own + stratagem_increase(state, side, targets), discount));
+}
+
 std::vector<RuleBlockRef> stratagem_increases(const GameState& state, Side side, const std::vector<UnitId>& targets) {
     std::vector<RuleBlockRef> out;
     if (!records_in_play(state)) return out;
@@ -971,6 +977,25 @@ bool moment_gone(const GameState& state, Stratagem s, const RecordOn* o) {
     return only(RecordTrigger::CommandPhase) && now > Stage::CommandAbilities;
 }
 
+// 15.01.01 (D-167, D-197): an unspent change of the side's lets it use `s` regardless of its other uses this phase (Cherub).
+bool again_this_phase(const GameState& state, Side side, Stratagem s) {
+    if (!records_in_play(state)) return false;
+    const ArmyRulesState& ar = *state.army_rules;
+    const std::optional<std::uint32_t> faction = stratagem_record(s);
+    for (std::uint32_t ri = 0; ri < ar.records.size(); ++ri) {
+        const std::vector<RecordEffect>& effects = ar.records[ri].effects;
+        for (std::uint32_t ei = 0; ei < effects.size(); ++ei) {
+            const RecordEffect& e = effects[ei];
+            if (!e.stratagem_cost || !e.cost_regardless || e.cost_opponent || !attached_to(ar, ri, side)) continue;
+            const bool any = e.cost_stratagems.empty() && e.cost_wahapedia.empty();
+            const bool named = faction ? *faction < ar.records.size() && contains(e.cost_wahapedia, ar.records[*faction].key.id)
+                                       : contains(e.cost_stratagems, s);
+            if ((any || named) && !cost_rule_spent(state, RuleBlockRef{ri, ei, 0}, side)) return true;
+        }
+    }
+    return false;
+}
+
 }  // namespace
 
 bool stratagem_still_to_come(const GameState& state, Side side, Stratagem s) {
@@ -998,7 +1023,10 @@ bool stratagem_still_to_come(const GameState& state, Side side, Stratagem s) {
                               Stage::StartOfChargePhase, Stage::StartOfFightPhase}) {
         const Phase phase = phase_of(stage);
         if (phase < phase_of(now)) continue;
-        if (phase == phase_of(now) && (contains(used.used_this_phase, s) || moment_gone(state, s, o))) continue;
+        if (phase == phase_of(now) &&
+            ((contains(used.used_this_phase, s) && !again_this_phase(state, side, s)) || moment_gone(state, s, o))) {
+            continue;
+        }
         if (o == nullptr) {
             if (core_when_in(s, stage, side, turn)) return true;
             continue;

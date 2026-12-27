@@ -129,6 +129,10 @@ struct StratagemMoment {
 // Applied before the opponent's increases and the use's own change; 15.01.01's cap is the multiplied cost + 1.
 [[nodiscard]] int stated_cost_multiplier(const GameState& state, Side side, const std::vector<UnitId>& targets);
 [[nodiscard]] int stated_cost(const GameState& state, Side side, int stated, const std::vector<UnitId>& targets);
+// D-190 part 28: the CP a use by `side` on `targets` takes, as the engine spends it: the stated cost multiplied, the
+// opponent's increases, the use's own change and the cap.
+[[nodiscard]] int stratagem_use_total(const GameState& state, Side side, Stratagem s, std::optional<StratagemMode> mode,
+                                      const std::vector<UnitId>& targets, std::optional<RuleBlockRef> discount);
 // The use's CP: `base` changed by `discount` (15.01.01: never below 0).
 [[nodiscard]] int discounted_cost(const GameState& state, int base, std::optional<RuleBlockRef> discount);
 // The most a 15.01.01 rule of `side` unspent now can take off a cost (0 without one): the CP a use can reach.
