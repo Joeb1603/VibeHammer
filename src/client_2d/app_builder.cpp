@@ -10,6 +10,7 @@ bool App::ensure_builder() {
         builder_.emplace(kRepoRoot, true);  // D-185 (item 1): the stock rosters
         give_mission(*builder_);  // D-084 (M86)
         builder_->apply(settings_.custom_battle);
+        builder_->set_army_rules(settings_.army_rules);  // D-190 part 32: one switch for every new game
         return true;
     } catch (const std::exception& e) {
         status_ = std::string("Could not open the army builder: ") + e.what();
@@ -25,9 +26,33 @@ void App::open_builder() {
     preview_.reset();
 }
 
+void App::start_custom_battle() {
+    status_.clear();
+    custom_setup_ = builder_->setup();
+    bot_sides_ = bot_sides_for(builder_->play_mode(), settings_.human_side);
+    // M107 (D-109): a bot side's Muster Armies step: its list's free leader and support units attached
+    // (ai::attach_leaders, the bot's `attach` key).
+    for (std::size_t i = 0; i < 2; ++i) {
+        core::ArmyList& list = custom_setup_->armies[i];
+        const core::Faction* f = core::find_faction(builder_->factions(), list.faction);
+        // M114 (D-116): 23.01: a bot side's AIRCRAFT units into strategic reserves (rules knowledge).
+        if (bot_sides_[i]) list = ai::place_aircraft(list, builder_->resolver());
+        if (bot_sides_[i] && driver_.config().attaches() && f != nullptr) {
+            list = ai::attach_leaders(list, *f, builder_->resolver());
+        }
+        // M110 (D-112): then its Deep Strike units into strategic reserves (the bot's `reserves` key).
+        if (bot_sides_[i] && driver_.config().places_reserves() && f != nullptr) {
+            list = ai::place_reserves(list, *f, builder_->resolver());
+        }
+    }
+    new_game();
+    if (mode_ != Mode::Play) custom_setup_.reset();
+}
+
 void App::draw_builder() {
     const BuilderRequest r = builder_screen_.draw(*builder_, settings_, status_);
     settings_.custom_battle = builder_->settings();  // M75: the builder opens on its last setup
+    settings_.army_rules = builder_->army_rules();
     if (r.datasheet) {
         preview_ = builder_->preview_unit(r.datasheet->first, r.datasheet->second);
         if (!preview_) builder_screen_.set_message("The datasheet can be shown once the unit's own problems are fixed.");
@@ -37,26 +62,7 @@ void App::draw_builder() {
         case BuilderRequest::Kind::None: break;
         case BuilderRequest::Kind::Back: open_menu(); break;
         case BuilderRequest::Kind::Start:
-            status_.clear();
-            custom_setup_ = builder_->setup();
-            bot_sides_ = bot_sides_for(builder_->play_mode(), settings_.human_side);
-            // M107 (D-109): a bot side's Muster Armies step: its list's free leader and support units attached
-            // (ai::attach_leaders, the bot's `attach` key).
-            for (std::size_t i = 0; i < 2; ++i) {
-                core::ArmyList& list = custom_setup_->armies[i];
-                const core::Faction* f = core::find_faction(builder_->factions(), list.faction);
-                // M114 (D-116): 23.01: a bot side's AIRCRAFT units into strategic reserves (rules knowledge).
-                if (bot_sides_[i]) list = ai::place_aircraft(list, builder_->resolver());
-                if (bot_sides_[i] && driver_.config().attaches() && f != nullptr) {
-                    list = ai::attach_leaders(list, *f, builder_->resolver());
-                }
-                // M110 (D-112): then its Deep Strike units into strategic reserves (the bot's `reserves` key).
-                if (bot_sides_[i] && driver_.config().places_reserves() && f != nullptr) {
-                    list = ai::place_reserves(list, *f, builder_->resolver());
-                }
-            }
-            new_game();  // on failure the builder stays open with the reason
-            if (mode_ != Mode::Play) custom_setup_.reset();
+            start_custom_battle();  // on failure the builder stays open with the reason
             break;
     }
 }
@@ -108,7 +114,7 @@ void App::open_menu() {
     bot_log_.clear();      // M45
     watch_.reset();
     status_.clear();  // the start screen shows only what goes wrong there
-    start_screen_.refresh(kRepoRoot);
+    start_screen_.refresh(kRepoRoot, save_path_);
 }
 
 void App::draw_menu() {
@@ -117,9 +123,14 @@ void App::draw_menu() {
     std::error_code ec;
     ctx.save_exists = fs::is_regular_file(save_path_, ec);
     ctx.save_label = save_path_;
-    ctx.message = status_;
     ctx.version = std::string(core::engine_version());
+    // D-190 part 32: the "New battle" page plays the army builder's battle.
+    if ((builder_ || status_.empty()) && ensure_builder()) ctx.builder = &*builder_;
+    ctx.message = status_;
     const StartRequest r = start_screen_.draw(settings_, ctx);
+    if (builder_) settings_.custom_battle = builder_->settings();
+    if (IsKeyPressed(KEY_F1)) controls_open_ = !controls_open_;
+    if (controls_open_) draw_controls_window();
     switch (r.kind) {
         case StartRequest::Kind::None: break;
         case StartRequest::Kind::CustomBattle: open_builder(); break;  // M75
@@ -136,6 +147,8 @@ void App::draw_menu() {
             std::snprintf(path_, sizeof(path_), "%s", resolve_data_path(kRepoRoot, r.replay).string().c_str());
             load_replay(path_);
             break;
+        case StartRequest::Kind::StartBattle: start_custom_battle(); break;
+        case StartRequest::Kind::Controls: controls_open_ = !controls_open_; break;
         case StartRequest::Kind::Quit: quit_ = true; break;
     }
 }
