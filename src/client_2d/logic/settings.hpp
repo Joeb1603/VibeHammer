@@ -73,6 +73,9 @@ struct AppSettings {
     bool army_rules = true;
     float ui_scale = 1.0f;        // the user's "UI scale" (D-028), kMinUiScale..kMaxUiScale
     CustomBattleSettings custom_battle;  // M75: the army builder's last setup
+    // D-190 part 35: the first start's battle has been set (against the bot, on the mission pack), so that a battle put
+    // back to CustomBattleSettings' defaults later is the player's choice and stays.
+    bool first_battle_set = false;
 
     friend bool operator==(const AppSettings&, const AppSettings&) = default;
 };

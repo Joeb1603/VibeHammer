@@ -133,6 +133,7 @@ json settings_to_json(const AppSettings& s) {
         {"army_rules", s.army_rules},
         {"ui_scale", s.ui_scale},
     };
+    if (s.first_battle_set) j["first_battle_set"] = true;
     // M75: only when the builder's setup isn't the default, so an older file saves unchanged.
     if (s.custom_battle != CustomBattleSettings{}) j["custom_battle"] = custom_battle_to_json(s.custom_battle);
     return j;
@@ -162,6 +163,7 @@ AppSettings settings_from_json(const json& j) {
     read_bool(j, "wait_on_bot_dice", s.wait_on_bot_dice);  // D-158: missing in an older file, so on
     read_bool(j, "phase_notices", s.phase_notices);        // D-181 (item 5): likewise
     read_bool(j, "army_rules", s.army_rules);              // D-185 (item 1): likewise
+    read_bool(j, "first_battle_set", s.first_battle_set);  // D-190 part 35: missing in an older file, so off
     if (const auto it = j.find("ui_scale"); it != j.end() && it->is_number()) {
         const double scale = it->get<double>();
         if (std::isfinite(scale)) {
