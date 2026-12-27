@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d624-2be1-87a3-41ca",
+    "name": "Orders",
+    "hash": "fnv1a64:61417dbc0ba96c44"
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "order_allowance": {
+            "count": 1,
+            "units": {
+              "keywords": [
+                "REGIMENT"
+              ]
+            },
+            "only": [
+              "Move! Move! Move!",
+              "Duty and Honour!",
+              "Fix Bayonets!"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

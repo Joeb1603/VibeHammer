@@ -412,6 +412,7 @@ void rule_set_up(GameState& state, Side side, const action::DeployUnit& a, Event
     Unit& unit = move_onto_battlefield(state, state.undeployed, a.unit);
     place_models(unit, a);
     unit.turn_flags.set_up_this_turn = true;  // 24.16 [HEAVY]: set up this turn
+    if (any_record(state, &RuleRecord::reads_set_up_phase)) unit.phase_flags.set_up = true;  // M207 (D-237)
     mark_moved(state, unit);                  // 21.02 "has not moved this phase"
     events.push_back(event::UnitSetUpByRule{name, a.unit, side});
     res.placing.reset();
@@ -584,29 +585,50 @@ void apply_details(GameState& state, Side side, const action::PlaceMarker& a, Di
     res.started = true;
 }
 
+namespace {
+
+// The markers of `rule` with a model of the enemy unit `u` within its distance are removed.
+void remove_markers_near(GameState& state, const MarkerRemovalRule& rule, const Unit& u, Events& events) {
+    if (std::any_of(rule.not_keywords.begin(), rule.not_keywords.end(),
+                    [&u](const std::string& k) { return has_keyword(u, k); })) {
+        return;
+    }
+    const float mm = inches_to_mm(static_cast<float>(rule.within_in));
+    for (std::size_t k = 0; k < state.markers.size();) {
+        const RuleMarker mk = state.markers[k];
+        const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
+        const bool near = mk.side != u.side && mk.name == rule.name &&
+                          std::any_of(u.models.begin(), u.models.end(), [&](const Model& m) {
+                              return within(base_distance(pose, pose_of(m)), mm);
+                          });
+        if (!near) {
+            ++k;
+            continue;
+        }
+        state.markers.erase(state.markers.begin() + static_cast<std::ptrdiff_t>(k));
+        events.push_back(event::MarkerChanged{record_name(state, rule.record), mk.side, mk.name, mk.position, true, u.id});
+    }
+}
+
+}  // namespace
+
 void remove_markers_after_move(GameState& state, UnitId mover, Events& events) {
     if (state.markers.empty() || !records_in_play(state)) return;
     const Unit* u = state.find_unit(mover);
     if (u == nullptr || is_destroyed(*u)) return;
     for (const MarkerRemovalRule& rule : record_marker_removals(state, opponent(u->side))) {
-        if (std::any_of(rule.not_keywords.begin(), rule.not_keywords.end(),
-                        [u](const std::string& k) { return has_keyword(*u, k); })) {
-            continue;
-        }
-        const float mm = inches_to_mm(static_cast<float>(rule.within_in));
-        for (std::size_t k = 0; k < state.markers.size();) {
-            const RuleMarker mk = state.markers[k];
-            const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
-            const bool near = mk.side != u->side && mk.name == rule.name &&
-                              std::any_of(u->models.begin(), u->models.end(), [&](const Model& m) {
-                                  return within(base_distance(pose, pose_of(m)), mm);
-                              });
-            if (!near) {
-                ++k;
-                continue;
+        if (!rule.end_of_phase) remove_markers_near(state, rule, *u, events);
+    }
+}
+
+void remove_markers_at_end_of_phase(GameState& state, Events& events) {
+    if (state.markers.empty() || !records_in_play(state)) return;
+    for (const Side side : {Side::A, Side::B}) {
+        for (const MarkerRemovalRule& rule : record_marker_removals(state, side)) {
+            if (!rule.end_of_phase) continue;
+            for (const Unit& u : state.units) {
+                if (u.side != side && !is_destroyed(u)) remove_markers_near(state, rule, u, events);
             }
-            state.markers.erase(state.markers.begin() + static_cast<std::ptrdiff_t>(k));
-            events.push_back(event::MarkerChanged{record_name(state, rule.record), mk.side, mk.name, mk.position, true, mover});
         }
     }
 }

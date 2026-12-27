@@ -296,6 +296,8 @@ void add(Fnv1a& h, const core::FlowState& f) {
         }
         // M96 (D-097): 15.09 snap shooting only when set, behind a tag, so every other state hashes as before.
         if (a.context.snap_shooting) h.u64(0x736e6170ull);  // "snap"
+        // M207 (D-237): a rule's shooting in which only an unmodified 6 hits, only when set.
+        if (a.context.hits_on_sixes) h.u64(0x68697436ull);  // "hit6"
         // M113 (D-115): 21.01's record, only in a game with surge rules, behind a tag.
         if (!a.surge_watch.empty()) {
             h.u64(0x73777463ull);  // "swtc"

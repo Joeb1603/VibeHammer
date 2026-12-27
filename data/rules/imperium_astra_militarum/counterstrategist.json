@@ -1,0 +1,118 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3962-1fa9-7088-aedd",
+    "name": "Counterstrategist",
+    "hash": "fnv1a64:5e4b716a137e72dd"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "opponent",
+        "if": {
+          "unit": {
+            "chosen": {
+              "as": "hero_of_hades_hive",
+              "option": 1
+            }
+          }
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 8,
+              "any_of": [
+                {
+                  "this_turn": [
+                    "normal_move"
+                  ]
+                },
+                {
+                  "this_turn": [
+                    "advanced"
+                  ]
+                },
+                {
+                  "this_turn": [
+                    "fell_back"
+                  ]
+                },
+                {
+                  "this_turn": [
+                    "set_up"
+                  ]
+                }
+              ]
+            },
+            "becomes": "trigger"
+          }
+        },
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "REGIMENT"
+              ],
+              "within_in": 6,
+              "visible": true,
+              "none_of": [
+                {
+                  "this_phase": [
+                    "normal_move"
+                  ]
+                }
+              ],
+              "not_stratagems_this_phase": [
+                "FireOverwatch"
+              ]
+            },
+            "becomes": "unit"
+          }
+        },
+        {
+          "choose": {
+            "options": [
+              [],
+              [],
+              []
+            ],
+            "names": [
+              "Make a Normal move of up to D6\"",
+              "Shoot at that enemy unit",
+              "Make a Surge move"
+            ]
+          }
+        },
+        {
+          "if_option": 2,
+          "shoot": {
+            "at": "trigger",
+            "hits_on_sixes": true
+          }
+        },
+        {
+          "if_option": 3,
+          "surge_move": {
+            "distance": "D6"
+          }
+        },
+        {
+          "if_option": 1,
+          "move": {
+            "type": "normal",
+            "up_to": "D6"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -86,6 +86,9 @@ void open_offer_window(GameState& state, StratagemWindow w);
 // M181b (D-199, W1): closes the open window as a core stratagem's effect begins (Fire Overwatch, Heroic Intervention,
 // Rapid Ingress, Crushing Impact), keeping it to open again once the effect is resolved (FlowState::reopen_window).
 void close_window_for_effect(GameState& state, Events& events);
+// M207 (D-237): `unit` was set up by 15.07 in an End of Phase window: the optional end_of_phase rules of its own that read
+// a set-up this phase (Voice of Command) are offered as that window opens again (D-199).
+void offer_set_up_rules(GameState& state, UnitId unit);
 // charge.cpp: 11.02 Declare Charge for `unit` (D-097: also by 15.11 Heroic Intervention, in its mode).
 void declare_charge(GameState& state, UnitId unit, std::optional<StratagemMode> heroic, Events& events,
                     std::optional<UnitId> harpooned = std::nullopt);  // M166 (D-172): [HARPOONED]'s unit
@@ -653,6 +656,9 @@ void make_order_active(GameState& state, Side side, const OrderRef& d, const std
 void record_issued_order(GameState& state, Side side, const OrderIssue& issue, bool uncounted);
 void spend_order_blocks(GameState& state, Side side, UnitId unit, const std::vector<RuleBlockRef>& blocks, bool next);
 void orders_after_battle_shock(GameState& state, const Unit& unit, Events& events);
+// M207 (D-237): a choice kept as `as` made anew by `rule`'s unit: the "next" Orders blocks held while it is chosen are
+// about the next Order from now (their earlier uses are forgotten: Decisive Command, chosen each Command phase).
+void renew_next_orders(GameState& state, const TriggeredRule& rule, const std::string& as);
 // 16.01: the End of Turn step's completions (COMPLETES "end of the turn"), then the turn's USE LIMIT counts end.
 void complete_actions_at_end_of_turn(GameState& state, Events& events);
 // M120 (D-122): in the End of Turn step, after 03.03, the first unit (in unit order) whose completing action's EFFECT
@@ -969,6 +975,8 @@ bool place_marker_progress(GameState& state);
 [[nodiscard]] ValidationResult validate_details(const GameState& state, Side side, const action::PlaceMarker& a);
 void apply_details(GameState& state, Side side, const action::PlaceMarker& a, DiceSource& dice, Events& events);
 void remove_markers_after_move(GameState& state, UnitId mover, Events& events);
+// M207 (D-237): "at the end of every phase, if an enemy unit is within 1\" of ...": as the End of Phase step is left.
+void remove_markers_at_end_of_phase(GameState& state, Events& events);
 // "each time this unit or an enemy unit ends a move" (EndsAnyMove: Floating Death) and the markers a move removes, after
 // any move of `unit` ends (every move type, an ingress and a disembark). Nothing without records in play.
 // M203 (D-233, CN5): `move`: the move's type (none: a set-up), for an ends_any_move trigger's "moves".

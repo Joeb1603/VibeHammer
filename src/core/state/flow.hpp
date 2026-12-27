@@ -479,6 +479,8 @@ struct RuleShooting {
     bool any_target = false;
     std::vector<ModelId> models;
     std::vector<std::string> weapons;
+    // M207 (D-237): only an unmodified 6 hits (RecordShootStep::hits_on_sixes). JSON omitted when false.
+    bool hits_on_sixes = false;
     friend bool operator==(const RuleShooting&, const RuleShooting&) = default;
 };
 

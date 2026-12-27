@@ -15,8 +15,49 @@
     "units": {
       "side": "friendly",
       "keywords": [
-        "ASTRA MILITARUM",
-        "OFFICER"
+        "ASTRA MILITARUM"
+      ],
+      "any_of": [
+        {
+          "keywords": [
+            "OFFICER"
+          ]
+        },
+        {
+          "models": {
+            "contains": [
+              "Cadian Commander"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Catachan Commander"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Ibram Gaunt"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Lord Commissar"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Tempestor Prime"
+            ]
+          }
+        }
       ]
     }
   },

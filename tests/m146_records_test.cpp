@@ -135,8 +135,8 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // Damaged and Bastion of Firepower, twice each); M188 (D-214): 11 more (Reanimation Protocols and heals); M181d part 2
     // (D-203): 7 more (the Drop Pod's three rules and the wargear abilities of the datasheets it gives list building);
     // M206 (D-236): 51 more (the Astra Militarum army rules' and datasheet abilities' records)
-    ASSERT_EQ(records.records.size(), 1678u);
-    ASSERT_EQ(records.files.size(), 1678u);
+    ASSERT_EQ(records.records.size(), 1726u);
+    ASSERT_EQ(records.files.size(), 1726u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

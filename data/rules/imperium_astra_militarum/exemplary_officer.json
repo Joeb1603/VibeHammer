@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "0691-f2dc-f688-bbe2",
+    "hash": "fnv1a64:e4e76422518dcc7f"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "order_also": {
+            "up_to": 2,
+            "units": {
+              "keywords": [
+                "PLATOON"
+              ],
+              "within_in": 3
+            },
+            "own_unit": true,
+            "regardless": true,
+            "eligible": false
+          }
+        }
+      ]
+    }
+  ]
+}

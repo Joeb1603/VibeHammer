@@ -1,0 +1,58 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "875a-bbfc-8184-0f73",
+    "hash": "fnv1a64:4ae6748f4275d82c"
+  },
+  "effects": [
+    {
+      "while": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "models": {
+        "any_of": [
+          {
+            "keywords": [
+              "OFFICER"
+            ]
+          },
+          {
+            "types": [
+              "Cadian Commander",
+              "Catachan Commander",
+              "Ibram Gaunt",
+              "Lord Commissar",
+              "Tempestor Prime"
+            ]
+          }
+        ]
+      },
+      "do": [
+        {
+          "order_count": {
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "while": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ],
+        "order": true
+      },
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        }
+      ]
+    }
+  ]
+}

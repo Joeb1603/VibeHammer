@@ -179,6 +179,10 @@ struct UnitPhaseFlags {
     // ["destroyed_unit"]: Warp Strike, Soul Eater). Recorded only with a record in play that reads it; cleared on leaving
     // each End of Phase step. JSON omitted when false.
     bool destroyed_unit = false;
+    // M207 (D-237): the unit was set up on the battlefield this phase (an ingress move, a disembark or a rule's set-up: a
+    // record's "this_phase": ["set_up"], Voice of Command). Recorded only with a record in play that reads it; cleared on
+    // leaving each End of Phase step. JSON omitted when false.
+    bool set_up = false;
     // M168b (D-175): the units this unit cannot target this phase (a rule's drop_attacks: Formless Horror). Cleared on
     // leaving each End of Phase step. JSON "cannot_target", omitted when empty.
     std::vector<UnitId> cannot_target;

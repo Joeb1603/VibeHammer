@@ -1,0 +1,55 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "7fb7-808e-aae6-534e",
+    "hash": "fnv1a64:90fbc901ffd3960a"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "while": {
+        "any_of": [
+          {
+            "models": {
+              "contains": [
+                "Cadian Veteran Guardsman w/ Master vox"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Veteran Guardsman w/ Master vox"
+              ]
+            }
+          },
+          {
+            "models": {
+              "contains": [
+                "Tempestus Scion w/ Master Vox"
+              ]
+            }
+          }
+        ]
+      },
+      "do": [
+        {
+          "order_also": {
+            "up_to": 2,
+            "units": {
+              "keywords": [
+                "REGIMENT"
+              ]
+            },
+            "if_to": {
+              "keywords": [
+                "REGIMENT"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

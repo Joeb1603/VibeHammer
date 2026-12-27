@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "detachment_rule",
+    "id": "6abe-1ad7-db07-37df",
+    "hash": "fnv1a64:9aa2e88e3c4b7951"
+  },
+  "effects": [
+    {
+      "while": {
+        "any_keywords": [
+          "BULLGRYN SQUAD",
+          "OGRYN SQUAD",
+          "RATLINGS"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "keyword": "ABHUMAN"
+          }
+        }
+      ]
+    },
+    {
+      "models": {
+        "keywords": [
+          "COMMISSAR"
+        ]
+      },
+      "do": [
+        {
+          "order_eligible": {
+            "orders": [
+              "Take Aim!"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "models": {
+        "keywords": [
+          "COMMISSAR"
+        ]
+      },
+      "do": [
+        {
+          "order_allowance": {
+            "count": 1,
+            "units": {
+              "keywords": [
+                "ABHUMAN"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

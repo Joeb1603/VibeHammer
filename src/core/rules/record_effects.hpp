@@ -549,6 +549,7 @@ struct MarkerRemovalRule {
     std::string name;
     int within_in = 3;
     std::vector<std::string> not_keywords;
+    bool end_of_phase = false;  // M207 (D-237)
 };
 [[nodiscard]] std::vector<MarkerRemovalRule> record_marker_removals(const GameState& state, Side side);
 // The set_back_up blocks in force for `model` of `unit` (as it was before it was destroyed), with their effect's limit.

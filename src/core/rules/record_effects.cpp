@@ -257,6 +257,8 @@ bool events_hold(const GameState& s, const Unit& unit, const std::vector<RecordE
                 did = unit.phase_flags.eligible_to_fight_this_phase && phase_of(s.flow.stage) == Phase::Fight;
                 break;
             case RecordEvent::WasCharged: did = t.was_charged; break;  // M203 (D-233, CN4)
+            case RecordEvent::SetUpThisPhase: did = unit.phase_flags.set_up; break;  // M207 (D-237)
+            case RecordEvent::NormalMoveThisPhase: did = unit.phase_flags.made_normal_move; break;
         }
         if (!did) return false;
     }
@@ -638,6 +640,7 @@ bool model_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
         rest.keywords.clear();
         rest.not_keywords.clear();
         rest.any_keywords.clear();
+        rest.any_of.clear();  // M207 (D-237): its branches are read below, each with the conditional keywords too
         if (!model_matches(rest, unit, m) || !keywords_match_now(s, f, unit, &m, memo)) return false;
     }
     if (f.any_of.empty()) return state_holds(s, f, side, unit, {});
@@ -663,6 +666,13 @@ bool model_matches(const RecordUnitFilter& f, const Unit& unit, const Model& m) 
         if (n < f.armed_at_least) return false;
     }
     if (!f.has_ability.empty() && !model_has_ability(unit, m, f.has_ability)) return false;  // M163 (D-169)
+    // M207 (D-237): one of its "any_of" branches, each a model filter ("OFFICER models": the keyword, or the model types
+    // whose keyword the datasheet doesn't list).
+    if (!f.any_of.empty() && std::none_of(f.any_of.begin(), f.any_of.end(), [&](const RecordUnitFilter& x) {
+            return !static_filter(x) || model_matches(x, unit, m);
+        })) {
+        return false;
+    }
     for (const std::string& k : f.keywords) {
         if (!model_record_keyword(unit, m, k)) return false;
     }
@@ -3426,7 +3436,7 @@ std::vector<MarkerRemovalRule> record_marker_removals(const GameState& state, Si
             if (e.trigger) continue;
             for (const RecordBlock& b : e.blocks) {
                 if (const auto* m = std::get_if<RecordMarkerRemoval>(&b)) {
-                    out.push_back(MarkerRemovalRule{ri, m->name, m->within_in, m->not_keywords});
+                    out.push_back(MarkerRemovalRule{ri, m->name, m->within_in, m->not_keywords, m->end_of_phase});
                 }
             }
         }

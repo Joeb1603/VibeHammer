@@ -32,6 +32,10 @@ struct AttackContext {
     bool snap_shooting = false;
     // M99 (D-101): 24.21 [LANCE]: the attacking unit made a charge move this turn. Omitted from JSON when false.
     bool charged = false;
+    // M207 (D-237): a rule's shooting whose hits need an unmodified 6, whatever the BS and the modifiers
+    // (Counterstrategist). Unlike snap shooting its 6s are critical hits and its hit rolls can be re-rolled. Omitted from
+    // JSON when false.
+    bool hits_on_sixes = false;
     friend bool operator==(const AttackContext&, const AttackContext&) = default;
 };
 

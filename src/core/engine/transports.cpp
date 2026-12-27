@@ -501,6 +501,7 @@ void apply_disembark_set_up(GameState& state, Side side, const action::DeployUni
     Unit& unit = take_out(state, d.unit);
     place(unit, a);
     unit.turn_flags.set_up_this_turn = true;  // 18.02's "set up on the battlefield this turn", 24.16 [HEAVY]
+    if (any_record(state, &RuleRecord::reads_set_up_phase)) unit.phase_flags.set_up = true;  // M207 (D-237)
     unit.turn_flags.disembarked = true;       // FAQ Q18
     // M203 (D-233, CN4): "disembarked from this TRANSPORT this turn", recorded only for a record that reads it.
     if (any_record(state, &RuleRecord::reads_disembarked_from)) unit.turn_flags.disembarked_from = d.transport;

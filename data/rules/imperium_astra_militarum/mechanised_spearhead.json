@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "50b8-1f13-9807-0069",
+    "name": "Mechanised Spearhead",
+    "hash": "fnv1a64:99b1bb461f97b786"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "set_up",
+        "how": [
+          "disembark"
+        ],
+        "phase": "movement",
+        "player": "self",
+        "units": {
+          "side": "friendly",
+          "keywords": [
+            "ASTRA MILITARUM",
+            "REGIMENT"
+          ]
+        },
+        "if": {
+          "transport": {
+            "within_in": 6
+          }
+        }
+      },
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "issue_order": {
+            "to": "trigger",
+            "uncounted": true,
+            "up_to": 1
+          }
+        }
+      ]
+    }
+  ]
+}

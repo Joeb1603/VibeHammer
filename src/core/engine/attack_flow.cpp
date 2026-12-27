@@ -1893,7 +1893,11 @@ void check_begin_preconditions(const GameState& state, UnitId attacker, const At
     const Stage expected = fighting ? Stage::Fight : Stage::Shoot;
     // 12.08: a unit forced to fight by an Engaging Consolidation fights in the Consolidate step. D-097: 15.08 Fire
     // Overwatch's unit shoots using snap shooting at the end of the opponent's Movement phase.
-    if (state.flow.stage != expected && !(fighting && state.flow.stage == Stage::Consolidate) && !context.snap_shooting) {
+    // M168b (D-175): a rule's unit shoots "as if it were your Shooting phase" in the opponent's (Guns Blazing). M207
+    // (D-237): in any phase (Counterstrategist, at the end of the opponent's Movement phase).
+    const bool by_rule = !fighting && state.flow.rule_shooter && state.flow.rule_shooter->unit == attacker;
+    if (state.flow.stage != expected && !(fighting && state.flow.stage == Stage::Consolidate) && !context.snap_shooting &&
+        !by_rule) {
         throw std::logic_error("begin_attacks: attacks are made in the " + std::string(stage_name(expected)) +
                                " step");
     }
@@ -1907,8 +1911,6 @@ void check_begin_preconditions(const GameState& state, UnitId attacker, const At
     if (unit == nullptr || is_destroyed(*unit)) {
         throw std::logic_error("begin_attacks: the attacking unit is not on the battlefield");
     }
-    // M168b (D-175): a rule's unit shoots "as if it were your Shooting phase" in the opponent's (Guns Blazing).
-    const bool by_rule = state.flow.rule_shooter && state.flow.rule_shooter->unit == attacker;
     if (context.type == AttackType::Shooting && unit->side != turn_side(state) && !context.snap_shooting && !by_rule) {
         throw std::logic_error("begin_attacks: 10.02 the active player shoots with their own units");
     }

@@ -1,0 +1,61 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "05de-5701-33a0-b23d",
+    "entry": "Vox-relay beacon",
+    "name": "Vox-relay beacon",
+    "hash": "fnv1a64:9f4d4715f3dc71f7"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_battle_round",
+        "round": 1
+      },
+      "who": "unit",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "place_marker": {
+            "name": "Vox-relay Beacon token",
+            "anywhere": true,
+            "own": true,
+            "outside_opponent_zone": true,
+            "diameter_mm": 40
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "order_range": {
+            "marker": "Vox-relay Beacon token",
+            "within_in": 6,
+            "units": {
+              "keywords": [
+                "ASTRA MILITARUM",
+                "REGIMENT"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "who": "unit",
+      "do": [
+        {
+          "marker_removal": {
+            "name": "Vox-relay Beacon token",
+            "within_in": 1,
+            "at": "end_of_phase"
+          }
+        }
+      ]
+    }
+  ]
+}

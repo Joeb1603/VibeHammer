@@ -1,0 +1,50 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000008381002",
+    "hash": "fnv1a64:d7a623b0c3a0c18a"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": [
+      "command",
+      "movement",
+      "shooting",
+      "charge",
+      "fight"
+    ],
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "REGIMENT"
+      ]
+    },
+    "also": [
+      {
+        "units": {
+          "keywords": [
+            "SQUADRON"
+          ]
+        },
+        "exactly": 1,
+        "within_in": 6,
+        "visible": true
+      }
+    ]
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "share_orders": true
+        }
+      ]
+    }
+  ]
+}

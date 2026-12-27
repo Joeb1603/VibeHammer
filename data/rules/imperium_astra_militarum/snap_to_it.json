@@ -1,0 +1,81 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000010638002",
+    "hash": "fnv1a64:7fd9502f2b2dd3df"
+  },
+  "cp": 1,
+  "when": {
+    "on": "start_of_phase",
+    "phase": [
+      "command",
+      "movement",
+      "shooting",
+      "charge",
+      "fight"
+    ],
+    "player": "any"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "ASTRA MILITARUM"
+      ],
+      "any_of": [
+        {
+          "keywords": [
+            "OFFICER"
+          ]
+        },
+        {
+          "models": {
+            "contains": [
+              "Cadian Commander"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Catachan Commander"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Ibram Gaunt"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Lord Commissar"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Tempestor Prime"
+            ]
+          }
+        }
+      ]
+    }
+  },
+  "effects": [
+    {
+      "do": [
+        {
+          "issue_order": {
+            "up_to": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "enhancement",
+    "id": "0b3e-6398-9ca6-7aeb",
+    "hash": "fnv1a64:993b962e1ccdbdcc"
+  },
+  "effects": [
+    {
+      "order": "Move to the Shadows",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "cover": {}
+        }
+      ]
+    }
+  ]
+}

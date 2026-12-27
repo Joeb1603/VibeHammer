@@ -387,6 +387,7 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
         } else {
             const int skill = *ap.skill;
             const int applied = core::cap_hit_wound_modifier(ap.hit_modifier);
+            const bool hits_on_sixes = ap.unmodified_hit_fails_to == 5 && sel.hit_fails_to != 5;  // M207 (D-237)
             m.working = std::string(melee ? "WS " : "BS ") + plus(skill) + ": each roll of " + plus(skill) + " hits.";
             if (p->skill && *p->skill != skill) {
                 // The characteristic's modifiers: the benefit of cover worsens it, Plunging Fire and rules can improve
@@ -408,7 +409,10 @@ std::optional<Matchup> attack_matchup(const core::GameState& state, const Attack
             WorkingTable t{melee ? "WS" : "BS", plus(base), modifier == 0 ? "none" : signed_text(modifier),
                            plus(std::min(shown, 6))};
             m.table = t;
-            if (ap.unmodified_hit_fails_to > 1 && ap.unmodified_hit_fails_to + 1 > need) {
+            if (hits_on_sixes) {
+                // M207 (D-237): a rule's shooting in which only an unmodified 6 hits (Counterstrategist).
+                m.working += " An unmodified roll of 5 or less always fails, so only a 6+ hits.";
+            } else if (ap.unmodified_hit_fails_to > 1 && ap.unmodified_hit_fails_to + 1 > need) {
                 // 10.07: Indirect shooting fails an unmodified roll up to N whatever the BS and its modifiers.
                 m.working += " Indirect shooting: an unmodified roll of " + std::to_string(ap.unmodified_hit_fails_to) +
                              " or less always fails, so only a " + plus(ap.unmodified_hit_fails_to + 1) + " hits.";
@@ -482,6 +486,11 @@ std::string hit_need(const AttackContext& c) {
     if (!batch->profile.skill) return "Hits automatically (Torrent)";
     // M96 (D-097): 15.09 snap shooting: only an unmodified 6, whatever the BS and the modifiers, and not critical.
     if (batch->profile.snap_shooting) return "Need 6 to hit (snap shooting, 15.09): an unmodified 6, not a critical hit";
+    // M207 (D-237): a rule's shooting in which only an unmodified 6 hits (Counterstrategist), whatever the BS too.
+    if (c.context.hits_on_sixes) {
+        const std::string six = "Need 6 to hit: an unmodified 6";
+        return critical_hits_matter(batch->profile) ? six + ", a critical hit" : six;
+    }
     std::string need = "Need " + std::to_string(*batch->profile.skill) + "+ to hit";
     // D-011: the modifier applied is the capped net (D-073: 10.06 and 17.03 can make it -2).
     const int net = batch->profile.hit_modifier;

@@ -4,9 +4,9 @@
   "totals": {
     "rules": 11821,
     "engine": 749,
-    "record": 7335,
+    "record": 7403,
     "hand_written": 422,
-    "not_applied": 2807,
+    "not_applied": 2739,
     "not_in_play": 508,
     "stale": 0,
     "not_selectable": 4398,
@@ -39146,23 +39146,23 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 6,
+          "record": 7,
           "hand_written": 3,
-          "not_applied": 5,
+          "not_applied": 4,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 39,
+          "record": 47,
           "hand_written": 1,
-          "not_applied": 105,
+          "not_applied": 97,
           "not_in_play": 4
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 0,
+          "record": 5,
           "hand_written": 1,
-          "not_applied": 25,
+          "not_applied": 20,
           "not_in_play": 0
         },
         "detachment_rule": {
@@ -39237,8 +39237,8 @@
             "name": "Voice Of Command"
           },
           "name": "Voice Of Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan",
             "Cadian Command Squad",
@@ -41143,8 +41143,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan"
           ]
@@ -41185,8 +41185,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Command Squad"
           ]
@@ -41229,8 +41229,8 @@
             "name": "Master Vox"
           },
           "name": "Master Vox",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Command Squad"
           ]
@@ -41386,8 +41386,8 @@
             "name": "Rearm, Reload, Fire"
           },
           "name": "Rearm, Reload, Fire",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Field Ordnance Battery"
           ]
@@ -41512,8 +41512,8 @@
             "name": "Warrior Elite"
           },
           "name": "Warrior Elite",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kasrkin"
           ]
@@ -42369,8 +42369,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -42383,8 +42383,8 @@
             "name": "Grim Determination"
           },
           "name": "Grim Determination",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -42428,8 +42428,8 @@
             "name": "Servo-scribes"
           },
           "name": "Servo-scribes",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -42443,8 +42443,8 @@
             "name": "Master Vox"
           },
           "name": "Master Vox",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -42472,8 +42472,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Command Squad"
           ]
@@ -42501,8 +42501,8 @@
             "name": "Master Vox"
           },
           "name": "Master Vox",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Command Squad"
           ]
@@ -42742,8 +42742,8 @@
             "name": "Independent Operatives"
           },
           "name": "Independent Operatives",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Recon Squad"
           ]
@@ -42772,8 +42772,8 @@
             "name": "Vox-relay beacon"
           },
           "name": "Vox-relay beacon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Recon Squad"
           ]
@@ -62991,44 +62991,44 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 7,
+          "record": 8,
           "hand_written": 5,
-          "not_applied": 3,
+          "not_applied": 2,
           "not_in_play": 3
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 150,
+          "record": 173,
           "hand_written": 4,
-          "not_applied": 81,
+          "not_applied": 58,
           "not_in_play": 20
         },
         "wargear_ability": {
           "engine": 0,
-          "record": 18,
+          "record": 25,
           "hand_written": 5,
-          "not_applied": 27,
+          "not_applied": 20,
           "not_in_play": 1
         },
         "detachment_rule": {
           "engine": 1,
-          "record": 4,
+          "record": 7,
           "hand_written": 2,
-          "not_applied": 9,
+          "not_applied": 6,
           "not_in_play": 0
         },
         "enhancement": {
           "engine": 0,
-          "record": 20,
+          "record": 31,
           "hand_written": 0,
-          "not_applied": 18,
+          "not_applied": 7,
           "not_in_play": 0
         },
         "stratagem": {
           "engine": 0,
-          "record": 36,
+          "record": 45,
           "hand_written": 0,
-          "not_applied": 21,
+          "not_applied": 12,
           "not_in_play": 0
         },
         "core_ability": {
@@ -63049,8 +63049,8 @@
             "name": "Voice Of Command"
           },
           "name": "Voice Of Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan",
             "Cadian Command Squad",
@@ -63476,8 +63476,8 @@
             "name": "Ruthless Discipline"
           },
           "name": "Ruthless Discipline",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:26c9a3353d2563d8",
@@ -63509,8 +63509,8 @@
             "name": "Squadron Command"
           },
           "name": "Squadron Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:1b3b490af6115d92",
@@ -63531,8 +63531,8 @@
             "name": "Absolutist Principles"
           },
           "name": "Absolutist Principles",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:84f6aab02a8a3455",
@@ -63575,8 +63575,8 @@
             "name": "COORDINATED ACTION"
           },
           "name": "COORDINATED ACTION",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f4e07f7b26115e17",
@@ -63597,8 +63597,8 @@
             "name": "INSPIRED COMMAND"
           },
           "name": "INSPIRED COMMAND",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:57c0fbdf240c8ebe",
@@ -63608,8 +63608,8 @@
             "name": "FLEXIBLE COMMAND"
           },
           "name": "FLEXIBLE COMMAND",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a5ecb1e1f9ff5132",
@@ -63685,8 +63685,8 @@
             "name": "OVER THE TOP"
           },
           "name": "OVER THE TOP",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:62fea9dd779f4756",
@@ -63784,8 +63784,8 @@
             "name": "VOX-RELAY"
           },
           "name": "VOX-RELAY",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:57faa4b8b0b21e31",
@@ -63949,8 +63949,8 @@
             "name": "NO RETREAT!"
           },
           "name": "NO RETREAT!",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:7fd9502f2b2dd3df",
@@ -63960,8 +63960,8 @@
             "name": "SNAP TO IT"
           },
           "name": "SNAP TO IT",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:aa77bdbf1f610859",
@@ -63971,8 +63971,8 @@
             "name": "PURGING FIRE"
           },
           "name": "PURGING FIRE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:29c7af310e4980f5",
@@ -63982,8 +63982,8 @@
             "name": "MORDIAN MINUTE"
           },
           "name": "MORDIAN MINUTE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:ba6dcc9dc8b9cb44",
@@ -64481,8 +64481,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Castellan"
           ]
@@ -64562,8 +64562,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Command Squad"
           ]
@@ -64606,8 +64606,8 @@
             "name": "Master Vox"
           },
           "name": "Master Vox",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Command Squad"
           ]
@@ -64721,8 +64721,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar"
           ]
@@ -64807,8 +64807,8 @@
             "name": "Rearm, Reload, Fire"
           },
           "name": "Rearm, Reload, Fire",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Field Ordnance Battery"
           ]
@@ -64821,8 +64821,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Gaunt’s Ghosts"
           ]
@@ -65058,8 +65058,8 @@
             "name": "Warrior Elite"
           },
           "name": "Warrior Elite",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Kasrkin"
           ]
@@ -65289,8 +65289,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Solar Leontus"
           ]
@@ -65373,8 +65373,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Militarum Tempestus Command Squad"
           ]
@@ -65435,8 +65435,8 @@
             "name": "Master Vox"
           },
           "name": "Master Vox",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Militarum Tempestus Command Squad"
           ]
@@ -65465,8 +65465,8 @@
             "name": "Command Rod"
           },
           "name": "Command Rod",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Militarum Tempestus Command Squad"
           ]
@@ -65872,8 +65872,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ursula Creed"
           ]
@@ -65886,8 +65886,8 @@
             "name": "Lord Castellan"
           },
           "name": "Lord Castellan",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ursula Creed"
           ]
@@ -66139,8 +66139,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Lord Marshal Dreir"
           ]
@@ -66181,8 +66181,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -66195,8 +66195,8 @@
             "name": "Grim Determination"
           },
           "name": "Grim Determination",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -66240,8 +66240,8 @@
             "name": "Servo-scribes"
           },
           "name": "Servo-scribes",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -66255,8 +66255,8 @@
             "name": "Master Vox"
           },
           "name": "Master Vox",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Krieg Command Squad"
           ]
@@ -66284,8 +66284,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Command Squad"
           ]
@@ -66313,8 +66313,8 @@
             "name": "Master Vox"
           },
           "name": "Master Vox",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Catachan Command Squad"
           ]
@@ -66554,8 +66554,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves"
           ]
@@ -66568,8 +66568,8 @@
             "name": "Mechanised Spearhead"
           },
           "name": "Mechanised Spearhead",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves"
           ]
@@ -66610,8 +66610,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Graves on Foot"
           ]
@@ -66666,8 +66666,8 @@
             "name": "Orders"
           },
           "name": "Orders",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Yarrick"
           ]
@@ -66680,8 +66680,8 @@
             "name": "Inspiring Hero (Aura)"
           },
           "name": "Inspiring Hero (Aura)",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Yarrick"
           ]
@@ -66694,8 +66694,8 @@
             "name": "Hero of Hades Hive"
           },
           "name": "Hero of Hades Hive",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Yarrick"
           ]
@@ -66708,8 +66708,8 @@
             "name": "Counterstrategist"
           },
           "name": "Counterstrategist",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Yarrick"
           ]
@@ -66722,8 +66722,8 @@
             "name": "Decisive Command"
           },
           "name": "Decisive Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Commissar Yarrick"
           ]
@@ -66736,8 +66736,8 @@
             "name": "Independent Operatives"
           },
           "name": "Independent Operatives",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Recon Squad"
           ]
@@ -66766,8 +66766,8 @@
             "name": "Vox-relay beacon"
           },
           "name": "Vox-relay beacon",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Recon Squad"
           ]
@@ -68977,8 +68977,8 @@
             "name": "Grand Strategist"
           },
           "name": "Grand Strategist",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:a4ca75f8e47abf82",
@@ -68988,8 +68988,8 @@
             "name": "Reactive Command"
           },
           "name": "Reactive Command",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:90fbc901ffd3960a",
@@ -68999,8 +68999,8 @@
             "name": "Bombast-class Vox-array"
           },
           "name": "Bombast-class Vox-array",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c0a856e90c28ac15",
@@ -69054,8 +69054,8 @@
             "name": "Stalwart's Honours"
           },
           "name": "Stalwart's Honours",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fc8fdfd3f513c4d0",
@@ -69109,8 +69109,8 @@
             "name": "Calm Under Fire"
           },
           "name": "Calm Under Fire",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:720a92e71378453a",
@@ -69197,8 +69197,8 @@
             "name": "Abhuman Detail"
           },
           "name": "Abhuman Detail",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:f4b1317cc35bc558",
@@ -69208,8 +69208,8 @@
             "name": "Aquilan Eye"
           },
           "name": "Aquilan Eye",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:fdf2bf6e04ec69ff",
@@ -69219,8 +69219,8 @@
             "name": "Laud Hailer"
           },
           "name": "Laud Hailer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:993b962e1ccdbdcc",
@@ -69230,8 +69230,8 @@
             "name": "Spec Ops Veteran"
           },
           "name": "Spec Ops Veteran",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:c48730049e0bd15d",
@@ -69252,8 +69252,8 @@
             "name": "Battalion Commander"
           },
           "name": "Battalion Commander",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:70e5fc8683f620bd",
@@ -69285,8 +69285,8 @@
             "name": "Exemplary Officer"
           },
           "name": "Exemplary Officer",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:d0244062e395112f",

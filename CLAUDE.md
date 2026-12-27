@@ -730,7 +730,13 @@ M206 wrote the Astra Militarum army rules' and datasheet abilities' records (D-2
 forms: a triggered core ability of the rule's unit for its entry's lifetime (Covert Stealth Team's Deep Strike), a
 `model_destroyed` rule of friendly units measured to where the model was (Vengeance for the Omnissiah), a selected
 model's name (`select_model`'s `"as"`: Omnissiah's Blessing, read by Engine Speaker) and "this unit" of a "while" or an
-ends_move trigger measured whole (Cadia Stands!, Screening Line); Airborne Insertion moved to M208 (EM1). The finished
+ends_move trigger measured whole (Cadia Stands!, Screening Line); Airborne Insertion moved to M208 (EM1). M207 wrote the
+Astra Militarum Orders records (D-237): 48 records in `data/rules/imperium_astra_militarum/` (Voice of Command, the
+OFFICERs' Orders lines, and the abilities, wargear, detachment rules, enhancements and stratagems about Orders), each
+tested as `AR_<Rule>`, with the smaller forms they needed (this phase's set-ups and Normal moves, a selection that
+becomes the effect's subject, shooting that hits only on unmodified 6s, a TRANSPORT disembarked from nearby, a TARGET of
+any number, an embarked OFFICER's Command phase), and a window set aside for a rule waits for the shooting or surge move
+the rule allowed; a replay with an Order (`tests/replays/m207_orders.json`); saves and replays keep format 9. The finished
 milestones are in `docs/plan_archive.md`.
 
 The milestone plan is in `PLAN.md`. Before starting work, read the current milestone's section there and stay
@@ -1533,6 +1539,15 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   a "while" (`RecordEffect::while_from_unit`) or an ends_move trigger: "this unit" is the attached unit whole, never the
   rule's own models alone. A model's OFFICER keyword BSData puts on the model entry isn't read yet: a record reads
   OFFICER as the keyword or the COMMAND SQUAD model types (D-236 section 4).
+- M207's forms (D-237): a filter's `RecordEvent::SetUpThisPhase` / `NormalMoveThisPhase` (`"this_phase"`;
+  `UnitPhaseFlags::set_up`, recorded only while `RuleRecord::reads_set_up_phase`), `RecordSelect::becomes`
+  (`RecordBecomes`, `reassigns_unit`: the later steps are the selected unit's; `RuleResolution::user` keeps the rule's own
+  unit), `RecordShootStep::hits_on_sixes` (`AttackContext::hits_on_sixes`), a set_up trigger's `transport_within_in` and
+  `"from": "unit"`, a marker removal's `end_of_phase`, an Orders range's `orders` and an also unit's `any_unit`, a TARGET
+  part's `"any"`, a TARGET embarked anywhere, `"any_of"` in a model filter, `offer_orders_again`, `offer_set_up_rules`
+  (`engine/stratagems.cpp`), and `windows_wait_for_rule` / `next_queued` (`engine/triggered_rules.cpp`): a new step that
+  lets a unit act once its rule is resolved calls it, so no window opens in between. A new rule about Orders is one of
+  these forms or D-232's, never code keyed on a rule's or an Order's name.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

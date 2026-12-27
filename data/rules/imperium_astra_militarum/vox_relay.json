@@ -1,0 +1,103 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "stratagem",
+    "wahapedia": "000009862002",
+    "hash": "fnv1a64:7066a1b0f28a362a"
+  },
+  "cp": 1,
+  "when": {
+    "on": "command_phase",
+    "player": "self"
+  },
+  "target": {
+    "units": {
+      "side": "friendly",
+      "keywords": [
+        "INFANTRY"
+      ],
+      "any_of": [
+        {
+          "keywords": [
+            "OFFICER"
+          ]
+        },
+        {
+          "models": {
+            "contains": [
+              "Cadian Commander"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Catachan Commander"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Ibram Gaunt"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Lord Commissar"
+            ]
+          }
+        },
+        {
+          "models": {
+            "contains": [
+              "Tempestor Prime"
+            ]
+          }
+        }
+      ]
+    },
+    "embarked": true
+  },
+  "effects": [
+    {
+      "for": "phase",
+      "do": [
+        {
+          "order_range": {
+            "embarked": true
+          }
+        },
+        {
+          "order_range": {
+            "regardless": true,
+            "units": {
+              "keywords": [
+                "ASTRA MILITARUM",
+                "TRANSPORT"
+              ],
+              "not_keywords": [
+                "TITANIC"
+              ]
+            }
+          }
+        },
+        {
+          "order_eligible": {
+            "units": {
+              "keywords": [
+                "ASTRA MILITARUM",
+                "TRANSPORT"
+              ],
+              "not_keywords": [
+                "TITANIC"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

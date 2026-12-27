@@ -192,12 +192,14 @@ void apply_reserves_set_up(GameState& state, Side side, const action::DeployUnit
     Unit& unit = move_onto_battlefield(state, state.reserves, a.unit);
     place(unit, a);
     unit.turn_flags.set_up_this_turn = true;  // 24.16 [HEAVY]
+    if (any_record(state, &RuleRecord::reads_set_up_phase)) unit.phase_flags.set_up = true;  // M207 (D-237)
     // M158 (D-164): "set up using Deep Strike this turn" (recorded only with records in play: a record's only reader).
     if (deep_strike && records_in_play(state)) unit.turn_flags.deep_struck = true;
     mark_moved(state, unit);                  // M113 (D-115): 21.02 "has not moved this phase"
     if (rapid) {
         state.flow.ingress.reset();  // 15.07's effect is resolved
         if (state.flow.ingress_marker) remove_ingress_token(state, side, a.unit, events);  // M174 (D-187, TK1)
+        offer_set_up_rules(state, a.unit);  // M207 (D-237)
     } else {
         unit.phase_flags.selected_to_move = true;  // 09.02: it was selected to move (its move type: the ingress move)
     }

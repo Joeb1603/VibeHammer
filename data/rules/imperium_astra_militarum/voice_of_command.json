@@ -1,0 +1,157 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Voice Of Command",
+    "hash": "fnv1a64:63d110180709cbad"
+  },
+  "effects": [
+    {
+      "order": "Move! Move! Move!",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "M",
+            "add": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": "Fix Bayonets!",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "WS",
+            "improve": 1
+          }
+        }
+      ]
+    },
+    {
+      "order": "Take Aim!",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "BS",
+            "improve": 1
+          }
+        }
+      ]
+    },
+    {
+      "order": "First Rank, Fire! Second Rank, Fire!",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "A",
+            "add": 1,
+            "attacks": {
+              "type": "ranged",
+              "ability": "Rapid Fire 1"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "order": "Take Cover!",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Sv",
+            "improve": 1,
+            "bound": 3
+          }
+        }
+      ]
+    },
+    {
+      "order": "Duty and Honour!",
+      "models": {
+        "keywords": [
+          "ASTRA MILITARUM"
+        ]
+      },
+      "do": [
+        {
+          "modify": {
+            "value": "Ld",
+            "improve": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "command_phase",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "issue_order": {}
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any",
+        "if": {
+          "unit": {
+            "this_phase": [
+              "set_up"
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "issue_order": {}
+        }
+      ]
+    }
+  ]
+}

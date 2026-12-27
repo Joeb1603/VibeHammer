@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "3962-1fa9-7088-aedd",
+    "name": "Inspiring Hero (Aura)",
+    "hash": "fnv1a64:03c1acec12d80acd"
+  },
+  "effects": [
+    {
+      "when": {
+        "aura": {
+          "range": 6,
+          "units": {
+            "side": "friendly",
+            "keywords": [
+              "ASTRA MILITARUM"
+            ]
+          }
+        }
+      },
+      "while": {
+        "chosen": {
+          "as": "hero_of_hades_hive",
+          "option": 3
+        }
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "leadership",
+            "dice": "one"
+          }
+        },
+        {
+          "reroll": {
+            "roll": "battle_shock",
+            "dice": "one"
+          }
+        }
+      ]
+    }
+  ]
+}

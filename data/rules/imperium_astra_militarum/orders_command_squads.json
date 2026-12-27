@@ -1,0 +1,38 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheets": [
+      "4d28-f2a7-67c1-eb2e",
+      "497-36ad-8ecb-f7c7",
+      "fbcd-274b-0196-b4f6",
+      "7d22-9fb6-a7e0-c21b"
+    ],
+    "name": "Orders",
+    "hash": "fnv1a64:301cc3c12b0423e4"
+  },
+  "effects": [
+    {
+      "models": {
+        "types": [
+          "Cadian Commander",
+          "Tempestor Prime",
+          "Lord Commissar",
+          "Catachan Commander"
+        ]
+      },
+      "do": [
+        {
+          "order_allowance": {
+            "count": 1,
+            "units": {
+              "keywords": [
+                "REGIMENT"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

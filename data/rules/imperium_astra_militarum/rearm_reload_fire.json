@@ -1,0 +1,29 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "64a9-4cb2-400e-efd1",
+    "name": "Rearm, Reload, Fire",
+    "hash": "fnv1a64:18000ddcdb46541d"
+  },
+  "effects": [
+    {
+      "while": {
+        "order": true,
+        "this_turn": [
+          "remained_stationary"
+        ]
+      },
+      "do": [
+        {
+          "grant": {
+            "weapon_ability": "Sustained Hits 1",
+            "attacks": {
+              "ability": "Heavy"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

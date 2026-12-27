@@ -600,7 +600,10 @@ TEST(AR_OrderTheAdvance, UnitsWithin6OfTheOfficerCanReRollOneAdvanceDie) {
     const Json j = record_json("order_the_advance");
     EXPECT_EQ(j.at("when").at("on").get<std::string>(), "start_of_phase");
     EXPECT_EQ(j.at("when").at("phase").get<std::string>(), "movement");
-    EXPECT_EQ(j.at("target").at("units").at("keywords"), Json::array({"ASTRA MILITARUM", "OFFICER"}));
+    EXPECT_EQ(j.at("target").at("units").at("keywords"), Json::array({"ASTRA MILITARUM"}));
+    // M207 (D-237): an OFFICER unit: by the keyword, or a Command Squad's model types (D-236 section 4).
+    EXPECT_EQ(j.at("target").at("units").at("any_of").at(0).at("keywords"), Json::array({"OFFICER"}));
+    EXPECT_EQ(j.at("target").at("units").at("any_of").size(), 6u);
     const Json& s = first_block(j).at("select");
     EXPECT_EQ(s.at("units").at("within_in").get<int>(), 6);
     EXPECT_EQ(s.at("count").get<std::string>(), "all");
