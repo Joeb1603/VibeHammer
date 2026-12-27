@@ -1,5 +1,6 @@
 #pragma once
 
+#include <chrono>
 #include <cstddef>
 #include <filesystem>
 #include <string>
@@ -42,6 +43,10 @@ private:
     std::string source_;
     std::string error_;
 };
+
+// The day `at` falls on by the player's own clock and time zone (not UTC's, a day off around midnight); not ok() when the
+// system can't tell.
+[[nodiscard]] std::chrono::year_month_day local_day(std::chrono::system_clock::time_point at);
 
 // "2026-12-27 Chaos Space Marines vs Tyranids": an exported replay's file name without its extension, any character a file
 // name can't have (on Windows too) left out.

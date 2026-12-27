@@ -5,9 +5,12 @@
 
 #include <algorithm>
 #include <array>
+#include <chrono>
+#include <ctime>
 #include <optional>
 #include <set>
 #include <string>
+#include <utility>
 #include <variant>
 #include <vector>
 
@@ -444,6 +447,22 @@ TEST(D190_Replay, TheJumpsGoToATurnsStart) {
     }
     EXPECT_EQ(t.previous_turn(0), 0u);
     EXPECT_EQ(t.next_turn(t.size() - 1), t.size() - 1);
+}
+
+TEST(D190_Replay, AnExportsDayIsThePlayersOwn) {
+    // Just after midnight and just before the next one, by the local clock: the same day, whatever the time zone.
+    for (const auto& [hour, minute] : {std::pair{0, 30}, std::pair{12, 0}, std::pair{23, 30}}) {
+        std::tm local{};
+        local.tm_year = 2026 - 1900;
+        local.tm_mon = 11;
+        local.tm_mday = 27;
+        local.tm_hour = hour;
+        local.tm_min = minute;
+        local.tm_isdst = -1;
+        const std::chrono::year_month_day day = local_day(std::chrono::system_clock::from_time_t(std::mktime(&local)));
+        EXPECT_TRUE((day == std::chrono::year_month_day{std::chrono::year{2026}, std::chrono::month{12}, std::chrono::day{27}}))
+            << hour << ":" << minute;
+    }
 }
 
 TEST(D190_Replay, AnExportsNameIsAFileName) {

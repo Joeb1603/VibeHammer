@@ -26,14 +26,14 @@ const ImVec4& side_ink(Side side) { return side == Side::A ? theme::kSideA : the
 
 std::string file_label(const std::string& path) { return fs::path(path).stem().string(); }
 
-// "22 Dec 2026", the day a file was last written (UTC), or "" when unknown.
+// "22 Dec 2026", the day a file was last written (the player's own day), or "" when unknown.
 std::string day_label(fs::file_time_type t) {
     if (t == fs::file_time_type::min()) return "";
     // Through the two clocks' now, not to_sys or clock_cast: MSVC's file_clock has no to_sys, and its clock_cast goes
     // through utc_clock, whose leap seconds load the time zone database (an exception where it can't be loaded).
     const auto sys = std::chrono::system_clock::now() +
                      std::chrono::duration_cast<std::chrono::system_clock::duration>(t - fs::file_time_type::clock::now());
-    const std::chrono::year_month_day ymd{std::chrono::floor<std::chrono::days>(sys)};
+    const std::chrono::year_month_day ymd = local_day(sys);
     static constexpr const char* kMonths[] = {"Jan", "Feb", "Mar", "Apr", "May", "Jun",
                                               "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"};
     const unsigned m = static_cast<unsigned>(ymd.month());

@@ -234,6 +234,15 @@ void grouped_buttons(ButtonRow& row, const std::vector<std::string>& labels, Pic
     }
 }
 
+// Whose input it is, in small capitals in the side's colour: "SIDE A · SPACE MARINES". Every decision's panel names it,
+// for two players at one computer.
+void acting_side(const core::GameState& gs, core::Side side) {
+    const theme::FontScope font(theme::fonts().heading, 0.95f);
+    const Color c = side_color(side);
+    ImGui::TextColored(ImVec4(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, 1.0f), "%s",
+                       theme::upper(std::string(side == core::Side::A ? "Side A" : "Side B") + " \u00b7 " + gs.side(side).name).c_str());
+}
+
 // The decision's headline, a little larger than the body text, after a tag in the colour of the side that
 // must act (D-030): "Side A to act: Space Marines".
 // M70: core's describe() starts with "Side A: ", which the tag already says, so the headline drops it (the decision's
@@ -250,12 +259,7 @@ void headline(const core::GameState& gs, core::Side side, const std::string& tex
     // do in large plain text (no coloured button, no yellow line).
     g_last_headline = body;
     if (g_quiet_headline) return;
-    {
-        const theme::FontScope font(theme::fonts().heading, 0.95f);
-        const Color c = side_color(side);
-        ImGui::TextColored(ImVec4(c.r / 255.0f, c.g / 255.0f, c.b / 255.0f, 1.0f), "%s",
-                           theme::upper(side_name + " \u00b7 " + gs.side(side).name).c_str());
-    }
+    acting_side(gs, side);
     const theme::FontScope font(theme::fonts().heading, 1.3f);
     ImGui::TextWrapped("%s", body.c_str());
     ImGui::Spacing();
@@ -1037,6 +1041,7 @@ std::optional<core::GameAction> DecisionPanel::draw_mission_type_choice(const co
     // the panel's foot: the two picked, else Tactical.
     if (!begin_bar({})) return std::nullopt;
     const float em = ImGui::GetFontSize();
+    acting_side(gs, gs.pending->side);  // both players choose one after the other, from the same list
     theme::heading("Your secondary missions", 1.6f);
     ImGui::TextWrapped("Tactical: draw two of the %zu cards at the start of each of your Command phases.",
                        missions_.deck_names().size());
