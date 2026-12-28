@@ -167,13 +167,19 @@ TEST(D190_StartScreen, ARandomArmyThatFitsNoIncursionSaysSo) {
 
 TEST(D190_StartScreen, ListsOfOneNameAreToldApartBySizeAndPoints) {
     ArmyBuilder b = rosters();
+    std::vector<std::string> names;
     std::vector<std::string> notes;
     for (const ArmyFile& f : b.army_files(Side::B)) {
-        if (f.stock) notes.push_back(b.file_note(f));
+        if (!f.stock) continue;
+        names.push_back(f.name);
+        notes.push_back(b.file_note(f));
     }
-    ASSERT_EQ(notes.size(), 2u);
+    ASSERT_EQ(notes.size(), 3u);
     EXPECT_EQ(notes[0].rfind("Incursion \u00b7 ", 0), 0u) << notes[0];
-    EXPECT_EQ(notes[1].rfind("Strike Force \u00b7 ", 0), 0u) << notes[1];
+    EXPECT_EQ(notes[1].rfind("Incursion \u00b7 ", 0), 0u) << notes[1];
+    EXPECT_EQ(notes[2].rfind("Strike Force \u00b7 ", 0), 0u) << notes[2];
+    // D-297: the matched pair's list has a name of its own beside the other Incursion list.
+    EXPECT_EQ(names, (std::vector<std::string>{"Tyranids", "Tyranids (matched)", "Tyranids"}));
 }
 
 TEST(D190_StartScreen, LoadingAListOfAnotherSizeSaysWhatElseChanged) {

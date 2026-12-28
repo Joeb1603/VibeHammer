@@ -15,6 +15,7 @@
   "units": [
     {
       "unit_file": "data/units/chaos_chaos_space_marines/chaos_lord.json",
+      "attached_to": 1,
       "models": [
         {
           "type": "Chaos Lord",

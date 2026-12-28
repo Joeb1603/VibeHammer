@@ -574,6 +574,8 @@ private:
     [[nodiscard]] const core::Faction* faction_of(const std::string& id) const;
     [[nodiscard]] core::ArmyList stock_list(const core::Faction& f) const;  // at battle_size_ (M116, D-118)
     [[nodiscard]] std::string stock_file(const core::Faction& f) const;     // its file
+    // D-297: every stock list of the faction at battle_size_: stock_file, then the Incursion list of before the pair.
+    [[nodiscard]] std::vector<std::string> stock_files(const core::Faction& f) const;
     [[nodiscard]] std::optional<std::string> check_unit(core::Side side, std::size_t unit) const;
     [[nodiscard]] std::optional<std::string> check_group(core::Side side, std::size_t unit, std::size_t group) const;
     // D-109: why `unit` can't be attached to `bodyguard` now (core's rules on the list as it would be); nullopt: it can.

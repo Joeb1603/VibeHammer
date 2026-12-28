@@ -344,6 +344,17 @@ std::string ArmyBuilder::stock_file(const core::Faction& f) const {
     return f.default_army;
 }
 
+std::vector<std::string> ArmyBuilder::stock_files(const core::Faction& f) const {
+    std::vector<std::string> out;
+    if (std::string file = stock_file(f); !file.empty()) out.push_back(std::move(file));
+    // D-297: the lists of before the matched pair stay stock lists at Incursion.
+    if (battle_size_ == core::BattleSize::Incursion && !f.default_army.empty() &&
+        std::find(out.begin(), out.end(), f.default_army) == out.end()) {
+        out.push_back(f.default_army);
+    }
+    return out;
+}
+
 core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const {
     if (stock_file(f).empty()) {
         // M140 (D-142): a faction catalogue without stock lists starts on an empty format-2 list: its roster notes the
@@ -372,10 +383,12 @@ void ArmyBuilder::set_battle_size(core::BattleSize size) {
     std::array<bool, 2> stock{};
     for (const Side side : {Side::A, Side::B}) {
         const std::size_t i = core::side_index(side);
-        const std::string file = stock_file(faction(side));
+        const std::vector<std::string> files = stock_files(faction(side));
         // A faction without a stock file (D-142) has "" for one, as a list kept in the settings has for its source: only
         // the empty roster such a faction starts on is its stock list, never an army (D-190 part 35).
-        stock[i] = !edited_[i] && source_[i] == file && (!file.empty() || armies_[i] == stock_list(faction(side)));
+        const bool on_stock = files.empty() ? source_[i].empty() && armies_[i] == stock_list(faction(side))
+                                            : std::find(files.begin(), files.end(), source_[i]) != files.end();
+        stock[i] = !edited_[i] && on_stock;
     }
     battle_size_ = size;
     for (const Side side : {Side::A, Side::B}) {
@@ -1613,10 +1626,10 @@ std::optional<std::string> ArmyBuilder::start_roster(Side side) {
     const core::Faction& f = faction(side);
     if (catalogue(side) == nullptr) return "25.02 (D-141): faction '" + f.id + "' names no catalogue to muster against";
     core::ArmyList& l = list_mut(side);
-    if (!stock_file(f).empty()) {
-        // The faction's stock list at the battle size, unedited: its roster (D-141 section 5).
+    for (const std::string& file : stock_files(f)) {
+        // One of the faction's stock lists at the battle size, unedited: its roster (D-141 section 5).
         try {
-            const core::ArmyList stock = core::load_army(data_root_ / stock_file(f));
+            const core::ArmyList stock = core::load_army(data_root_ / file);
             if (stock.roster && stock.units == l.units) {
                 l.roster = stock.roster;
                 touched(side);

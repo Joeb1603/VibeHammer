@@ -254,6 +254,11 @@ TEST(D297_MatchedPair, TheGamesBuilderStartsOnThePairAndTheCurrentListsStayLoada
         EXPECT_LE(points[i], 1000);
     }
     EXPECT_LE(std::abs(points[0] - points[1]), 15);  // matched within a few points
+    // The leaders lead (19.01) whoever plays the side: the Lord the 10 Legionaries, the Broodlord the Genestealers and
+    // the Prime the Warriors.
+    EXPECT_EQ(b.list(Side::A).units[0].attached_to, std::optional<std::size_t>(1));
+    EXPECT_EQ(b.list(Side::B).units[0].attached_to, std::optional<std::size_t>(1));
+    EXPECT_EQ(b.list(Side::B).units[2].attached_to, std::optional<std::size_t>(3));
     // The lists of before are still stock lists to load, and a reset goes back to the pair.
     EXPECT_FALSE(b.load(Side::A, current[0]).has_value());
     EXPECT_EQ(b.list(Side::A), load_army(repo_root() / current[0]));
@@ -264,6 +269,19 @@ TEST(D297_MatchedPair, TheGamesBuilderStartsOnThePairAndTheCurrentListsStayLoada
     EXPECT_EQ(b.source(Side::A), "data/armies/chaos_space_marines_strike_force.json");
     b.set_battle_size(BattleSize::Incursion);
     EXPECT_EQ(b.source(Side::A), pair[0]);
+    // The list of before is still a stock list: unedited, it takes the Strike Force stock list with the size (D-118), and
+    // a format-1 list of its units takes its roster (D-141 section 5).
+    EXPECT_FALSE(b.load(Side::A, current[0]).has_value());
+    b.set_battle_size(BattleSize::StrikeForce);
+    EXPECT_EQ(b.source(Side::A), "data/armies/chaos_space_marines_strike_force.json");
+    b.set_battle_size(BattleSize::Incursion);
+    CustomBattleSettings saved;
+    saved.army_a = load_army(repo_root() / current[0]);
+    saved.army_a->roster.reset();
+    b.apply(saved);
+    EXPECT_FALSE(b.has_roster(Side::A));
+    EXPECT_FALSE(b.start_roster(Side::A).has_value());
+    EXPECT_EQ(b.list(Side::A), load_army(repo_root() / current[0]));
     // Every other reader (the arena, the scenarios, the older tests' builder) still plays default_army.
     const ArmyBuilder plain(repo_root());
     EXPECT_EQ(plain.source(Side::A), current[0]);
