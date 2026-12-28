@@ -1741,7 +1741,15 @@ the coverage report rather than merging it.
       Results: 242 cards read, 25 phrases fixed (other factions' cards too); eight OFFICERs' Orders records corrected (an
       attached OFFICER's Orders are its own model's) and four replays regenerated on purpose; issuing an Order has its own
       panel; the missile's circle and forecast name our own units as losses; `D244_*`, `M211b_*`.
-14. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
+14. ✅ Done. **M212: the review** (high, D-242). D-177's pattern. No batch proposed: 4.4 (Necrons) and 4.6 (the Knights) are
+    planned and paused.
+    - Acceptance: the coverage regenerated and unchanged; a bot game with each of the eleven detachments on both missions
+      and the soak, with army rules on, clean; the bot's decision times; the reader re-measured; every record swept for a
+      rule that belongs to one model; the open items in one place.
+    - Results: `docs/dev/reviews/2026-12-28_phase4_batch45_review.md`. One record corrected (Syll'esske's Delightful
+      Agonies, `AR_DelightfulAgonies`); the bot issues its Orders before it weighs a Command phase's other rules, instead
+      of weighing them again for each OFFICER (`D242_Orders`); a passenger that must disembark with no legal spot stays
+      aboard instead of asking for ever (`AR_AerialSeeding`). Next: M214, the bot's waiting time.
 
 M201-M206 can run at once; M207-M210 start as what they need merges (D-230 section 3).
 
@@ -1750,6 +1758,23 @@ excepted, and those whose kit has no sourced footprint, named in the review) and
 offers is applied by a record or a hand-written rule and tested; a bot-against-bot game with each of the eleven
 detachments runs clean with army rules on, and the soak stays clean; with army rules off every game plays byte for byte
 as before; the coverage table shows nothing "not applied" in the catalogue but the Crucible and the rules not in play.
+
+---
+
+### M214: the bot's waiting time (D-245)
+
+From M212's review (D-242 section 6), the coordinator's ruling of 2026-12-28: its own small milestone, run before M189. In
+the review's 22 Astra Militarum games at 2,000 points the bot spent 47% of its thinking on reaction windows it then
+declined, single waits up to 33 seconds. Bot only (xhigh, no plan mode; the brief is `m214_prompt.md` in the project's
+handoffs).
+
+**Scope.** The chooser (D-156) stops spending playouts where nothing can gain: a window whose answers can't change anything
+before they end, work repeated across the windows of one moment, a playout that is slow for no reason. A window is skipped
+only when nothing in it can gain. No tighter `chooser_budget` (it would cut the windows the bot takes too).
+
+**Done when:** the same 22 games measured with the old and the new bot, showing the waiting saved; the bot plays no worse
+(the same decisions, or head to head with army rules on a difference within chance); with army rules off every game byte for
+byte as before (the identity set); tests `D245_*`; the full `ctest`.
 
 ---
 
@@ -2016,6 +2041,18 @@ The long-range map from here to a full game with any army on any mission (phases
 
 - **Code review (2026-12-22):** the whole-codebase review's eight bugs and its smaller points are fixed (D-183). Undo's
   speed, the bot's slow decisions and splitting the very long functions are separate work.
+
+- **Idea, not planned (the user, 2026-12-28): a companion app for learning the rules.** A Cloudflare Pages site with short
+  lessons and quizzes, like the user's toki pona app: the turn and the attack sequence first. Practice questions
+  generated from VibeHammer's unit data; board puzzles ("can this unit charge?") later, if the rules engine can run in the
+  browser (untested). Lessons in our own words, because Games Workshop owns the rules text. Open for the user: public or
+  only for them, and a link to the toki pona app to match.
+
+- **Idea, not planned (the user, 2026-12-28): a Windows installer with an optional auto-updater.** A normal setup file with
+  a Start menu shortcut; saves, army lists and settings kept outside the install folder, so an update can't touch them.
+  At the start the game checks for a newer version and offers "Update now" or "Later"; it can be turned off and never
+  interrupts a battle. Windows will probably warn of an unknown publisher unless the installer is signed with a paid
+  certificate. Open for the user: only for them or for friends too, which decides where updates are downloaded from.
 
 - **Dice pop-up polish:** done in M95 (a shown critical die has a gold border).
 - **Engine-paced dice rolls (Option 2 of M20):** done in M94 (D-095).

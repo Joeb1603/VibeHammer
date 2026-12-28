@@ -28,4 +28,10 @@ namespace wh40k::ai::normal {
 // tests and the decision above.
 [[nodiscard]] double order_option_value(const core::GameState& state, std::uint32_t option);
 
+// M212 (D-242): whether `answer` uses, in a window, a rule that issues Orders and has no use limit (Voice of Command).
+// The chooser doesn't weigh one: it costs nothing and is always used, and the window opens again after each OFFICER's
+// Orders, so the window's other rules are weighed once, when no more Orders are left, instead of once per OFFICER. A
+// rule used once per battle round (Warrior Elite) is still weighed.
+[[nodiscard]] bool is_free_orders_answer(const core::GameState& state, const core::GameAction& answer);
+
 }  // namespace wh40k::ai::normal

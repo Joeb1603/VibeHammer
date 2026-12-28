@@ -781,6 +781,14 @@ the forecast lists every unit the missile hits with our own as losses (never the
 Loyal Protector as it is added; the batch's 242 cards were read against their texts (25 phrases fixed, other factions'
 cards too), and eight OFFICERs' "Orders" records corrected: in an attached unit the Orders are the OFFICER's own model's
 (`"who": "this_model"`; four replays regenerated on purpose). The engine's code is unchanged.
+M212 reviewed batch 4.5 (D-242, `docs/dev/reviews/2026-12-28_phase4_batch45_review.md`): the coverage regenerated
+unchanged (nothing "not applied" in the Astra Militarum catalogue but the Crucible's), a bot game with each of the eleven
+detachments on both missions and the soak with army rules on clean, the reader re-measured (still no drafting tool), and
+every faction's records swept for a rule that belongs to one model: Syll'esske's Delightful Agonies corrected. The bot
+uses a rule that issues Orders without weighing the window's other rules first (`is_free_orders_answer`,
+`normal/orders.hpp`): they were weighed again for each OFFICER, minutes in a large army's Command phase. A passenger that
+must disembark (Aerial Seeding) and has no legal set-up stays embarked instead of being asked for ever. Next is M214
+(D-245): the bot's waiting time.
 The finished
 milestones are in `docs/plan_archive.md`.
 
@@ -812,8 +820,8 @@ docs/dev/                 reference: replays, client flags, bot arena, packaging
                           (M137, D-139), the drift report against Wahapedia's latest export (M143, D-145) and the
                           army rules coverage report (M145, D-147)
   data_changes/           a swap's change list, one per swap (M143, D-145; none yet)
-  reviews/                the batch reviews: Phase 3's (2026-12-07), batch 4.1's (M155, D-157) and batch 4.2's
-                          (M170, D-177)
+  reviews/                the batch reviews: Phase 3's (2026-12-07), batch 4.1's (M155, D-157), batch 4.2's (M170,
+                          D-177), batch 4.3's (M183, D-209) and batch 4.5's (M212, D-242)
 data/units/<catalogue>/*.json  unit datasheets generated from BSData, one folder per defining catalogue (do not
                           hand-edit; M135, D-137)
 data/catalogues/*.json    what each BSData catalogue offers, by path, and a faction's roster data (generated; M135,

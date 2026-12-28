@@ -1008,6 +1008,32 @@ TEST(AR_HarmonicAlignment, AttachesToTheInfernalEnrapturess) {
     expect_attaches("harmonic_alignment", "chaos_chaos_daemons_library/infernal_enrapturess.json");
 }
 
+// M212 (D-242): "the first time this model is destroyed": Syll'esske's own model, never the Daemonettes it leads, whose
+// losses don't spend its once per battle either (19.04).
+TEST(AR_DelightfulAgonies, SyllEsskeAloneIsSetBackUpNotTheUnitItLeads) {
+    Json leader = sheet_unit("chaos_chaos_daemons_library/syllesske.json", 12.0f);
+    leader["attached_to"] = 1;
+    leader.erase("formation");
+    GameState gs = battle({leader, sheet_unit("chaos_chaos_daemons_library/daemonettes.json", 24.0f)});
+    const std::vector<Unit*> units = units_named(gs, Side::A, "Daemonettes");
+    ASSERT_EQ(units.size(), 1u);
+    const Unit before = *units.front();
+    ASSERT_FALSE(before.attached.empty());  // one Attached unit (19.01)
+    const auto syll = std::find_if(before.models.begin(), before.models.end(),
+                                   [](const Model& m) { return m.type_name == "Syll'esske"; });
+    const auto daemonette = std::find_if(before.models.begin(), before.models.end(),
+                                         [](const Model& m) { return m.type_name == "Daemonette"; });
+    ASSERT_NE(syll, before.models.end());
+    ASSERT_NE(daemonette, before.models.end());
+    detail::queue_set_back_up(gs, before, *daemonette);
+    EXPECT_TRUE(gs.flow.set_back_ups.empty());
+    detail::queue_set_back_up(gs, before, *syll);
+    ASSERT_EQ(gs.flow.set_back_ups.size(), 1u);
+    EXPECT_EQ(gs.flow.set_back_ups.front().model.id, syll->id);
+    detail::queue_set_back_up(gs, before, *syll);  // "the first time": once
+    EXPECT_EQ(gs.flow.set_back_ups.size(), 1u);
+}
+
 TEST(AR_HorrifyingBeauty, AttachesToTheDaemonettes) {
     expect_attaches("horrifying_beauty", "chaos_chaos_daemons_library/daemonettes.json");
 }
