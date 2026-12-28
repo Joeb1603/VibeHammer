@@ -8,7 +8,7 @@
   },
   "effects": [
     {
-      "who": "this_model",
+      "who": "unit",
       "do": [
         {
           "deadly_demise": {

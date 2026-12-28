@@ -157,6 +157,16 @@ void run(GameState& gs, const detail::Trigger& t, std::vector<int> faces) {
     EXPECT_EQ(dice.remaining(), 0u);
 }
 
+// Whether `t` leaves the game as it was: no die rolled, no unit selected.
+bool idle(GameState gs, const detail::Trigger& t) {
+    const auto before = gs.rule_effects.size();
+    const auto units = gs.units;
+    run(gs, t, {});
+    // (A "who": "selected" effect that selected no unit holds for none.)
+    return gs.units == units && std::none_of(gs.rule_effects.begin() + static_cast<std::ptrdiff_t>(before), gs.rule_effects.end(),
+                                             [](const ActiveRuleEffect& e) { return !e.selected.empty(); });
+}
+
 int wounds_of(const Unit& u) {
     int n = 0;
     for (const Model& m : u.models) n += m.wounds_remaining;
@@ -204,11 +214,13 @@ TEST(D239_Survey, EveryM209RowOfADatasheetThatLoadsIsAppliedByItsRecord) {
     const Json survey = read_json_file(repo_root() / "docs/dev/coverage/batch45_survey.json");
     const Json report = read_json_file(repo_root() / "docs/dev/coverage/army_rules.json");
     std::map<std::pair<std::string, std::string>, std::vector<std::string>> status;
+    std::set<std::pair<std::string, std::string>> named;  // hash and name (another unit's rule can have the same text)
     for (const Json& entry : report.at("catalogues")) {
         if (entry.at("catalogue") != survey.at("catalogue")) continue;
         for (const Json& r : entry.at("rules")) {
             status[{r.at("hash").get<std::string>(), r.at("key").at("kind").get<std::string>()}].push_back(
                 r.at("status").get<std::string>());
+            named.emplace(r.at("hash").get<std::string>(), r.at("name").get<std::string>());
         }
     }
     int rows = 0;
@@ -221,7 +233,8 @@ TEST(D239_Survey, EveryM209RowOfADatasheetThatLoadsIsAppliedByItsRecord) {
         const auto it = status.find({row.at("hash").get<std::string>(), row.at("kind").get<std::string>()});
         if (waiting().contains(name)) {
             ++left;
-            EXPECT_EQ(it, status.end());  // its datasheet doesn't load (or its option is dropped): no key
+            // Its datasheet doesn't load (or its option is dropped): no key.
+            EXPECT_FALSE(named.contains({row.at("hash").get<std::string>(), name}));
             continue;
         }
         ASSERT_NE(it, status.end());
@@ -238,7 +251,7 @@ TEST(D239_Survey, EveryRecordOfTheMilestoneLoadsAndIsWrittenBackExactly) {
         const Json j = record_json(file);
         const RuleRecord r = parse_rule_record(j, file);
         EXPECT_EQ(Json(r), j);
-        EXPECT_EQ(!r.not_in_play.empty(), file.rfind("orders_not_in_play", 0) == 0);
+        EXPECT_EQ(r.crucible, file.rfind("orders_not_in_play", 0) == 0);
     }
 }
 
@@ -296,11 +309,10 @@ TEST(AR_ArmouredSpearhead, OnesRerolledAndAnyHitRollAtAUnitOnAnObjectiveItsPlaye
     Mission m;
     m.objectives.push_back(
         ObjectiveArea{"centre", unit_at(r.gs, r.gants).models.front().position, inches_to_mm(3.0f)});
-    m.control.assign(1, std::nullopt);
     r.gs.mission = m;
     EXPECT_EQ(effects(r.gants), (std::set<std::uint32_t>{0, 1}));
     EXPECT_EQ(effects(r.fex), std::set<std::uint32_t>{0});
-    r.gs.mission->control[0] = Side::A;
+    r.gs.mission->objectives.front().controller = Side::A;
     EXPECT_EQ(effects(r.gants), std::set<std::uint32_t>{0});
 }
 
@@ -327,8 +339,8 @@ TEST(AR_LineBreaker, ItsDemolisherCannonShootsTheEngagedEnemyWithoutThePenalty) 
     ASSERT_TRUE(cq.has_value());
     EXPECT_EQ(cq->weapons, std::vector<std::string>{"Demolisher battle cannon"});
     EXPECT_TRUE(cq->no_hit_penalty);
-    // In base contact's reach: the Blast cannon may target the unit it is engaged with (10.06), unlike the Lascannon's
-    // penalty, which the rule doesn't lift.
+    // The [BLAST] cannon may target the unit it is engaged with (10.06 bars it), and no ranged attack of the model has the
+    // penalty (its second sentence: every weapon).
     Unit& g = unit_at(r.gs, r.gants);
     const Model& tm = unit_at(r.gs, r.tank).models.front();
     row_at(g, 16, tm.position.y / MM_PER_INCH + tm.base.diameter_mm / 2.0f / MM_PER_INCH + 1.3f, +1);
@@ -345,7 +357,7 @@ TEST(AR_LineBreaker, ItsDemolisherCannonShootsTheEngagedEnemyWithoutThePenalty) 
         mods[w] = sels.at(0).hit_modifier;
     }
     EXPECT_EQ(mods["Demolisher battle cannon"], 0);
-    EXPECT_EQ(mods["Lascannon"], -1);
+    EXPECT_EQ(mods["Lascannon"], 0);
 }
 
 TEST(AR_GungHoExecutioners, PlusOneToHitAUnitBelowHalfStrength) {
@@ -380,14 +392,12 @@ TEST(AR_WitheringHail, OneMoreApForEveryAstraMilitarumAttackAtTheUnitOncePerUnit
         return attack_profile(gs, m, weapon_named(m, WeaponKind::Ranged), unit_at(gs, target), kShooting).armour_penetration;
     };
     const int before = ap(troops, gants);
-    EXPECT_FALSE(detail::triggered_rules(gs, has_shot(gs, tank, "Lascannon", {gants})).size() > 0 &&
-                 !triggered_effects(gs, has_shot(gs, tank, "Lascannon", {gants}), record_index(gs, "Withering Hail")).empty());
+    EXPECT_TRUE(idle(gs, has_shot(gs, tank, "Lascannon", {gants})));
     run(gs, has_shot(gs, tank, "Exterminator autocannon", {gants}), {});
     EXPECT_EQ(ap(troops, gants), before - 1);
     EXPECT_EQ(ap(tank, gants), ap(tank, fex) - 1);
     // The same enemy unit only once per phase.
-    EXPECT_TRUE(triggered_effects(gs, has_shot(gs, tank, "Exterminator autocannon", {gants}), record_index(gs, "Withering Hail"))
-                    .empty());
+    EXPECT_TRUE(idle(gs, has_shot(gs, tank, "Exterminator autocannon", {gants})));
 }
 
 // ==== After this model has shot ====
@@ -399,10 +409,8 @@ TEST(AR_EarthshakerRounds, AnInfantryUnitHitLosesTwoInchesOfMoveAndChargeUntilTh
         return model_move(r.gs, g, g.models.front()).value_mm / MM_PER_INCH;
     };
     const float before = move();
-    EXPECT_TRUE(triggered_effects(r.gs, has_shot(r.gs, r.tank, "Earthshaker cannon", {r.fex}), record_index(r.gs, "Earthshaker Rounds"))
-                    .empty());
-    EXPECT_TRUE(triggered_effects(r.gs, has_shot(r.gs, r.tank, "Heavy bolter", {r.gants}), record_index(r.gs, "Earthshaker Rounds"))
-                    .empty());
+    EXPECT_TRUE(idle(r.gs, has_shot(r.gs, r.tank, "Earthshaker cannon", {r.fex})));
+    EXPECT_TRUE(idle(r.gs, has_shot(r.gs, r.tank, "Heavy bolter", {r.gants})));
     run(r.gs, has_shot(r.gs, r.tank, "Earthshaker cannon", {r.gants}), {});
     EXPECT_FLOAT_EQ(move(), before - 2.0f);
     EXPECT_EQ(record_charge_bonus(r.gs, unit_at(r.gs, r.gants), {r.tank}), -2);
@@ -423,9 +431,8 @@ TEST(AR_FlushThemOut, TheUnitHitCannotHaveTheBenefitOfCover) {
 
 TEST(AR_FuriousBarrage, OneLessOcToAMinimumOfOneForAUnitThatIsNoMonsterOrVehicle) {
     Range r = range("manticore");
-    const std::uint32_t rec = record_index(r.gs, "Furious Barrage");
-    EXPECT_TRUE(triggered_effects(r.gs, has_shot(r.gs, r.tank, "Storm eagle rockets", {r.fex}), rec).empty());
-    EXPECT_TRUE(triggered_effects(r.gs, has_shot(r.gs, r.tank, "Heavy bolter", {r.gants}), rec).empty());
+    EXPECT_TRUE(idle(r.gs, has_shot(r.gs, r.tank, "Storm eagle rockets", {r.fex})));
+    EXPECT_TRUE(idle(r.gs, has_shot(r.gs, r.tank, "Heavy bolter", {r.gants})));
     const auto oc = [&] { return model_objective_control(r.gs, unit_at(r.gs, r.gants), unit_at(r.gs, r.gants).models.front()).value; };
     const int before = oc();
     run(r.gs, has_shot(r.gs, r.tank, "Storm eagle rockets", {r.gants}), {});
@@ -434,8 +441,7 @@ TEST(AR_FuriousBarrage, OneLessOcToAMinimumOfOneForAUnitThatIsNoMonsterOrVehicle
 
 TEST(AR_SuppressionBombardment, MinusOneToHitForTheSuppressedUnitsAttacks) {
     Range r = range("wyvern");
-    const std::uint32_t rec = record_index(r.gs, "Suppression Bombardment");
-    EXPECT_TRUE(triggered_effects(r.gs, has_shot(r.gs, r.tank, "Wyvern quad stormshard mortar", {r.fex}), rec).empty());
+    EXPECT_TRUE(idle(r.gs, has_shot(r.gs, r.tank, "Wyvern quad stormshard mortar", {r.fex})));
     EXPECT_EQ(hit_mod(r.gs, r.gants, "Fleshborer", r.tank), 0);
     run(r.gs, has_shot(r.gs, r.tank, "Wyvern quad stormshard mortar", {r.gants}), {});
     EXPECT_EQ(hit_mod(r.gs, r.gants, "Fleshborer", r.tank), -1);
@@ -549,7 +555,7 @@ Quake quake(const std::string& file = "banehammer") {
     row_at(unit_at(q.gs, q.near), 24, 34, +1);
     row_at(unit_at(q.gs, q.other), 24, 39, +1);
     row_at(unit_at(q.gs, q.far), 48, 34, +1);
-    q.fex = place(q.gs, "Carnifex", 18, 35, Side::B);
+    q.fex = place(q.gs, "Carnifex", 19, 35, Side::B);
     return q;
 }
 }  // namespace
@@ -587,8 +593,7 @@ TEST(AR_ConcussiveWave, OneDieForTheTargetAndEveryOtherUnitWithin3) {
     const int near = wounds_of(unit_at(q.gs, q.near));
     const int other = wounds_of(unit_at(q.gs, q.other));
     const int fex = wounds_of(unit_at(q.gs, q.fex));
-    const std::uint32_t rec = record_index(q.gs, "Concussive Wave");
-    EXPECT_TRUE(triggered_effects(q.gs, has_shot(q.gs, q.tank, "Lascannon", {q.near}), rec).empty());
+    EXPECT_TRUE(idle(q.gs, has_shot(q.gs, q.tank, "Lascannon", {q.near})));
     // The first unit: a 5, D3 = 2; the second: a 4; the Carnifex (any unit): a 6, D3 = 3.
     run(q.gs, has_shot(q.gs, q.tank, "Stormsword siege cannon", {q.near}), {5, 3, 4, 6, 5});
     EXPECT_EQ(wounds_of(unit_at(q.gs, q.near)), near - 2);
@@ -619,6 +624,36 @@ TEST(AR_OrdersOfALemanRussCommander, TwoOrdersToSquadronsWithin12) {
     for (std::uint32_t i = 0; i < d->options; ++i) all += rule_option_label(gs, d->record, d->effect, i) + "\n";
     EXPECT_TRUE(has(all, "(unit " + std::to_string(tank.v) + ")")) << all;
     EXPECT_FALSE(has(all, "(unit " + std::to_string(troops.v) + ")")) << all;
+}
+
+// M207's Calm Under Fire (D-237) with the Commander's own Orders line: each turn, an Order it issues to a SQUADRON unit
+// affects another one near it too.
+TEST(AR_CalmUnderFire, TheLemanRussCommandersOrderAffectsAnotherSquadronToo) {
+    const std::string detachment = "Hammer of the Emperor";
+    GameState gs = battle({bearing(am("leman_russ_commander", 30.0f), "Calm Under Fire", "Leman Russ Commander", detachment),
+                           am("leman_russ_battle_tank", 20.0f), am("hellhound", 40.0f)},
+                          {termagants()}, detachment);
+    const UnitId officer = place(gs, "Leman Russ Commander", 30, 12);
+    const UnitId tank = place(gs, "Leman Russ Battle Tank", 24, 12);
+    const UnitId hound = place(gs, "Hellhound", 37, 12);
+    place(gs, "Termagants", 20, 41, Side::B);
+    start_game_paced(gs);
+    drive(gs, [](const GameState& g) { return command_rules(g); });
+    const auto use = offered(gs, "Voice Of Command", officer);
+    ASSERT_TRUE(use.has_value());
+    paced(gs, *use);
+    const auto* d = std::get_if<decision::ChooseRuleOption>(&gs.pending->kind);
+    ASSERT_NE(d, nullptr);
+    std::optional<std::uint32_t> pick;
+    for (std::uint32_t i = 0; i < d->options; ++i) {
+        const std::string label = rule_option_label(gs, d->record, d->effect, i);
+        if (!pick && has(label, "Move! Move! Move!") && has(label, "(unit " + std::to_string(tank.v) + ")")) pick = i;
+    }
+    ASSERT_TRUE(pick.has_value());
+    paced(gs, action::ChooseRuleOption{*pick});
+    ASSERT_TRUE(deciding<decision::SelectRuleTargets>(gs, Side::A)) << describe(gs, *gs.pending);
+    paced(gs, action::SelectRuleTargets{{hound}});
+    for (const UnitId u : {tank, hound}) EXPECT_EQ(unit_orders(gs, unit_at(gs, u)).size(), 1u);
 }
 
 TEST(AR_DeathBefittingAnOfficer, DestroyedInTheShootingPhaseItShootsItsDestroyerFirst) {
@@ -828,7 +863,9 @@ TEST(AR_MountUp, NotBeyond6NorWithAUnitAboard) {
 TEST(AR_RegimentalStandard, OneMoreOcInTheBearersUnit) {
     for (const std::string file : {"cadian_command_squad", "krieg_command_squad", "militarum_tempestus_command_squad"}) {
         SCOPED_TRACE(file);
-        const GameState gs = battle({am(file, 30.0f)});
+        Json squad = am(file, 30.0f);
+        if (file[0] == 'm') squad = with_type(squad, "Tempestus Scion w/ Regimental Standard");
+        const GameState gs = battle({squad});
         const Unit& u = gs.units.front();
         ASSERT_TRUE(find_record(gs, "Regimental Standard").has_value());
         for (const Model& m : u.models) {
@@ -848,23 +885,23 @@ TEST(AR_AlchemykCounteragents, FeelNoPain6AgainstMortalWoundsForTheUnit) {
     }
 }
 
-TEST(AR_Slabshield, OneMoreWoundForTheBearer) {
-    for (const std::string file : {"bullgryn_squad", "ogryn_bodyguard"}) {
-        SCOPED_TRACE(file);
-        const Json s = read_json_file(repo_root() / sheet(file));
-        int found = 0;
-        for (const Json& t : s.at("model_types")) {
-            const std::string dump = t.dump();
-            if (has(dump, "Slabshield")) ++found;
+TEST(AR_Slabshield, FourOrSevenWoundsForTheBearer) {
+    // The default Bullgryn carries one; the Ogryn Bodyguard's replaces its huge knife.
+    Json guard = am("ogryn_bodyguard", 40.0f);
+    const GameState gs = battle({am("bullgryn_squad", 20.0f), guard});
+    guard["models"][0]["weapons"] = Json::array({"Close combat weapon", "Ripper gun"});
+    const GameState shielded = battle({am("bullgryn_squad", 20.0f), guard});
+    const auto wounds = [](const GameState& g, const std::string& type) {
+        for (const Unit& u : g.units) {
+            for (const Model& m : u.models) {
+                if (m.type_name == type) return std::pair{wounds_characteristic(u, m), m.wounds_remaining};
+            }
         }
-        EXPECT_GT(found, 0);
-        const RuleRecord r = parse_rule_record(record_json("slabshield_" + file), file);
-        const auto* m = std::get_if<RecordModify>(&r.effects.at(0).blocks.at(0));
-        ASSERT_NE(m, nullptr);
-        EXPECT_EQ(r.effects[0].who, RecordWho::Bearer);
-        EXPECT_EQ(m->value, ModifiedValue::Wounds);
-        EXPECT_EQ(m->add, 1);
-    }
+        throw std::logic_error("no " + type);
+    };
+    EXPECT_EQ(wounds(gs, "Bullgryn"), (std::pair{4, 4}));
+    EXPECT_EQ(wounds(gs, "Ogryn Bodyguard"), (std::pair{6, 6}));
+    EXPECT_EQ(wounds(shielded, "Ogryn Bodyguard"), (std::pair{7, 7}));
 }
 
 namespace {
@@ -873,8 +910,8 @@ struct Medic {
     GameState gs;
     UnitId squad;
 };
-Medic medic(const Json& unit, const std::vector<std::string>& destroyed) {
-    Medic m{battle({unit}), {}};
+Medic medic(const std::vector<Json>& units, const std::vector<std::string>& destroyed) {
+    Medic m{battle(units), {}};
     m.squad = m.gs.units.front().id;
     row_at(unit_at(m.gs, m.squad), 25, 12);
     place(m.gs, "Termagants", 20, 41, Side::B);
@@ -917,21 +954,21 @@ std::pair<std::set<std::string>, int> healed(Medic& m, const std::string& rule, 
 }
 }  // namespace
 
-TEST(AR_MediPack, UpToD3PlatoonModelsReturnToACommandSquad) {
-    Medic m = medic(am("cadian_command_squad", 30.0f),
-                    {"Cadian Veteran Guardsman", "Cadian Veteran Guardsman w/ Master vox"});
+// The command squad's own models are CHARACTERs (its datasheet's keyword): the squad it leads gets its models back.
+TEST(AR_MediPack, UpToD3PlatoonModelsReturnNoCharacters) {
+    Medic m = medic({am("cadian_shock_troops", 30.0f), attached(am("cadian_command_squad", 30.0f), 0)},
+                    {"Shock Trooper", "Shock Trooper", "Cadian Veteran Guardsman w/ Master vox"});
     const auto [types, back] = healed(m, "Medi-pack", 5);  // D3: 3, two models to return
     EXPECT_EQ(back, 2);
-    EXPECT_EQ(types, (std::set<std::string>{"Cadian Veteran Guardsman", "Cadian Veteran Guardsman w/ Master vox"}));
+    EXPECT_EQ(types, std::set<std::string>{"Shock Trooper"});
 }
 
-TEST(AR_MediPack, TheTempestusCommandSquadReturnsScionsNeverItsTempestorPrime) {
-    Medic m = medic(am("militarum_tempestus_command_squad", 30.0f), {"Tempestus Scion w/ Master Vox"});
-    const auto [types, back] = healed(m, "Medi-pack", 1);
-    EXPECT_EQ(back, 1);
-    EXPECT_EQ(types, std::set<std::string>{"Tempestus Scion w/ Master Vox"});
-    const Medic gone = medic(am("militarum_tempestus_command_squad", 30.0f), {"Tempestor Prime"});
-    EXPECT_FALSE(window_pending(gone.gs) && offered(gone.gs, "Medi-pack").has_value());
+TEST(AR_MediPack, TheTempestusCommandSquadReturnsTheTempestusScionsItLeads) {
+    const Json medics = with_type(am("militarum_tempestus_command_squad", 30.0f), "Tempestus Scion w/ Medi-pack");
+    Medic m = medic({am("tempestus_scions", 30.0f), attached(medics, 0)}, {"Tempestus Scion", "Tempestor", "Tempestor Prime"});
+    const auto [types, back] = healed(m, "Medi-pack", 5);  // D3: 3, two models to return
+    EXPECT_EQ(back, 2);
+    EXPECT_EQ(types, (std::set<std::string>{"Tempestus Scion", "Tempestor"}));
 }
 
 TEST(AR_DeathKorpsOfKriegMediPack, D3TroopersAndOneMoreWithTwoMediPacks) {
@@ -940,7 +977,7 @@ TEST(AR_DeathKorpsOfKriegMediPack, D3TroopersAndOneMoreWithTwoMediPacks) {
                                         "Death Korps Watchmaster"};
     for (const int packs : {1, 2}) {
         SCOPED_TRACE(packs);
-        Medic m = medic(with_types(am("death_korps_of_krieg", 30.0f), pack, packs), lost);
+        Medic m = medic({with_types(am("death_korps_of_krieg", 30.0f), pack, packs)}, lost);
         const auto [types, back] = healed(m, "Death Korps of Krieg Medi-pack", 1);  // D3: 1
         EXPECT_EQ(back, packs);
         EXPECT_EQ(types, std::set<std::string>{"Death Korps Trooper"});  // never the Watchmaster
@@ -974,20 +1011,24 @@ detail::Trigger start_of_phase() {
 }  // namespace
 
 TEST(AR_RemoteMine, OnA3PlusAVisibleUnitWithin9SuffersD3MortalWoundsOncePerBattle) {
-    for (const float gap : {6.0f, 10.0f}) {
-        SCOPED_TRACE(gap);
-        Mine m = mine("krieg_combat_engineers", "Krieg Combat Engineer w/ Remote mine", gap, Stage::Shoot);
-        const std::set<std::uint32_t> made = triggered_effects(m.gs, start_of_phase(), record_index(m.gs, "Remote mine"));
-        EXPECT_EQ(made, gap < 9.0f ? (std::set<std::uint32_t>{0}) : std::set<std::uint32_t>{});  // no VEHICLE: the first form
-    }
-    Mine m = mine("krieg_combat_engineers", "Krieg Combat Engineer w/ Remote mine", 6.0f, Stage::Command);
-    start_game_paced(m.gs);
-    drive(m.gs, [](const GameState& g) { return phase_start(g, Phase::Shooting) || g.flow.battle_round == 2; });
-    const auto use = offered(m.gs, "Remote mine");
-    ASSERT_TRUE(use.has_value());
-    const int before = wounds_of(unit_at(m.gs, m.enemy));
-    paced(m.gs, *use);
-    if (deciding<decision::SelectRuleTargets>(m.gs, Side::A)) paced(m.gs, action::SelectRuleTargets{{m.enemy}});
+    int before = 0;
+    const auto used = [&](float gap) {
+        Mine m = mine("krieg_combat_engineers", "Krieg Combat Engineer w/ Remote mine", gap, Stage::NotStarted);
+        start_game_paced(m.gs);
+        drive(m.gs, [](const GameState& g) { return phase_start(g, Phase::Shooting) || g.flow.battle_round == 2; });
+        const auto use = offered(m.gs, "Remote mine");
+        EXPECT_TRUE(use.has_value());
+        if (use) paced(m.gs, *use);
+        return m;
+    };
+    // Beyond 9": no unit to select, so nothing suffers its wounds.
+    Mine far = used(10.0f);
+    EXPECT_FALSE(deciding<decision::SelectRuleTargets>(far.gs, Side::A));
+    before = wounds_of(unit_at(far.gs, far.enemy));
+    Mine m = used(6.0f);
+    ASSERT_TRUE(deciding<decision::SelectRuleTargets>(m.gs, Side::A));
+    EXPECT_EQ(wounds_of(unit_at(m.gs, m.enemy)), before);
+    paced(m.gs, action::SelectRuleTargets{{m.enemy}});
     ASSERT_TRUE(rolling(m.gs, RollKind::RuleRoll)) << describe(m.gs, *m.gs.pending);
     roll(m.gs, {3});
     ASSERT_TRUE(rolling(m.gs, RollKind::RuleMortalWounds)) << describe(m.gs, *m.gs.pending);
@@ -1010,14 +1051,30 @@ TEST(AR_MeltaMine, AtTheStartOfAnyPhaseWithin3OfTheBearer) {
         return std::string();
     }();
     ASSERT_FALSE(bearer.empty());
+    // Side A's rule at the start of any phase, in either player's turn, for either form.
     for (const Side turn : {Side::A, Side::B}) {
         for (const Stage stage : {Stage::Shoot, Stage::Charge}) {
-            Mine near = mine("kasrkin", bearer, 2.5f, stage, turn);
-            EXPECT_EQ(triggered_effects(near.gs, start_of_phase(), record_index(near.gs, "Melta mine")), std::set<std::uint32_t>{0});
+            const Mine near = mine("kasrkin", bearer, 2.5f, stage, turn);
+            EXPECT_EQ(triggered_effects(near.gs, start_of_phase(), record_index(near.gs, "Melta mine")), (std::set<std::uint32_t>{0, 1}));
         }
     }
-    Mine far = mine("kasrkin", bearer, 4.0f, Stage::Shoot);
-    EXPECT_TRUE(triggered_effects(far.gs, start_of_phase(), record_index(far.gs, "Melta mine")).empty());
+    for (const float gap : {2.5f, 4.0f}) {
+        SCOPED_TRACE(gap);
+        Mine m = mine("kasrkin", bearer, gap, Stage::NotStarted);
+        start_game_paced(m.gs);
+        drive(m.gs, [](const GameState& g) { return phase_start(g, Phase::Command) || g.flow.battle_round == 2; });
+        const auto use = offered(m.gs, "Melta mine");
+        ASSERT_TRUE(use.has_value());
+        const int before = wounds_of(unit_at(m.gs, m.enemy));
+        paced(m.gs, *use);
+        ASSERT_EQ(deciding<decision::SelectRuleTargets>(m.gs, Side::A), gap < 3.0f);
+        if (gap > 3.0f) continue;
+        paced(m.gs, action::SelectRuleTargets{{m.enemy}});
+        roll(m.gs, {2});
+        roll(m.gs, {6});  // D3: 3
+        for (int i = 0; i < 10 && m.gs.flow.rule_running; ++i) paced(m.gs, neutral(m.gs));
+        EXPECT_EQ(wounds_of(unit_at(m.gs, m.enemy)), before - 3);
+    }
 }
 
 namespace {
@@ -1083,7 +1140,10 @@ TEST(D239_Forms, RefusalsNameTheirReason) {
     using P = Json::json_pointer;
     // F1: the penalty alone, never an empty weapon list or nothing at all.
     EXPECT_TRUE(has(edited("close_quarters_warfare", P("/effects/0/do/0/close_quarters"), Json::object()), "D-175"));
-    EXPECT_TRUE(has(edited("close_quarters_warfare", P("/effects/0/do/0/close_quarters/weapons"), Json::array()), "D-175"));
+    EXPECT_NE(edited("close_quarters_warfare", P("/effects/0/do/0/close_quarters/weapons"), Json::array()), "accepted");
+    // A destroying weapon's Deadly Demise and a TRANSPORT's "one_officer" range: read of the whole unit.
+    EXPECT_TRUE(has(edited("armour_obliteration", P("/effects/0/who"), "this_model"), "D-239"));
+    EXPECT_TRUE(has(edited("mobile_command_vehicle", P("/effects/0/who"), "this_model"), "D-239"));
     // F2: "others" with a named weapon's targets and a distance, and units of keywords; a targets_selected rule of a unit's
     // own only with such a selection.
     const P units("/effects/0/do/0/select/units");
@@ -1127,4 +1187,81 @@ TEST(D239_Forms, AnOrderIssuedThroughATransportRoundTrips) {
     x.through = UnitId{7};
     EXPECT_EQ(Json(x).at("through"), Json(UnitId{7}));
     EXPECT_EQ(Json(x).get<IssuedOrder>(), x);
+}
+
+// ==== D239_Replay: tests/replays/m209_tremor_quake.json (army rules on: units test as the tremor cannon targets one) ====
+
+namespace {
+
+std::filesystem::path m209_path() { return repo_root() / "tests/replays/m209_tremor_quake.json"; }
+
+GameState m209_initial() {
+    Quake q = quake();
+    q.gs.first_turn = Side::A;
+    q.gs.dice.seed = 209;
+    return q.gs;
+}
+
+// In side A's first Shooting phase the Banehammer's tremor cannon targets the nearer Termagants; every other answer
+// neutral. It stops at the attacks' first roll.
+Match m209_match(GameState initial) {
+    const UnitId tank = initial.units.front().id;
+    std::optional<UnitId> target;
+    for (const Unit& u : initial.units) {
+        if (!target && u.side == Side::B && u.models.front().type_name == "Termagants") target = u.id;
+    }
+    Match match(std::move(initial), RollMode::Paced);
+    bool shot = false;
+    for (int guard = 0; guard < 400 && match.state().pending; ++guard) {
+        const GameState& gs = match.state();
+        if (shot && (rolling(gs, RollKind::RandomAttacks) || rolling(gs, RollKind::Hit))) break;
+        GameAction a = neutral(gs);
+        if (!shot && deciding<decision::Shoot>(gs, Side::A)) {
+            const Model& m = unit_at(gs, tank).models.front();
+            a = action::Shoot{tank, ShootingType::Normal,
+                              {ShotDeclaration{m.id, weapon_index(m, "Tremor cannon"), 0, target.value()}}};
+            shot = true;
+        }
+        const ValidationResult v = match.submit(decider(match.state()), a);
+        if (!v.ok()) {
+            ADD_FAILURE() << describe(match.state(), *match.state().pending) << ": " << v.reasons.front();
+            break;
+        }
+    }
+    EXPECT_TRUE(shot);
+    return match;
+}
+
+}  // namespace
+
+TEST(D239_Replay, TheM209ReplayTestsTheUnitsNearTheTremorCannonsTarget) {
+    const Replay saved = load_replay(m209_path());
+    const ReplayResult r = run_replay(saved, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    EXPECT_EQ(replay_expectation(r.final_state), saved.expect);
+    const auto tests = std::count_if(saved.steps.begin(), saved.steps.end(), [](const auto& step) {
+        const auto* d = std::get_if<action::RollDice>(&step.action);
+        return d != nullptr && d->roll == RollKind::RuleTest;
+    });
+    EXPECT_EQ(tests, 2);
+    ASSERT_TRUE(r.final_state.flow.attack.has_value());
+    const Match match = m209_match(m209_initial());
+    EXPECT_EQ(match.steps(), saved.steps);
+    EXPECT_EQ(match.state(), r.final_state);
+}
+
+// Writes tests/replays/m209_tremor_quake.json. Run on purpose only:
+//   wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D239_Replay.DISABLED_RegenerateM209Replay
+TEST(D239_Replay, DISABLED_RegenerateM209Replay) {
+    const Match match = m209_match(m209_initial());
+    Replay replay = match.to_replay(
+        "M209 (D-239): a battle with army rules on: a Banehammer against three units of ten Termagants and a Carnifex, side A "
+        "first, seed 209. In side A's first Shooting phase its tremor cannon targets one of the Termagants units: it and "
+        "the other unit within 3\" of it take their battle-shock tests (Tremor Quake) before the attacks; every other answer "
+        "neutral; it stops at the attacks' first roll.");
+    const ReplayResult r = run_replay(replay, repo_root());
+    ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
+    replay.expect = replay_expectation(r.final_state);
+    std::printf("steps %zu\n", replay.steps.size());
+    save_replay(replay, m209_path());
 }

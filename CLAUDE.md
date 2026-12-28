@@ -754,6 +754,12 @@ M213 (batch 4.5, D-243) gave the 21 loading datasheets with display-only capacit
 block: one of several keyword sets or named units (`any_of`), an exclusion with exceptions (`excluded_unless`), a cost by
 W (`wounds_over`) and one load or another (`or`), with datasheet names read in costs too (app 02.01.01); saves and replays
 keep format 9.
+M209 (batch 4.5, D-239) wrote the Astra Militarum hulls' and non-weapon wargear's records: 42 in
+`data/rules/imperium_astra_militarum/` (the tanks', TRANSPORTs' and squads' abilities; ten rows wait for a hull's sourced
+footprint, Brute Shield for its option), each tested as `AR_<Rule>`, with seven small forms (10.06's penalty alone, a rule
+just after a named weapon's targets are selected with the units that join them, friendly models near a roll, one embarked
+OFFICER per Command phase, two models of a type, a TRANSPORT's own selection, an embark within N"); a replay with Tremor
+Quake (`tests/replays/m209_tremor_quake.json`); saves and replays keep format 9.
 The finished
 milestones are in `docs/plan_archive.md`.
 
@@ -1588,6 +1594,12 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   record's attachments, and the benefit of cover of attacks set aside judged again as they begin (`resume_shooting`): a new
   rule used just after targets are selected needs nothing more. A new rule of these shapes is one of these forms, never
   code keyed on a rule's name.
+- M209's forms (D-239): a `RecordCloseQuarters` of `no_hit_penalty` alone, a unit's own `targets_selected` rule with a
+  named weapon's targets (`names_aimed_weapon`; `note_aimed` gives has_shot's and targets_selected's trigger the aimed
+  weapons) and `RecordSelect::others`, `RecordRollModifier::near_models` (`friendly_model_near`), `RecordOrders::one_officer`
+  (`IssuedOrder::through`, `order_through`), `RecordUnitFilter::has_models_count` and `own_transport` (read from
+  `UnitTurnFlags::disembarked_from`), and a selected unit's embark `wholly_within_in` N" (its selection's too). A new rule of
+  these shapes is one of these forms, never code keyed on a rule's name.
 - M213's forms (D-243): what a transport capacity says of a model or a load is read only in
   `core/model/transport_rules.hpp` (`transport_refusals`, `transport_place`, `transport_cost`, `transport_load_problem`,
   `TransportLoad`), by `transport_problems` (`core/data/army_list.cpp`) and by `unit_load` / `capacity_problem`
