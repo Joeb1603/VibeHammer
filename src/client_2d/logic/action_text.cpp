@@ -286,6 +286,10 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
                     s += " (Firing Deck: " + std::to_string(x.firing_deck.size()) + " weapon" +
                          (x.firing_deck.size() == 1 ? "" : "s") + ")";
                 }
+                if (const core::Unit* u = state.find_unit(x.unit); x.shots.empty() && u != nullptr &&
+                                                                   core::places_target_marker(state, *u)) {
+                    s += " with no weapons (its target marker only)";  // M210 (D-240, LA4)
+                }
                 return s;
             } else if constexpr (std::is_same_v<T, a::EndShootStep>) {
                 return "End Shooting phase";

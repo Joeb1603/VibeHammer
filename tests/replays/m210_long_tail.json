@@ -1,0 +1,6159 @@
+{
+  "description": "M210 (D-240): a battle with army rules on: Cadian Shock Troops led by a Cadian Castellan and a Command Squad an Ogryn Bodyguard joined, engaged with a Carnifex, a Leman Russ and a Deathstrike, against the Carnifex and ten Termagants, side A first, seed 210. In side A's first Shooting phase CALLOUS SACRIFICE lets the battle cannon fire at the Carnifex, a model of the Shock Troops' unit destroyed for each 4+ of the wounds it loses, and the Deathstrike shoots nothing to place its target marker; in its second the Deathstrike Missile is rolled for each unit within 6\" of the marker. Every other answer neutral; it stops once the missile's attacks are resolved.",
+  "expect": {
+    "battle_round": 2,
+    "models": [
+      {
+        "model": 6,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 114.0999984741211,
+        "y_mm": 455.29998779296875
+      },
+      {
+        "model": 7,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 166.8000030517578,
+        "y_mm": 455.29998779296875
+      },
+      {
+        "model": 8,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 219.5,
+        "y_mm": 455.29998779296875
+      },
+      {
+        "model": 9,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 272.20001220703125,
+        "y_mm": 455.29998779296875
+      },
+      {
+        "model": 10,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 324.8999938964844,
+        "y_mm": 455.29998779296875
+      },
+      {
+        "model": 11,
+        "unit": 1,
+        "wounds_remaining": 4,
+        "x_mm": 115.8499984741211,
+        "y_mm": 402.6000061035156
+      },
+      {
+        "model": 12,
+        "unit": 1,
+        "wounds_remaining": 3,
+        "x_mm": 168.5500030517578,
+        "y_mm": 402.6000061035156
+      },
+      {
+        "model": 13,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 221.25,
+        "y_mm": 402.6000061035156
+      },
+      {
+        "model": 14,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 273.95001220703125,
+        "y_mm": 402.6000061035156
+      },
+      {
+        "model": 15,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 326.6499938964844,
+        "y_mm": 402.6000061035156
+      },
+      {
+        "model": 16,
+        "unit": 1,
+        "wounds_remaining": 1,
+        "x_mm": 115.8499984741211,
+        "y_mm": 349.8999938964844
+      },
+      {
+        "model": 17,
+        "unit": 1,
+        "wounds_remaining": 6,
+        "x_mm": 174.3000030517578,
+        "y_mm": 349.8999938964844
+      },
+      {
+        "model": 18,
+        "unit": 2,
+        "wounds_remaining": 13,
+        "x_mm": 816.0,
+        "y_mm": 152.39999389648438
+      },
+      {
+        "model": 19,
+        "unit": 3,
+        "wounds_remaining": 11,
+        "x_mm": 1187.5,
+        "y_mm": 152.39999389648438
+      },
+      {
+        "model": 20,
+        "unit": 4,
+        "wounds_remaining": 5,
+        "x_mm": 339.79998779296875,
+        "y_mm": 584.2000122070313
+      },
+      {
+        "model": 24,
+        "unit": 5,
+        "wounds_remaining": 1,
+        "x_mm": 1103.050048828125,
+        "y_mm": 1016.0
+      },
+      {
+        "model": 25,
+        "unit": 5,
+        "wounds_remaining": 1,
+        "x_mm": 1144.25,
+        "y_mm": 1016.0
+      },
+      {
+        "model": 26,
+        "unit": 5,
+        "wounds_remaining": 1,
+        "x_mm": 979.4500122070313,
+        "y_mm": 974.7999877929688
+      },
+      {
+        "model": 27,
+        "unit": 5,
+        "wounds_remaining": 1,
+        "x_mm": 1020.6500244140625,
+        "y_mm": 974.7999877929688
+      },
+      {
+        "model": 28,
+        "unit": 5,
+        "wounds_remaining": 1,
+        "x_mm": 1061.8499755859375,
+        "y_mm": 974.7999877929688
+      },
+      {
+        "model": 29,
+        "unit": 5,
+        "wounds_remaining": 1,
+        "x_mm": 1103.050048828125,
+        "y_mm": 974.7999877929688
+      },
+      {
+        "model": 30,
+        "unit": 5,
+        "wounds_remaining": 1,
+        "x_mm": 1144.25,
+        "y_mm": 974.7999877929688
+      }
+    ],
+    "result": null,
+    "stage": "Shoot"
+  },
+  "format": 9,
+  "initial": {
+    "state": {
+      "army_rules": {
+        "A": {
+          "army_faction": "Astra Militarum",
+          "rules": [
+            {
+              "hash": "fnv1a64:63d110180709cbad",
+              "key": {
+                "kind": "army_rule",
+                "name": "Voice Of Command"
+              },
+              "name": "Voice Of Command",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Castellan",
+                "Cadian Command Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:464699d05b65a0e9",
+              "key": {
+                "kind": "army_rule",
+                "name": "Unit Composition"
+              },
+              "name": "Unit Composition",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Shock Troops"
+              ]
+            },
+            {
+              "hash": "fnv1a64:287f046a391a2ec9",
+              "key": {
+                "kind": "army_rule",
+                "name": "Ogryn Bodyguard"
+              },
+              "name": "Ogryn Bodyguard",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Ogryn Bodyguard"
+              ]
+            },
+            {
+              "hash": "fnv1a64:0018b012138674c0",
+              "key": {
+                "id": "faf3-6fc0-6682-dfa9",
+                "kind": "detachment_rule",
+                "name": "Artillery Support"
+              },
+              "name": "Artillery Support",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:248b1d31a3e5cc13",
+              "key": {
+                "id": "bec5-4288-34a6-ccfa",
+                "kind": "detachment_rule",
+                "name": "Stealth"
+              },
+              "name": "Stealth",
+              "reason": "D-153: by its record and a hand-written rule",
+              "status": "hand_written"
+            },
+            {
+              "hash": "fnv1a64:c73c2c3166f49e8d",
+              "key": {
+                "id": "000009858002",
+                "kind": "stratagem",
+                "name": "TRENCH FIGHTERS"
+              },
+              "name": "TRENCH FIGHTERS",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:6c57cbb490a2177c",
+              "key": {
+                "id": "000009858005",
+                "kind": "stratagem",
+                "name": "CALLOUS SACRIFICE"
+              },
+              "name": "CALLOUS SACRIFICE",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:b7941c51d20ed264",
+              "key": {
+                "id": "000009858003",
+                "kind": "stratagem",
+                "name": "OVER THE TOP"
+              },
+              "name": "OVER THE TOP",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:62fea9dd779f4756",
+              "key": {
+                "id": "000009858006",
+                "kind": "stratagem",
+                "name": "FURIOUS FUSILLADE"
+              },
+              "name": "FURIOUS FUSILLADE",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:a1a054b3bb3b27ce",
+              "key": {
+                "id": "000009858004",
+                "kind": "stratagem",
+                "name": "FLARE BURST"
+              },
+              "name": "FLARE BURST",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:5e869ce76ce7c187",
+              "key": {
+                "id": "000009858007",
+                "kind": "stratagem",
+                "name": "MINEFIELD"
+              },
+              "name": "MINEFIELD",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:ab4217141f50bf26",
+              "key": {
+                "id": "2b49-4d03-aaf5-3532",
+                "kind": "datasheet_ability",
+                "name": "Orders"
+              },
+              "name": "Orders",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Castellan"
+              ]
+            },
+            {
+              "hash": "fnv1a64:4b7b02ee558ddc38",
+              "key": {
+                "id": "2b49-4d03-aaf5-3532",
+                "kind": "datasheet_ability",
+                "name": "Senior Officer"
+              },
+              "name": "Senior Officer",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Castellan"
+              ]
+            },
+            {
+              "hash": "fnv1a64:1115f0ea2ba05ea6",
+              "key": {
+                "id": "2b49-4d03-aaf5-3532",
+                "kind": "datasheet_ability",
+                "name": "Get Back in the Fight"
+              },
+              "name": "Get Back in the Fight",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Castellan"
+              ]
+            },
+            {
+              "hash": "fnv1a64:18111d2180dc0867",
+              "key": {
+                "kind": "core_ability",
+                "name": "Leader"
+              },
+              "name": "Leader",
+              "reason": "core ability (24.22)",
+              "status": "engine",
+              "units": [
+                "Cadian Castellan",
+                "Cadian Command Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:33ac35757984ec29",
+              "key": {
+                "id": "a2aa-7688-dcb1-4132",
+                "kind": "datasheet_ability",
+                "name": "Shock Troops"
+              },
+              "name": "Shock Troops",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Shock Troops"
+              ]
+            },
+            {
+              "hash": "fnv1a64:301cc3c12b0423e4",
+              "key": {
+                "id": "4d28-f2a7-67c1-eb2e",
+                "kind": "datasheet_ability",
+                "name": "Orders"
+              },
+              "name": "Orders",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Command Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:407b4f8d44569949",
+              "key": {
+                "id": "4d28-f2a7-67c1-eb2e",
+                "kind": "datasheet_ability",
+                "name": "Cadia Stands!"
+              },
+              "name": "Cadia Stands!",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Command Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:1f7b90cf3a9f4650",
+              "key": {
+                "entry": "Regimental standard",
+                "id": "4d28-f2a7-67c1-eb2e",
+                "kind": "wargear_ability",
+                "name": "Regimental Standard"
+              },
+              "name": "Regimental Standard",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Command Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:cf9f30690770cb5a",
+              "key": {
+                "entry": "Master vox",
+                "id": "4d28-f2a7-67c1-eb2e",
+                "kind": "wargear_ability",
+                "name": "Master Vox"
+              },
+              "name": "Master Vox",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Command Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:78b4845d9abeec6d",
+              "key": {
+                "entry": "Medi-pack",
+                "id": "4d28-f2a7-67c1-eb2e",
+                "kind": "wargear_ability",
+                "name": "Medi-pack"
+              },
+              "name": "Medi-pack",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Cadian Command Squad"
+              ]
+            },
+            {
+              "hash": "fnv1a64:ee348f744195dc31",
+              "key": {
+                "id": "a7c2-1534-93b0-c0eb",
+                "kind": "datasheet_ability",
+                "name": "Loyal Protector"
+              },
+              "name": "Loyal Protector",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Ogryn Bodyguard"
+              ]
+            },
+            {
+              "hash": "fnv1a64:90487032fd6930be",
+              "key": {
+                "kind": "core_ability",
+                "name": "Feel No Pain 6+"
+              },
+              "name": "Feel No Pain 6+",
+              "reason": "core ability (24.12)",
+              "status": "engine",
+              "units": [
+                "Ogryn Bodyguard"
+              ]
+            },
+            {
+              "hash": "fnv1a64:96c31ce33624301d",
+              "key": {
+                "id": "c581-3ab5-49a0-9ec0",
+                "kind": "datasheet_ability",
+                "name": "Armoured Spearhead"
+              },
+              "name": "Armoured Spearhead",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Leman Russ Battle Tank"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise D3"
+              },
+              "name": "Deadly Demise D3",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Leman Russ Battle Tank"
+              ]
+            },
+            {
+              "hash": "fnv1a64:2a5282b13f0049b2",
+              "key": {
+                "id": "c581-3ab5-49a0-9ec0",
+                "kind": "datasheet_ability",
+                "name": "Damaged: 1-4 Wounds Remaining"
+              },
+              "name": "Damaged: 1-4 Wounds Remaining",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Leman Russ Battle Tank"
+              ]
+            },
+            {
+              "hash": "fnv1a64:379c36f0cc7a2a43",
+              "key": {
+                "id": "e19f-b9b8-75d5-8520",
+                "kind": "datasheet_ability",
+                "name": "Deathstrike Missile"
+              },
+              "name": "Deathstrike Missile",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Deathstrike"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise D6"
+              },
+              "name": "Deadly Demise D6",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Deathstrike"
+              ]
+            },
+            {
+              "hash": "fnv1a64:2a5282b13f0049b2",
+              "key": {
+                "id": "e19f-b9b8-75d5-8520",
+                "kind": "datasheet_ability",
+                "name": "Damaged: 1-4 Wounds Remaining"
+              },
+              "name": "Damaged: 1-4 Wounds Remaining",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Deathstrike"
+              ]
+            }
+          ]
+        },
+        "B": {
+          "army_faction": "Tyranids",
+          "rules": [
+            {
+              "hash": "fnv1a64:10076350f76eb3ca",
+              "key": {
+                "kind": "army_rule",
+                "name": "Synapse"
+              },
+              "name": "Synapse",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Termagants",
+                "Genestealers",
+                "Screamer-killer",
+                "Tyrant Guard",
+                "Hive Tyrant",
+                "Tyrannofex"
+              ]
+            },
+            {
+              "hash": "fnv1a64:aa5fcf58cf7def6a",
+              "key": {
+                "kind": "army_rule",
+                "name": "Shadow in the Warp"
+              },
+              "name": "Shadow in the Warp",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:3c21cc81774eeede",
+              "key": {
+                "kind": "army_rule",
+                "name": "Will of the Hive Mind"
+              },
+              "name": "Will of the Hive Mind",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:e3c0e6b0b69aaa0e",
+              "key": {
+                "id": "9faa-bec0-9a4e-901e",
+                "kind": "detachment_rule",
+                "name": "Hyper Adaptions"
+              },
+              "name": "Hyper Adaptions",
+              "reason": "D-153: by its record and a hand-written rule",
+              "status": "hand_written"
+            },
+            {
+              "hash": "fnv1a64:24e4eeda4dc198e5",
+              "key": {
+                "id": "1897-c22c-9597-12b1",
+                "kind": "detachment_rule",
+                "name": "Sustained Hits"
+              },
+              "name": "Sustained Hits",
+              "reason": "a core weapon ability's text (24)",
+              "status": "engine"
+            },
+            {
+              "hash": "fnv1a64:2592f01d35e9f740",
+              "key": {
+                "id": "d1d1-611e-5191-1095",
+                "kind": "detachment_rule",
+                "name": "Lethal Hits"
+              },
+              "name": "Lethal Hits",
+              "reason": "a core weapon ability's text (24)",
+              "status": "engine"
+            },
+            {
+              "hash": "fnv1a64:13d9bd98f0aeeded",
+              "key": {
+                "id": "9143-31ae-e0a6-6007",
+                "kind": "detachment_rule",
+                "name": "Precision"
+              },
+              "name": "Precision",
+              "reason": "a core weapon ability's text (24)",
+              "status": "engine"
+            },
+            {
+              "hash": "fnv1a64:978ecab3ecb84a6a",
+              "key": {
+                "id": "000008349003",
+                "kind": "stratagem",
+                "name": "ADRENAL SURGE"
+              },
+              "name": "ADRENAL SURGE",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:6609b522075115f6",
+              "key": {
+                "id": "000008349002",
+                "kind": "stratagem",
+                "name": "RAPID REGENERATION"
+              },
+              "name": "RAPID REGENERATION",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:056afaacd5509f50",
+              "key": {
+                "id": "000008349004",
+                "kind": "stratagem",
+                "name": "DEATH FRENZY"
+              },
+              "name": "DEATH FRENZY",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:2e343e08f2ec4779",
+              "key": {
+                "id": "000008349005",
+                "kind": "stratagem",
+                "name": "OVERRUN"
+              },
+              "name": "OVERRUN",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:4b51b6931448d9ce",
+              "key": {
+                "id": "000008349006",
+                "kind": "stratagem",
+                "name": "PREDATORY IMPERATIVE"
+              },
+              "name": "PREDATORY IMPERATIVE",
+              "reason": "D-153: by its record and a hand-written rule",
+              "status": "hand_written"
+            },
+            {
+              "hash": "fnv1a64:963945e6744d6263",
+              "key": {
+                "id": "000008349007",
+                "kind": "stratagem",
+                "name": "ENDLESS SWARM"
+              },
+              "name": "ENDLESS SWARM",
+              "reason": "D-148: by its record",
+              "status": "record"
+            },
+            {
+              "hash": "fnv1a64:06c755f650397407",
+              "key": {
+                "id": "359c-db2c-681a-8d62",
+                "kind": "datasheet_ability",
+                "name": "Skulking Horrors"
+              },
+              "name": "Skulking Horrors",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Termagants"
+              ]
+            },
+            {
+              "hash": "fnv1a64:af04bdd4b7e62cc1",
+              "key": {
+                "id": "853e-48b8-4cc5-3704",
+                "kind": "datasheet_ability",
+                "name": "Vanguard Predator"
+              },
+              "name": "Vanguard Predator",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Genestealers"
+              ]
+            },
+            {
+              "hash": "fnv1a64:69b469da60863699",
+              "key": {
+                "kind": "core_ability",
+                "name": "Scouts 8\""
+              },
+              "name": "Scouts 8\"",
+              "reason": "core ability (24.31)",
+              "status": "engine",
+              "units": [
+                "Genestealers"
+              ]
+            },
+            {
+              "hash": "fnv1a64:ba2fb1ae3eb1421c",
+              "key": {
+                "id": "8e53-d4a-a69f-e71d",
+                "kind": "datasheet_ability",
+                "name": "Death Scream"
+              },
+              "name": "Death Scream",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Screamer-killer"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise 1"
+              },
+              "name": "Deadly Demise 1",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Screamer-killer"
+              ]
+            },
+            {
+              "hash": "fnv1a64:2e9b3c229e10b7f1",
+              "key": {
+                "id": "1645-5407-92c8-1441",
+                "kind": "datasheet_ability",
+                "name": "Guardian Organism"
+              },
+              "name": "Guardian Organism",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Tyrant Guard"
+              ]
+            },
+            {
+              "hash": "fnv1a64:45937a5c62ed0210",
+              "key": {
+                "id": "3e96-8098-3401-77af",
+                "kind": "datasheet_ability",
+                "name": "Onslaught (Aura, Psychic)"
+              },
+              "name": "Onslaught (Aura, Psychic)",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:aca8cb9eaa936110",
+              "key": {
+                "kind": "core_ability",
+                "name": "Leader"
+              },
+              "name": "Leader",
+              "reason": "core ability (24.22)",
+              "status": "engine",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise D3"
+              },
+              "name": "Deadly Demise D3",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Hive Tyrant"
+              ]
+            },
+            {
+              "hash": "fnv1a64:00069553daefe4ae",
+              "key": {
+                "id": "1705-379b-330d-36d4",
+                "kind": "datasheet_ability",
+                "name": "Resilient Organism"
+              },
+              "name": "Resilient Organism",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Tyrannofex"
+              ]
+            },
+            {
+              "hash": "fnv1a64:bf58137c98eff88d",
+              "key": {
+                "id": "1705-379b-330d-36d4",
+                "kind": "datasheet_ability",
+                "name": "Damaged: 1-5 Wounds Remaining"
+              },
+              "name": "Damaged: 1-5 Wounds Remaining",
+              "reason": "D-148: by its record",
+              "status": "record",
+              "units": [
+                "Tyrannofex"
+              ]
+            },
+            {
+              "hash": "fnv1a64:a24eebcdac4a6d90",
+              "key": {
+                "kind": "core_ability",
+                "name": "Deadly Demise D6"
+              },
+              "name": "Deadly Demise D6",
+              "reason": "core ability (24.08)",
+              "status": "engine",
+              "units": [
+                "Tyrannofex"
+              ]
+            }
+          ]
+        },
+        "attachments": [
+          {
+            "models": [
+              11
+            ],
+            "record": 0,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "record": 0,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "record": 1,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              17
+            ],
+            "record": 2,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "record": 3,
+            "side": "A"
+          },
+          {
+            "record": 4,
+            "side": "A"
+          },
+          {
+            "record": 5,
+            "side": "A"
+          },
+          {
+            "record": 6,
+            "side": "A"
+          },
+          {
+            "record": 7,
+            "side": "A"
+          },
+          {
+            "record": 8,
+            "side": "A"
+          },
+          {
+            "record": 9,
+            "side": "A"
+          },
+          {
+            "record": 10,
+            "side": "A"
+          },
+          {
+            "models": [
+              11
+            ],
+            "record": 11,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              11
+            ],
+            "record": 12,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              11
+            ],
+            "record": 13,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              1,
+              2,
+              3,
+              4,
+              5,
+              6,
+              7,
+              8,
+              9,
+              10
+            ],
+            "record": 14,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "record": 15,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              12,
+              13,
+              14,
+              15,
+              16
+            ],
+            "record": 16,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              13
+            ],
+            "record": 17,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              15
+            ],
+            "record": 18,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              16
+            ],
+            "record": 19,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              17
+            ],
+            "record": 20,
+            "side": "A",
+            "unit": 1
+          },
+          {
+            "models": [
+              18
+            ],
+            "record": 21,
+            "side": "A",
+            "unit": 2
+          },
+          {
+            "models": [
+              18
+            ],
+            "record": 22,
+            "side": "A",
+            "unit": 2
+          },
+          {
+            "models": [
+              19
+            ],
+            "record": 23,
+            "side": "A",
+            "unit": 3
+          },
+          {
+            "models": [
+              19
+            ],
+            "record": 22,
+            "side": "A",
+            "unit": 3
+          },
+          {
+            "models": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "record": 24,
+            "side": "B",
+            "unit": 5
+          },
+          {
+            "record": 27,
+            "side": "B"
+          },
+          {
+            "record": 28,
+            "side": "B"
+          },
+          {
+            "record": 29,
+            "side": "B"
+          },
+          {
+            "record": 30,
+            "side": "B"
+          },
+          {
+            "record": 31,
+            "side": "B"
+          },
+          {
+            "record": 32,
+            "side": "B"
+          },
+          {
+            "record": 33,
+            "side": "B"
+          },
+          {
+            "models": [
+              21,
+              22,
+              23,
+              24,
+              25,
+              26,
+              27,
+              28,
+              29,
+              30
+            ],
+            "record": 34,
+            "side": "B",
+            "unit": 5
+          }
+        ],
+        "records": [
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "add": 3,
+                      "value": "M"
+                    }
+                  }
+                ],
+                "models": {
+                  "keywords": [
+                    "ASTRA MILITARUM"
+                  ]
+                },
+                "order": "Move! Move! Move!"
+              },
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "improve": 1,
+                      "value": "WS"
+                    }
+                  }
+                ],
+                "models": {
+                  "keywords": [
+                    "ASTRA MILITARUM"
+                  ]
+                },
+                "order": "Fix Bayonets!"
+              },
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "improve": 1,
+                      "value": "BS"
+                    }
+                  }
+                ],
+                "models": {
+                  "keywords": [
+                    "ASTRA MILITARUM"
+                  ]
+                },
+                "order": "Take Aim!"
+              },
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "add": 1,
+                      "attacks": {
+                        "ability": "Rapid Fire 1",
+                        "type": "ranged"
+                      },
+                      "value": "A"
+                    }
+                  }
+                ],
+                "models": {
+                  "keywords": [
+                    "ASTRA MILITARUM"
+                  ]
+                },
+                "order": "First Rank, Fire! Second Rank, Fire!"
+              },
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "bound": 3,
+                      "improve": 1,
+                      "value": "Sv"
+                    }
+                  }
+                ],
+                "models": {
+                  "keywords": [
+                    "ASTRA MILITARUM"
+                  ]
+                },
+                "order": "Take Cover!"
+              },
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "improve": 1,
+                      "value": "Ld"
+                    }
+                  },
+                  {
+                    "modify": {
+                      "add": 1,
+                      "value": "OC"
+                    }
+                  }
+                ],
+                "models": {
+                  "keywords": [
+                    "ASTRA MILITARUM"
+                  ]
+                },
+                "order": "Duty and Honour!"
+              },
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "issue_order": {}
+                  }
+                ],
+                "when": {
+                  "on": "command_phase",
+                  "player": "self"
+                },
+                "who": "unit"
+              },
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "issue_order": {}
+                  }
+                ],
+                "when": {
+                  "if": {
+                    "unit": {
+                      "this_phase": [
+                        "set_up"
+                      ]
+                    }
+                  },
+                  "on": "end_of_phase",
+                  "phase": [
+                    "command",
+                    "movement",
+                    "shooting",
+                    "charge",
+                    "fight"
+                  ],
+                  "player": "any"
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:63d110180709cbad",
+              "kind": "army_rule",
+              "name": "Voice Of Command"
+            }
+          },
+          {
+            "kind": "vibehammer-army-rule",
+            "muster": {
+              "leaders": {
+                "one_of": [
+                  "COMMAND SQUAD"
+                ],
+                "up_to": 2
+              },
+              "name": "Unit Composition"
+            },
+            "source": {
+              "hash": "fnv1a64:464699d05b65a0e9",
+              "kind": "army_rule",
+              "name": "Unit Composition"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "core_ability": "Feel No Pain 4+"
+                    }
+                  }
+                ],
+                "models": {
+                  "keywords": [
+                    "OFFICER"
+                  ]
+                },
+                "who": "unit"
+              },
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "core_ability": "Feel No Pain 4+"
+                    }
+                  }
+                ],
+                "models": {
+                  "types": [
+                    "Cadian Commander",
+                    "Catachan Commander",
+                    "Ibram Gaunt",
+                    "Lord Commissar",
+                    "Tempestor Prime"
+                  ]
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:287f046a391a2ec9",
+              "kind": "army_rule",
+              "name": "Ogryn Bodyguard"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "choose": {
+                      "names": [
+                        "Creeping Barrage",
+                        "Incendiary Bombardment",
+                        "Smoke Shells"
+                      ],
+                      "options": [
+                        [
+                          {
+                            "modify": {
+                              "subtract": 2,
+                              "value": "M"
+                            }
+                          },
+                          {
+                            "modify": {
+                              "subtract": 2,
+                              "value": "charge"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "no_cover": {}
+                          }
+                        ],
+                        [
+                          {
+                            "grant": {
+                              "core_ability": "Stealth"
+                            }
+                          }
+                        ]
+                      ]
+                    }
+                  },
+                  {
+                    "if_option": 1,
+                    "roll": {
+                      "do": [
+                        {
+                          "select": "rolled"
+                        }
+                      ],
+                      "max_successes": {
+                        "incursion": 2,
+                        "strike_force": 3
+                      },
+                      "on": 5,
+                      "units": {
+                        "near": {
+                          "none": true,
+                          "units": {
+                            "side": "friendly"
+                          },
+                          "within_in": 12
+                        },
+                        "side": "enemy"
+                      }
+                    }
+                  },
+                  {
+                    "if_option": 2,
+                    "select": {
+                      "count": {
+                        "incursion": 2,
+                        "strike_force": 3
+                      },
+                      "units": {
+                        "near": {
+                          "none": true,
+                          "units": {
+                            "side": "friendly"
+                          },
+                          "within_in": 12
+                        },
+                        "side": "enemy"
+                      },
+                      "up_to": true
+                    }
+                  },
+                  {
+                    "if_option": 3,
+                    "select": {
+                      "count": {
+                        "incursion": 2,
+                        "strike_force": 3
+                      },
+                      "units": {
+                        "side": "friendly"
+                      },
+                      "up_to": true
+                    }
+                  }
+                ],
+                "for": "battle_round",
+                "when": {
+                  "on": "start_of_battle_round"
+                },
+                "who": "selected"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:0018b012138674c0",
+              "id": "faf3-6fc0-6682-dfa9",
+              "kind": "detachment_rule"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "hand_written": "core_definition"
+                  }
+                ],
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:248b1d31a3e5cc13",
+              "id": "bec5-4288-34a6-ccfa",
+              "kind": "detachment_rule"
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "fight_on_death": {
+                      "modifiers": [
+                        {
+                          "add": 2,
+                          "if": {
+                            "keywords": [
+                              "REGIMENT"
+                            ]
+                          }
+                        }
+                      ],
+                      "on": 4
+                    }
+                  }
+                ],
+                "for": "phase",
+                "models": {
+                  "keywords": [
+                    "REGIMENT"
+                  ]
+                }
+              },
+              {
+                "do": [
+                  {
+                    "fight_on_death": {
+                      "on": 4
+                    }
+                  }
+                ],
+                "for": "phase",
+                "models": {
+                  "not_keywords": [
+                    "REGIMENT"
+                  ]
+                }
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:c73c2c3166f49e8d",
+              "kind": "stratagem",
+              "wahapedia": "000009858002"
+            },
+            "target": {
+              "targeted": true,
+              "units": {
+                "keywords": [
+                  "ASTRA MILITARUM",
+                  "INFANTRY"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "targets_selected",
+              "phase": "fight",
+              "units": {
+                "side": "enemy"
+              }
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "targets_unengaged": true
+                  },
+                  {
+                    "retaliate": {
+                      "per": "enemy_wound_lost"
+                    }
+                  }
+                ],
+                "for": "phase"
+              },
+              {
+                "do": [
+                  {
+                    "destroy_model": {
+                      "dice": "counted",
+                      "on": 4,
+                      "up_to": 1
+                    }
+                  }
+                ],
+                "retaliation": true
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:6c57cbb490a2177c",
+              "kind": "stratagem",
+              "wahapedia": "000009858005"
+            },
+            "target": {
+              "units": {
+                "keywords": [
+                  "PLATOON"
+                ],
+                "near": {
+                  "engaged": true,
+                  "units": {
+                    "side": "enemy"
+                  }
+                },
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "shoot_step",
+              "phase": "shooting",
+              "player": "self"
+            }
+          },
+          {
+            "cp": 2,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "order_range": {
+                      "orders": [
+                        "Move! Move! Move!"
+                      ],
+                      "regardless": true,
+                      "units": {
+                        "keywords": [
+                          "INFANTRY",
+                          "REGIMENT"
+                        ]
+                      }
+                    }
+                  },
+                  {
+                    "order_also": {
+                      "any": true,
+                      "if_to": {
+                        "keywords": [
+                          "INFANTRY",
+                          "REGIMENT"
+                        ]
+                      },
+                      "orders": [
+                        "Move! Move! Move!"
+                      ],
+                      "regardless": true,
+                      "units": {
+                        "keywords": [
+                          "INFANTRY",
+                          "REGIMENT"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "for": "phase"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:b7941c51d20ed264",
+              "kind": "stratagem",
+              "wahapedia": "000009858003"
+            },
+            "target": {
+              "model": {
+                "any_of": [
+                  {
+                    "keywords": [
+                      "OFFICER"
+                    ]
+                  },
+                  {
+                    "types": [
+                      "Cadian Commander",
+                      "Catachan Commander",
+                      "Ibram Gaunt",
+                      "Lord Commissar",
+                      "Tempestor Prime"
+                    ]
+                  }
+                ]
+              },
+              "units": {
+                "keywords": [
+                  "INFANTRY"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "start_of_phase",
+              "phase": "command",
+              "player": "self"
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "add": 1,
+                      "attacks": {
+                        "half_range": true,
+                        "type": "ranged"
+                      },
+                      "value": "A"
+                    }
+                  }
+                ],
+                "for": "phase"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:62fea9dd779f4756",
+              "kind": "stratagem",
+              "wahapedia": "000009858006"
+            },
+            "target": {
+              "not_selected_to_shoot": true,
+              "units": {
+                "keywords": [
+                  "PLATOON"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "shoot_step",
+              "phase": "shooting",
+              "player": "self"
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "reroll": {
+                      "attacks": {
+                        "target": {
+                          "visible": true,
+                          "within_in": 12
+                        }
+                      },
+                      "decision": "optional",
+                      "dice": "any",
+                      "roll": "hit"
+                    }
+                  }
+                ],
+                "for": "phase"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:a1a054b3bb3b27ce",
+              "kind": "stratagem",
+              "wahapedia": "000009858004"
+            },
+            "target": {
+              "not_selected_to_shoot": true,
+              "units": {
+                "keywords": [
+                  "ASTRA MILITARUM",
+                  "CHARACTER"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "shoot_step",
+              "phase": "shooting",
+              "player": "self"
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "pool": {
+                      "max_mortal_wounds": 6,
+                      "on": 5,
+                      "per": "target_model",
+                      "units": "trigger"
+                    }
+                  }
+                ],
+                "for": "phase",
+                "when": {
+                  "on": "ends_charge_move",
+                  "units": {
+                    "engaged": true,
+                    "side": "enemy"
+                  }
+                }
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:5e869ce76ce7c187",
+              "kind": "stratagem",
+              "wahapedia": "000009858007"
+            },
+            "target": {
+              "units": {
+                "keywords": [
+                  "PLATOON"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "start_of_phase",
+              "phase": "charge",
+              "player": "opponent"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "order_allowance": {
+                      "count": 2,
+                      "units": {
+                        "keywords": [
+                          "REGIMENT"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "2b49-4d03-aaf5-3532",
+              "hash": "fnv1a64:ab4217141f50bf26",
+              "kind": "datasheet_ability",
+              "name": "Orders"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "weapon_ability": "Sustained Hits 1",
+                      "weapons": {
+                        "type": "ranged"
+                      }
+                    }
+                  }
+                ],
+                "when": {
+                  "while": {
+                    "led": true
+                  }
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "2b49-4d03-aaf5-3532",
+              "hash": "fnv1a64:4b7b02ee558ddc38",
+              "kind": "datasheet_ability",
+              "name": "Senior Officer"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "eligible": {
+                      "shoot": [
+                        "fell_back"
+                      ]
+                    }
+                  }
+                ],
+                "when": {
+                  "while": {
+                    "led": true
+                  }
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "2b49-4d03-aaf5-3532",
+              "hash": "fnv1a64:1115f0ea2ba05ea6",
+              "kind": "datasheet_ability",
+              "name": "Get Back in the Fight"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "secure": {}
+                  }
+                ],
+                "when": {
+                  "on": "end_of_phase",
+                  "phase": "command",
+                  "player": "self"
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "a2aa-7688-dcb1-4132",
+              "hash": "fnv1a64:33ac35757984ec29",
+              "kind": "datasheet_ability",
+              "name": "Shock Troops"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "order_allowance": {
+                      "count": 1,
+                      "units": {
+                        "keywords": [
+                          "REGIMENT"
+                        ]
+                      }
+                    }
+                  }
+                ],
+                "models": {
+                  "types": [
+                    "Cadian Commander",
+                    "Tempestor Prime",
+                    "Lord Commissar",
+                    "Catachan Commander"
+                  ]
+                }
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheets": [
+                "4d28-f2a7-67c1-eb2e",
+                "497-36ad-8ecb-f7c7",
+                "fbcd-274b-0196-b4f6",
+                "7d22-9fb6-a7e0-c21b"
+              ],
+              "hash": "fnv1a64:301cc3c12b0423e4",
+              "kind": "datasheet_ability",
+              "name": "Orders"
+            }
+          },
+          {
+            "effects": [
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "reroll": {
+                      "dice": "one",
+                      "roll": "battle_shock"
+                    }
+                  }
+                ],
+                "while": {
+                  "any_of": [
+                    {
+                      "keywords": [
+                        "OFFICER"
+                      ]
+                    },
+                    {
+                      "models": {
+                        "contains": [
+                          "Cadian Commander"
+                        ]
+                      }
+                    }
+                  ],
+                  "from": "unit",
+                  "objective": "any"
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "4d28-f2a7-67c1-eb2e",
+              "hash": "fnv1a64:407b4f8d44569949",
+              "kind": "datasheet_ability",
+              "name": "Cadia Stands!"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "add": 1,
+                      "value": "OC"
+                    }
+                  }
+                ],
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheets": [
+                "4d28-f2a7-67c1-eb2e",
+                "497-36ad-8ecb-f7c7",
+                "fbcd-274b-0196-b4f6",
+                "7d22-9fb6-a7e0-c21b"
+              ],
+              "entry": "Regimental standard",
+              "hash": "fnv1a64:1f7b90cf3a9f4650",
+              "kind": "wargear_ability",
+              "name": "Regimental Standard"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "order_range": {
+                      "in": 24
+                    }
+                  }
+                ],
+                "models": {
+                  "any_of": [
+                    {
+                      "keywords": [
+                        "OFFICER"
+                      ]
+                    },
+                    {
+                      "types": [
+                        "Cadian Commander",
+                        "Catachan Commander",
+                        "Ibram Gaunt",
+                        "Lord Commissar",
+                        "Tempestor Prime"
+                      ]
+                    }
+                  ]
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheets": [
+                "4d28-f2a7-67c1-eb2e",
+                "497-36ad-8ecb-f7c7",
+                "fbcd-274b-0196-b4f6",
+                "7d22-9fb6-a7e0-c21b"
+              ],
+              "entry": "Master vox",
+              "hash": "fnv1a64:cf9f30690770cb5a",
+              "kind": "wargear_ability",
+              "name": "Master Vox"
+            }
+          },
+          {
+            "effects": [
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "heal": {
+                      "dice": "D3",
+                      "models": {
+                        "keywords": [
+                          "PLATOON"
+                        ],
+                        "not_keywords": [
+                          "CHARACTER"
+                        ]
+                      },
+                      "return_models": true
+                    }
+                  }
+                ],
+                "when": {
+                  "on": "start_of_phase",
+                  "phase": "command",
+                  "player": "self"
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheets": [
+                "4d28-f2a7-67c1-eb2e",
+                "7d22-9fb6-a7e0-c21b"
+              ],
+              "entry": "Medi-pack",
+              "hash": "fnv1a64:78b4845d9abeec6d",
+              "kind": "wargear_ability",
+              "name": "Medi-pack"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "embark_as_bodyguard": true
+                  }
+                ],
+                "who": "this_model"
+              },
+              {
+                "do": [
+                  {
+                    "transport_spaces": {
+                      "models": {
+                        "keywords": [
+                          "LOYAL PROTECTOR"
+                        ]
+                      },
+                      "spaces": 3
+                    }
+                  }
+                ],
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "muster": {
+              "join": {
+                "must": true,
+                "one_of": [
+                  "LOYAL PROTECTOR"
+                ],
+                "units": [
+                  "COMMAND SQUAD"
+                ]
+              },
+              "name": "Loyal Protector",
+              "no_enhancements": true
+            },
+            "source": {
+              "datasheet": "a7c2-1534-93b0-c0eb",
+              "hash": "fnv1a64:ee348f744195dc31",
+              "kind": "datasheet_ability",
+              "name": "Loyal Protector"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "reroll": {
+                      "dice": "ones",
+                      "roll": "hit"
+                    }
+                  }
+                ],
+                "who": "this_model"
+              },
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "reroll": {
+                      "attacks": {
+                        "target": {
+                          "objective": "not_controlled"
+                        }
+                      },
+                      "dice": "any",
+                      "roll": "hit"
+                    }
+                  }
+                ],
+                "who": "this_model"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "c581-3ab5-49a0-9ec0",
+              "hash": "fnv1a64:96c31ce33624301d",
+              "kind": "datasheet_ability",
+              "name": "Armoured Spearhead"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "subtract": 1,
+                      "value": "hit"
+                    }
+                  }
+                ],
+                "when": {
+                  "while": {
+                    "wounds_remaining": {
+                      "from": 1,
+                      "to": 4
+                    }
+                  }
+                },
+                "who": "this_model"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheets": [
+                "bf53-4ab3-ff75-9aa0",
+                "c28b-c3af-38b2-8865",
+                "4967-19b6-1e2a-a300",
+                "c581-3ab5-49a0-9ec0",
+                "286e-8e39-b807-5981",
+                "cbcc-e0ad-4b9-2c76",
+                "d8c8-ea02-21bf-de0b",
+                "ddf2-228b-edd9-7e83",
+                "e529-5853-d7e2-17ad",
+                "41be-48c9-5476-f47a",
+                "5430-18e-d7b0-1d54",
+                "c8fc-b9fa-d126-a296",
+                "e19f-b9b8-75d5-8520"
+              ],
+              "hash": "fnv1a64:2a5282b13f0049b2",
+              "kind": "datasheet_ability",
+              "name": "Damaged: 1-4 Wounds Remaining"
+            }
+          },
+          {
+            "effects": [
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "place_marker": {
+                      "anywhere": true,
+                      "diameter_mm": 40,
+                      "name": "Deathstrike Target marker",
+                      "own": true,
+                      "replaces": true
+                    }
+                  }
+                ],
+                "when": {
+                  "if": {
+                    "unit": {
+                      "one_shot_left": "Deathstrike Missile"
+                    }
+                  },
+                  "on": "selected_to_shoot",
+                  "phase": "shooting",
+                  "player": "self"
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "e19f-b9b8-75d5-8520",
+              "hash": "fnv1a64:379c36f0cc7a2a43",
+              "kind": "datasheet_ability",
+              "name": "Deathstrike Missile"
+            }
+          },
+          {
+            "army_faction": "TYRANIDS",
+            "effects": [
+              {
+                "do": [
+                  {
+                    "roll_change": {
+                      "dice": "3D6",
+                      "roll": "battle_shock"
+                    }
+                  },
+                  {
+                    "modify": {
+                      "add": 1,
+                      "attacks": {
+                        "type": "melee"
+                      },
+                      "value": "S"
+                    }
+                  }
+                ],
+                "when": {
+                  "aura": {
+                    "from": {
+                      "keywords": [
+                        "SYNAPSE"
+                      ]
+                    },
+                    "range": "range_in",
+                    "units": {
+                      "keywords": [
+                        "TYRANIDS"
+                      ],
+                      "side": "friendly"
+                    }
+                  }
+                }
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:10076350f76eb3ca",
+              "kind": "army_rule",
+              "name": "Synapse"
+            },
+            "values": {
+              "range_in": 6
+            }
+          },
+          {
+            "army_faction": "TYRANIDS",
+            "effects": [
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "test": {
+                      "kind": "battle_shock",
+                      "modifiers": [
+                        {
+                          "subtract": 1,
+                          "within": {
+                            "of": {
+                              "keywords": [
+                                "SYNAPSE"
+                              ],
+                              "side": "friendly"
+                            },
+                            "range": 6
+                          }
+                        }
+                      ],
+                      "units": {
+                        "side": "enemy"
+                      }
+                    }
+                  }
+                ],
+                "limit": "once_per_battle",
+                "when": {
+                  "on": "command_phase",
+                  "player": "any"
+                },
+                "who": "army"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:aa5fcf58cf7def6a",
+              "kind": "army_rule",
+              "name": "Shadow in the Warp"
+            }
+          },
+          {
+            "effects": [
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "cp": {
+                      "stratagem_cost": -1
+                    }
+                  }
+                ],
+                "limit": "once_per_battle_round",
+                "when": {
+                  "on": "stratagem_targets",
+                  "units": {
+                    "keywords": [
+                      "TYRANIDS"
+                    ],
+                    "side": "friendly",
+                    "within_in": 12
+                  }
+                },
+                "who": "this_model"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:3c21cc81774eeede",
+              "kind": "army_rule",
+              "name": "Will of the Hive Mind"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "choose": {
+                      "as": "hyper_adaptation",
+                      "names": [
+                        "Swarming Instincts",
+                        "Hyper-aggression",
+                        "Hive Predators"
+                      ],
+                      "options": [
+                        [
+                          {
+                            "grant": {
+                              "attacks": {
+                                "attacker": {
+                                  "keywords": [
+                                    "TYRANIDS"
+                                  ]
+                                },
+                                "target": {
+                                  "any_keywords": [
+                                    "INFANTRY",
+                                    "SWARM"
+                                  ]
+                                }
+                              },
+                              "weapon_ability": "Sustained Hits 1"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "grant": {
+                              "attacks": {
+                                "attacker": {
+                                  "keywords": [
+                                    "TYRANIDS"
+                                  ]
+                                },
+                                "target": {
+                                  "any_keywords": [
+                                    "MONSTER",
+                                    "VEHICLE"
+                                  ]
+                                }
+                              },
+                              "weapon_ability": "Lethal Hits"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "hand_written": "hive_predators"
+                          }
+                        ]
+                      ]
+                    }
+                  }
+                ],
+                "for": "battle",
+                "when": {
+                  "on": "start_of_battle_round",
+                  "round": 1
+                },
+                "who": "army"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:e3c0e6b0b69aaa0e",
+              "id": "9faa-bec0-9a4e-901e",
+              "kind": "detachment_rule"
+            }
+          },
+          {
+            "cp": 2,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "critical": {
+                      "on": 5,
+                      "roll": "hit"
+                    }
+                  }
+                ],
+                "for": "phase"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:978ecab3ecb84a6a",
+              "kind": "stratagem",
+              "wahapedia": "000008349003"
+            },
+            "target": {
+              "count": {
+                "in_aura": "Synapse",
+                "up_to": 2
+              },
+              "eligible_to_fight": true,
+              "units": {
+                "keywords": [
+                  "TYRANIDS"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "start_of_phase",
+              "phase": "fight",
+              "player": "any"
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "core_ability": "Feel No Pain 6+"
+                    }
+                  }
+                ],
+                "for": "phase"
+              },
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "core_ability": "Feel No Pain 5+"
+                    }
+                  }
+                ],
+                "for": "phase",
+                "if": {
+                  "in_aura": "Synapse"
+                }
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:6609b522075115f6",
+              "kind": "stratagem",
+              "wahapedia": "000008349002"
+            },
+            "target": {
+              "targeted": true,
+              "units": {
+                "keywords": [
+                  "TYRANIDS"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "targets_selected",
+              "phase": [
+                {
+                  "phase": "shooting",
+                  "player": "opponent"
+                },
+                "fight"
+              ],
+              "units": {
+                "side": "enemy"
+              }
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "fight_on_death": {
+                      "on": 4
+                    }
+                  }
+                ],
+                "for": "phase"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:056afaacd5509f50",
+              "kind": "stratagem",
+              "wahapedia": "000008349004"
+            },
+            "target": {
+              "targeted": true,
+              "units": {
+                "keywords": [
+                  "TYRANIDS"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "targets_selected",
+              "phase": "fight",
+              "units": {
+                "side": "enemy"
+              }
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "consolidation": {
+                      "add": 3,
+                      "end_engaged": true,
+                      "or_normal_move": {
+                        "in_aura": "Synapse",
+                        "up_to": 6
+                      }
+                    }
+                  }
+                ],
+                "for": "phase"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:2e343e08f2ec4779",
+              "kind": "stratagem",
+              "wahapedia": "000008349005"
+            },
+            "target": {
+              "about_to_consolidate": true,
+              "units": {
+                "keywords": [
+                  "TYRANIDS"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "consolidate_step",
+              "phase": "fight",
+              "player": "any"
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "choose": {
+                      "names": [
+                        "Swarming Instincts",
+                        "Hyper-aggression",
+                        "Hive Predators"
+                      ],
+                      "options": [
+                        [
+                          {
+                            "grant": {
+                              "attacks": {
+                                "attacker": {
+                                  "keywords": [
+                                    "TYRANIDS"
+                                  ]
+                                },
+                                "target": {
+                                  "any_keywords": [
+                                    "INFANTRY",
+                                    "SWARM"
+                                  ]
+                                }
+                              },
+                              "weapon_ability": "Sustained Hits 1"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "grant": {
+                              "attacks": {
+                                "attacker": {
+                                  "keywords": [
+                                    "TYRANIDS"
+                                  ]
+                                },
+                                "target": {
+                                  "any_keywords": [
+                                    "MONSTER",
+                                    "VEHICLE"
+                                  ]
+                                }
+                              },
+                              "weapon_ability": "Lethal Hits"
+                            }
+                          }
+                        ],
+                        [
+                          {
+                            "hand_written": "hive_predators"
+                          }
+                        ]
+                      ],
+                      "unlike": "hyper_adaptation"
+                    }
+                  }
+                ],
+                "for": "until_your_next_command_phase"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:4b51b6931448d9ce",
+              "kind": "stratagem",
+              "wahapedia": "000008349006"
+            },
+            "target": {
+              "count": {
+                "in_aura": "Synapse",
+                "up_to": 2
+              },
+              "units": {
+                "keywords": [
+                  "TYRANIDS"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "command_phase",
+              "player": "self"
+            }
+          },
+          {
+            "cp": 1,
+            "effects": [
+              {
+                "do": [
+                  {
+                    "heal": {
+                      "dice": "D3+3",
+                      "return_models": true
+                    }
+                  }
+                ]
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "hash": "fnv1a64:963945e6744d6263",
+              "kind": "stratagem",
+              "wahapedia": "000008349007"
+            },
+            "target": {
+              "count": {
+                "in_aura": "Synapse",
+                "up_to": 2
+              },
+              "units": {
+                "keywords": [
+                  "ENDLESS MULTITUDE"
+                ],
+                "side": "friendly"
+              }
+            },
+            "when": {
+              "on": "command_phase",
+              "player": "self"
+            }
+          },
+          {
+            "effects": [
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "move": {
+                      "type": "normal",
+                      "up_to": "D6"
+                    }
+                  }
+                ],
+                "when": {
+                  "if": {
+                    "unengaged": true
+                  },
+                  "on": "ends_move",
+                  "phase": "movement",
+                  "player": "opponent",
+                  "units": {
+                    "side": "enemy",
+                    "within_in": 8
+                  }
+                },
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "359c-db2c-681a-8d62",
+              "hash": "fnv1a64:06c755f650397407",
+              "kind": "datasheet_ability",
+              "name": "Skulking Horrors"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "reroll": {
+                      "dice": "ones",
+                      "roll": "hit"
+                    }
+                  },
+                  {
+                    "reroll": {
+                      "attacks": {
+                        "target": {
+                          "within_objective_range": true
+                        }
+                      },
+                      "dice": "ones",
+                      "roll": "wound"
+                    }
+                  }
+                ],
+                "who": "unit"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "853e-48b8-4cc5-3704",
+              "hash": "fnv1a64:af04bdd4b7e62cc1",
+              "kind": "datasheet_ability",
+              "name": "Vanguard Predator"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "select": {
+                      "count": 1,
+                      "units": {
+                        "hit": true
+                      }
+                    }
+                  },
+                  {
+                    "test": {
+                      "kind": "battle_shock",
+                      "modifiers": [
+                        {
+                          "subtract": 1
+                        }
+                      ],
+                      "units": "selected"
+                    }
+                  }
+                ],
+                "when": {
+                  "on": "has_shot",
+                  "phase": "shooting",
+                  "player": "self"
+                },
+                "who": "this_model"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "8e53-d4a-a69f-e71d",
+              "hash": "fnv1a64:ba2fb1ae3eb1421c",
+              "kind": "datasheet_ability",
+              "name": "Death Scream"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "core_ability": "Feel No Pain 5+"
+                    }
+                  }
+                ],
+                "when": {
+                  "while": {
+                    "led": true
+                  }
+                },
+                "who": "leaders"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "1645-5407-92c8-1441",
+              "hash": "fnv1a64:2e9b3c229e10b7f1",
+              "kind": "datasheet_ability",
+              "name": "Guardian Organism"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "grant": {
+                      "weapon_ability": "Assault",
+                      "weapons": {
+                        "type": "ranged"
+                      }
+                    }
+                  },
+                  {
+                    "grant": {
+                      "weapon_ability": "Lethal Hits",
+                      "weapons": {
+                        "type": "ranged"
+                      }
+                    }
+                  }
+                ],
+                "when": {
+                  "aura": {
+                    "range": "range_in",
+                    "units": {
+                      "keywords": [
+                        "TYRANIDS"
+                      ],
+                      "side": "friendly"
+                    }
+                  }
+                }
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "3e96-8098-3401-77af",
+              "hash": "fnv1a64:45937a5c62ed0210",
+              "kind": "datasheet_ability",
+              "name": "Onslaught (Aura, Psychic)"
+            },
+            "values": {
+              "range_in": 6
+            }
+          },
+          {
+            "effects": [
+              {
+                "decision": "optional",
+                "do": [
+                  {
+                    "modify": {
+                      "attacks": {
+                        "against": true
+                      },
+                      "set": 0,
+                      "value": "D"
+                    }
+                  }
+                ],
+                "limit": "once_per_battle",
+                "when": {
+                  "on": "attack_allocated"
+                },
+                "who": "this_model"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "1705-379b-330d-36d4",
+              "hash": "fnv1a64:00069553daefe4ae",
+              "kind": "datasheet_ability",
+              "name": "Resilient Organism"
+            }
+          },
+          {
+            "effects": [
+              {
+                "do": [
+                  {
+                    "modify": {
+                      "subtract": 1,
+                      "value": "hit"
+                    }
+                  }
+                ],
+                "when": {
+                  "while": {
+                    "wounds_remaining": {
+                      "from": 1,
+                      "to": 5
+                    }
+                  }
+                },
+                "who": "this_model"
+              }
+            ],
+            "kind": "vibehammer-army-rule",
+            "source": {
+              "datasheet": "1705-379b-330d-36d4",
+              "hash": "fnv1a64:bf58137c98eff88d",
+              "kind": "datasheet_ability",
+              "name": "Damaged: 1-5 Wounds Remaining"
+            }
+          }
+        ],
+        "strike_force": true
+      },
+      "battle_rounds": 5,
+      "battlefield": {
+        "depth_mm": 1117.5999755859375,
+        "width_mm": 1524.0
+      },
+      "command_points": [
+        0,
+        0
+      ],
+      "dice": {
+        "position": 0,
+        "seed": 210
+      },
+      "first_turn": "A",
+      "flow": {
+        "activation": null,
+        "attack": null,
+        "battle_round": 0,
+        "charge": null,
+        "fight": null,
+        "fight_sequence": null,
+        "forced_fights": [],
+        "move": null,
+        "stage": "NotStarted",
+        "step_done": [
+          false,
+          false
+        ],
+        "turn_in_round": 0
+      },
+      "pending": null,
+      "result": null,
+      "scenario_name": "M146 test battle",
+      "sides": [
+        {
+          "deployment_zone": {
+            "depth_mm": 508.0,
+            "edge": "south"
+          },
+          "name": "Chaos Space Marines"
+        },
+        {
+          "deployment_zone": {
+            "depth_mm": 304.79998779296875,
+            "edge": "north"
+          },
+          "name": "Tyranids"
+        }
+      ],
+      "units": [
+        {
+          "abilities": [
+            {
+              "name": "Shock Troops",
+              "text": "At the end of your Command phase, if this unit is within range of an objective marker you control, that objective marker remains under your control, even if you have no models within range of it, until your opponent controls it at the start or end of any turn."
+            },
+            {
+              "name": "Unit Composition",
+              "text": "*This unit can have up to two Leader units attached to it, provided no more than one of those units is a **^^Command Squad^^** unit. If it does, and this Bodyguard unit is destroyed, the Leader units attached to it become separate units, with their original Starting Strengths.*"
+            }
+          ],
+          "attached": [
+            {
+              "abilities": [
+                {
+                  "name": "Orders",
+                  "text": "This **^^Officer^^** can issue 2 Orders to **^^Regiment^^** units."
+                },
+                {
+                  "name": "Senior Officer",
+                  "text": "While this model is leading a unit, ranged weapons equipped by models in that unit have the **[SUSTAINED HITS 1]** ability"
+                },
+                {
+                  "name": "Get Back in the Fight",
+                  "text": "While this model is leading a unit, that unit is eligible to shoot in a turn in which it Fell Back."
+                },
+                {
+                  "name": "Leader",
+                  "text": "This model can be attached to the following units: **^^Cadian Shock Troops^^**, **^^Kasrkin^^**"
+                },
+                {
+                  "name": "Voice Of Command",
+                  "text": "If your Army Faction is **^^Astra Militarum^^**, **^^Officer^^** models with this ability can issue Orders. Each **^^Officer^^**'s datasheet will specify how many Orders it can issue and which units are eligible to receive those Orders. Each time an **^^Officer^^** model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that **^^Officer^^** model to issue it to. **^^Officer^^** models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a **^^Transport^^** or were set up on the battlefield.\n\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\n\n\nOnly **^^Astra Militarum^^** models gain the benefit of an Order issued to their unit.\n\n**MOVE! MOVE! MOVE!**\nAdd 3\" to the Move characteristic of models in this unit.\n\n**FIX BAYONETS!**\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n\n**TAKE AIM!**\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n\n**FIRST RANK, FIRE! SECOND RANK, FIRE!**\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\n\n**TAKE COVER!**\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\n\n**DUTY AND HONOUR!**\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+                },
+                {
+                  "name": "Leader",
+                  "text": "Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it. Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+                }
+              ],
+              "faction_keywords": [
+                "Astra Militarum"
+              ],
+              "keywords": [
+                "Imperium",
+                "Infantry",
+                "Character",
+                "Officer",
+                "Grenades",
+                "Leader"
+              ],
+              "models": [
+                11
+              ],
+              "name": "Cadian Castellan",
+              "role": "leader"
+            },
+            {
+              "abilities": [
+                {
+                  "name": "Orders",
+                  "text": "This unit’s **^^Officer^^** can issue 1 Order to a **^^Regiment^^** unit."
+                },
+                {
+                  "name": "Cadia Stands!",
+                  "text": "While this unit contains an **OFFICER** model and this unit is within range of an objective, this unit can re-roll battle‑shock rolls."
+                },
+                {
+                  "name": "Leader",
+                  "text": "This model can be attached to the following unit: **^^Cadian Shock Troops^^**"
+                },
+                {
+                  "name": "Voice Of Command",
+                  "text": "If your Army Faction is **^^Astra Militarum^^**, **^^Officer^^** models with this ability can issue Orders. Each **^^Officer^^**'s datasheet will specify how many Orders it can issue and which units are eligible to receive those Orders. Each time an **^^Officer^^** model issues an Order, select one of the Orders below, then select one eligible friendly unit within 6\" of that **^^Officer^^** model to issue it to. **^^Officer^^** models can issue Orders in your Command phase and at the end of a phase in which they disembarked from a **^^Transport^^** or were set up on the battlefield.\n\nUntil the start of your next Command phase, the unit you selected is affected by that Order. Unless otherwise stated, a unit can only be affected by one Order at a time (any Order subsequently issued to that unit replaces the current one). Orders cannot be issued to Battle-shocked units, and if a unit being affected by an Order becomes Battle-shocked, that Order ceases to affect that unit.\n\n\nOnly **^^Astra Militarum^^** models gain the benefit of an Order issued to their unit.\n\n**MOVE! MOVE! MOVE!**\nAdd 3\" to the Move characteristic of models in this unit.\n\n**FIX BAYONETS!**\nImprove the Weapon Skill characteristic of melee weapons equipped by models in this unit by 1.\n\n**TAKE AIM!**\nImprove the Ballistic Skill characteristic of ranged weapons equipped by models in this unit by 1.\n\n**FIRST RANK, FIRE! SECOND RANK, FIRE!**\nImprove the Attacks characteristic of Rapid Fire weapons equipped by models in this unit by 1.\n\n**TAKE COVER!**\nImprove the Save characteristic of models in this unit by 1 (this cannot improve a model’s Save to better than 3+).\n\n**DUTY AND HONOUR!**\nImprove the Leadership and Objective Control characteristics of models in this unit by 1."
+                },
+                {
+                  "name": "Leader",
+                  "text": "Before the battle, in the Muster Armies step, for each leader and support unit in your army, you can select one friendly bodyguard unit that unit can lead. That unit will then lead that bodyguard unit for the battle and form an attached unit with it. Unless otherwise stated, each bodyguard unit can only have one leader unit and one support unit attached to it."
+                }
+              ],
+              "faction_keywords": [
+                "Astra Militarum"
+              ],
+              "keywords": [
+                "Imperium",
+                "Command Squad",
+                "Cadian",
+                "Grenades",
+                "Infantry",
+                "Character",
+                "Platoon",
+                "Leader"
+              ],
+              "models": [
+                12,
+                13,
+                14,
+                15,
+                16
+              ],
+              "name": "Cadian Command Squad",
+              "role": "leader"
+            },
+            {
+              "abilities": [
+                {
+                  "name": "Loyal Protector",
+                  "text": "At the start of the Declare Battle Formations step, this model must join one **^^Command Squad^^** unit from your army (a **^^Command Squad^^** cannot have more than one **^^Loyal Protector^^** model joined to it). This model then counts as part of that **^^Command Squad^^** for the rest of the battle, and its Starting Strength is increased accordingly. If it is not possible to join this model to a **^^Command Squad^^**, it does not take part in the battle and counts as having been destroyed. \n\nWhile this model is joined to a unit, it can embark within any **^^Transport^^** that unit can embark within, and takes up the space of 3 models.\n\nThis model cannot be selected as your **WARLORD** and cannot be given Enhancements"
+                },
+                {
+                  "name": "Feel No Pain 6+",
+                  "text": "This ability always takes the form **Feel No Pain X+**. Each time a model with this ability would lose a wound, roll one D6: on an **X+**, that wound is not lost. "
+                },
+                {
+                  "name": "Ogryn Bodyguard",
+                  "text": "While one or more **^^Officer^^** models are in the same unit as this model, those **^^Officer^^** models have the Feel No Pain 4+ ability"
+                }
+              ],
+              "faction_keywords": [
+                "Astra Militarum"
+              ],
+              "joined_to": 1,
+              "keywords": [
+                "Bodyguard",
+                "Imperium",
+                "Infantry",
+                "Grenades",
+                "Loyal Protector",
+                "Ogryn",
+                "Character"
+              ],
+              "models": [
+                17
+              ],
+              "name": "Ogryn Bodyguard",
+              "role": "joined"
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Astra Militarum"
+          ],
+          "id": 1,
+          "keywords": [
+            "Imperium",
+            "Infantry",
+            "Battleline",
+            "Grenades",
+            "Regiment",
+            "Platoon",
+            "Cadian"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 1,
+              "position": {
+                "x": 114.0999984741211,
+                "y": 508.0,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper Sergeant",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Laspistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Laspistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chainsword",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chainsword",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 2,
+              "position": {
+                "x": 166.8000030517578,
+                "y": 508.0,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 3,
+              "position": {
+                "x": 219.5,
+                "y": 508.0,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 4,
+              "position": {
+                "x": 272.20001220703125,
+                "y": 508.0,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 5,
+              "position": {
+                "x": 324.8999938964844,
+                "y": 508.0,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 6,
+              "position": {
+                "x": 114.0999984741211,
+                "y": 455.29998779296875,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 7,
+              "position": {
+                "x": 166.8000030517578,
+                "y": 455.29998779296875,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 8,
+              "position": {
+                "x": 219.5,
+                "y": 455.29998779296875,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 9,
+              "position": {
+                "x": 272.20001220703125,
+                "y": 455.29998779296875,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 25.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 10,
+              "position": {
+                "x": 324.8999938964844,
+                "y": 455.29998779296875,
+                "z": 0.0
+              },
+              "type_name": "Shock Trooper",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": 5,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 1,
+                "Sv": 5,
+                "T": 3,
+                "W": 4
+              },
+              "granted": [
+                {
+                  "ability": "Feel No Pain 4+",
+                  "record": 2,
+                  "sources": [
+                    17
+                  ]
+                }
+              ],
+              "id": 11,
+              "position": {
+                "x": 115.8499984741211,
+                "y": 402.6000061035156,
+                "z": 0.0
+              },
+              "type_name": "Cadian Castellan",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Laspistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Laspistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chainsword",
+                  "profiles": [
+                    {
+                      "A": 5,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chainsword",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 4
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 1,
+                "Sv": 5,
+                "T": 3,
+                "W": 3
+              },
+              "granted": [
+                {
+                  "ability": "Feel No Pain 4+",
+                  "record": 2,
+                  "sources": [
+                    17
+                  ]
+                }
+              ],
+              "id": 12,
+              "position": {
+                "x": 168.5500030517578,
+                "y": 402.6000061035156,
+                "z": 0.0
+              },
+              "type_name": "Cadian Commander",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Chainsword",
+                  "profiles": [
+                    {
+                      "A": 4,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chainsword",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Laspistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Laspistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 3
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 1,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 13,
+              "position": {
+                "x": 221.25,
+                "y": 402.6000061035156,
+                "z": 0.0
+              },
+              "type_name": "Cadian Veteran Guardsman w/ Regimental standard",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 1,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 14,
+              "position": {
+                "x": 273.95001220703125,
+                "y": 402.6000061035156,
+                "z": 0.0
+              },
+              "type_name": "Cadian Veteran Guardsman",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Chainsword",
+                  "profiles": [
+                    {
+                      "A": 4,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chainsword",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Bolt pistol",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 4,
+                      "abilities": [
+                        {
+                          "kind": "CloseQuarters"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Bolt pistol",
+                      "range_mm": 304.79998779296875,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 1,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 15,
+              "position": {
+                "x": 326.6499938964844,
+                "y": 402.6000061035156,
+                "z": 0.0
+              },
+              "type_name": "Cadian Veteran Guardsman w/ Master vox",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 1,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 16,
+              "position": {
+                "x": 115.8499984741211,
+                "y": 349.8999938964844,
+                "z": 0.0
+              },
+              "type_name": "Cadian Veteran Guardsman w/ Medi-pack",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Lasgun",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Lasgun",
+                      "range_mm": 609.5999755859375,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 40.0,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 152.39999389648438,
+                "OC": 1,
+                "Sv": 5,
+                "T": 6,
+                "W": 6
+              },
+              "id": 17,
+              "position": {
+                "x": 174.3000030517578,
+                "y": 349.8999938964844,
+                "z": 0.0
+              },
+              "type_name": "Ogryn Bodyguard",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Close combat weapon",
+                  "profiles": [
+                    {
+                      "A": 4,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 6,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Close combat weapon",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Huge knife",
+                  "profiles": [
+                    {
+                      "A": 6,
+                      "AP": -1,
+                      "D": 2,
+                      "S": 8,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Huge knife",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Ripper gun",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": -1,
+                      "D": 2,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "RapidFire",
+                          "x": 3
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Ripper gun",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    },
+                    {
+                      "A": 4,
+                      "AP": -1,
+                      "D": 1,
+                      "S": 6,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Ripper gun",
+                      "range_mm": null,
+                      "skill": 3
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 6
+            }
+          ],
+          "name": "Cadian Shock Troops",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "side": "A",
+          "starting_strength": 17,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Armoured Spearhead",
+              "text": "Each time this model makes an attack that targets an enemy unit, re-roll a Hit roll of 1 and, if that unit is within range of an objective marker you do not control, you can re-roll the Hit roll instead."
+            },
+            {
+              "name": "Leman Russ Battle Tank",
+              "text": ""
+            },
+            {
+              "name": "Deadly Demise D3",
+              "text": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+            },
+            {
+              "name": "Damaged: 1-4 Wounds Remaining",
+              "text": "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Astra Militarum"
+          ],
+          "id": 2,
+          "keywords": [
+            "Imperium",
+            "Vehicle",
+            "Squadron",
+            "Smoke",
+            "Frame"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 108.0,
+                "hull": true,
+                "length_mm": 120.0,
+                "shape": "oval"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 254.0,
+                "OC": 3,
+                "Sv": 2,
+                "T": 11,
+                "W": 13
+              },
+              "id": 18,
+              "position": {
+                "x": 816.0,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Leman Russ Battle Tank",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Leman Russ battle cannon",
+                  "profiles": [
+                    {
+                      "A": "D6+3",
+                      "AP": -1,
+                      "D": 3,
+                      "S": 10,
+                      "abilities": [
+                        {
+                          "kind": "Blast",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Leman Russ battle cannon",
+                      "range_mm": 1219.199951171875,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Armoured tracks",
+                  "profiles": [
+                    {
+                      "A": 6,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 7,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Armoured tracks",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Lascannon",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": -3,
+                      "D": "D6+1",
+                      "S": 12,
+                      "abilities": [],
+                      "kind": "ranged",
+                      "name": "Lascannon",
+                      "range_mm": 1219.199951171875,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 13
+            }
+          ],
+          "name": "Leman Russ Battle Tank",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "side": "A",
+          "starting_strength": 1,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Deathstrike Missile",
+              "text": "In your Shooting phase, each time this model is selected to shoot, if it has not shot with its  Deathstrike missile this battle, you can do one of the following in addition to resolving this model’s ranged attacks:\n\n- **Designate Target:** If this model does not have a Deathstrike Target marker on the battlefield, place a Deathstrike Target marker for this model anywhere on the battlefield.\n\n- **Adjust Target:** If this model has a Deathstrike Target marker on the battlefield, move that marker to anywhere else on the battlefield."
+            },
+            {
+              "name": "Deadly Demise D6",
+              "text": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+            },
+            {
+              "name": "Damaged: 1-4 Wounds Remaining",
+              "text": "While this model has 1-4 wounds remaining, each time this model makes an attack, subtract 1 from the Hit roll."
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Astra Militarum"
+          ],
+          "id": 3,
+          "keywords": [
+            "Imperium",
+            "Smoke",
+            "Squadron",
+            "Vehicle",
+            "Artillery",
+            "Frame"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 89.0,
+                "hull": true,
+                "length_mm": 121.0,
+                "shape": "oval"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 7,
+                "M_mm": 254.0,
+                "OC": 3,
+                "Sv": 3,
+                "T": 10,
+                "W": 11
+              },
+              "id": 19,
+              "position": {
+                "x": 1187.5,
+                "y": 152.39999389648438,
+                "z": 0.0
+              },
+              "type_name": "Deathstrike",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Deathstrike Missile",
+                  "profiles": [
+                    {
+                      "A": "2D6",
+                      "AP": -4,
+                      "D": 1,
+                      "S": 16,
+                      "abilities": [
+                        {
+                          "kind": "Blast",
+                          "x": 1
+                        },
+                        {
+                          "kind": "OneShot"
+                        },
+                        {
+                          "kind": "PlasmaWarhead"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Deathstrike Missile",
+                      "range_mm": null,
+                      "skill": 2
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Armoured tracks",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 6,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Armoured tracks",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "ranged",
+                  "name": "Heavy bolter",
+                  "profiles": [
+                    {
+                      "A": 3,
+                      "AP": -1,
+                      "D": 2,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "SustainedHits",
+                          "x": 1
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Heavy bolter",
+                      "range_mm": 914.3999633789063,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 11
+            }
+          ],
+          "name": "Deathstrike",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "side": "A",
+          "starting_strength": 1,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Blistering Assault",
+              "text": "In your opponent’s Shooting phase, when an enemy unit has shot, if a model in this unit lost a wound as a result of those attacks, this unit can make a **surge move** of up to D6+2\"."
+            },
+            {
+              "name": "Deadly Demise 1",
+              "text": "This ability always takes the form **Deadly Demise X**. Each time a model in this unit is **destroyed**, after the units embarked within it (if any) have made their **emergency disembark moves**, roll one D6. On a 6, that model suffers a **deadly demise**; each unit within 6\" of that model suffers a number of **mortal wounds** denoted by **X** (if this is a random number, roll separately for each unit within 6\"). \n***Example:** An Impulsor with a unit of Intercessors embarked within it is **destroyed** by ranged attacks. First, any unresolved attacks made by the attacking unit are resolved. Then the Intercessors make an **emergency disembark move**. Then the roll is made for the **Deadly Demise** ability, and on a 6, that ability is resolved. Finally, the Impulsor is removed from the battlefield.*"
+            },
+            {
+              "name": "Synapse",
+              "text": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Tyranids"
+          ],
+          "id": 4,
+          "keywords": [
+            "Monster",
+            "Great Devourer"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 70.0,
+                "length_mm": 105.0,
+                "shape": "oval"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 203.1999969482422,
+                "OC": 3,
+                "Sv": 2,
+                "T": 9,
+                "W": 8
+              },
+              "id": 20,
+              "position": {
+                "x": 339.79998779296875,
+                "y": 584.2000122070313,
+                "z": 0.0
+              },
+              "type_name": "Carnifex",
+              "weapons": [
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 4,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 6,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Carnifex scything talons",
+                  "profiles": [
+                    {
+                      "A": 6,
+                      "AP": -2,
+                      "D": 3,
+                      "S": 9,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Carnifex scything talons",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Carnifex extra scything talons",
+                  "profiles": [
+                    {
+                      "A": 2,
+                      "AP": -2,
+                      "D": 3,
+                      "S": 9,
+                      "abilities": [
+                        {
+                          "kind": "ExtraAttacks"
+                        }
+                      ],
+                      "kind": "melee",
+                      "name": "Carnifex extra scything talons",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 8
+            }
+          ],
+          "name": "Carnifexes",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "side": "B",
+          "starting_strength": 1,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        },
+        {
+          "abilities": [
+            {
+              "name": "Skulking Horrors",
+              "text": "In your opponent's Movement phase, if an enemy unit ends a move within 8\" of this unit, if this unit is not within Engagement Range of one or more enemy units, this unit can make a Normal move of up to D6\"."
+            },
+            {
+              "name": "Synapse",
+              "text": "If your Army Faction is **TYRANIDS**, while a **TYRANIDS** unit from your army is within 6\" of one or more friendly **SYNAPSE** models, that **TYRANIDS** unit is said to be within Synapse Range of that model and of your army. While a **TYRANIDS** unit from your army is within Synapse Range of your army:\n▪ Each time that unit takes a Battle‑shock test, take that test on 3D6 instead of 2D6.\n▪ Each time a model in that unit makes a melee attack, add 1 to the Strength characteristic of that attack."
+            }
+          ],
+          "battle_shocked": false,
+          "faction_keywords": [
+            "Tyranids"
+          ],
+          "id": 5,
+          "keywords": [
+            "Battleline",
+            "Infantry",
+            "Great Devourer",
+            "Endless Multitude"
+          ],
+          "models": [
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 21,
+              "position": {
+                "x": 979.4500122070313,
+                "y": 1016.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 22,
+              "position": {
+                "x": 1020.6500244140625,
+                "y": 1016.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 23,
+              "position": {
+                "x": 1061.8499755859375,
+                "y": 1016.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 24,
+              "position": {
+                "x": 1103.050048828125,
+                "y": 1016.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 25,
+              "position": {
+                "x": 1144.25,
+                "y": 1016.0,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 26,
+              "position": {
+                "x": 979.4500122070313,
+                "y": 974.7999877929688,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 27,
+              "position": {
+                "x": 1020.6500244140625,
+                "y": 974.7999877929688,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 28,
+              "position": {
+                "x": 1061.8499755859375,
+                "y": 974.7999877929688,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 29,
+              "position": {
+                "x": 1103.050048828125,
+                "y": 974.7999877929688,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            },
+            {
+              "base": {
+                "diameter_mm": 28.5,
+                "length_mm": 0.0,
+                "shape": "round"
+              },
+              "characteristics": {
+                "InSv": null,
+                "Ld": 8,
+                "M_mm": 152.39999389648438,
+                "OC": 2,
+                "Sv": 5,
+                "T": 3,
+                "W": 1
+              },
+              "id": 30,
+              "position": {
+                "x": 1144.25,
+                "y": 974.7999877929688,
+                "z": 0.0
+              },
+              "type_name": "Termagants",
+              "weapons": [
+                {
+                  "kind": "ranged",
+                  "name": "Fleshborer",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 5,
+                      "abilities": [
+                        {
+                          "kind": "Assault"
+                        }
+                      ],
+                      "kind": "ranged",
+                      "name": "Fleshborer",
+                      "range_mm": 457.1999816894531,
+                      "skill": 4
+                    }
+                  ]
+                },
+                {
+                  "kind": "melee",
+                  "name": "Chitinous claws and teeth",
+                  "profiles": [
+                    {
+                      "A": 1,
+                      "AP": 0,
+                      "D": 1,
+                      "S": 3,
+                      "abilities": [],
+                      "kind": "melee",
+                      "name": "Chitinous claws and teeth",
+                      "range_mm": null,
+                      "skill": 4
+                    }
+                  ]
+                }
+              ],
+              "wounds_remaining": 1
+            }
+          ],
+          "name": "Termagants",
+          "phase_flags": {
+            "advance_roll": null,
+            "charge_roll": null,
+            "consolidated": false,
+            "declared_charge": false,
+            "desperate_escape_hazards_made": false,
+            "eligible_to_fight_this_phase": false,
+            "engaged_at_fight_step_start": false,
+            "forced_to_fight": false,
+            "piled_in": false,
+            "selected_for_overrun": false,
+            "selected_to_fight": false,
+            "selected_to_move": false,
+            "selected_to_shoot": false
+          },
+          "side": "B",
+          "starting_strength": 10,
+          "turn_flags": {
+            "advanced": false,
+            "fell_back": false,
+            "fights_first": false,
+            "made_charge_move": false,
+            "moved_over_3in": false
+          }
+        }
+      ]
+    }
+  },
+  "steps": [
+    {
+      "action": {
+        "kind": "ChooseRuleOption",
+        "option": 0
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RuleRoll",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ChooseRuleOption",
+        "option": 0
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "UseStratagem",
+        "stratagem": "record:6",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 18,
+            "profile_index": 0,
+            "target": 4,
+            "weapon_index": 0
+          }
+        ],
+        "type": "Normal",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RandomAttacks",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          20
+        ],
+        "target": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RuleRoll",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "ChooseRuleOption",
+        "option": 0
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [],
+        "type": "Normal",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "block": 0,
+        "dice": [],
+        "effect": 0,
+        "kind": "UseRule",
+        "record": 23,
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "PlaceMarker",
+        "position": {
+          "x": 1066.7999267578125,
+          "y": 1016.0,
+          "z": 0.0
+        }
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndShootStep"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndChargeStep"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndPileIns"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndPileIns"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 4,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 1,
+                "unit": 4
+              }
+            ],
+            "weapon_index": 1
+          },
+          {
+            "model": 5,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 1,
+                "unit": 4
+              }
+            ],
+            "weapon_index": 1
+          }
+        ],
+        "kind": "Fight",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "SelectToFight",
+        "type": "Normal",
+        "unit": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "declarations": [
+          {
+            "model": 20,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 4,
+                "unit": 1
+              }
+            ],
+            "weapon_index": 0
+          },
+          {
+            "model": 20,
+            "profile_index": 0,
+            "targets": [
+              {
+                "attacks": 2,
+                "unit": 1
+              }
+            ],
+            "weapon_index": 2
+          }
+        ],
+        "kind": "Fight",
+        "unit": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "batch": 0,
+        "kind": "SelectAttackBatch"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclareAllocationOrder",
+        "order": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7
+        ],
+        "target": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17
+        ],
+        "target": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "EndConsolidations"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndConsolidations"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RemoveModelForCoherency",
+        "model": 4,
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RemoveModelForCoherency",
+        "model": 5,
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 4
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 5
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndShootStep"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "EndChargeStep"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "ChooseRuleOption",
+        "option": 0
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RuleRoll",
+        "unit": 5
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 2
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "StartMove",
+        "move_type": "RemainStationary",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "Shoot",
+        "shots": [
+          {
+            "model": 19,
+            "profile_index": 0,
+            "target": 5,
+            "weapon_index": 0
+          }
+        ],
+        "type": "Normal",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RandomAttacks",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 3
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 5
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          21,
+          22,
+          23,
+          24,
+          25,
+          26,
+          27,
+          28,
+          29,
+          30
+        ],
+        "target": 5
+      },
+      "side": "B"
+    }
+  ]
+}

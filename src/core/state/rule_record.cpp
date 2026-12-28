@@ -387,7 +387,6 @@ void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where, b
     }
     if (j.contains("one_shot_left")) {  // M210 (D-240, LA4)
         f.one_shot_left = text(j, "one_shot_left", where);
-        if (f.one_shot_left.empty()) fail(where, "D-240: \"one_shot_left\" names a [ONE SHOT] weapon");
     }
     if (j.contains("army_includes")) {
         f.army_includes.push_back(unit_filter(j.at("army_includes"), where + " army_includes"));
