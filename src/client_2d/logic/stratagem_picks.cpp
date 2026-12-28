@@ -345,7 +345,7 @@ std::string unit_words(const Json& f, const std::string& noun) {
         std::string w = "enemy " + noun + " selected as a target of its attacks" +
                         (f.contains("weapons") ? " made with its " + joined(f.at("weapons"), " or ") : std::string());
         if (f.contains("others")) {  // M209 (D-239, F2): "every other (enemy INFANTRY) unit within 3\" of that unit"
-            w += ", and every other " + unit_words(f.at("others"), noun) + " within " + text_of(f.at("within_in")) +
+            w += ", and each other " + unit_words(f.at("others"), "unit") + " within " + text_of(f.at("within_in")) +
                  "\" of one";
         } else if (f.contains("within_in")) {  // measured from each target as it was when targeted
             w += ", and each other enemy " + noun + " within " + text_of(f.at("within_in")) +
@@ -2191,8 +2191,16 @@ std::optional<std::string> rule_block_words(const Json& b) {
         if (!m.contains("attacks")) {  // a model's characteristic
             if (m.contains("set")) return "its " + value + " is " + text_of(m.at("set"));
             if (m.contains("add")) return "add " + text_of(m.at("add")) + " to its " + value;
-            if (m.contains("subtract")) return "subtract " + text_of(m.at("subtract")) + " from its " + value;
-            if (m.contains("improve")) return "improve its " + value + " by " + text_of(m.at("improve"));
+            // M209 (D-239): the bound of a characteristic made worse ("to a minimum of 1") or a save made better.
+            const std::string bound = m.contains("bound") ? text_of(m.at("bound")) : std::string();
+            if (m.contains("subtract")) {
+                return "subtract " + text_of(m.at("subtract")) + " from its " + value +
+                       (bound.empty() ? "" : " (to a minimum of " + bound + ")");
+            }
+            if (m.contains("improve")) {
+                return "improve its " + value + " by " + text_of(m.at("improve")) +
+                       (bound.empty() ? "" : " (to no better than " + bound + "+)");
+            }
             if (m.contains("worsen")) return "worsen its " + value + " by " + text_of(m.at("worsen"));
             // M160 (D-166): a characteristic multiplied or divided (its fractions rounded up, 02.02.01).
             if (m.contains("multiply")) return "multiply its " + value + " by " + text_of(m.at("multiply"));
@@ -2208,8 +2216,13 @@ std::string block_words(const Json& b) {
         const Json& m = b.at("modify");
         const Json attacks = m.value("attacks", Json::object());
         const std::string value = m.value("value", std::string("?"));
-        std::string whose = attacks.contains("against") && attacks.at("against") == true ? "each attack that targets it"
-                                                                                         : weapons_words(attacks);
+        const bool against = attacks.contains("against") && attacks.at("against") == true;
+        std::string whose = weapons_words(attacks);
+        if (against) {  // M209 (D-239): with the attacks' type, who makes them and the cover they meet
+            whose = "each " + (attacks.contains("type") ? attacks.at("type").get<std::string>() + " " : std::string()) + "attack" +
+                    (attacks.contains("attacker") ? " made by " + a_unit(unit_words(attacks.at("attacker"))) : std::string()) +
+                    " that targets it" + (attacks.value("cover", false) ? " while it has the benefit of cover" : "");
+        }
         if ((value == "Sv" || value == "InSv") && attacks.contains("type")) {  // M161 (D-167, G3): saves by attack type
             whose = "its models against " + attacks.at("type").get<std::string>() + " attacks";
         } else if ((value == "Sv" || value == "InSv") && attacks.value("psychic", false)) {
@@ -2292,7 +2305,7 @@ std::string block_words(const Json& b) {
         if (x.contains("as")) s += " as your new " + name_words(x.at("as").get<std::string>());
         if (x.value("from", std::string()) == "transport") s += ", measured from the TRANSPORT it is embarked within";  // D-189
         if (x.contains("once_each") && x.at("once_each") == true) {
-            s += " not already selected by this rule this battle";  // M164 (D-170)
+            s += " that no earlier selection of this rule still holds";  // M164 (D-170)
         } else if (x.contains("once_each")) {  // M168 (D-174): not already selected as that while it holds
             s += " not already selected as your " + name_words(x.value("as", std::string("unit"))) + " unit";
         }
@@ -2503,6 +2516,14 @@ std::string block_words(const Json& b) {
         if (n == "all") return "each " + whose.substr(2) + " regains all of its lost wounds (app 02.02.04)";
         if (h.value("one_model", false)) return whose + " regains up to " + n + " lost wounds (app 02.02.04)";
         if (h.contains("models") && h.value("return_models", false)) {
+            // M209 (D-239): the Tempestus Medi-pack: of a keyword or of some model types.
+            if (h.at("models").contains("any_of")) {
+                std::string kinds;
+                for (const Json& a : h.at("models").at("any_of")) {
+                    kinds += (kinds.empty() ? "" : " or ") + joined(a.contains("types") ? a.at("types") : a.at("keywords"), " or ");
+                }
+                return "up to " + n + " destroyed " + kinds + " models return to it, with full wounds (app 01.02.03)";
+            }
             return "up to " + n + " destroyed " + unit_words(h.at("models"), "models") +
                    " return to it, with full wounds (app 01.02.03)";
         }
