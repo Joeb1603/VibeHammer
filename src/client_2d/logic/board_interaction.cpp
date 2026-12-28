@@ -538,7 +538,7 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
                                                             "no weapon and set where its missile will land."
                                                    : "Click an enemy to fire at, or press \"" + marker + "\" to shoot "
                                                      "with no weapon.";
-                if (const std::optional<std::string> why = warhead_refusal(state, *actor_)) {
+                if (const std::optional<std::string> why = warhead_refusal(state, *actor_, shot_->type())) {
                     text += " Its missile can't be fired now: " + *why + ".";
                 }
                 return text + " Click it again to pick another unit.";

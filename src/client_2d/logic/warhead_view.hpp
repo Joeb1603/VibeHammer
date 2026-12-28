@@ -42,10 +42,11 @@ struct WarheadView {
 // within reach, though the declaration names one enemy unit); nullopt for any other action.
 [[nodiscard]] std::optional<WarheadView> warhead_shot(const core::GameState& state, const core::GameAction& action);
 
-// Why the unit's missile can't be fired at any enemy unit now, as the engine says it, without its rule citation: "Deathstrike 1
-// did not Remain Stationary this turn", "no enemy unit is within 6\" of its target marker"; nullopt when it can, or for a
-// unit with no missile left.
-[[nodiscard]] std::optional<std::string> warhead_refusal(const core::GameState& state, core::UnitId unit);
+// Why the unit's missile can't be fired at any enemy unit now with this shooting type (an engaged Deathstrike fires it with
+// close-quarters shooting, 10.06), as the engine says it, without its rule citation: "Deathstrike 1 did not Remain Stationary
+// this turn", "no enemy unit is within 6\" of its target marker"; nullopt when it can, or for a unit with no missile left.
+[[nodiscard]] std::optional<std::string> warhead_refusal(const core::GameState& state, core::UnitId unit,
+                                                         core::ShootingType type = core::ShootingType::Normal);
 
 // The button of a unit selected to shoot with no weapon, only for its marker (D-240): "Place target marker (no shooting)",
 // "Move target marker (no shooting)" once it has one.
