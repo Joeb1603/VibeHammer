@@ -1050,7 +1050,14 @@ std::optional<core::GameAction> DecisionPanel::draw_sidebar_mode(const GameSessi
         buttons.clear();
     }
     if (lone) {
-        if (primary_button(action_label(gs, view.buttons.front()), true) || primary_key(keys_)) chosen = view.buttons.front();
+        // M211b (D-244): a Deathstrike's marker goes where the player clicks: core's suggested spot is quiet and Space never
+        // takes it, while the panel lists what the spot under the mouse would hit.
+        const bool suggested = placing_warhead(gs).has_value();
+        if (primary_button(action_label(gs, view.buttons.front()), !suggested,
+                           suggested ? "Or click the battlefield where the missile should land." : nullptr, suggested) ||
+            (!suggested && primary_key(keys_))) {
+            chosen = view.buttons.front();
+        }
         if (g_pin_hovered) hovered_units_ = action_units(gs, view.buttons.front());  // as it was drawn last frame
     } else {
         ButtonRow row(&hover_);
