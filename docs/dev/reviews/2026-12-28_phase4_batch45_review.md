@@ -61,8 +61,7 @@ with this review's changes (D-242), Linux, GCC 13 `-O3` with lld.
   factions' rosters drawn, built, saved and loaded, and 72 of 72 games clean (36 on each mission), with no rejected action,
   revert or fallback.
 - **The unchanged games:** the identity set (`docs/dev/bot_arena.md`), 21 runs, seven of them with army rules on, against
-  M207's main. The first 20 runs, 835 games, are identical game for game; the last one (`ar_matrix`, 75 games) was still
-  running when this was written.
+  M207's main: all 910 games are identical game for game.
 - **A rule that belongs to one model** (D-242 section 2): the 1,806 record files of every faction. One was wrong:
   Syll'esske's Delightful Agonies ("The first time this model is destroyed ...") was spent on the first Daemonette of the
   unit Syll'esske leads. Corrected and tested.
