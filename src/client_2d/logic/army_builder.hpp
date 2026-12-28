@@ -576,7 +576,8 @@ private:
                                                            std::size_t unit) const;
     [[nodiscard]] AddUnitView add_view(core::Side side, const std::string& unit_file, const std::string& name) const;
     void sync_pack_disposition(core::Side side);  // the pack's disposition follows a roster that records one
-    // D-185: the other way round: a roster records the pack's disposition for its side (a pack choice, not an edit).
+    // D-185: the other way round: a roster records the pack's disposition for its side (a pack choice, not an edit of a
+    // stock list; a list from the player's own file is then not saved).
     void adopt_pack_disposition(core::Side side);
     // D-190 part 41: the dispositions the side's roster gives (empty: no roster, or no detachment), whether the pack's
     // isn't one of them, and adopting the pack's where the army can take it, else moving the pack to one it can.
