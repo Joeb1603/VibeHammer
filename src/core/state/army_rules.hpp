@@ -14,6 +14,7 @@
 #include <nlohmann/json.hpp>
 
 #include "core/model/unit.hpp"
+#include "core/state/record_index.hpp"
 #include "core/state/rule_record.hpp"
 #include "core/types/ids.hpp"
 
@@ -119,6 +120,11 @@ struct ArmyRulesState {
     std::vector<AbilitySwap> swaps;
     std::uint32_t next_unit = 0;
     std::uint32_t next_model = 0;
+    // M214 (D-245): the index of the records and attachments above, built as the value is put into its Shared (which
+    // makes it immutable): derived, so neither operator== nor the JSON reads it. A copy that is changed (edit_rules) has a
+    // stale one until it is put into a Shared again.
+    RecordIndex index;
+    void prepare_shared() { index = build_record_index(*this); }
     friend bool operator==(const ArmyRulesState&, const ArmyRulesState&) = default;
 };
 

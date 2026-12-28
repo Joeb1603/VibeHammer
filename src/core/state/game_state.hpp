@@ -24,6 +24,7 @@
 #include "core/state/army_rules.hpp"
 #include "core/state/rule_uses.hpp"
 #include "core/state/shared.hpp"
+#include "core/state/state_memos.hpp"
 
 namespace wh40k::core {
 
@@ -153,6 +154,9 @@ struct GameState {
     // M168b (D-175): the markers rules place on the battlefield (Surprise Assault's Tunnel Markers), in the order placed.
     // JSON "markers", omitted when empty, so every older file reads and writes as before.
     std::vector<RuleMarker> markers;
+    // M214 (D-245): lines of sight and contact spots already worked out, which the bot attaches to its own copies of a
+    // state. Never part of the state: operator== and the JSON ignore them, and the game's own state has none.
+    StateMemos memos;
 
     // Compiled once, in game_state.cpp, instead of in every file that copies or compares a state (2026-12-26, D-290).
     GameState();

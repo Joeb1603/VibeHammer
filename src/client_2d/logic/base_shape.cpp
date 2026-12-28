@@ -6,6 +6,7 @@
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/state/game_state.hpp"
 
 namespace wh40k::client {
 
@@ -250,6 +251,14 @@ std::vector<std::optional<core::Position>> contact_ring(const core::BasePose& ta
     }
     for (const UnitVector& dir : direction_table(count)) out.push_back(ring_spot(target, mover, mover_facing_deg, dir, gap_mm));
     return out;
+}
+
+std::vector<std::optional<core::Position>> contact_ring(const core::GameState& state, const core::BasePose& target,
+                                                       const core::Base& mover, float mover_facing_deg, int count,
+                                                       float gap_mm) {
+    const auto work = [&] { return contact_ring(target, mover, mover_facing_deg, count, gap_mm); };
+    core::SpotMemo* memo = state.memos.spots.get();
+    return memo != nullptr ? memo->ring(target, mover, mover_facing_deg, count, gap_mm, work) : work();
 }
 
 float distance_until_gap(const core::BasePose& mover_at_from, const core::BasePose& target, float gap_mm) {

@@ -3,7 +3,8 @@
 // M146 (D-148): a value shared between copies of the state and compared by value. The bot's simulator copies
 // GameState constantly; the army rules' records, inventory and attachments never change during a game, so every copy
 // shares one immutable value (copying is a reference count). Empty is "absent" (army rules off), as std::optional's.
-// Equality compares the values (the same pointee is equal at once), so two states are equal exactly as before.
+// Equality compares the values (the same pointee is equal at once), so two states are equal exactly as before. M214
+// (D-245): a value with `prepare_shared()` is told as it becomes shared, and so immutable (it builds its derived data).
 
 #include <memory>
 #include <optional>
@@ -17,13 +18,13 @@ class Shared {
 public:
     Shared() = default;
     Shared(std::nullopt_t) {}                                                    // NOLINT: as std::optional
-    Shared(T value) : value_(std::make_shared<const T>(std::move(value))) {}     // NOLINT: as std::optional
+    Shared(T value) : value_(share(std::move(value))) {}                         // NOLINT: as std::optional
     Shared& operator=(std::nullopt_t) {
         value_.reset();
         return *this;
     }
     Shared& operator=(T value) {
-        value_ = std::make_shared<const T>(std::move(value));
+        value_ = share(std::move(value));
         return *this;
     }
 
@@ -44,6 +45,11 @@ public:
     }
 
 private:
+    static std::shared_ptr<const T> share(T value) {
+        if constexpr (requires { value.prepare_shared(); }) value.prepare_shared();
+        return std::make_shared<const T>(std::move(value));
+    }
+
     std::shared_ptr<const T> value_;
 };
 

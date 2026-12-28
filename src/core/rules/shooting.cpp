@@ -17,6 +17,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/geometry/visibility.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/attacks.hpp"
@@ -96,16 +97,11 @@ std::vector<PosedModel> visibility_blockers(const GameState& state, const Unit* 
     return blockers;
 }
 
-// 06.01 Unit Visible: one or more of the target's models are visible to `observer` past `blockers` (D-074: the
-// posed overload; with only round bases it is D-017's answer, bit-identical).
-bool visible_past(const Model& observer, const Unit& target, std::span<const PosedModel> blockers) {
+// 06.01 Unit Visible: one or more of the target's models are visible to `observer` past `blockers`.
+bool visible_past(const GameState& state, const Model& observer, const Unit& target, std::span<const PosedModel> blockers) {
     const PosedModel from = posed_of(observer);
-    for (const Model& m : target.models) {
-        if (has_line_of_sight(from, posed_of(m), blockers)) {
-            return true;
-        }
-    }
-    return false;
+    return std::any_of(target.models.begin(), target.models.end(),
+                       [&](const Model& m) { return sees_past_models(state, from, posed_of(m), blockers); });
 }
 
 // M88 (D-088): the same with terrain: 13.09 Hidden, 13.10 Obscuring and 13.11 Solid (model_visible).
@@ -152,7 +148,7 @@ public:
         if (beyond_lone_operative(state_, model, target)) {
             v = false;  // 24.24 (M105, D-107): not visible to enemy models more than X" away
         } else if (state_.terrain.empty()) {
-            v = visible_past(model, target, b->second);
+            v = visible_past(state_, model, target, b->second);
         } else {
             if (!terrain_) terrain_.emplace(state_);  // M88: shared by every declaration of this unit
             v = visible_past(*terrain_, model, target, b->second);
@@ -175,6 +171,12 @@ public:
         });
     }
 
+    // record_only_targets(state, unit, Ranged): M214 (D-245): read once, not for every model, weapon and target.
+    const std::optional<OnlyTargets>& only_targets() {
+        if (!only_) only_ = records_in_play(state_) ? record_only_targets(state_, unit_, WeaponKind::Ranged) : std::nullopt;
+        return *only_;
+    }
+
     // The 06.01 reason `target` can't be selected by `model` (only when it isn't visible). M88 (D-088): with terrain,
     // visibility_problem's (13.09, 13.10 / 13.11 or 06.01).
     std::string not_visible_reason(const Model& model, const Unit& target) const {
@@ -194,27 +196,38 @@ private:
     // by (observing unit id + 1, or 0 for none; target unit)
     std::map<std::pair<std::uint64_t, std::uint32_t>, std::vector<PosedModel>> blockers_;
     std::optional<TerrainView> terrain_;  // M88: only with terrain
+    std::optional<std::optional<OnlyTargets>> only_;
     std::optional<bool> may_grant_blast_;  // M174b (D-189): record_may_grant(state, unit's side, [BLAST])
 
 public:
     bool ignore_only_ = false;  // M203 (D-233, ST3): while an "only_target" block's own eligibility is read
 };
 
-bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, ShootingType type,
-               const Unit& target, TargetFacts& facts);
+// What a declaration's checks read of its weapon profile whatever the target (M214, D-245: worked out once a profile).
+struct ProfileFacts {
+    ProfileFacts(const GameState& state, const Unit& unit, const Model& model, const WeaponProfile& profile)
+        : abilities(weapon_abilities(state, unit, model, profile)),           // D-147: in play
+          range_mm(record_weapon_range_mm(state, unit, model, profile)) {}  // M174b (D-189, WA3): the modified Range
+    WeaponAbilities abilities;
+    std::optional<float> range_mm;
+};
+
+bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, const ProfileFacts& read,
+               ShootingType type, const Unit& target, TargetFacts& facts);
 
 // M203 (D-233, ST3): an "only_target" block of ranged attacks ("it can only target that enemy unit"; with "if_eligible",
 // only while one of them is an eligible target for this model and weapon, read without the block).
 std::optional<std::string> only_target_problem(const Unit& unit, const Model& model, const WeaponProfile& profile,
                                                ShootingType type, const Unit& target, TargetFacts& facts) {
-    if (facts.ignore_only_ || !records_in_play(facts.state())) return std::nullopt;
-    const std::optional<OnlyTargets> only = record_only_targets(facts.state(), unit, WeaponKind::Ranged);
+    if (facts.ignore_only_) return std::nullopt;
+    const std::optional<OnlyTargets>& only = facts.only_targets();
     if (!only || std::find(only->units.begin(), only->units.end(), target.id) != only->units.end()) return std::nullopt;
     if (only->if_eligible) {
         facts.ignore_only_ = true;
+        const ProfileFacts read(facts.state(), unit, model, profile);
         const bool eligible = std::any_of(only->units.begin(), only->units.end(), [&](UnitId id) {
             const Unit* t = facts.state().find_unit(id);
-            return t != nullptr && t->side != unit.side && target_ok(unit, model, profile, type, *t, facts);
+            return t != nullptr && t->side != unit.side && target_ok(unit, model, profile, read, type, *t, facts);
         });
         facts.ignore_only_ = false;
         if (!eligible) return std::nullopt;
@@ -316,10 +329,11 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
 }
 
 // M54: !target_problem(...), with the same checks, range before visibility (only the answer is needed, not
-// which rule it breaks first, so the cheap test goes first).
-bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, ShootingType type,
-               const Unit& target, TargetFacts& facts) {
-    const WeaponAbilities abilities = weapon_abilities(facts.state(), unit, model, profile);  // D-147: in play
+// which rule it breaks first, so the cheap test goes first; M214, D-245: the range before everything else).
+bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profile, const ProfileFacts& read,
+               ShootingType type, const Unit& target, TargetFacts& facts) {
+    if (!target_within_range_mm(model, read.range_mm, target)) return false;  // 04.02
+    const WeaponAbilities& abilities = read.abilities;
     const bool close_quarters = type == ShootingType::CloseQuarters;
     if (hunter_problem(profile, target)) return false;  // app 04.01.03 (M136, D-138)
     if ((std::find(unit.phase_flags.cannot_target.begin(), unit.phase_flags.cannot_target.end(), target.id) != unit.phase_flags.cannot_target.end())) return false;  // M168b (D-175)
@@ -352,9 +366,8 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
     // 24.24 (M105, D-107): no [INDIRECT FIRE] weapon from more than a Lone Operative's X" away.
     if (abilities.has<ability::IndirectFire>() && beyond_lone_operative(facts.state(), model, target)) return false;
     if (record_targetable_problem(facts.state(), model, target)) return false;  // M161 (D-167, G4)
-    // 04.02, 06.01 (10.07: not for an [INDIRECT FIRE] weapon in indirect shooting)
-    return target_within_range_mm(model, record_weapon_range_mm(facts.state(), unit, model, profile), target) &&
-           (indirect_at(type, abilities) || facts.visible(model, target));  // M174b (D-189, WA3): the modified Range
+    // 06.01 (10.07: not for an [INDIRECT FIRE] weapon in indirect shooting)
+    return indirect_at(type, abilities) || facts.visible(model, target);
 }
 
 // M210 (D-240, LA4): the Deathstrike missile's "Plasma Warhead": "The bearer can only shoot with this weapon in your
@@ -412,13 +425,14 @@ void for_each_shot_option(const GameState& state, const Unit& unit, ShootingType
             for (std::size_t p = 0; p < model.weapons[w].profiles.size(); ++p) {
                 const WeaponProfile& profile = model.weapons[w].profiles[p];
                 if (!profile_selectable(state, unit, model, model.weapons[w], profile, type)) continue;
+                const ProfileFacts read(state, unit, model, profile);
                 for (const Unit& target : state.units) {
                     if (target.side == unit.side || is_destroyed(target)) {
                         continue;
                     }
                     // M210 (D-240): a Plasma Warhead's declaration names an enemy unit its attacks are resolved against.
                     const bool ok = is_plasma_warhead(profile) ? within_plasma_warhead(target_marker(state, unit)->position, target)
-                                                               : target_ok(unit, model, profile, type, target, facts);
+                                                               : target_ok(unit, model, profile, read, type, target, facts);
                     if (ok && !found(ShotDeclaration{model.id, w, p, target.id})) {
                         return;
                     }
@@ -578,7 +592,7 @@ bool model_visible_to_model(const GameState& state, const Model& observer, const
     if (beyond_lone_operative(state, observer, observed_unit)) return false;  // 24.24 (M105, D-107)
     const std::vector<PosedModel> blockers =
         visibility_blockers(state, find_unit_of_model(state, observer.id), observed_unit);
-    if (state.terrain.empty()) return has_line_of_sight(posed_of(observer), posed_of(observed), blockers);
+    if (state.terrain.empty()) return sees_past_models(state, posed_of(observer), posed_of(observed), blockers);
     TerrainView view(state);  // M88 (D-088)
     return model_visible(view, observer, observed_unit, observed, blockers);
 }
@@ -613,7 +627,7 @@ bool unit_visible_to_side(const GameState& state, Side side, const Unit& target)
 bool unit_visible_to_model(const GameState& state, const Model& observer, const Unit& target) {
     if (beyond_lone_operative(state, observer, target)) return false;  // 24.24 (M105, D-107)
     const std::vector<PosedModel> blockers = visibility_blockers(state, find_unit_of_model(state, observer.id), target);
-    if (state.terrain.empty()) return visible_past(observer, target, blockers);
+    if (state.terrain.empty()) return visible_past(state, observer, target, blockers);
     TerrainView view(state);  // M88 (D-088)
     return visible_past(view, observer, target, blockers);
 }
@@ -626,10 +640,10 @@ bool target_within_range_mm(const Model& model, std::optional<float> range_mm, c
     if (!range_mm) {
         return false;
     }
-    const PosedModel from = posed_of(model);  // D-074: each base with its facing
-    const auto targets = posed_models(target);
-    const auto d = closest_distance(std::span<const PosedModel>(&from, 1), std::span<const PosedModel>(targets));
-    return d.has_value() && within(*d, *range_mm);  // D-009 Within, 01.04 edge to edge
+    const BasePose from = pose_of(model);  // D-074: each base with its facing
+    // D-009 Within, 01.04 edge to edge: the closest of the target's models is (M214, D-245: one of them is).
+    return std::any_of(target.models.begin(), target.models.end(),
+                       [&](const Model& t) { return bases_within(from, pose_of(t), *range_mm); });
 }
 
 std::vector<std::string> shot_problems(const GameState& state, const Unit& unit, ShootingType type,

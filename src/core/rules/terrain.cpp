@@ -228,7 +228,37 @@ std::span<const TerrainShape* const> TerrainView::dense_features() {
 
 bool TerrainView::gone_to_ground(const Model& observer, const Unit& observed_unit, const Model& observed) {
     if (!hidden(observed_unit, observed)) return false;
-    return !fully_visible_past(posed_of(observer), posed_of(observed), dense_features());
+    const PosedModel from = posed_of(observer);
+    const PosedModel to = posed_of(observed);
+    if (SightMemo* memo = state_.memos.sight.get()) {
+        return !memo->fully_visible(from, to, SightMemo::Past::DenseFeatures, 0, dense_features());
+    }
+    return !fully_visible_past(from, to, dense_features());
+}
+
+bool sees_past_models(const GameState& state, const PosedModel& observer, const PosedModel& observed,
+                      std::span<const PosedModel> blockers) {
+    if (SightMemo* memo = state.memos.sight.get()) return memo->line_of_sight(observer, observed, blockers, 0, {});
+    return has_line_of_sight(observer, observed, blockers);
+}
+
+bool TerrainView::sees(const Model& observer, const Model& observed, std::span<const PosedModel> blockers) {
+    const PosedModel from = posed_of(observer);
+    const PosedModel to = posed_of(observed);
+    if (empty()) return sees_past_models(state_, from, to, blockers);
+    const std::uint32_t mask = within_mask(observer) | within_mask(observed);
+    const std::span<const TerrainShape* const> shapes = sight_blockers(mask);
+    if (SightMemo* memo = state_.memos.sight.get()) return memo->line_of_sight(from, to, blockers, mask, shapes);
+    return has_line_of_sight(from, to, blockers, shapes);
+}
+
+bool TerrainView::fully_visible(const Model& observer, const Model& observed, std::uint32_t mask) {
+    const PosedModel from = posed_of(observer);
+    const PosedModel to = posed_of(observed);
+    if (SightMemo* memo = state_.memos.sight.get()) {
+        return memo->fully_visible(from, to, SightMemo::Past::CoverBlockers, mask, cover_blockers(mask));
+    }
+    return fully_visible_past(from, to, cover_blockers(mask));
 }
 
 float TerrainView::detection_range_mm(const Model& observer, const Unit& observed_unit, const Model& observed) {
@@ -253,17 +283,14 @@ bool model_visible(TerrainView& view, const Model& observer, const Unit& observe
                    std::span<const PosedModel> blockers) {
     // 24.24 Lone Operative (M105, D-107): not visible to enemy models more than X" from the unit.
     if (beyond_lone_operative(view.state(), observer, observed_unit)) return false;
-    const PosedModel from = posed_of(observer);
-    const PosedModel to = posed_of(observed);
-    if (view.empty()) return has_line_of_sight(from, to, blockers);
+    if (view.empty()) return view.sees(observer, observed, blockers);
     // 13.09: a hidden model can only be visible to enemy models within its detection range (15", D-009 within; 12"
     // while it has gone to ground, 13.11.01, D-093).
     if (view.hidden(observed_unit, observed) &&
-        more_than(base_distance(from.pose(), to.pose()), view.detection_range_mm(observer, observed_unit, observed))) {
+        more_than(base_distance(pose_of(observer), pose_of(observed)), view.detection_range_mm(observer, observed_unit, observed))) {
         return false;
     }
-    const std::uint32_t mask = view.within_mask(observer) | view.within_mask(observed);
-    return has_line_of_sight(from, to, blockers, view.sight_blockers(mask));
+    return view.sees(observer, observed, blockers);
 }
 
 namespace {
@@ -344,7 +371,9 @@ VisibilityProblem visibility_problem(const GameState& state, const Model& observ
                                 more_than(base_distance(from.pose(), pose_of(m)), view.detection_range_mm(observer, target, m));
         if (!hidden_far) {
             all_hidden_far = false;
-            if (!line_without_terrain && !view.empty()) line_without_terrain = has_line_of_sight(from, posed_of(m), blockers);
+            if (!line_without_terrain && !view.empty()) {
+                line_without_terrain = sees_past_models(state, from, posed_of(m), blockers);
+            }
         }
     }
     VisibilityProblem p;
@@ -366,14 +395,13 @@ VisibilityProblem visibility_problem(const GameState& state, const Model& observ
 
 bool benefit_of_cover(TerrainView& view, const Model& attacker, const Unit& target) {
     if (view.empty() || target.models.empty()) return false;
-    const PosedModel from = posed_of(attacker);
     const std::uint32_t attacker_mask = view.within_mask(attacker);
     for (const Model& m : target.models) {
         const std::uint32_t mask = view.within_mask(m);
         // 13.08: "That model has the INFANTRY/BEASTS/SWARM keyword and is within a terrain area" (D-109: its own).
         if (takes_cover_and_hides(target, m) && mask != 0) continue;
         // Not fully visible due to intervening terrain (D-088).
-        if (fully_visible_past(from, posed_of(m), view.cover_blockers(attacker_mask | mask))) return false;
+        if (view.fully_visible(attacker, m, attacker_mask | mask)) return false;
     }
     return true;
 }
@@ -388,7 +416,7 @@ bool model_meets_cover(TerrainView& view, const Model& attacker, const Unit& tar
     const std::uint32_t mask = view.within_mask(model);
     if (takes_cover_and_hides(target, model) && mask != 0) return true;
     const std::uint32_t attacker_mask = view.within_mask(attacker);
-    return !fully_visible_past(posed_of(attacker), posed_of(model), view.cover_blockers(attacker_mask | mask));
+    return !view.fully_visible(attacker, model, attacker_mask | mask);
 }
 
 }  // namespace wh40k::core

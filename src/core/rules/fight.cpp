@@ -9,6 +9,7 @@
 #include "core/geometry/units.hpp"
 #include "core/model/keywords.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/attacks.hpp"
 #include "core/rules/charge.hpp"
@@ -246,7 +247,7 @@ std::vector<UnitId> enemy_units_engaged_with_model(const GameState& state, const
         if (other.side == unit.side) continue;
         for (const Model& them : other.models) {
             // 03.04 (models_engaged): within 2" of it, each base with its facing (D-074).
-            if (within(base_distance(pose, pose_of(them)), kEngagementRangeMm)) {
+            if (bases_within(pose, pose_of(them), kEngagementRangeMm)) {
                 out.push_back(other.id);
                 break;
             }

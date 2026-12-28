@@ -82,6 +82,11 @@ struct PathFeatures {
 
 // The terrain facts the visibility queries share, worked out the first time they are needed (one state; the state
 // must outlive the view and not change). Up to 32 areas (kMaxTerrainAreas), so a model's areas fit one mask.
+// 06.01 without terrain: has_line_of_sight past the models `blockers` (D-074: the posed overload; with only round bases
+// it is D-017's answer, bit-identical). M214 (D-245): from the state's memo, if any.
+[[nodiscard]] bool sees_past_models(const GameState& state, const PosedModel& observer, const PosedModel& observed,
+                                    std::span<const PosedModel> blockers);
+
 class TerrainView {
 public:
     explicit TerrainView(const GameState& state);
@@ -107,6 +112,10 @@ public:
     // 13.09 with 13.11.01: `observed`'s detection range against `observer`: 15", or 12" while it has gone to ground.
     // Only meaningful for a hidden model.
     [[nodiscard]] float detection_range_mm(const Model& observer, const Unit& observed_unit, const Model& observed);
+    // has_line_of_sight past the model `blockers` and, with terrain, the sight_blockers of the two models' areas; and
+    // fully_visible_past the cover_blockers of `mask` or the Dense features. M214 (D-245): from the state's memo, if any.
+    [[nodiscard]] bool sees(const Model& observer, const Model& observed, std::span<const PosedModel> blockers);
+    [[nodiscard]] bool fully_visible(const Model& observer, const Model& observed, std::uint32_t mask);
 
 private:
     const GameState& state_;

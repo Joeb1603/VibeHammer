@@ -160,6 +160,7 @@ add_executable(wh40k_tests
     m209_records_test.cpp
     m210_records_test.cpp
     m213_transport_capacity_test.cpp
+    m214_waiting_test.cpp
     m220_batch46_test.cpp
     m221_knights_data_test.cpp
     m225_records_test.cpp

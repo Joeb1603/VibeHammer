@@ -7,6 +7,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
 #include "core/geometry/units.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/flow.hpp"
@@ -207,7 +208,7 @@ bool eligible(const GameState& s, const Officer& o, std::string_view order, cons
 bool unit_within_of(const Unit& from, const Unit& u, float mm) {
     return std::any_of(from.models.begin(), from.models.end(), [&](const Model& f) {
         return std::any_of(u.models.begin(), u.models.end(),
-                           [&](const Model& t) { return within(base_distance(pose_of(f), pose_of(t)), mm); });
+                           [&](const Model& t) { return bases_within(pose_of(f), pose_of(t), mm); });
     });
 }
 
@@ -219,7 +220,7 @@ bool near_order_marker(const GameState& s, const RecordOrders& r, Side side, con
         if (mk.side != side || !same_order(mk.name, r.marker)) return false;
         const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
         return std::any_of(u.models.begin(), u.models.end(),
-                           [&](const Model& t) { return within(base_distance(pose, pose_of(t)), near); });
+                           [&](const Model& t) { return bases_within(pose, pose_of(t), near); });
     });
 }
 
@@ -241,7 +242,7 @@ bool in_range(const GameState& s, const Officer& o, const Unit& u, std::string_v
     if (o.transport != nullptr) {
         if (unit_within_of(*o.transport, u, mm)) return true;
     } else if (std::any_of(u.models.begin(), u.models.end(),
-                           [&](const Model& t) { return within(base_distance(pose_of(*o.model), pose_of(t)), mm); })) {
+                           [&](const Model& t) { return bases_within(pose_of(*o.model), pose_of(t), mm); })) {
         return true;
     }
     for (const OrderBlockRef* b : ranges) {

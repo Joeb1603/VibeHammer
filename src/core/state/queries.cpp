@@ -4,6 +4,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/geometry/within_range.hpp"
 
 namespace wh40k::core {
 
@@ -114,7 +115,7 @@ bool engaged_units(const Unit& a, const Unit& b) {
     for (const Model& ma : a.models) {
         const BasePose pa = pose_of(ma);
         for (const Model& mb : b.models) {
-            if (within(base_distance(pa, pose_of(mb)), kEngagementRangeMm)) {
+            if (bases_within(pa, pose_of(mb), kEngagementRangeMm)) {
                 return true;
             }
         }
@@ -158,7 +159,9 @@ std::optional<float> model_distance_to_unit(const BasePose& from, const Unit& ta
     // same value whatever the order). D-074: with each base's facing.
     std::optional<float> best;
     for (const Model& t : target.models) {
-        const float d = base_distance(from, pose_of(t));
+        const BasePose to = pose_of(t);
+        if (best && surely_farther(from, to, *best)) continue;  // M214 (D-245): never the least
+        const float d = base_distance(from, to);
         if (!best || d < *best) {
             best = d;
         }
@@ -172,7 +175,9 @@ std::optional<float> unit_distance(const Unit& a, const Unit& b) {
     for (const Model& ma : a.models) {
         const BasePose pa = pose_of(ma);
         for (const Model& mb : b.models) {
-            const float d = base_distance(pa, pose_of(mb));
+            const BasePose pb = pose_of(mb);
+            if (best && surely_farther(pa, pb, *best)) continue;  // M214 (D-245): never the least
+            const float d = base_distance(pa, pb);
             if (!best || d < *best) {
                 best = d;
             }

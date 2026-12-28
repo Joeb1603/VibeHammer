@@ -7,6 +7,7 @@
 #include "core/data/load_error.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/state/queries.hpp"
 
 namespace wh40k::core {
@@ -171,7 +172,7 @@ float edge_gap(const GameState& state, const BasePose& pose, BattlefieldEdge edg
 bool unit_within_centre(const GameState& state, const Unit& unit, float mm) {
     const BasePose centre{battlefield_centre(state), Base{BaseShape::Round, 0.0f, 0.0f}, 0.0f};
     return std::any_of(unit.models.begin(), unit.models.end(),
-                       [&](const Model& m) { return within(base_distance(pose_of(m), centre), mm); });
+                       [&](const Model& m) { return bases_within(pose_of(m), centre, mm); });
 }
 
 bool unit_within_edge(const GameState& state, const Unit& unit, BattlefieldEdge edge, float mm) {

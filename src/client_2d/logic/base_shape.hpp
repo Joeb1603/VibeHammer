@@ -16,6 +16,10 @@
 #include "core/geometry/primitives.hpp"
 #include "directions.hpp"
 
+namespace wh40k::core {
+struct GameState;
+}
+
 namespace wh40k::client {
 
 // D-074: the major axis of an oval at `facing_deg` is (-sin f, cos f) (at 0 it lies along y, south to north).
@@ -79,6 +83,11 @@ inline constexpr float kContactReferenceDiameterMm = 32.0f;
 // rounding, far below EPS_MM). Two ovals: ring_spot along each direction.
 [[nodiscard]] std::vector<std::optional<core::Position>> contact_ring(const core::BasePose& target, const core::Base& mover,
                                                                       float mover_facing_deg, int count, float gap_mm);
+// M214 (D-245): the same ring from the state's memo, if any (GameState::memos: the bot's copies of a state), for the
+// auto moves' oval pairs.
+[[nodiscard]] std::vector<std::optional<core::Position>> contact_ring(const core::GameState& state, const core::BasePose& target,
+                                                                      const core::Base& mover, float mover_facing_deg,
+                                                                      int count, float gap_mm);
 
 // D-074 part 3: how far the moving base (`mover` at `from`, facing `mover_facing_deg`) can go straight towards
 // `target`'s centre before it is `gap_mm` from the target: the outside end of a bisection on the line (the line's

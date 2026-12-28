@@ -7,6 +7,7 @@
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/characteristics.hpp"
@@ -252,7 +253,7 @@ std::optional<std::string> rule_embark_problem(const GameState& state, UnitId un
             continue;
         }
         const float range = within_in > 0 ? inches_to_mm(static_cast<float>(within_in)) : kEmbarkRangeMm;  // M204 (D-234)
-        if (!within(base_distance(pose_of(m), pose_of(tm)), range)) {
+        if (!bases_within(pose_of(m), pose_of(tm), range)) {
             return "18.02: " + model_text(m.id) + " of " + unit_text(unit) + " is not within " +
                    std::to_string(within_in > 0 ? within_in : 3) + "\" of " + unit_text(transport);
         }

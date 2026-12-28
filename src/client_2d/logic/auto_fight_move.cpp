@@ -253,7 +253,7 @@ void candidates(const core::GameState& work, const core::Unit& unit, const core:
             });
             if (cached == contact_cache.end()) {
                 ContactSpots c{t->id, model.base, model.facing_deg,
-                               contact_ring(core::pose_of(*t), model.base, model.facing_deg, count, kContactNudgeMm)};
+                               contact_ring(work, core::pose_of(*t), model.base, model.facing_deg, count, kContactNudgeMm)};
                 cached = contact_cache.insert(contact_cache.end(), std::move(c));
             }
             for (const std::optional<core::Position>& spot : cached->spots) {
