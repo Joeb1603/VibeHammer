@@ -561,6 +561,7 @@ void to_json(Json& j, const Faction& v) {
              {"unit_files", v.unit_files},
              {"default_army", v.default_army}};
     if (!v.strike_force_army.empty()) j["strike_force_army"] = v.strike_force_army;  // D-118
+    if (!v.starting_army.empty()) j["starting_army"] = v.starting_army;              // D-297
     if (!v.catalogue.empty()) j["catalogue"] = v.catalogue;                          // D-141
 }
 void from_json(const Json& j, Faction& v) {
@@ -571,6 +572,7 @@ void from_json(const Json& j, Faction& v) {
     for (std::string& f : v.unit_files) f = canonical_unit_file(f);  // D-137
     v.default_army = j.at("default_army").get<std::string>();
     v.strike_force_army = j.contains("strike_force_army") ? j.at("strike_force_army").get<std::string>() : "";  // D-118
+    v.starting_army = j.contains("starting_army") ? j.at("starting_army").get<std::string>() : "";  // D-297
     v.catalogue = j.contains("catalogue") ? j.at("catalogue").get<std::string>() : "";  // D-141
     v.loaded = {};
 }

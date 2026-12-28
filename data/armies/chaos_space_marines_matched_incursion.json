@@ -1,0 +1,208 @@
+{
+  "format": 2,
+  "kind": "vibehammer-army",
+  "name": "Chaos Space Marines (matched)",
+  "faction": "chaos_space_marines",
+  "army_faction": "Heretic Astartes",
+  "detachments": [
+    "Veterans of the Long War"
+  ],
+  "disposition": "take_and_hold",
+  "warlord": {
+    "unit": 0,
+    "model": "Chaos Lord"
+  },
+  "units": [
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/chaos_lord.json",
+      "models": [
+        {
+          "type": "Chaos Lord",
+          "count": 1,
+          "weapons": [
+            "Daemon hammer",
+            "Plasma pistol"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/legionaries.json",
+      "models": [
+        {
+          "type": "Aspiring Champion",
+          "count": 1,
+          "weapons": [
+            "Bolt pistol",
+            "Astartes chainsword",
+            "Close combat weapon"
+          ]
+        },
+        {
+          "type": "Legionary w/ chainsword",
+          "count": 8,
+          "weapons": [
+            "Bolt pistol",
+            "Astartes chainsword",
+            "Close combat weapon"
+          ]
+        },
+        {
+          "type": "Legionary w/ heavy melee weapon",
+          "count": 1,
+          "weapons": [
+            "Heavy melee weapon",
+            "Bolt pistol",
+            "Close combat weapon"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/legionaries.json",
+      "models": [
+        {
+          "type": "Aspiring Champion",
+          "count": 1,
+          "weapons": [
+            "Bolt pistol",
+            "Boltgun",
+            "Close combat weapon"
+          ]
+        },
+        {
+          "type": "Legionary w/ boltgun",
+          "count": 3,
+          "weapons": [
+            "Boltgun",
+            "Bolt pistol",
+            "Close combat weapon"
+          ]
+        },
+        {
+          "type": "Legionary w/ other weapon",
+          "count": 1,
+          "weapons": [
+            "Plasma gun",
+            "Bolt pistol",
+            "Close combat weapon"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/chaos_terminator_squad.json",
+      "models": [
+        {
+          "type": "Terminator Champion",
+          "count": 1,
+          "weapons": [
+            "Power fist",
+            "Combi-bolter"
+          ]
+        },
+        {
+          "type": "Power fist and combi-bolter",
+          "count": 2,
+          "weapons": [
+            "Combi-bolter",
+            "Power fist"
+          ]
+        },
+        {
+          "type": "Accursed weapon and combi-bolter",
+          "count": 1,
+          "weapons": [
+            "Combi-bolter",
+            "Accursed weapon"
+          ]
+        },
+        {
+          "type": "Heavy weapon",
+          "count": 1,
+          "weapons": [
+            "Reaper autocannon",
+            "Accursed weapon"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/possessed.json",
+      "models": [
+        {
+          "type": "Possessed",
+          "count": 5,
+          "weapons": [
+            "Hideous mutations"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/havocs.json",
+      "models": [
+        {
+          "type": "Havoc Champion",
+          "count": 1,
+          "weapons": [
+            "Plasma gun",
+            "Astartes chainsword"
+          ]
+        },
+        {
+          "type": "Havoc w/ lascannon",
+          "count": 2,
+          "weapons": [
+            "Havoc lascannon",
+            "Close combat weapon"
+          ]
+        },
+        {
+          "type": "Havoc w/ autocannon",
+          "count": 2,
+          "weapons": [
+            "Havoc autocannon",
+            "Close combat weapon"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/helbrute.json",
+      "models": [
+        {
+          "type": "Helbrute",
+          "count": 1,
+          "weapons": [
+            "Close combat weapon",
+            "Helbrute fist",
+            "Combi-bolter",
+            "Twin lascannon"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/chaos_chaos_space_marines/cultist_mob.json",
+      "models": [
+        {
+          "type": "Cultist Champion",
+          "count": 1,
+          "weapons": [
+            "Brutal assault weapon",
+            "Autopistol"
+          ]
+        },
+        {
+          "type": "Cultist w/ autopistol and brutal assault weapon",
+          "count": 9,
+          "weapons": [
+            "Autopistol",
+            "Brutal assault weapon"
+          ]
+        }
+      ]
+    }
+  ]
+}

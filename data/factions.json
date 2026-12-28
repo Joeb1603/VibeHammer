@@ -1,7 +1,7 @@
 {
   "format": 1,
   "kind": "vibehammer-factions",
-  "notes": "D-079 (M72): the factions of custom battles (agreed with the user: Chaos Space Marines and Tyranids, the ten roster datasheets; Space Marines stay for the old scenarios only). Each lists the datasheets an army of it may take and its default army (the stock Incursion roster of data/scenarios/rosters_44x60.json, as an army list). M116 (D-118): each also lists its stock Strike Force roster (2000 points, 25.03). M139 (D-141): and its catalogue, which a format-2 list (a roster: 25.01-25.04) is checked against.",
+  "notes": "D-079 (M72): the factions of custom battles (agreed with the user: Chaos Space Marines and Tyranids, the ten roster datasheets; Space Marines stay for the old scenarios only). Each lists the datasheets an army of it may take and its default army (the stock Incursion roster of data/scenarios/rosters_44x60.json, as an army list). M116 (D-118): each also lists its stock Strike Force roster (2000 points, 25.03). M139 (D-141): and its catalogue, which a format-2 list (a roster: 25.01-25.04) is checked against. D-297: and the Incursion list the game's army builder starts on (starting_army), the matched pair; default_army stays the list every other reader plays.",
   "factions": [
     {
       "id": "chaos_space_marines",
@@ -15,6 +15,7 @@
       ],
       "default_army": "data/armies/chaos_space_marines_incursion.json",
       "strike_force_army": "data/armies/chaos_space_marines_strike_force.json",
+      "starting_army": "data/armies/chaos_space_marines_matched_incursion.json",
       "catalogue": "data/catalogues/chaos_chaos_space_marines.json"
     },
     {
@@ -31,6 +32,7 @@
       ],
       "default_army": "data/armies/tyranids_incursion.json",
       "strike_force_army": "data/armies/tyranids_strike_force.json",
+      "starting_army": "data/armies/tyranids_matched_incursion.json",
       "catalogue": "data/catalogues/tyranids.json"
     }
   ]

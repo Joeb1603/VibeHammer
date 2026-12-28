@@ -154,7 +154,7 @@ ArmyList ec_roster(std::vector<std::string> detachments = {"Court of the Phoenic
 
 TEST(R25_01_ArmyRoster, TheStockListsAreFormatTwoAndReadAndWriteByteForByte) {
     for (const Faction* f : {&csm(), &tyranids()}) {
-        for (const std::string& file : {f->default_army, f->strike_force_army}) {
+        for (const std::string& file : {f->default_army, f->strike_force_army, f->starting_army}) {
             const ArmyList l = load_army(repo_root() / file);
             ASSERT_TRUE(l.roster.has_value()) << file;
             EXPECT_EQ(army_file_text(l), text_of(repo_root() / file)) << file;

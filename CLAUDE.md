@@ -844,7 +844,7 @@ data/factions.json        the custom battles' factions and their datasheets (D-0
 data/bot_scenarios/*.json  the bot's test scenarios and, in positions/, the game states they start from (D-294)
 data/fonts/               the client's fonts (Barlow, Barlow Condensed, JetBrains Mono; SIL OFL 1.1, licences beside them; D-190)
 data/armies/*.json        the factions' stock army lists for custom battles (units and loadouts only; D-079), Incursion and
-                          Strike Force (M116, D-118)
+                          Strike Force (M116, D-118), and the matched Incursion pair the game's builder starts on (D-297)
 tools/extract_rules.py    PDF -> docs/rules/   (needs pdftotext on PATH)
 tools/fetch_bsdata.py     BSData wh40k-11e -> data/units/ (`--all`: every catalogue, the catalogue files, the report)
 tools/hull_footprints.json  the footprints of models without a base ("Hull"), by kit with a source, read by the fetch
