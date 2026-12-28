@@ -9,6 +9,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/characteristics.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/state/queries.hpp"
@@ -64,6 +65,41 @@ const Unit* find_unit_anywhere(const GameState& state, UnitId id) {
 
 // ---- 18.01 ----
 
+namespace {
+
+bool same_word(std::string_view a, std::string_view b) {
+    return std::equal(a.begin(), a.end(), b.begin(), b.end(), [](char x, char y) {
+        return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
+    });
+}
+
+// A capacity's keyword on `model`: its keywords (model_has_keyword, D-109), or (M185, D-211; app 02.01.01: "each
+// datasheet name acts as an additional keyword for that unit") its datasheet's name: "10 NECRON WARRIOR models".
+bool capacity_keyword(const Unit& unit, const Model& model, std::string_view k) {
+    if (model_has_keyword(unit, model, k)) return true;
+    const AttachedUnit* part = attached_part_of(unit, model.id);
+    return same_word(part != nullptr ? part->name : unit.name, k);
+}
+
+// A model as a capacity reads it (core/model/transport_rules.hpp): its keywords, and those a record lets it embark as if
+// it had (M204, D-234, FD1: "as if it were an INFANTRY model", within a TRANSPORT of the record's filter).
+struct PassengerKeywords {
+    const Unit& unit;
+    const Model& model;
+    std::vector<std::string> as;
+
+    PassengerKeywords(const Unit& u, const Model& m, const GameState* state, const Unit* transport) : unit(u), model(m) {
+        if (state == nullptr || !records_in_play(*state)) return;
+        if (const auto x = record_transport_space(*state, u, m, transport)) as = x->as_keywords;
+    }
+    bool operator()(const std::string& k) const {
+        return capacity_keyword(unit, model, k) ||
+               std::any_of(as.begin(), as.end(), [&k](const std::string& a) { return same_word(a, k); });
+    }
+};
+
+}  // namespace
+
 int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model, const GameState* state,
                  const Unit* transport) {
     // M174b (D-189, TP2): "takes up 0 transport capacity", "takes up the space of 2 models" (a record's, own decision:
@@ -71,42 +107,8 @@ int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Mode
     if (state != nullptr && records_in_play(*state)) {
         if (const std::optional<int> s = record_transport_spaces(*state, unit, model, transport)) return *s;
     }
-    int spaces = 1;
-    for (const TransportCost& c : capacity.costs) {
-        if (model_has_keyword(unit, model, c.keyword)) spaces = std::max(spaces, c.models);
-    }
-    return spaces;
+    return transport_cost(capacity, PassengerKeywords(unit, model, nullptr, nullptr), wounds_characteristic(unit, model));
 }
-
-namespace {
-
-// A capacity's keyword on `model`: its keywords (model_has_keyword, D-109), or (M185, D-211; app 02.01.01: "each
-// datasheet name acts as an additional keyword for that unit") its datasheet's name: "10 NECRON WARRIOR models".
-bool capacity_keyword(const Unit& unit, const Model& model, std::string_view k) {
-    if (model_has_keyword(unit, model, k)) return true;
-    const AttachedUnit* part = attached_part_of(unit, model.id);
-    const std::string_view name = part != nullptr ? part->name : unit.name;
-    return std::equal(name.begin(), name.end(), k.begin(), k.end(), [](char x, char y) {
-        return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
-    });
-}
-
-// Whether `model` has every keyword of the capacity and none of its exclusions.
-bool in_main_pool(const TransportCapacity& cap, const Unit& unit, const Model& model) {
-    return std::all_of(cap.keywords.begin(), cap.keywords.end(),
-                       [&](const std::string& k) { return capacity_keyword(unit, model, k); }) &&
-           std::none_of(cap.excluded_keywords.begin(), cap.excluded_keywords.end(),
-                        [&](const std::string& k) { return capacity_keyword(unit, model, k); });
-}
-
-// M185 (D-211): whether `model`, not eligible for the capacity, is eligible for its second pool.
-bool in_also_pool(const TransportCapacity& cap, const Unit& unit, const Model& model) {
-    return cap.also && !in_main_pool(cap, unit, model) &&
-           std::all_of(cap.also->keywords.begin(), cap.also->keywords.end(),
-                       [&](const std::string& k) { return capacity_keyword(unit, model, k); });
-}
-
-}  // namespace
 
 TransportLoad unit_load(const TransportCapacity& capacity, const Unit& unit, const GameState* state,
                         const Unit* transport) {
@@ -116,10 +118,12 @@ TransportLoad unit_load(const TransportCapacity& capacity, const Unit& unit, con
         return load;
     }
     for (const Model& m : unit.models) {
-        if (in_also_pool(capacity, unit, m)) {
-            ++load.also;
-        } else {
-            load.main += model_spaces(capacity, unit, m, state, transport);
+        // A model eligible for no pool of its own (it embarks as its bodyguard does, D-189) counts in the capacity itself.
+        switch (transport_place(capacity, PassengerKeywords(unit, m, state, transport), wounds_characteristic(unit, m))) {
+            case TransportPlace::Also: ++load.also; break;
+            case TransportPlace::Other: ++load.other; break;
+            case TransportPlace::Main:
+            case TransportPlace::None: load.main += model_spaces(capacity, unit, m, state, transport); break;
         }
     }
     return load;
@@ -160,12 +164,8 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
     if (records && is_attached(unit)) {
         for (const Model& m : unit.models) {
             if (!is_bodyguard_model(unit, m.id)) continue;
-            for (const std::string& k : cap.keywords) {
-                bodyguard_eligible = bodyguard_eligible && capacity_keyword(unit, m, k);
-            }
-            for (const std::string& k : cap.excluded_keywords) {
-                bodyguard_eligible = bodyguard_eligible && !capacity_keyword(unit, m, k);
-            }
+            bodyguard_eligible = bodyguard_eligible &&
+                                 transport_refusals(cap, PassengerKeywords(unit, m, nullptr, nullptr)).empty();
         }
     }
     for (const Model& m : unit.models) {
@@ -173,47 +173,13 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
             record_embarks_as_bodyguard(*state, unit, m)) {
             continue;
         }
-        if (in_also_pool(cap, unit, m)) continue;  // M185 (D-211): the second pool's model
-        // M204 (D-234, FD1): "as if it were an INFANTRY model" (Compact), within a TRANSPORT of its filter.
-        std::vector<std::string> as;
-        if (records) {
-            if (const auto x = record_transport_space(*state, unit, m, &transport)) as = x->as_keywords;
-        }
-        for (const std::string& k : cap.keywords) {
-            const auto same = [&k](const std::string& a) {
-                return a.size() == k.size() && std::equal(a.begin(), a.end(), k.begin(), [](char x, char y) {
-                           return std::tolower(static_cast<unsigned char>(x)) == std::tolower(static_cast<unsigned char>(y));
-                       });
-            };
-            if (std::any_of(as.begin(), as.end(), same)) continue;
-            if (!capacity_keyword(unit, m, k)) {
-                return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where +
-                       " (it is not " + k + ")";
-            }
-        }
-        for (const std::string& k : cap.excluded_keywords) {
-            if (capacity_keyword(unit, m, k)) {
-                return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where +
-                       " (it can't transport " + k + " models)";
-            }
+        const PassengerKeywords has(unit, m, state, &transport);
+        if (transport_place(cap, has, wounds_characteristic(unit, m)) == TransportPlace::None) {
+            return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where + " (" +
+                   transport_refusals(cap, has).front() + ")";
         }
     }
-    const TransportLoad need = unit_load(cap, unit, state, &transport);
-    const int left = std::max(0, cap.capacity - used.main);
-    if (need.main > left) {
-        if (cap.units) {  // M185 (D-211)
-            return "18.01: " + where + " has a transport capacity of " + std::to_string(cap.capacity) + " unit" +
-                   (cap.capacity == 1 ? "" : "s") + ", and " + std::to_string(used.main) + " already embarked";
-        }
-        return "18.01: " + who + " takes up the space of " + std::to_string(need.main) + " models, and " + where +
-               " has " + std::to_string(left) + " left of its transport capacity of " + std::to_string(cap.capacity);
-    }
-    if (cap.also && need.also > std::max(0, cap.also->capacity - used.also)) {  // M185 (D-211)
-        return "18.01: " + who + " has " + std::to_string(need.also) + " model(s) for " + where + "'s capacity of " +
-               std::to_string(cap.also->capacity) + " " + cap.also->keywords.front() + "... model(s), with " +
-               std::to_string(std::max(0, cap.also->capacity - used.also)) + " left";
-    }
-    return std::nullopt;
+    return transport_load_problem(cap, used, unit_load(cap, unit, state, &transport), who, where);
 }
 
 const Unit* find_in_reserves_or_aboard(const GameState& state, UnitId id) {

@@ -418,10 +418,18 @@ void from_json(const Json& j, RuleMarker& v) {
 }
 
 // M111 (D-113): 18.01 transport capacity.
-void to_json(Json& j, const TransportCost& v) { j = Json{{"keyword", v.keyword}, {"models", v.models}}; }
+void to_json(Json& j, const TransportCost& v) {
+    j = Json{{"keyword", v.keyword}, {"models", v.models}};
+    if (v.wounds_over != 0) j["wounds_over"] = v.wounds_over;  // M213 (D-243)
+}
 void from_json(const Json& j, TransportCost& v) {
     j.at("keyword").get_to(v.keyword);
     j.at("models").get_to(v.models);
+    v.wounds_over = 0;
+    if (j.contains("wounds_over")) {
+        j.at("wounds_over").get_to(v.wounds_over);
+        if (v.wounds_over < 1) throw DataError("18.01 (D-243): a transport cost's \"wounds_over\" is 1 or more");
+    }
 }
 void to_json(Json& j, const TransportCapacity& v) {
     j = Json{{"capacity", v.capacity}, {"keywords", v.keywords}};
@@ -430,6 +438,16 @@ void to_json(Json& j, const TransportCapacity& v) {
     if (!v.text.empty()) j["text"] = v.text;
     if (v.units) j["units"] = true;  // M185 (D-211)
     if (v.also) j["also"] = Json{{"capacity", v.also->capacity}, {"keywords", v.also->keywords}};
+    if (!v.any_of.empty()) j["any_of"] = v.any_of;  // M213 (D-243)
+    for (const TransportExclusion& x : v.excluded_unless) {
+        j["excluded_unless"].push_back(Json{{"keyword", x.keyword}, {"unless", x.unless}});
+    }
+    if (v.other) {
+        Json o{{"capacity", v.other->capacity}, {"keywords", v.other->keywords}};
+        if (v.other->wounds_at_most != 0) o["wounds_at_most"] = v.other->wounds_at_most;
+        if (v.other->with != 0) o["with"] = v.other->with;
+        j["or"] = std::move(o);
+    }
 }
 void from_json(const Json& j, TransportCapacity& v) {
     j.at("capacity").get_to(v.capacity);
@@ -458,15 +476,58 @@ void from_json(const Json& j, TransportCapacity& v) {
         }
         v.also = std::move(p);
     }
-    if (v.units && (!v.costs.empty() || v.also)) {
-        throw DataError("18.01 (D-211): a capacity of units has no model costs and no second pool");
+    // M213 (D-243): one of several keyword sets, an exclusion with exceptions, one load or another.
+    v.any_of.clear();
+    if (j.contains("any_of")) {
+        j.at("any_of").get_to(v.any_of);
+        if (v.any_of.size() < 2 || std::any_of(v.any_of.begin(), v.any_of.end(), [](const auto& set) { return set.empty(); })) {
+            throw DataError("18.01 (D-243): a transport's \"any_of\" is two or more sets of keywords");
+        }
+    }
+    v.excluded_unless.clear();
+    if (j.contains("excluded_unless")) {
+        for (const Json& x : j.at("excluded_unless")) {
+            TransportExclusion e;
+            x.at("keyword").get_to(e.keyword);
+            x.at("unless").get_to(e.unless);
+            if (e.keyword.empty() || e.unless.empty()) {
+                throw DataError("18.01 (D-243): an exclusion with exceptions has its keyword and the keywords it spares");
+            }
+            v.excluded_unless.push_back(std::move(e));
+        }
+    }
+    v.other.reset();
+    if (j.contains("or")) {
+        const Json& o = j.at("or");
+        TransportAlternative a;
+        o.at("capacity").get_to(a.capacity);
+        o.at("keywords").get_to(a.keywords);
+        if (o.contains("wounds_at_most")) {
+            o.at("wounds_at_most").get_to(a.wounds_at_most);
+            if (a.wounds_at_most < 1) throw DataError("18.01 (D-243): a transport's \"wounds_at_most\" is 1 or more");
+        }
+        if (o.contains("with")) {
+            o.at("with").get_to(a.with);
+            if (a.with < 1 || a.with > kMaxTransportCapacity) {
+                throw DataError("18.01 (D-243): the capacity left \"with\" a transport's other load is 1 to " +
+                                std::to_string(kMaxTransportCapacity) + " models");
+            }
+        }
+        if (a.capacity < 1 || a.capacity > kMaxTransportCapacity || a.keywords.empty()) {
+            throw DataError("18.01 (D-243): a transport's other load is 1 to " + std::to_string(kMaxTransportCapacity) +
+                            " models of its keywords");
+        }
+        v.other = std::move(a);
+    }
+    if (v.units && (!v.costs.empty() || v.also || v.other)) {
+        throw DataError("18.01 (D-211): a capacity of units has no model costs, no second pool and no other load");
     }
     if (v.capacity < 1 || v.capacity > kMaxTransportCapacity) {
         throw DataError("18.01 (D-113): a transport capacity is 1 to " + std::to_string(kMaxTransportCapacity) +
                         " models, not " + std::to_string(v.capacity));
     }
     for (const TransportCost& c : v.costs) {
-        if (c.keyword.empty() || c.models < kMinTransportCost || c.models > kMaxTransportCost) {
+        if ((c.keyword.empty() && c.wounds_over == 0) || c.models < kMinTransportCost || c.models > kMaxTransportCost) {
             throw DataError("18.01 (D-113): a model taking up the space of more than one model takes " +
                             std::to_string(kMinTransportCost) + " to " + std::to_string(kMaxTransportCost) +
                             " spaces, with its keyword ('" + c.keyword + "' takes " + std::to_string(c.models) + ")");

@@ -72,6 +72,7 @@ add_library(wh40k_core STATIC
     model/attached.cpp
     model/keywords.cpp
     model/unit_ability.cpp
+    model/transport_rules.cpp
     model/weapon.cpp
     rules/attack_sequence.cpp
     rules/card_rules.cpp

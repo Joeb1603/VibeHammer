@@ -750,6 +750,10 @@ smaller forms they needed (a TRANSPORT's passengers disembark, a stratagem's las
 WARLORD is of a kind, a selection per option or by a roll's successes, a charge move among a move trigger's kinds, a
 destroyed rule that selects the destroyer), and the benefit of cover judged again as attacks set aside for a window begin;
 a replay with a charge target that embarks (`tests/replays/m208_hasty_extraction.json`); saves and replays keep format 9.
+M213 (batch 4.5, D-243) gave the 21 loading datasheets with display-only capacities (`"transport_text"`) a `"transport"`
+block: one of several keyword sets or named units (`any_of`), an exclusion with exceptions (`excluded_unless`), a cost by
+W (`wounds_over`) and one load or another (`or`), with datasheet names read in costs too (app 02.01.01); saves and replays
+keep format 9.
 The finished
 milestones are in `docs/plan_archive.md`.
 
@@ -1044,8 +1048,8 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (the datasheet's capacity block, `Unit::transport`), `core/state/transports.hpp` (capacity, embarking, the disembark
   modes, the proposals, Firing Deck's weapons; the set-up's rules are `set_up_problem_details`, which reads where the
   unit is), `engine/transports.cpp` (embarking, the disembark move, the emergency disembark queued by
-  `model_destroyed` and resolved before deadly demises, Firing Deck's weapons on the transport model). The fetch tool
-  doesn't read BSData's Transport text yet.
+  `model_destroyed` and resolved before deadly demises, Firing Deck's weapons on the transport model). The fetch
+  tool reads BSData's Transport text into the block (D-139, D-211, D-243).
 - Flying and surging (21, M113, D-115): `core/rules/flying.hpp` (FLYING units and models, Hover, the 2", which models
   fly through), `core/state/surging.hpp` (a rule that allows a surge move, the watch and the offers),
   `core/rules/surging.hpp` (the triggers, eligibility, the surge targets, After Moving), `engine/movement.cpp` (the
@@ -1584,6 +1588,11 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   record's attachments, and the benefit of cover of attacks set aside judged again as they begin (`resume_shooting`): a new
   rule used just after targets are selected needs nothing more. A new rule of these shapes is one of these forms, never
   code keyed on a rule's name.
+- M213's forms (D-243): what a transport capacity says of a model or a load is read only in
+  `core/model/transport_rules.hpp` (`transport_refusals`, `transport_place`, `transport_cost`, `transport_load_problem`,
+  `TransportLoad`), by `transport_problems` (`core/data/army_list.cpp`) and by `unit_load` / `capacity_problem`
+  (`core/state/transports.cpp`) alike: a new capacity form is a field of `TransportCapacity` read there, never a second
+  copy; the fetch tool's `parse_transport` reads the text, with `datasheet_names` where no keyword matches.
 - Stratagems (15): Command Re-roll and Insane Bravery (D-096, M95), Fire Overwatch with Snap Shooting, Heroic
   Intervention and Counteroffensive (D-097, M96) are implemented, through reaction windows; Explosives (at the Shoot
   step) and Crushing Impact (in a window just after a charge move) too (D-099, M97), and Rapid Ingress (in the End of

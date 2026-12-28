@@ -50,7 +50,34 @@
       "core": true
     }
   ],
-  "transport_text": "This model has a transport capacity of 11 models from the following units: The Visarch, Ynnari Archon, Ynnari Incubi, Ynnari Kabalite Warriors, Ynnari Succubus, Ynnari Wyches, Yvraine.",
+  "transport": {
+    "capacity": 11,
+    "keywords": [],
+    "any_of": [
+      [
+        "The Visarch"
+      ],
+      [
+        "Ynnari Archon"
+      ],
+      [
+        "Ynnari Incubi"
+      ],
+      [
+        "Ynnari Kabalite Warriors"
+      ],
+      [
+        "Ynnari Succubus"
+      ],
+      [
+        "Ynnari Wyches"
+      ],
+      [
+        "Yvraine"
+      ]
+    ],
+    "text": "This model has a transport capacity of 11 models from the following units: The Visarch, Ynnari Archon, Ynnari Incubi, Ynnari Kabalite Warriors, Ynnari Succubus, Ynnari Wyches, Yvraine."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

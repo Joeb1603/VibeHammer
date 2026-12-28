@@ -39,7 +39,24 @@
       "core": true
     }
   ],
-  "transport_text": "This model has a transport capacity of 14 Emperor's Children Infantry models. Each Terminator and Flawless Blade model takes up the space of 2 models.",
+  "transport": {
+    "capacity": 14,
+    "keywords": [
+      "Emperor's Children",
+      "Infantry"
+    ],
+    "costs": [
+      {
+        "keyword": "Terminator",
+        "models": 2
+      },
+      {
+        "keyword": "Flawless Blades",
+        "models": 2
+      }
+    ],
+    "text": "This model has a transport capacity of 14 Emperor's Children Infantry models. Each Terminator and Flawless Blade model takes up the space of 2 models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

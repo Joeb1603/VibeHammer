@@ -495,13 +495,23 @@ TEST(R18_01_TransportCapacity, ARealRepulsorGivesGravisModelsTwoSpaces) {
 }
 
 TEST(R18_01_TransportCapacity, ATransportTextIsShownButIsNoCapacity) {
-    // The Sororitas Rhino's capacity is an Abilities profile the block can't hold (D-139 section 6).
-    const Datasheet rhino = sheet("data/units/imperium_adepta_sororitas/sororitas_rhino.json");
+    // A capacity the block can't hold (D-139 section 6: the Tidewall Shieldline's, which doesn't load), on the Sororitas
+    // Rhino: its text alone, as its file had it until M213 (D-243).
+    const std::string file = "data/units/imperium_adepta_sororitas/sororitas_rhino.json";
+    Json text_only = read_json_file(repo_root() / file);
+    text_only["transport_text"] = text_only.at("transport").at("text");
+    text_only.erase("transport");
+    const Datasheet rhino = parse_datasheet(text_only);
     EXPECT_FALSE(rhino.transport.has_value());
     ASSERT_TRUE(rhino.transport_text.has_value());
     EXPECT_TRUE(has(*rhino.transport_text, "transport capacity of 12")) << *rhino.transport_text;
-    const std::string problem = load_problem(real_fixture("data/units/imperium_adepta_sororitas/sororitas_rhino.json",
-                                                          "data/units/imperium_adepta_sororitas/battle_sisters_squad.json"));
+    std::string problem;
+    try {
+        (void)build_game_state(real_fixture(file, "data/units/imperium_adepta_sororitas/battle_sisters_squad.json"),
+                               [&](const std::string& path) { return path == file ? rhino : resolver()(path); });
+    } catch (const DataError& e) {
+        problem = e.what();
+    }
     EXPECT_TRUE(has(problem, "transport capacity is not in its datasheet")) << problem;
     // Both keys at once are refused.
     Json j = read_json_file(repo_root() / kRhinoFile);

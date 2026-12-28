@@ -1686,7 +1686,7 @@ the coverage report rather than merging it.
      rules, 7 enhancements, 11 stratagems), the forms of D-238 section 2, and the benefit of cover judged again as attacks
      set aside for a window begin (STALWART PROTECTOR); `tests/replays/m208_hasty_extraction.json`. Playing the records
      closed three gaps in M204's forms before it merged (D-234 section 8).
-10. **M213: transport capacities** (high, D-243). By the coordinator's ruling of 2026-12-26: its own small milestone,
+10. ✅ Done. **M213: transport capacities** (high, D-243). By the coordinator's ruling of 2026-12-26: its own small milestone,
     after the pull requests queued then and before M209. 25 datasheets of fourteen factions have a transport capacity our
     block (D-113, D-139, D-211) can't hold, so it is display text (`"transport_text"`): no unit can embark, and a
     DEDICATED TRANSPORT (marked *) can't be in a legal list (18.01). 21 of them load:
@@ -1703,6 +1703,10 @@ the coverage report rather than merging it.
       by the same forms; embarking (18.01) tested in the muster checks and in play for each new form, the failure cases
       too; a legal list with each DEDICATED TRANSPORT; Rapid Deployment's shock disembark tested through play; no
       capacity read before changes; the coverage reports regenerated; the full `ctest` and both identity sets.
+    - Results: 23 of the 25 have a block (all 21 that load, the Immolator and the Skorpius Dunerider); the Manta and the
+      Tidewall Shieldline keep their text (D-243 section 4). The block's four new fields, read in one place by the army
+      checks and in play (`core/model/transport_rules.hpp`), and a datasheet's name read in a cost. Eight of the nine DEDICATED TRANSPORTs can be mustered with a unit aboard; the Kapricus Carrier needs its
+      split (its faction's batch). Rapid Deployment is played.
 11. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
 12. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
     Defence Line.

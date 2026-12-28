@@ -14,6 +14,7 @@
 #include "core/engine/actions.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
+#include "core/model/transport_rules.hpp"
 #include "core/state/game_state.hpp"
 #include "core/types/ids.hpp"
 
@@ -44,22 +45,14 @@ inline constexpr float kEmergencyDisembarkSetUpMm = 6.0f * MM_PER_INCH;
 // ---- 18.01 Transport capacity ----
 
 // The spaces `model` (of `unit`) takes in `capacity`: the highest `models` of the costs whose keyword it has
-// (model_has_keyword, D-109), else 1.
+// (model_has_keyword, D-109, or its datasheet's name, app 02.01.01) and whose W condition it meets, else 1
+// (transport_cost, core/model/transport_rules.hpp).
 // M174b (D-189, TP2): with `state` (records in play), a record's "transport_spaces" for the model instead.
 [[nodiscard]] int model_spaces(const TransportCapacity& capacity, const Unit& unit, const Model& model,
                                const GameState* state = nullptr, const Unit* transport = nullptr);
-// The spaces a unit takes: in the capacity (`main`) and in its second pool (`also`, M185, D-211).
-struct TransportLoad {
-    int main = 0;
-    int also = 0;
-    TransportLoad& operator+=(const TransportLoad& o) {
-        main += o.main;
-        also += o.also;
-        return *this;
-    }
-};
 // The unit's spaces: the sum of its models' spaces, each model eligible for the capacity's keywords in `main` and any
-// other in `also` (one space each); M185 (D-211): a capacity of units counts the unit as one space.
+// other in `also` or `other` where it is eligible for that (one space each; TransportLoad, transport_place); M185
+// (D-211): a capacity of units counts the unit as one space.
 [[nodiscard]] TransportLoad unit_load(const TransportCapacity& capacity, const Unit& unit,
                                       const GameState* state = nullptr, const Unit* transport = nullptr);
 // M204 (D-234, FD1): how many models `model` (embarked within `transport`) counts as for its Firing Deck X (24.14): 1, or
@@ -73,8 +66,7 @@ struct TransportLoad {
 [[nodiscard]] int spaces_used(const GameState& state, UnitId transport);
 // 18.01 / 18.02: why `unit` can't be embarked within `transport` with `used` spaces already taken, from the data alone:
 // the transport has the TRANSPORT keyword and a capacity (its datasheet's "transport" block), the unit isn't a TRANSPORT
-// itself (D-113), every model is eligible (every `keywords` keyword, none of `excluded_keywords`), and its spaces fit what
-// is left. Rule-cited; nullopt when it can. Shared by the scenario, the army list and 18.02. M174b (D-189, TP2): with
+// itself (D-113), every model is eligible (transport_place), and its spaces fit what is left (transport_load_problem). Rule-cited; nullopt when it can. Shared by the scenario, the army list and 18.02. M174b (D-189, TP2): with
 // `state`, its records too: a model's "transport_spaces", and a leader model with "embark_as_bodyguard" eligible
 // wherever its Bodyguard unit's models are.
 [[nodiscard]] std::optional<std::string> capacity_problem(const Unit& transport, const Unit& unit, TransportLoad used,
@@ -82,7 +74,7 @@ struct TransportLoad {
 // As above, with `used` spaces of the capacity taken and none of its second pool.
 [[nodiscard]] inline std::optional<std::string> capacity_problem(const Unit& transport, const Unit& unit, int used,
                                                                  const GameState* state = nullptr) {
-    return capacity_problem(transport, unit, TransportLoad{used, 0}, state);
+    return capacity_problem(transport, unit, TransportLoad{used, 0, 0}, state);
 }
 
 // ---- 18.02 Embarking ----
