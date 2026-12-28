@@ -1,0 +1,40 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheets": [
+      "4d28-f2a7-67c1-eb2e",
+      "7d22-9fb6-a7e0-c21b"
+    ],
+    "entry": "Medi-pack",
+    "name": "Medi-pack",
+    "hash": "fnv1a64:78b4845d9abeec6d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "keywords": [
+                "PLATOON"
+              ],
+              "not_keywords": [
+                "CHARACTER"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

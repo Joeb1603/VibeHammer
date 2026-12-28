@@ -128,6 +128,7 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
         selected.unit = a.unit;
         Trigger targets = selected;
         targets.kind = RecordTrigger::TargetsSelected;
+        note_aimed(state, a.unit, selections, targets);  // M209 (D-239, F2)
         const bool fired = fire_trigger(state, selected, events);
         const bool aimed = fire_trigger(state, targets, events);
         if (fire_targeted(state, a.unit, selections, events) || aimed || fired) return;  // M159 (D-165)

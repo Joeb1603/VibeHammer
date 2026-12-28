@@ -1,0 +1,30 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4967-19b6-1e2a-a300",
+    "name": "Flak Battery",
+    "hash": "fnv1a64:0dcf05269c21ed0f"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "keywords": [
+                  "FLY"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

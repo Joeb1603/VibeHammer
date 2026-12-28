@@ -1,0 +1,22 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "fbcd-274b-0196-b4f6",
+    "entry": "Alchemyk Counteragents",
+    "name": "Alchemyk Counteragents",
+    "hash": "fnv1a64:6878ee8ad6c54e46"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "grant": {
+            "core_ability": "Feel No Pain 6+ against mortal wounds"
+          }
+        }
+      ]
+    }
+  ]
+}

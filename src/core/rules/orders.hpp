@@ -84,6 +84,9 @@ struct OrderCount {
     bool command_only = false;
 };
 [[nodiscard]] OrderCount order_count(const GameState& state, const OrderIssue& issue, bool uncounted);
+// M209 (D-239, F4): the TRANSPORT whose "one_officer" range lets the embarked officer issue it (IssuedOrder::through); none
+// for an OFFICER on the battlefield or one that another rule lets issue Orders from there.
+[[nodiscard]] std::optional<UnitId> order_through(const GameState& state, const OrderIssue& issue);
 // OR3: the officer's "next" blocks that hold now ("The next Order issued by this model": spent once it has issued one),
 // each with the unit that spends it (its own, or the TRANSPORT whose "embarked" range it is).
 struct NextOrderBlock {

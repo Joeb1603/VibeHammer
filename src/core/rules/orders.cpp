@@ -68,6 +68,14 @@ std::vector<OrderBlockRef> live_blocks(const GameState& s, const Unit& u, const 
     return out;
 }
 
+// M209 (D-239, F4): another OFFICER model issued Orders through this TRANSPORT's "one_officer" range this Command phase.
+bool other_officer_aboard_issued(const GameState& s, const Unit& transport, UnitId unit, ModelId model) {
+    return std::any_of(s.orders_issued.begin(), s.orders_issued.end(), [&](const IssuedOrder& x) {
+        return x.round == s.flow.battle_round && x.command_phase && x.through == std::optional<UnitId>(transport.id) &&
+               !(x.unit == unit && x.model == std::optional<ModelId>(model));
+    });
+}
+
 std::optional<Officer> officer_of(const GameState& s, UnitId unit_id, const Model& m) {
     Officer o;
     o.model = &m;
@@ -95,6 +103,7 @@ std::optional<Officer> officer_of(const GameState& s, UnitId unit_id, const Mode
         // TRANSPORT's (a TRANSPORT's "embarked" range: Mobile Command Vehicle).
         for (const OrderBlockRef& b : live_blocks(s, *o.transport, nullptr)) {
             if (b.block->kind != OrderBlockKind::Range || !b.block->embarked) continue;
+            if (b.block->one_officer && other_officer_aboard_issued(s, *o.transport, unit_id, m.id)) continue;
             o.blocks.push_back(b);
             o.borrowed.push_back(b.ref);
         }
@@ -568,6 +577,21 @@ OrderCount order_count(const GameState& state, const OrderIssue& issue, bool unc
         return out;
     }
     return out;
+}
+
+std::optional<UnitId> order_through(const GameState& state, const OrderIssue& issue) {
+    if (!issue.officer || !state.army_rules) return std::nullopt;
+    const Model* m = model_in(state, issue.issuer, *issue.officer);
+    if (m == nullptr) return std::nullopt;
+    const std::optional<Officer> o = officer_of(state, issue.issuer, *m);
+    if (!o || o->transport == nullptr) return std::nullopt;
+    bool one = false;
+    for (const OrderBlockRef* b : blocks_of(*o, OrderBlockKind::Range)) {
+        if (!b->block->embarked) continue;
+        if (!b->block->one_officer) return std::nullopt;  // it issues Orders from there anyway (VOX-RELAY)
+        one = true;
+    }
+    return one ? std::optional<UnitId>(o->transport->id) : std::nullopt;
 }
 
 std::vector<NextOrderBlock> next_order_blocks(const GameState& state, UnitId unit, ModelId officer) {

@@ -1,0 +1,28 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheets": [
+      "4d28-f2a7-67c1-eb2e",
+      "497-36ad-8ecb-f7c7",
+      "fbcd-274b-0196-b4f6",
+      "7d22-9fb6-a7e0-c21b"
+    ],
+    "entry": "Regimental standard",
+    "name": "Regimental Standard",
+    "hash": "fnv1a64:1f7b90cf3a9f4650"
+  },
+  "effects": [
+    {
+      "who": "unit",
+      "do": [
+        {
+          "modify": {
+            "value": "OC",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

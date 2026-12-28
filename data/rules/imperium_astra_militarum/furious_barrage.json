@@ -1,0 +1,45 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "41be-48c9-5476-f47a",
+    "name": "Furious Barrage",
+    "hash": "fnv1a64:4206c824ea2a5cae"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_shooting_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Storm eagle rockets"
+              ],
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "OC",
+            "subtract": 1,
+            "bound": 1
+          }
+        }
+      ]
+    }
+  ]
+}

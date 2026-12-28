@@ -1,0 +1,65 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "892b-678c-72e6-ee58",
+    "name": "Mount Up!",
+    "hash": "fnv1a64:f8dd90e256564553"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "end_of_phase",
+        "phase": "movement",
+        "player": "opponent",
+        "if": {
+          "unit": {
+            "none_of": [
+              {
+                "carrying": {
+                  "any_keywords": [
+                    "INFANTRY"
+                  ]
+                }
+              }
+            ]
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "friendly",
+              "keywords": [
+                "ASTRA MILITARUM",
+                "INFANTRY"
+              ],
+              "not_keywords": [
+                "ARTILLERY"
+              ],
+              "near": {
+                "engaged": true,
+                "units": {
+                  "side": "enemy"
+                },
+                "none": true
+              },
+              "wholly_within_in": 6,
+              "embark": true
+            },
+            "count": 1
+          }
+        },
+        {
+          "embark": {
+            "selected": true,
+            "wholly_within_in": 6
+          }
+        }
+      ]
+    }
+  ]
+}

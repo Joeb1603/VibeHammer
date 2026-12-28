@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cbcc-e0ad-4b9-2c76",
+    "name": "Line-breaker",
+    "hash": "fnv1a64:72ec013634adab53"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "close_quarters": {
+            "weapons": [
+              "Demolisher battle cannon"
+            ],
+            "no_hit_penalty": true
+          }
+        }
+      ]
+    }
+  ]
+}

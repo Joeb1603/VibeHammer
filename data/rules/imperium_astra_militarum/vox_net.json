@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "5430-18e-d7b0-1d54",
+    "name": "Vox-net",
+    "hash": "fnv1a64:2a882fcbb2f01868"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "order_range": {
+            "in": 12
+          }
+        }
+      ]
+    }
+  ]
+}

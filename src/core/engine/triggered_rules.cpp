@@ -124,7 +124,8 @@ bool is_unit_trigger(RecordTrigger k) {
            k == RecordTrigger::RuleUsed || k == RecordTrigger::AttackAllocated ||
            // M159 (D-165): the unit that has fought, destroyed, lost a model or is targeted.
            k == RecordTrigger::HasFought || k == RecordTrigger::DestroysUnit || k == RecordTrigger::DestroysModel ||
-           k == RecordTrigger::ModelDestroyed || k == RecordTrigger::Targeted;
+           k == RecordTrigger::ModelDestroyed || k == RecordTrigger::Targeted ||
+           k == RecordTrigger::TargetsSelected;  // M209 (D-239, F2): a rule of the attacking unit's own
 }
 
 // M159 (D-165): the triggers about the rule's own unit (an army's rule: any of its units), or about an enemy unit where
@@ -761,7 +762,9 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
         (sel.targets && !sel.weapons.empty())) {  // M168 (D-174): the destroyer is the trigger's candidate too
         for (const UnitId u : res.rule.candidates) {
             const Unit* x = state.find_unit(u);
-            if (x != nullptr && !is_destroyed(*x) && record_unit_matches(state, sel.units, res.rule.side, *x, owner)) {
+            if (x == nullptr || is_destroyed(*x)) continue;
+            if (record_unit_matches(state, sel.units, res.rule.side, *x, owner) ||
+                (sel.others && record_unit_matches(state, *sel.others, res.rule.side, *x, owner))) {  // M209 (D-239, F2)
                 out.push_back(u);
             }
         }
@@ -809,6 +812,10 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
         for (const Unit& u : state.units) {
             if (is_destroyed(u) || !record_unit_matches(state, sel.units, res.rule.side, u, owner)) continue;
             if (!measured_from(state, measured, *from, models, u, nullptr)) continue;
+            // M209 (D-239, F7): "one friendly ... unit ... wholly within 6\" of this TRANSPORT ... it can embark" (Mount Up!).
+            if (sel.embark && (!res.rule.unit || rule_embark_problem(state, u.id, *res.rule.unit, sel.units.wholly_within_in))) {
+                continue;
+            }
             out.push_back(u.id);
         }
         return out;
@@ -833,6 +840,23 @@ std::vector<UnitId> select_candidates_of(const GameState& state, const RuleResol
     return out;
 }
 
+// M209 (D-239, F3): one or more friendly models of the filter, on the battlefield, within N" of the rule's models of `own`
+// (the bearer's; its own unit's models count).
+bool friendly_model_near(const GameState& state, const RuleResolution& res, const Unit& own, const RecordUnitFilter& f,
+                         int within_in) {
+    const float range = inches_to_mm(static_cast<float>(within_in));
+    const std::vector<ModelId> from = rule_source_models(state, res, own);
+    return std::any_of(state.units.begin(), state.units.end(), [&](const Unit& u) {
+        if (u.side != res.rule.side || is_destroyed(u)) return false;
+        return std::any_of(u.models.begin(), u.models.end(), [&](const Model& m) {
+            if (m.wounds_remaining <= 0 || !record_model_matches(f, u, m)) return false;
+            return std::any_of(own.models.begin(), own.models.end(), [&](const Model& b) {
+                return (from.empty() || contains(from, b.id)) && within(base_distance(pose_of(b), pose_of(m)), range);
+            });
+        });
+    });
+}
+
 // M158 (D-164, C10): the net modifier of a roll step's D6: "add" if the rule's unit is of the filter "if", or for each
 // unit on the battlefield of the filter "per" (own decision: not capped, the rule's own count).
 int roll_step_modifier(const GameState& state, const RuleResolution& res, const RecordRollStep& x) {
@@ -846,6 +870,8 @@ int roll_step_modifier(const GameState& state, const RuleResolution& res, const 
             for (const Unit& u : state.units) {
                 if (!is_destroyed(u) && record_unit_matches(state, *m.per, res.rule.side, u)) net += m.add;
             }
+        } else if (m.near_models) {
+            if (own != nullptr && friendly_model_near(state, res, *own, *m.near_models, m.near_in)) net += m.add;
         } else if (m.engaged_with && res.rule.about_model) {
             // M181 (D-198, F9): "+2 if this model was engaged with an enemy WARLORD unit": the rule's model as it stood
             // when destroyed (its last position, 05.04.06).
@@ -1945,15 +1971,19 @@ std::vector<TriggeredRule> triggered_rules(const GameState& state, const Trigger
                         r.candidates.push_back(hit);
                     }
                 }
+                // M209 (D-239, F2): a targets_selected rule is about its named weapon's targets.
+                if (t.kind == RecordTrigger::TargetsSelected && r.candidates.empty()) continue;
                 if (aimed && aimed_select->units.within_in > 0) {
                     // M181 (D-198, F5): "and each other enemy unit within 6\" of the target unit", rolled for when the
                     // target is selected: measured from each target as it was when targeted (its snapshot; one targeted
                     // without one, 04.03.03's new targets, as it is now), so a target the attacks destroyed still
                     // counts. Then in unit order.
                     const std::vector<UnitId> aimed_at = r.candidates;
+                    // M209 (D-239, F2): the units that join them: of `units`, or of its "others".
+                    const RecordUnitFilter& joins = aimed_select->others ? *aimed_select->others : aimed_select->units;
                     for (const Unit& x : state.units) {
                         if (is_destroyed(x) || contains(r.candidates, x.id) ||
-                            !record_unit_matches(state, aimed_select->units, a.side, x)) {
+                            !record_unit_matches(state, joins, a.side, x)) {
                             continue;
                         }
                         const bool near = std::any_of(aimed_at.begin(), aimed_at.end(), [&](UnitId id) {
@@ -2688,7 +2718,8 @@ bool long_tail_step(GameState& state, RuleResolution& res, const RecordStep& st,
             // targets for that charge move" (Combat Embarkation): the selected unit embarks at once (still eligible, as
             // the selection read it), then the charging unit's targets are cleared, back to its Before Moving (11.04).
             const std::optional<UnitId> u = res.selected.empty() ? std::nullopt : std::optional<UnitId>(res.selected.front());
-            if (u && res.rule.unit && on_battlefield(state, *u) && !rule_embark_problem(state, *u, *res.rule.unit, 0)) {
+            if (u && res.rule.unit && on_battlefield(state, *u) &&
+                !rule_embark_problem(state, *u, *res.rule.unit, embark->wholly_within_in)) {  // M209 (D-239, F7)
                 embark_unit(state, res.rule.side, *u, *res.rule.unit, events);
                 std::optional<MoveInProgress>& mv = state.flow.move;
                 if (embark->new_charge_targets && res.rule.about && mv && mv->type == MoveType::Charge &&

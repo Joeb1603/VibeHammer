@@ -1,0 +1,24 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "30f5-d90a-9811-d763",
+    "name": "Armour Obliteration",
+    "hash": "fnv1a64:3e0bc0f65d220183"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "deadly_demise": {
+            "on": 3,
+            "weapons": [
+              "Quake cannon"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

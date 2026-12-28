@@ -1,0 +1,31 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8342-57dd-69d3-e698",
+    "name": "Close-range Titan Killer",
+    "hash": "fnv1a64:6a863d72209e599c"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "half_range": {
+            "attacks": {
+              "weapons": [
+                "Magma cannon"
+              ],
+              "target": {
+                "any_keywords": [
+                  "MONSTER",
+                  "VEHICLE"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

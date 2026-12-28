@@ -202,7 +202,10 @@ std::string state_words(const Json& f) {
                                                  name_words(c.at("as").get<std::string>()) + " choice");
     }
     if (f.contains("models") && f.at("models").contains("contains")) {
-        parts.push_back("contains " + a_unit(joined(f.at("models").at("contains"), " or ") + " model"));
+        // M209 (D-239, F5): N models of each type.
+        const int n = f.at("models").value("count", 1);
+        const std::string types = joined(f.at("models").at("contains"), " or ");
+        parts.push_back("contains " + (n > 1 ? std::to_string(n) + " " + types + " models" : a_unit(types + " model")));
     }
     if (f.contains("has_ability")) parts.push_back("is a unit with the " + f.at("has_ability").get<std::string>() + " ability");
     // M168b (D-175): models remaining, a marker near, a unit moved over, an Attached unit or not.
@@ -341,7 +344,10 @@ std::string unit_words(const Json& f, const std::string& noun) {
         // M181 (D-198, F5): or of the attacks made with named weapons (Thundershock's thundercoil harpoon).
         std::string w = "enemy " + noun + " selected as a target of its attacks" +
                         (f.contains("weapons") ? " made with its " + joined(f.at("weapons"), " or ") : std::string());
-        if (f.contains("within_in")) {  // measured from each target as it was when targeted
+        if (f.contains("others")) {  // M209 (D-239, F2): "every other (enemy INFANTRY) unit within 3\" of that unit"
+            w += ", and every other " + unit_words(f.at("others"), noun) + " within " + text_of(f.at("within_in")) +
+                 "\" of one";
+        } else if (f.contains("within_in")) {  // measured from each target as it was when targeted
             w += ", and each other enemy " + noun + " within " + text_of(f.at("within_in")) +
                  "\" of one as it was targeted";
         }
@@ -1206,6 +1212,10 @@ std::string datasheet_words(const std::string& path) {
 // M168b (D-175): the long tail's blocks and steps, part 2.
 std::optional<std::string> m168b_block_words(const Json& b) {
     if (b.contains("if_test")) return std::nullopt;  // the gate's words first (rule_block_words)
+    if (b.contains("close_quarters") && !b.at("close_quarters").contains("weapons")) {  // M209 (D-239, F1)
+        return std::string("its ranged attacks take no penalty to their hit rolls for being within Engagement Range of "
+                           "enemy units");
+    }
     if (b.contains("close_quarters")) {
         const Json& x = b.at("close_quarters");
         std::string s = "when making ranged attacks with its " + joined(x.at("weapons"), " or ") +
@@ -1754,7 +1764,9 @@ std::optional<std::string> order_block_words(const Json& b) {
     if (b.contains("order_range")) {
         const Json& r = b.at("order_range");
         std::string s;
-        if (r.value("embarked", false)) {
+        if (r.value("one_officer", false)) {  // M209 (D-239, F4): Mobile Command Vehicle, the TRANSPORT's own
+            s = "one OFFICER model embarked within this TRANSPORT can issue Orders, measured from this TRANSPORT,";
+        } else if (r.value("embarked", false)) {
             s = "while it is embarked within a TRANSPORT, it can issue Orders, measured from that TRANSPORT's models";
         } else if (r.contains("marker")) {
             s = "it can issue Orders to " + unit_words(r.at("units"), "units") + " within " + text_of(r.at("within_in")) +
@@ -2059,7 +2071,29 @@ std::optional<std::string> rule_block_words(const Json& b) {
         if (!each.empty() && r.value("from", std::string()) == "selected") {
             each = " for each selected unit and each " + unit_words(r.at("units")) + " of it";
         }
-        return "roll one D6" + each + ": on a " + text_of(r.at("on")) + "+, " + then;
+        // M209 (D-239, F3): and its modifiers (D-164's C10: "if" its unit is so, "per" unit so; friendly models near).
+        std::string mods;
+        for (const Json& m : r.value("modifiers", Json::array())) {
+            mods += ", adding " + text_of(m.at("add"));
+            if (m.contains("near_models")) {
+                const Json& n = m.at("near_models");
+                const Json& of = n.at("models");
+                std::string who;
+                for (const Json& a : of.contains("any_of") ? of.at("any_of") : Json::array({of})) {
+                    for (const char* key : {"keywords", "types"}) {
+                        if (a.contains(key)) who += (who.empty() ? "" : " or ") + joined(a.at(key), key[0] == 'k' ? " " : " or ");
+                    }
+                }
+                mods += " if one or more friendly " + who + " models are within " + text_of(n.at("within_in")) + "\" of it";
+            } else if (m.contains("if")) {
+                std::string st = state_words(m.at("if"));
+                if (st.rfind(" that ", 0) == 0) st = st.substr(6);
+                mods += " if this unit " + st;
+            } else if (m.contains("per")) {
+                mods += " for each " + unit_words(m.at("per"));
+            }
+        }
+        return "roll one D6" + each + mods + ": on a " + text_of(r.at("on")) + "+, " + then;
     }
     if (b.contains("pool")) {  // M159 (D-165, K1)
         const Json& p = b.at("pool");

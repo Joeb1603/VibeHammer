@@ -1,0 +1,99 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "abe4-ca71-d5a7-3883",
+    "entry": "Melta mine",
+    "name": "Melta mine",
+    "hash": "fnv1a64:e973e6d08edcdba7"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "bearer",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 3,
+              "not_keywords": [
+                "VEHICLE"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3",
+                  "units": "selected"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": [
+          "command",
+          "movement",
+          "shooting",
+          "charge",
+          "fight"
+        ],
+        "player": "any"
+      },
+      "who": "bearer",
+      "decision": "optional",
+      "limit": "once_per_battle",
+      "limit_as": 1,
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "within_in": 3,
+              "keywords": [
+                "VEHICLE"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "roll": {
+            "on": 2,
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "2D3",
+                  "units": "selected"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

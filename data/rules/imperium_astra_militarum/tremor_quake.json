@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d10-48db-3241-ec72",
+    "name": "Tremor Quake",
+    "hash": "fnv1a64:c014fb46aff273f0"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "targets_selected",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "targets": true,
+              "weapons": [
+                "Tremor cannon"
+              ],
+              "within_in": 3,
+              "others": {
+                "side": "enemy",
+                "keywords": [
+                  "INFANTRY"
+                ]
+              }
+            },
+            "count": "all"
+          }
+        },
+        {
+          "test": {
+            "type": "battle_shock",
+            "units": "selected"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d8c8-ea02-21bf-de0b",
+    "name": "Withering Hail",
+    "hash": "fnv1a64:39dca610f4e2e6ef"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Exterminator autocannon"
+              ]
+            },
+            "count": 1,
+            "as": "withering_hail",
+            "once_each": true
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "army",
+      "for": "phase",
+      "do": [
+        {
+          "modify": {
+            "value": "AP",
+            "improve": 1,
+            "attacks": {
+              "attacker": {
+                "keywords": [
+                  "ASTRA MILITARUM"
+                ]
+              },
+              "target": {
+                "selected": "withering_hail"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

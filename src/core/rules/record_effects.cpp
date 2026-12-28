@@ -344,9 +344,10 @@ bool near_holds(const GameState& s, const RecordUnitFilter& f, Side side, const 
 
 bool makeup_holds(const RecordUnitFilter& f, const Unit& unit, const std::vector<ModelId>& own) {
     for (const std::string& type : f.has_models) {
-        if (std::none_of(unit.models.begin(), unit.models.end(), [&type](const Model& m) { return m.type_name == type; })) {
-            return false;
-        }
+        // M209 (D-239, F5): "count" of them (one by default).
+        const auto n = std::count_if(unit.models.begin(), unit.models.end(),
+                                     [&type](const Model& m) { return m.type_name == type; });
+        if (n < f.has_models_count) return false;
     }
     if (f.at_least_models != 0 && static_cast<int>(unit.models.size()) < f.at_least_models) return false;
     if (!f.every_other.empty()) {
@@ -786,8 +787,13 @@ bool attack_matches(const GameState& s, const RecordAttackFilter& f, const Weapo
     if (f.attacker && !model_holds(s, *f.attacker, side, attacker, model)) return false;  // M148 (D-150)
     if (f.psychic && !psychic_weapon(profile)) return false;                               // M158 (D-164)
     if (!s_vs_t_holds(f, st)) return false;
+    // M209 (D-239, F6): "own": "transport": the attacking unit disembarked this turn, and that TRANSPORT's selection.
+    if (f.target.own_transport) {
+        const std::optional<UnitId>& from = attacker.turn_flags.disembarked_from;
+        if (!from || !in_selection(s, side, f.target.selected, target.id, *from)) return false;
+    }
     // M159 (D-165): "its victim": the attacking unit's own selection ("own").
-    if (!f.target.selected.empty() &&
+    if (!f.target.selected.empty() && !f.target.own_transport &&
         !in_selection(s, side, f.target.selected, target.id,
                       f.target.own ? std::optional<UnitId>(attacker.id) : std::nullopt)) {
         return false;

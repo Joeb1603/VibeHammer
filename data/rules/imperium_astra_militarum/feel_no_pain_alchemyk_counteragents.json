@@ -1,0 +1,20 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "fbcd-274b-0196-b4f6",
+    "entry": "Alchemyk Counteragents",
+    "name": "Feel No Pain",
+    "hash": "fnv1a64:90487032fd6930be"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "hand_written": "core_definition"
+        }
+      ]
+    }
+  ]
+}

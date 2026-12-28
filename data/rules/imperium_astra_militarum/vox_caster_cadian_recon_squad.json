@@ -1,0 +1,56 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "05de-5701-33a0-b23d",
+    "entry": "Vox-caster",
+    "name": "Vox-caster",
+    "hash": "fnv1a64:4c59fea8ccfcec9d"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "stratagem_targets"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "roll": {
+            "on": 5,
+            "modifiers": [
+              {
+                "add": 1,
+                "near_models": {
+                  "within_in": 6,
+                  "models": {
+                    "any_of": [
+                      {
+                        "keywords": [
+                          "OFFICER"
+                        ]
+                      },
+                      {
+                        "types": [
+                          "Cadian Commander",
+                          "Catachan Commander",
+                          "Ibram Gaunt",
+                          "Lord Commissar",
+                          "Tempestor Prime"
+                        ]
+                      }
+                    ]
+                  }
+                }
+              }
+            ],
+            "do": [
+              {
+                "cp": 1
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
