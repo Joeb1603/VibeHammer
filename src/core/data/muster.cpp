@@ -1242,18 +1242,24 @@ std::vector<ArmyProblem> muster_problems(const ArmyList& list, const Catalogue& 
         const std::vector<ForceDisposition> given = roster_dispositions(
             c, list.roster->army_faction, std::span<const std::string>(list.roster->detachments));
         if (std::find(given.begin(), given.end(), *list.roster->disposition) == given.end()) {
-            std::vector<std::string> titles;
-            for (const ForceDisposition d : given) titles.emplace_back(force_disposition_title(d));
-            const MusterRule* rule = muster_rule(c, list.roster->army_faction);
-            out.push_back({std::nullopt, (rule != nullptr ? "D-146: " + rule->rule + ": " : std::string("D-141: ")) +
-                                             std::string(force_disposition_title(*list.roster->disposition)) +
-                                             (rule != nullptr ? " is not the army's force disposition (" :
-                                                                " is not a force disposition the detachments give (") +
-                                             (titles.empty() ? std::string("they give none") : joined(titles, " or ")) +
-                                             "; the Companion's step 1)"});
+            out.push_back({std::nullopt, disposition_not_given(muster_rule(c, list.roster->army_faction), given,
+                                                               *list.roster->disposition)});
         }
     }
     return out;
+}
+
+std::string disposition_not_given(const MusterRule* rule, const std::vector<ForceDisposition>& given,
+                                  ForceDisposition disposition) {
+    const std::string title(force_disposition_title(disposition));
+    if (rule != nullptr) {
+        return "D-146: " + rule->rule + ": the army's force disposition is " +
+               std::string(force_disposition_title(rule->disposition)) + ", not " + title;
+    }
+    if (given.empty()) return "D-141: " + title + " needs a detachment that gives it: this army has none that gives a force disposition";
+    std::vector<std::string> titles;
+    for (const ForceDisposition d : given) titles.emplace_back(force_disposition_title(d));
+    return "D-141: " + title + " needs a different detachment: this army's force disposition can be " + joined(titles, " or ");
 }
 
 }  // namespace wh40k::core

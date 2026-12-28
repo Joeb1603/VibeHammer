@@ -717,11 +717,16 @@ void StartScreen::draw_mission_change(ArmyBuilder& b) {
             ImGui::SetNextItemWidth(em * 12.0f);
             if (ImGui::BeginCombo(side == Side::A ? "Side A's disposition" : "Side B's disposition",
                                   std::string(core::force_disposition_title(own)).c_str())) {
-                for (const core::ForceDisposition d : core::kForceDispositions) {
-                    // D-142: a roster records its disposition (the Companion's step 1), and the pack follows it.
-                    if (ImGui::Selectable(std::string(core::force_disposition_title(d)).c_str(), d == own)) {
-                        refused(b.has_roster(side) ? b.set_roster_disposition(side, d) : b.set_disposition(side, d));
+                for (const DispositionOptionView& o : b.disposition_options(side)) {
+                    // D-190 part 41: only what the army can take, the others greyed out with why. The pick is
+                    // recorded in the side's roster (D-185), which stays the list it was.
+                    const std::string title(core::force_disposition_title(o.disposition));
+                    ImGui::BeginDisabled(o.refusal.has_value());
+                    if (ImGui::Selectable((o.refusal ? title + "  (" + *o.refusal + ")" : title).c_str(),
+                                          o.disposition == own)) {
+                        refused(b.set_disposition(side, o.disposition));
                     }
+                    ImGui::EndDisabled();
                 }
                 ImGui::EndCombo();
             }

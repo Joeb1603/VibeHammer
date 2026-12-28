@@ -186,6 +186,12 @@ struct RosterView {
     int enhancement_limit = 0;
 };
 
+// D-190 part 41: a force disposition a side could play on the mission pack, with why its army can't take it.
+struct DispositionOptionView {
+    core::ForceDisposition disposition = core::ForceDisposition::TakeAndHold;
+    std::optional<std::string> refusal;
+};
+
 // M140 (D-142): a choice of the Warlord control (25.04): no Warlord, or a model type of a CHARACTER unit, with why it
 // can't be picked (core's muster checks on the roster as it would be).
 struct WarlordOptionView {
@@ -461,6 +467,9 @@ public:
     std::optional<std::string> use_mission_pack();
     // A side's force disposition (step 1); the layout becomes the new matchup's at the same place (1 to 3).
     std::optional<std::string> set_disposition(core::Side side, core::ForceDisposition disposition);
+    // D-190 part 41: every disposition with why the side's army can't take it ("needs a different detachment"); a
+    // format-1 list can take any (D-141).
+    [[nodiscard]] std::vector<DispositionOptionView> disposition_options(core::Side side) const;
     // The matchup's `index`-th layout (step 3).
     std::optional<std::string> set_pack_layout(std::size_t index);
     [[nodiscard]] const std::optional<core::MissionPackChoice>& mission_pack() const { return pack_; }
@@ -569,6 +578,11 @@ private:
     void sync_pack_disposition(core::Side side);  // the pack's disposition follows a roster that records one
     // D-185: the other way round: a roster records the pack's disposition for its side (a pack choice, not an edit).
     void adopt_pack_disposition(core::Side side);
+    // D-190 part 41: the dispositions the side's roster gives (empty: no roster, or no detachment), whether the pack's
+    // isn't one of them, and adopting the pack's where the army can take it, else moving the pack to one it can.
+    [[nodiscard]] std::vector<core::ForceDisposition> given_dispositions(core::Side side) const;
+    [[nodiscard]] bool disposition_refusal(core::Side side) const;
+    void settle_pack_disposition(core::Side side);
 
     core::ArmyList& list_mut(core::Side side) { return armies_[core::side_index(side)]; }
     [[nodiscard]] const core::Faction* faction_of(const std::string& id) const;

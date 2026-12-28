@@ -229,7 +229,7 @@ TEST(M140_Roster, DetachmentsWithDpTheirDispositionsAndTheArmyFaction) {
     }
     if (found) {
         ASSERT_EQ(b.set_roster_disposition(Side::A, not_given), std::nullopt);
-        EXPECT_TRUE(any_problem(b, Side::A, "is not a force disposition the detachments give"));
+        EXPECT_TRUE(any_problem(b, Side::A, "needs a different detachment"));
     }
     ASSERT_EQ(b.set_roster_disposition(Side::A, *given.begin()), std::nullopt);
     EXPECT_FALSE(any_problem(b, Side::A, "force disposition"));

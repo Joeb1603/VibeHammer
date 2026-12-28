@@ -82,7 +82,7 @@ TEST(M139_Builder, AMissionPackBattlesDispositionIsTheRosters) {
     // another disposition still has D-141's problem (core's check, tests/m139_muster_test.cpp).
     ASSERT_EQ(b.set_disposition(Side::A, ForceDisposition::Disruption), std::nullopt);
     EXPECT_EQ(b.list(Side::A).roster->disposition, ForceDisposition::Disruption);
-    EXPECT_FALSE(any_problem(b, Side::A, "D-141: the roster records Take and Hold, not Disruption"));
+    EXPECT_FALSE(any_problem(b, Side::A, "D-141: the roster's force disposition is Take and Hold, not Disruption"));
     // The starting list (no roster) keeps a free disposition.
     ASSERT_FALSE(b.list(Side::B).roster.has_value());
     ASSERT_EQ(b.set_disposition(Side::B, ForceDisposition::Reconnaissance), std::nullopt);

@@ -187,4 +187,9 @@ void set_unit_rules(const Catalogue& c, const RuleRecords* records, const std::s
 [[nodiscard]] std::vector<ArmyProblem> unverified_limits(const ArmyList& list, const Faction& faction,
                                                          const DatasheetResolver& resolve);
 
+// The Companion's step 1 (D-141; D-146 with a muster rule): why an army whose dispositions are `given` can't play
+// `disposition`, in plain words (D-190 part 41), for the roster's own check and the mission pack's.
+[[nodiscard]] std::string disposition_not_given(const MusterRule* rule, const std::vector<ForceDisposition>& given,
+                                                ForceDisposition disposition);
+
 }  // namespace wh40k::core

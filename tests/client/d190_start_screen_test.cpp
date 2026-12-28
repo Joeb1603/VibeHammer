@@ -243,3 +243,78 @@ TEST(D190_StartScreen, TheFirstBattlesFlagIsKept) {
     s.first_battle_set = true;
     EXPECT_EQ(settings_from_json(settings_to_json(s)), s);
 }
+
+// ==== Part 41: only a force disposition the army can take (Joe's playtest) ====
+
+namespace {
+
+std::optional<std::string> option_refusal(const ArmyBuilder& b, Side side, core::ForceDisposition d) {
+    for (const DispositionOptionView& o : b.disposition_options(side)) {
+        if (o.disposition == d) return o.refusal;
+    }
+    return "(not listed)";
+}
+
+core::ForceDisposition pack_disposition(const ArmyBuilder& b, Side side) {
+    return b.mission_pack()->dispositions[core::side_index(side)];
+}
+
+}  // namespace
+
+TEST(D190_Dispositions, TheOnesTheArmyCantTakeSayWhy) {
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.use_mission_pack(), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Veterans of the Long War", false), std::nullopt);
+    EXPECT_EQ(option_refusal(b, Side::A, core::ForceDisposition::TakeAndHold), "needs a detachment");
+    ASSERT_EQ(b.set_detachment(Side::A, "Renegade Warband", true), std::nullopt);  // Priority Assets only
+    EXPECT_EQ(b.disposition_options(Side::A).size(), core::kForceDispositions.size());
+    EXPECT_EQ(option_refusal(b, Side::A, core::ForceDisposition::PriorityAssets), std::nullopt);
+    EXPECT_EQ(option_refusal(b, Side::A, core::ForceDisposition::PurgeTheFoe), "needs a different detachment");
+    // The pack moved with the detachment, so the battle isn't refused for it.
+    EXPECT_EQ(pack_disposition(b, Side::A), core::ForceDisposition::PriorityAssets);
+    EXPECT_EQ(b.list(Side::A).roster->disposition, core::ForceDisposition::PriorityAssets);
+    // One it can't take is said once, in plain words.
+    ASSERT_EQ(b.set_disposition(Side::A, core::ForceDisposition::PurgeTheFoe), std::nullopt);
+    int said = 0;
+    for (const BuilderProblem& p : b.problems(Side::A)) {
+        if (p.text.find("Purge the Foe") == std::string::npos) continue;
+        ++said;
+        EXPECT_EQ(problem_line(p.text), "Purge the Foe needs a different detachment: this army's force disposition can be "
+                                        "Priority Assets");
+    }
+    EXPECT_EQ(said, 1);
+    // A list without a roster can take any (D-141).
+    const ArmyBuilder plain(wh40k::test::repo_root());
+    for (const DispositionOptionView& o : plain.disposition_options(Side::A)) EXPECT_EQ(o.refusal, std::nullopt);
+}
+
+TEST(D190_Dispositions, ARefusedChoiceMovesWhenTheArmyChanges) {
+    // Kept by the settings: a pack disposition the army can't take, as the start screen let one pick.
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.use_mission_pack(), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Veterans of the Long War", false), std::nullopt);
+    ASSERT_EQ(b.set_detachment(Side::A, "Renegade Warband", true), std::nullopt);
+    ASSERT_EQ(b.set_disposition(Side::A, core::ForceDisposition::PurgeTheFoe), std::nullopt);
+    ArmyBuilder again = rosters();
+    again.apply(b.settings());
+    EXPECT_EQ(pack_disposition(again, Side::A), core::ForceDisposition::PriorityAssets);
+    EXPECT_EQ(again.list(Side::A).roster->disposition, core::ForceDisposition::PriorityAssets);
+    // Back to the stock army: the stock roster's own.
+    again.reset_to_stock(Side::A);
+    EXPECT_EQ(pack_disposition(again, Side::A), core::ForceDisposition::TakeAndHold);
+    // The stock Tyranids can take Priority Assets, and keep it at the other battle size.
+    ASSERT_EQ(again.set_disposition(Side::B, core::ForceDisposition::PriorityAssets), std::nullopt);
+    again.set_battle_size(core::BattleSize::StrikeForce);
+    EXPECT_EQ(pack_disposition(again, Side::B), core::ForceDisposition::PriorityAssets);
+    EXPECT_EQ(again.list(Side::B).roster->disposition, core::ForceDisposition::PriorityAssets);
+    // One they can't take (kept from before) moves to the stock roster's.
+    ASSERT_EQ(again.set_disposition(Side::B, core::ForceDisposition::Disruption), std::nullopt);
+    again.set_battle_size(core::BattleSize::Incursion);
+    EXPECT_EQ(pack_disposition(again, Side::B), core::ForceDisposition::TakeAndHold);
+    // The sides swapping armies swap their dispositions too.
+    ASSERT_EQ(again.set_disposition(Side::B, core::ForceDisposition::PriorityAssets), std::nullopt);
+    ASSERT_EQ(again.set_faction(Side::A, "tyranids"), std::nullopt);
+    EXPECT_EQ(pack_disposition(again, Side::A), core::ForceDisposition::PriorityAssets);
+    EXPECT_EQ(pack_disposition(again, Side::B), core::ForceDisposition::TakeAndHold);
+    EXPECT_TRUE(again.can_start());
+}

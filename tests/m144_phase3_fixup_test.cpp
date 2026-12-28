@@ -312,8 +312,7 @@ TEST(D146_Titans, ATitanicusArmyPlaysTheMissionPackAsTakeAndHold) {
     EXPECT_FALSE(disposition_problem(other, f, ForceDisposition::TakeAndHold));
     const std::optional<std::string> refused = disposition_problem(other, f, ForceDisposition::PurgeTheFoe);
     ASSERT_TRUE(refused.has_value());
-    EXPECT_EQ(*refused, "D-146: Towering Example: the army's force disposition is Take and Hold, not Purge the Foe (the "
-                        "Companion's step 1)");
+    EXPECT_EQ(*refused, "D-146: Towering Example: the army's force disposition is Take and Hold, not Purge the Foe");
     // A mission-pack battle against a random Tyranids roster builds.
     const Faction& tyranids = faction("tyranids");
     const ArmyList bugs = random_roster_army(tyranids, factions().resolve, 3, BattleSize::StrikeForce);
