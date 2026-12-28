@@ -338,7 +338,11 @@ void ArmyBuilder::adopt_pack_disposition(Side side) {
     if (!pack_ || !has_roster(side)) return;
     const core::ForceDisposition disposition = pack_->dispositions[core::side_index(side)];
     if (list(side).roster->disposition != disposition) {
-        list_mut(side).roster->disposition = disposition;  // a pack choice: the list stays the stock list (not edited)
+        list_mut(side).roster->disposition = disposition;  // a pack choice: a stock list stays one (not edited)
+        // A list from a file of the player's own now differs from it, so it is "not saved" (D-190 part 41).
+        const std::string& source = source_[core::side_index(side)];
+        const std::vector<std::string> stock = stock_files(faction(side));
+        if (!source.empty() && std::find(stock.begin(), stock.end(), source) == stock.end()) touched(side);
     }
 }
 
@@ -1047,9 +1051,9 @@ std::optional<std::string> ArmyBuilder::load(Side side, const fs::path& path) {
     armies_[i].battle_size = battle_size_;  // M116 (D-118): the builder's battle size, both lists
     edited_[i] = false;
     reports_[i].reset();
-    sync_pack_disposition(side);  // M140 (D-142)
     const fs::path rel = file.lexically_relative(data_root_);
     source_[i] = !rel.empty() && rel.generic_string().rfind("..", 0) != 0 ? rel.generic_string() : file.generic_string();
+    sync_pack_disposition(side);  // M140 (D-142); after the source, which says whether a change here is an edit
     if (selected_side_ == side) selected_unit_.reset();
     return std::nullopt;
 }

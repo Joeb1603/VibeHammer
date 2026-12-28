@@ -318,3 +318,20 @@ TEST(D190_Dispositions, ARefusedChoiceMovesWhenTheArmyChanges) {
     EXPECT_EQ(pack_disposition(again, Side::B), core::ForceDisposition::TakeAndHold);
     EXPECT_TRUE(again.can_start());
 }
+
+TEST(D190_Dispositions, APickOnAPlayersOwnListIsNotSaved) {
+    ArmyBuilder b = rosters();
+    ASSERT_EQ(b.use_mission_pack(), std::nullopt);
+    const std::filesystem::path file = std::filesystem::temp_directory_path() / "vibehammer_d190_disposition.json";
+    ASSERT_EQ(b.save(Side::B, file), std::nullopt);
+    ASSERT_EQ(b.load(Side::B, file), std::nullopt);
+    EXPECT_FALSE(b.edited(Side::B));
+    // The stock Tyranids can take Priority Assets: the file still says Take and Hold.
+    ASSERT_EQ(b.set_disposition(Side::B, core::ForceDisposition::PriorityAssets), std::nullopt);
+    EXPECT_TRUE(b.edited(Side::B));
+    std::filesystem::remove(file);
+    // The stock list stays the stock list.
+    b.reset_to_stock(Side::B);
+    ASSERT_EQ(b.set_disposition(Side::B, core::ForceDisposition::PriorityAssets), std::nullopt);
+    EXPECT_FALSE(b.edited(Side::B));
+}
