@@ -904,6 +904,9 @@ TEST(AR_TransportSupport, UnitsThatDisembarkedFromTheTauroxPrimeRerollHitsAtTheU
         const Model& m = unit_at(gs, unit).models.front();
         return rolls_with(attack_profile(gs, m, weapon_named(m, WeaponKind::Ranged), unit_at(gs, target), kShooting), rec);
     };
+    // Its effect for the army holds from the start of the Shooting phase.
+    in_force(gs, "Transport Support", trucks[0], 1);
+    gs.rule_effects.back().unit.reset();
     EXPECT_FALSE(rerolls(scions[0], gants));
     run(gs, has_shot(gs, trucks[0], "Storm bolter", {gants}), {});
     EXPECT_TRUE(rerolls(scions[0], gants));
@@ -913,6 +916,11 @@ TEST(AR_TransportSupport, UnitsThatDisembarkedFromTheTauroxPrimeRerollHitsAtTheU
     run(gs, has_shot(gs, trucks[1], "Storm bolter", {fex}), {});
     EXPECT_TRUE(rerolls(scions[1], fex));
     EXPECT_FALSE(rerolls(scions[0], fex));
+    // "Until the end of the phase": a TRANSPORT destroyed since doesn't end it.
+    std::erase_if(gs.units, [&](const Unit& u) { return u.id == trucks[0]; });
+    EXPECT_TRUE(rerolls(scions[0], gants));
+    // The rule has the engine keep which TRANSPORT each unit disembarked from.
+    EXPECT_TRUE(gs.army_rules->records.at(rec).reads_disembarked_from);
 }
 
 namespace {
