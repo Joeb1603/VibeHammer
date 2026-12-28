@@ -847,7 +847,7 @@ struct Trigger {
     std::vector<std::string> doctrines;
     // M181 (D-198, F6): opponent_gains_cp: the side that gained CP (the rules of its opponent hear it).
     std::optional<Side> gained_by;
-    // M181 (D-198, F5): has_shot (M209, D-239: and targets_selected): each attacking model and a unit it targeted (Select Targets), with its profile's name.
+    // M181 (D-198), M209 (D-239): has_shot, targets_selected: each attacking model, a unit it targeted, its profile.
     std::vector<std::pair<ModelId, UnitId>> aimed;
     std::vector<std::string> aimed_profiles;
 };

@@ -3051,7 +3051,9 @@ std::vector<RecordRollModifier> roll_modifiers_of(const Json& ms, const std::str
             r.near_in = positive(n, "within_in", at + " near_models");
             if (!n.contains("models")) fail(at, "D-239: \"near_models\" names its \"models\"");
             r.near_models = unit_filter(n.at("models"), at + " near_models models", false, true);
-            if (r.near_models->friendly) fail(at, "D-239: \"near_models\" are friendly models (no side)");
+            if (r.near_models->friendly || !static_filter(*r.near_models)) {
+                fail(at, "D-239: \"near_models\" are friendly models of keywords and types (no side)");
+            }
         } else {
             r.engaged_with = unit_filter(m.at("if_engaged_with"), at + " if_engaged_with");
             if (r.engaged_with->friendly != std::optional<bool>(false) || r.engaged_with->reads_state() ||
@@ -3161,7 +3163,8 @@ RecordStep heal_step(const Json& b, const std::string& at) {
     }
     if (b.contains("models")) {
         h.models = unit_filter(b.at("models"), at + " models", false, true);
-        if (h.models->friendly || h.models->reads_state() || !h.models->selected.empty()) {
+        // M209 (D-239): their "any_of" too ("Tempestus Scions models": the datasheet's, or the command squad's types).
+        if (h.models->friendly || !static_filter(*h.models)) {
             fail(at, "D-165: a heal's \"models\" are of model keywords, types or \"bodyguard\"");
         }
     }
@@ -4344,9 +4347,11 @@ void check_triggered(RecordEffect& e, const std::string& where) {
                 fail(where, "D-150: \"hit\" units are a has_shot trigger's (M159: or has_fought's)");
             }
             // M181 (D-198, F5): the units a named weapon targeted are a rule's has_shot trigger's (as they were).
-            if (x->targets && !x->weapons.empty() && o.on != std::vector<RecordTrigger>{RecordTrigger::HasShot}) {
+            // M209 (D-239, F2): or its targets_selected trigger's ("just after selecting a target for this model's ...").
+            if (x->targets && !x->weapons.empty() && o.on != std::vector<RecordTrigger>{RecordTrigger::HasShot} &&
+                o.on != std::vector<RecordTrigger>{RecordTrigger::TargetsSelected}) {
                 fail(where, "D-198: the units a named weapon targeted (\"targets\" with \"weapons\") are a has_shot "
-                            "trigger's");
+                            "trigger's (D-239: or a targets_selected one's)");
             }
         }
         if (const auto* x = std::get_if<RecordHeal>(&st); x != nullptr && x->units == RecordUnits::Selected) {
