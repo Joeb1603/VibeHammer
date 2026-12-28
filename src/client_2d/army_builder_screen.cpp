@@ -330,10 +330,12 @@ void ArmyBuilderScreen::draw_top(ArmyBuilder& b, float height, BuilderRequest& o
                         b.faction(side).name.c_str());
     draw_lists_menu(b, side);
 
-    // From the left: the name, which side's list, and whose army it is.
-    ImGui::SetCursorPos(ImVec2(pad, (height - em * 1.7f) * 0.5f));
-    theme::wordmark(1.7f);
-    ImGui::SameLine(0.0f, em * 1.6f);
+    // From the left: the way back (D-190 part 40, Joe's playtest: only "Use this list" went back), which side's list, and
+    // whose army it is.
+    ImGui::SetCursorPos(ImVec2(pad, by));
+    if (theme::quiet_button(std::string("\u2190 Main menu"), "Esc", ImVec2(em * 10.0f, bh))) out.kind = BuilderRequest::Kind::Done;
+    theme::item_tooltip("Back to the start screen. Both lists stay as they are now; Save keeps this one in a file.");
+    ImGui::SameLine(0.0f, em * 1.2f);
     const float sy = (height - em * 2.1f) * 0.5f;
     float sx = ImGui::GetCursorPosX();
     for (const Side s : {Side::A, Side::B}) {

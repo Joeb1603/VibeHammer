@@ -466,6 +466,8 @@ void App::draw_replay_controls() {
     if (ImGui::SliderInt("##frame", &slider, 0, static_cast<int>(last), format.c_str())) go_to(static_cast<std::size_t>(slider));
     ImGui::TextDisabled("Home and End go to the start and the end, L opens the log.");
     ImGui::Spacing();
+    if (theme::quiet_button(std::string("\u2190 Main menu"), "", ImVec2(width, h))) leave_game(Leave::MainMenu);
+    ImGui::Spacing();
     ImGui::TextDisabled("%s", timeline_.source().c_str());
     if (!timeline_.error().empty()) {
         ImGui::PushStyleColor(ImGuiCol_Text, theme::kBad);
