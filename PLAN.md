@@ -1728,7 +1728,16 @@ the coverage report rather than merging it.
       (`UnitJoin`), more than one Leader unit (`LeaderLimit`), enemy units targeted while engaged and dice counted per wound
       lost, a target marker placed and moved, and [PLASMA WARHEAD], with which the Deathstrike loads;
       `tests/replays/m210_long_tail.json`. The Aegis Defence Line is out with the z axis (D-240 section 6).
-13. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
+13. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms. Split by the coordinator's ruling of
+    2026-12-28, as M182 was:
+    - ✅ Done. **M211a: the bot** (D-241). Acceptance: the Deathstrike's marker, missile and move, M203's attack facts in
+      the odds, a stratagem that unlocks targets weighed with its shot, each behind a key (`D241_*`), and the soak's known
+      fallbacks fixed; the full `ctest`, the identity set with army rules off unchanged, the soak with army rules on.
+      Results: `target_marker`, `attack_facts` and `unlock_targets`, all on; no fallback left in the soak.
+    - **M211b: the client** (D-244). Acceptance: every card of the batch read against its text (D-209's way) and the
+      misreadings fixed; Orders in the datasheet window and the sidebar; the target marker's 6" and the units in it, our own
+      too, on the board and in the forecast; a Loyal Protector joined to a COMMAND SQUAD as it is added; the player-facing
+      claims checked (D-201 section 5).
 14. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
 
 M201-M206 can run at once; M207-M210 start as what they need merges (D-230 section 3).

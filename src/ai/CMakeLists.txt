@@ -19,6 +19,7 @@ add_library(wh40k_ai STATIC
     normal/charge.cpp
     normal/defaults.cpp
     normal/stratagems.cpp
+    normal/target_marker.cpp
     normal/flying.cpp
     normal/formation_shape.cpp
     normal/defense.cpp

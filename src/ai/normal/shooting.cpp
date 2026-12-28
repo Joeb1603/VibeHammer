@@ -21,6 +21,7 @@
 #include "normal/charge.hpp"
 #include "normal/mission_values.hpp"
 #include "normal/objectives.hpp"
+#include "normal/target_marker.hpp"
 #include "normal/value.hpp"
 
 namespace wh40k::ai::normal {
@@ -94,18 +95,37 @@ bool has_hazardous_ranged(const core::Unit& u) {
     return false;
 }
 
+// M211 (D-241): a [PLASMA WARHEAD]'s declaration: its attacks are made at every unit within 6" of its unit's marker.
+bool is_warhead(const core::Unit& u, const core::ShotDeclaration& d) {
+    const core::Model* m = core::find_model(u, d.model);
+    return m != nullptr && profile_of(*m, d).has<core::ability::PlasmaWarhead>();
+}
+
 // The declaration's value in unit shares; nullopt if the engine would refuse it. D-077 (M68): with `hazardous`, less
 // the expected loss to the unit's own hazard rolls (24.15: one per [HAZARDOUS] weapon selected, the engine's count;
-// 06.03, 06.02 through core), in its own unit shares.
+// 06.03, 06.02 through core), in its own unit shares. M211 (D-241): a [PLASMA WARHEAD]'s attacks at every unit within
+// reach of its marker, our own units' losses against it, less `held` (what keeping the missile for a later turn is worth).
 std::optional<double> declaration_value(analysis::OddsCache& cache, const core::GameState& state, core::UnitId unit,
                                         core::ShootingType type, const std::vector<core::ShotDeclaration>& shots,
                                         std::vector<analysis::TargetOutcome>* outcomes = nullptr,
-                                        bool hazardous = false, const ShootingAim* aim = nullptr) {
+                                        bool hazardous = false, const ShootingAim* aim = nullptr, double held = 0.0) {
     if (shots.empty()) return 0.0;
-    const std::vector<core::AttackBatch> batches = analysis::shooting_batches(state, unit, type, shots);
+    const bool warheads = cache.reads().warheads;
+    const std::vector<core::AttackBatch> batches = analysis::shooting_batches(state, unit, type, shots, warheads);
     if (batches.empty()) return std::nullopt;
     std::vector<analysis::TargetOutcome> outs = evaluate_in_best_order(cache, state, batches);
-    double v = share_value(state, outs);
+    double own = 0.0;  // our own units' shares (D-240: "each unit within 6\"")
+    if (warheads) {
+        const core::Unit& u = *state.find_unit(unit);
+        std::erase_if(outs, [&](const analysis::TargetOutcome& o) {
+            const core::Unit* t = state.find_unit(o.target);
+            if (t == nullptr || t->side != u.side) return false;
+            own += unit_share(state, *t, o.outcome.model_equivalents);
+            return true;
+        });
+        if (std::any_of(shots.begin(), shots.end(), [&u](const auto& d) { return is_warhead(u, d); })) own += held;
+    }
+    double v = share_value(state, outs) - own;
     if (hazardous) {
         const core::Unit& u = *state.find_unit(unit);
         const int rolls = core::hazardous_weapons_selected(state, core::make_weapon_selections(state, u, type, shots));
@@ -167,13 +187,13 @@ namespace {
 // combination broke a rule (not expected: each model's own choice).
 std::optional<double> descend(analysis::OddsCache& cache, const core::GameState& state, core::UnitId unit,
                               core::ShootingType type, const std::vector<std::vector<Loadout>>& cands,
-                              std::vector<Loadout>& current, bool hazardous, const ShootingAim* aim) {
+                              std::vector<Loadout>& current, bool hazardous, const ShootingAim* aim, double held = 0.0) {
     current.clear();
     for (const std::vector<Loadout>& mine : cands) {
         Loadout best;
         double best_value = -1.0;
         for (const Loadout& l : mine) {
-            const std::optional<double> v = declaration_value(cache, state, unit, type, l, nullptr, hazardous, aim);
+            const std::optional<double> v = declaration_value(cache, state, unit, type, l, nullptr, hazardous, aim, held);
             if (v && *v > best_value + kBetter) {
                 best_value = *v;
                 best = l;
@@ -181,7 +201,8 @@ std::optional<double> descend(analysis::OddsCache& cache, const core::GameState&
         }
         current.push_back(std::move(best));
     }
-    std::optional<double> value = declaration_value(cache, state, unit, type, flatten(current), nullptr, hazardous, aim);
+    std::optional<double> value =
+        declaration_value(cache, state, unit, type, flatten(current), nullptr, hazardous, aim, held);
     if (!value) return std::nullopt;
     for (int pass = 0; pass < kDescentPasses; ++pass) {
         bool improved = false;
@@ -192,7 +213,7 @@ std::optional<double> descend(analysis::OddsCache& cache, const core::GameState&
                 std::vector<Loadout> trial = current;
                 trial[i] = l;
                 const std::optional<double> v =
-                    declaration_value(cache, state, unit, type, flatten(trial), nullptr, hazardous, aim);
+                    declaration_value(cache, state, unit, type, flatten(trial), nullptr, hazardous, aim, held);
                 if (v && *v > *value + kBetter) {
                     value = v;
                     current = std::move(trial);
@@ -206,12 +227,15 @@ std::optional<double> descend(analysis::OddsCache& cache, const core::GameState&
 }
 
 // D-083 part 3 (M81): each model's loadouts with the most shots at `target` (all of them if none has one: a model
-// that can't reach it shoots as it likes).
-std::vector<std::vector<Loadout>> concentrated_on(const std::vector<std::vector<Loadout>>& cands, core::UnitId target) {
+// that can't reach it shoots as it likes). M211 (D-241): a [PLASMA WARHEAD] has no target of its own to concentrate.
+std::vector<std::vector<Loadout>> concentrated_on(const core::Unit& u, const std::vector<std::vector<Loadout>>& cands,
+                                                  core::UnitId target) {
     std::vector<std::vector<Loadout>> out;
     for (const std::vector<Loadout>& mine : cands) {
         const auto at = [&](const Loadout& l) {
-            return std::count_if(l.begin(), l.end(), [&](const core::ShotDeclaration& d) { return d.target == target; });
+            return std::count_if(l.begin(), l.end(), [&](const core::ShotDeclaration& d) {
+                return d.target == target && !is_warhead(u, d);
+            });
         };
         std::ptrdiff_t most = 0;
         for (const Loadout& l : mine) most = std::max(most, at(l));
@@ -254,15 +278,35 @@ std::optional<ShootingChoice> plan_shooting(analysis::OddsCache& cache, const co
                                             core::ShootingType type, const ShootingAim* aim) {
     const core::Unit* u = state.find_unit(unit);
     if (u == nullptr) return std::nullopt;
-    const std::vector<core::ShotDeclaration> options = core::shot_options(state, *u, type);
+    std::vector<core::ShotDeclaration> options = core::shot_options(state, *u, type);
     if (options.empty()) return std::nullopt;
     const bool hazardous = has_hazardous_ranged(*u);  // D-077
     if (aim != nullptr && !aim->active()) aim = nullptr;
+    // M211 (D-241): a [PLASMA WARHEAD]'s declarations are one and the same (its attacks are made at every unit within 6"
+    // of its marker, whichever enemy unit is named): the first is kept, and each loadout is tried without it too, so the
+    // missile is kept while a later turn's spot is worth more.
+    double held = 0.0;
+    bool warhead = false;
+    if (cache.reads().warheads) {
+        std::erase_if(options, [&](const core::ShotDeclaration& d) { return is_warhead(*u, d) && std::exchange(warhead, true); });
+        if (warhead) held = WarheadValues(cache, state, unit).held();
+    }
 
     std::vector<std::vector<Loadout>> cands;
-    for (const core::Model& m : u->models) cands.push_back(loadouts_for(*u, m, type, options));
+    for (const core::Model& m : u->models) {
+        cands.push_back(loadouts_for(*u, m, type, options));
+        if (!warhead) continue;
+        std::vector<Loadout> kept;  // the loadouts that keep the missile
+        for (Loadout l : cands.back()) {
+            if (std::erase_if(l, [u](const core::ShotDeclaration& d) { return is_warhead(*u, d); }) > 0 &&
+                std::find(kept.begin(), kept.end(), l) == kept.end()) {
+                kept.push_back(std::move(l));
+            }
+        }
+        cands.back().insert(cands.back().end(), kept.begin(), kept.end());
+    }
     std::vector<Loadout> current;
-    std::optional<double> value = descend(cache, state, unit, type, cands, current, hazardous, aim);
+    std::optional<double> value = descend(cache, state, unit, type, cands, current, hazardous, aim, held);
     if (!value) return std::nullopt;
     std::optional<core::UnitId> concentrated;
     if (aim != nullptr) {
@@ -270,6 +314,7 @@ std::optional<ShootingChoice> plan_shooting(analysis::OddsCache& cache, const co
         std::vector<core::UnitId> targets;
         for (const Loadout& l : current) {
             for (const core::ShotDeclaration& d : l) {
+                if (warhead && is_warhead(*u, d)) continue;
                 if (std::find(targets.begin(), targets.end(), d.target) == targets.end()) targets.push_back(d.target);
             }
         }
@@ -281,7 +326,7 @@ std::optional<ShootingChoice> plan_shooting(analysis::OddsCache& cache, const co
             for (const core::UnitId t : targets) {
                 std::vector<Loadout> conc;
                 const std::optional<double> v =
-                    descend(cache, state, unit, type, concentrated_on(cands, t), conc, hazardous, aim);
+                    descend(cache, state, unit, type, concentrated_on(*u, cands, t), conc, hazardous, aim, held);
                 if (v && (!best_conc || *v > *best_conc + kBetter)) {
                     best_conc = v;
                     best_loadouts = std::move(conc);
@@ -301,7 +346,7 @@ std::optional<ShootingChoice> plan_shooting(analysis::OddsCache& cache, const co
     out.shots = flatten(current);
     out.concentrated = concentrated;
     if (out.shots.empty()) return std::nullopt;
-    out.value = declaration_value(cache, state, unit, type, out.shots, &out.outcomes, hazardous, aim).value_or(0.0);
+    out.value = declaration_value(cache, state, unit, type, out.shots, &out.outcomes, hazardous, aim, held).value_or(0.0);
     return out;
 }
 
@@ -637,6 +682,9 @@ std::size_t choose_attack_batch(analysis::OddsCache& cache, const core::GameStat
                 }
                 value = unit_share(state, *target,
                                    best_value_starting_with(cache, v, 0, analysis::snapshot_of(*target, cache.records())));
+                // M211 (D-241): our own units a [PLASMA WARHEAD] reaches last, the least harm first.
+                const core::Unit* attacker = state.find_unit(f->attacker);
+                if (cache.reads().warheads && attacker != nullptr && attacker->side == target->side) value = -value;
             }
         }
         if (!best || value > best_value + kBetter) {
@@ -703,6 +751,10 @@ std::string describe_shooting(const core::GameState& state, const ShootingChoice
     for (const core::ShotDeclaration& d : choice.shots) {
         const core::Model* m = u != nullptr ? core::find_model(*u, d.model) : nullptr;
         const core::Unit* t = state.find_unit(d.target);
+        if (u != nullptr && is_warhead(*u, d)) {  // M211 (D-241): at every unit within reach of its marker
+            counts.emplace_back(profile_of(*m, d).name + " at its marker", 1);
+            continue;
+        }
         const std::string key = (m != nullptr ? profile_of(*m, d).name : std::string("?")) + " at " +
                                 (t != nullptr ? client::unit_display_name(state, t->id) : std::string("?"));
         auto it = std::find_if(counts.begin(), counts.end(), [&](const auto& c) { return c.first == key; });

@@ -33,6 +33,7 @@
 #include "directions.hpp"
 #include "normal/defense.hpp"
 #include "normal/fight.hpp"
+#include "normal/target_marker.hpp"
 #include "normal/value.hpp"
 #include "reach_area.hpp"
 #include "simulator.hpp"
@@ -1416,7 +1417,9 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
     // the take_to_the_skies key on, a normal or fall-back move is also planned taking to the skies, and the better kept.
     const bool skies_default = takes_to_the_skies_by_default(gs, *unit);
     const bool skies_too = !skies_default && weights.take_to_the_skies > 0.0 && core::can_fly(u);
-    // A move with no dice (Normal, Ordered Retreat): the whole plan.
+    // A move with no dice (Normal, Ordered Retreat): the whole plan. M211 (D-241): a rule can roll as the unit is selected
+    // to move (Ram Jets: D3" more M), and the bot's own roll isn't the game's: the plan then stops before the models move,
+    // and continue_unit_move plans them with the M in play.
     const auto planned = [&](const GameAction& start, double cost, bool skies) -> std::optional<Option> {
         Simulator sim(gs, seed);
         if (!sim.step(side, start).ok()) return std::nullopt;
@@ -1448,7 +1451,9 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
         o.steps.push_back(PlannedStep{state_hash(gs), start, {}});
         if (declare) o.steps.push_back(std::move(*declare));
         if (mobile) o.steps.push_back(std::move(*mobile));
-        for (PlannedStep& s : pm->steps) o.steps.push_back(std::move(s));
+        if (!sim.rolled()) {
+            for (PlannedStep& s : pm->steps) o.steps.push_back(std::move(s));
+        }
         return o;
     };
     // The move both ways when the key weighs it, the better kept (ties: on the ground).
@@ -1502,6 +1507,19 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
         }
     }
     if (options.empty()) return std::nullopt;
+    // M211 (D-241): what each kind of move does for the unit's target marker and missile (normal/target_marker.hpp).
+    if (weights.target_marker > 0.0) {
+        const WarheadMoveTerms t = warhead_move_terms(cache, gs, *unit);
+        for (Option& o : options) {
+            const core::MoveType type = std::get<core::action::StartMove>(o.start).move_type;
+            const double add = type == core::MoveType::RemainStationary ? t.stationary
+                               : type == core::MoveType::Advance || type == core::MoveType::FallBack ? t.cannot_shoot
+                                                                                                    : 0.0;
+            if (add == 0.0) continue;
+            o.value += add;
+            o.text += add > 0.0 ? ", to fire at its marker (" + signed_value(add) + ")" : " (its marker stays: " + signed_value(add) + ")";
+        }
+    }
     const auto best_of = [&](std::optional<std::size_t> skip) {
         std::optional<std::size_t> b;
         for (std::size_t i = 0; i < options.size(); ++i) {

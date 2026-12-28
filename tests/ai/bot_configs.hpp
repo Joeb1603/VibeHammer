@@ -50,6 +50,20 @@ inline wh40k::ai::BotConfig without_m182b(wh40k::ai::BotConfig c = {}) {
     return c;
 }
 
+// M211 (D-241): the bot as it was at M210 in a game with army rules: a target marker placed as any other marker and its
+// missile valued by the one unit named, its odds without M203's facts of the attack, and a stratagem that unlocks targets
+// weighed with the policy's own shot. A game without army rules plays the same either way.
+inline wh40k::ai::normal::MoveWeights without_m211(wh40k::ai::normal::MoveWeights w) {
+    w.attack_facts = 0.0;
+    w.target_marker = 0.0;
+    w.unlock_targets = 0.0;
+    return w;
+}
+inline wh40k::ai::BotConfig without_m211(wh40k::ai::BotConfig c = {}) {
+    c.move = without_m211(c.move);
+    return c;
+}
+
 // M154 (D-156): the bot as it was before M154 in a game with army rules: it declines every record's optional use, faction
 // stratagem and cost change, takes the first listed choice or selection, and its odds read the datasheets alone (M147-
 // M153). A game without army rules plays the same either way.
@@ -63,6 +77,7 @@ inline wh40k::ai::BotConfig without_army_rule_play(wh40k::ai::BotConfig c = {}) 
     c.move.rule_positions = 0.0;  // M169 (D-176): nor the rules' positional answers (M168b's)
     c.move.orders = 0.0;          // M202 (D-232): nor Orders
     c.move = without_m182b(c.move);  // M182b (D-202): nor batch 4.3's
+    c.move = without_m211(c.move);   // M211 (D-241): nor batch 4.5's
     return c;
 }
 

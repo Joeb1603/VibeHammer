@@ -8,6 +8,7 @@
 #include "core/engine/action_forecast.hpp"
 #include "core/engine/engine.hpp"
 #include "core/geometry/distance.hpp"
+#include "core/rules/record_effects.hpp"
 #include "core/rules/scoring_forecast.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/state/mission_queries.hpp"
@@ -18,6 +19,7 @@
 #include "normal/mission_values.hpp"
 #include "normal/move_score.hpp"
 #include "normal/shooting.hpp"
+#include "normal/target_marker.hpp"
 #include "normal/value.hpp"
 #include "unit_style.hpp"
 
@@ -260,6 +262,10 @@ std::optional<PolicyResult> decide_mission_action(analysis::OddsCache& cache, co
                 if (const auto shots = plan_shooting(cache, state, id, shoot->type, &*aim)) {
                     c.shares = std::max(c.shares, shots->value);
                 }
+            }
+            // M211 (D-241): and the target marker it would have placed or moved as it was selected to shoot.
+            if (weights.target_marker > 0.0 && core::places_target_marker(state, *state.find_unit(id))) {
+                c.shares += kWarheadKept * std::max(0.0, WarheadValues(cache, state, id).gain());
             }
         }
         if (core::action_bars_charge(acting)) {

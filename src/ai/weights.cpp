@@ -93,6 +93,9 @@ void apply_weights(const std::string& text, normal::MoveWeights& w) {
         } else if (key == "chooser_turn" || key == "rule_positions") {  // M169 (D-176): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             (key == "chooser_turn" ? w.chooser_turn : w.rule_positions) = d;
+        } else if (key == "attack_facts" || key == "target_marker" || key == "unlock_targets") {  // M211 (D-241): 0 or 1
+            if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
+            (key == "attack_facts" ? w.attack_facts : key == "target_marker" ? w.target_marker : w.unlock_targets) = d;
         } else if (key == "orders") {  // M202 (D-232): 0 or 1
             if (d != 0.0 && d != 1.0) throw std::invalid_argument(key + " is 0 or 1");
             w.orders = d;

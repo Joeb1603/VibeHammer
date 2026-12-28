@@ -93,6 +93,19 @@ public:
     void set_records(const core::GameState* state) noexcept { records_ = state; }
     [[nodiscard]] const core::GameState* records() const noexcept { return records_; }
 
+    // M211 (D-241): what else the reads made with this cache take in, each a bot key (MoveWeights) of the decision:
+    // - `attack_facts`: a hypothetical attack is read with the facts the engine decides at Select Targets (within half
+    //   range, a block that makes it always so, the benefit of cover) and its dice as the engine gathers them; at false
+    //   the records' effects that read those facts never hold (as M154);
+    // - `warheads`: a [PLASMA WARHEAD]'s attacks are counted at every unit within 6" of its marker, our own against it; at
+    //   false at the one unit its declaration names (as M210).
+    struct Reads {
+        bool attack_facts = true;
+        bool warheads = true;
+    };
+    void set_reads(Reads reads) noexcept { reads_ = reads; }
+    [[nodiscard]] const Reads& reads() const noexcept { return reads_; }
+
 private:
     // (skill or -1, torrent, strength, hit modifier, wound modifier, toughness, [SUSTAINED HITS] X, [TWIN-LINKED], M96
     // (D-097): 15.09 snap shooting, M99 (D-101): the critical wound threshold (24.03) and [DEVASTATING WOUNDS] (24.10),
@@ -117,6 +130,7 @@ private:
     std::size_t computed_ = 0;
     std::size_t lookups_ = 0;
     const core::GameState* records_ = nullptr;
+    Reads reads_;
 };
 
 // M154 (D-156): `&state` when `key` (MoveWeights::army_rule_odds) is above 0 and records are in play (army rules on,
@@ -263,10 +277,13 @@ struct SampledOutcome {
 
 // The batches the engine would gather for these declarations (make_weapon_selections / make_melee_selections,
 // then gather_attack_batches with shooting_context / the Fighting context). Empty when shot_problems /
-// melee_problems isn't empty.
+// melee_problems isn't empty. M211 (D-241): with `every_unit`, a [PLASMA WARHEAD]'s attacks at every unit within 6" of
+// its marker, friends included, as the engine resolves them (core::resolved_shots); without it at the unit its declaration
+// names alone.
 [[nodiscard]] std::vector<core::AttackBatch> shooting_batches(const core::GameState& state, core::UnitId shooter,
                                                               core::ShootingType type,
-                                                              std::span<const core::ShotDeclaration> shots);
+                                                              std::span<const core::ShotDeclaration> shots,
+                                                              bool every_unit = false);
 [[nodiscard]] std::vector<core::AttackBatch> melee_batches(const core::GameState& state, core::UnitId attacker,
                                                            std::span<const core::MeleeDeclaration> declarations);
 

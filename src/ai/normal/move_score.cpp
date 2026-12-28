@@ -13,6 +13,7 @@
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/charge.hpp"
+#include "core/rules/shooting.hpp"
 #include "core/rules/unit_actions.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/points_destroyed.hpp"
@@ -362,6 +363,17 @@ MoveScore score_once(MoveScoreContext& ctx, const PlannedEnd& plan, const std::o
         s.cards = ctx.card_rate() * c->vp(plan.positions, survive);
         s.total += s.cards;
     }
+    // M211 (D-241): ending within reach of a target marker whose missile may be fired before the unit moves again.
+    for (const WarheadThreat& w : ctx.warheads()) {
+        const core::BasePose marker{w.marker, core::Base{core::BaseShape::Round, 0.0f, 0.0f}, 0.0f};
+        for (std::size_t i = 0; i < us.models.size() && i < plan.positions.size(); ++i) {
+            const core::BasePose at{plan.positions[i], us.models[i].base, us.models[i].facing_deg};
+            if (!core::within(core::base_distance(marker, at), core::inches_to_mm(core::kPlasmaWarheadIn))) continue;
+            s.warhead -= w.cost;
+            s.total -= w.cost;
+            break;
+        }
+    }
     return s;
 }
 
@@ -603,6 +615,7 @@ MoveScoreContext::MoveScoreContext(analysis::OddsCache& cache, const core::GameS
             if (sight_) x.terrain = terrain_side(*o, x.models);
             others_.push_back(std::move(x));
         }
+        if (weights_.target_marker > 0.0 && !origin.markers.empty()) warheads_ = warhead_threats(cache_, origin, us_);  // D-241
         // M87 (D-086): the objective areas (under a mission only).
         const bool on = objectives_on(origin, weights_);
         if (on) {

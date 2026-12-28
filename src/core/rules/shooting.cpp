@@ -384,13 +384,6 @@ std::optional<std::string> plasma_warhead_problem(const GameState& state, const 
     return std::nullopt;
 }
 
-// "each unit within 6\" of the centre of its Deathstrike Target marker" (D-009: any part of any of its models' bases).
-bool within_plasma_warhead(const RuleMarker& marker, const Unit& unit) {
-    const BasePose centre{marker.position, Base{BaseShape::Round, 0.0f, 0.0f}, 0.0f};
-    const std::optional<float> d = model_distance_to_unit(centre, unit);
-    return d && within(*d, inches_to_mm(6.0f));
-}
-
 // M54: the checks of declaration_problem that don't depend on the target, as a yes/no (04.01, D-026, D-071,
 // 10.05, 10.06). D-069: a random A or D is rolled, so it is no reason to refuse (D-002 is replaced).
 bool profile_selectable(const GameState& state, const Unit& unit, const Model& model, const Weapon& weapon,
@@ -424,7 +417,7 @@ void for_each_shot_option(const GameState& state, const Unit& unit, ShootingType
                         continue;
                     }
                     // M210 (D-240): a Plasma Warhead's declaration names an enemy unit its attacks are resolved against.
-                    const bool ok = is_plasma_warhead(profile) ? within_plasma_warhead(*target_marker(state, unit), target)
+                    const bool ok = is_plasma_warhead(profile) ? within_plasma_warhead(target_marker(state, unit)->position, target)
                                                                : target_ok(unit, model, profile, type, target, facts);
                     if (ok && !found(ShotDeclaration{model.id, w, p, target.id})) {
                         return;
@@ -476,7 +469,7 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
         // M210 (D-240): "do not select a target": the declaration names one enemy unit its attacks are resolved against
         // (own decision: it is shot only while there is one), and no rule about a target applies.
         if (auto p = plasma_warhead_problem(state, unit, profile, type)) return p;
-        if (!within_plasma_warhead(*target_marker(state, unit), *target)) {
+        if (!within_plasma_warhead(target_marker(state, unit)->position, *target)) {
             return "D-240: " + unit_label(target->id) + " is not within 6\" of the centre of " + unit_label(unit.id) +
                    "'s marker ('" + profile.name + "', Plasma Warhead)";
         }
@@ -755,6 +748,12 @@ AttackContext shooting_context(const GameState& state, const Unit& unit, Shootin
     return context;
 }
 
+bool within_plasma_warhead(const Position& marker, const Unit& unit) {
+    const BasePose centre{marker, Base{BaseShape::Round, 0.0f, 0.0f}, 0.0f};
+    const std::optional<float> d = model_distance_to_unit(centre, unit);
+    return d && within(*d, inches_to_mm(kPlasmaWarheadIn));
+}
+
 std::vector<ShotDeclaration> resolved_shots(const GameState& state, const Unit& unit,
                                             std::span<const ShotDeclaration> shots) {
     std::vector<ShotDeclaration> out;
@@ -770,7 +769,7 @@ std::vector<ShotDeclaration> resolved_shots(const GameState& state, const Unit& 
         }
         const auto each = [&](auto of) {
             for (const Unit& u : state.units) {
-                if (is_destroyed(u) || !of(u) || !within_plasma_warhead(*marker, u)) continue;
+                if (is_destroyed(u) || !of(u) || !within_plasma_warhead(marker->position, u)) continue;
                 ShotDeclaration at = s;
                 at.target = u.id;
                 out.push_back(at);

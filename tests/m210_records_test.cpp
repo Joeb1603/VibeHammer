@@ -3,7 +3,7 @@
 // engaged and models paid for the wounds (CALLOUS SACRIFICE, LA3), and the Deathstrike's target marker and its missile that
 // selects no target (LA4). LA5 (the Aegis Defence Line) is out: D-240.
 
-#include "support/astra_fixtures.hpp"
+#include "support/m210_fixtures.hpp"
 
 #include <map>
 #include <utility>
@@ -343,38 +343,6 @@ TEST(AR_UnitComposition, ARosterReadsItFromTheDatasheetsRecord) {
 
 // ==== LA3: CALLOUS SACRIFICE ====
 
-namespace {
-
-// Side A's Cadian Shock Troops engaged with a Carnifex, a Leman Russ behind them; side B's Termagants far off. In side A's
-// first Shooting phase, CALLOUS SACRIFICE not yet used.
-struct Combat {
-    GameState gs;
-    UnitId troops, tank, fex, gants;
-};
-Combat combat() {
-    Combat c{battle({am("cadian_shock_troops", 15.0f), am("leman_russ_battle_tank", 40.0f)}, {carnifex(15.0f), termagants(45.0f)},
-                    "Siege Regiment"),
-             {}, {}, {}, {}};
-    c.tank = place(c.gs, "Leman Russ Battle Tank", 30, 6);
-    c.troops = place(c.gs, "Shock Trooper Sergeant", 10, 20);
-    c.fex = place(c.gs, "Carnifex", 12, 23, Side::B);
-    c.gants = place(c.gs, "Termagants", 40, 40, Side::B);
-    start_game_paced(c.gs);
-    drive(c.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
-    c.gs.command_points = {3, 3};
-    return c;
-}
-
-const std::string kCannon = "Leman Russ battle cannon";
-const std::string kSacrifice = "CALLOUS SACRIFICE";
-
-action::Shoot tank_shot(const GameState& gs, UnitId tank, const std::string& weapon, UnitId target) {
-    const Model& m = unit_at(gs, tank).models.front();
-    return action::Shoot{tank, ShootingType::Normal, {ShotDeclaration{m.id, weapon_index(m, weapon), 0, target}}};
-}
-
-}  // namespace
-
 TEST(AR_CallousSacrifice, ItTargetsAPlatoonUnitEngagedWithAnEnemyUnit) {
     Combat c = combat();
     ASSERT_TRUE(is_engaged(c.gs, unit_at(c.gs, c.troops)));
@@ -473,43 +441,6 @@ TEST(AR_CallousSacrifice, WithoutItNoWoundIsRolledFor) {
 }
 
 // ==== LA4: the Deathstrike ====
-
-namespace {
-
-const std::string kMissile = "Deathstrike Missile";
-
-// The Deathstrike at (20, 6); side B's Termagants and a Carnifex far north, a second Termagants unit within 6" of the
-// first; side A's Cadian Shock Troops near them. At side A's first Shoot decision.
-struct Launch {
-    GameState gs;
-    UnitId strike, troops, near, other, fex;
-};
-Launch launch(bool marked) {
-    Launch l{battle({am("deathstrike", 20.0f), am("cadian_shock_troops", 40.0f)}, {termagants(10.0f), termagants(25.0f), carnifex(50.0f)}),
-             {}, {}, {}, {}, {}};
-    l.strike = place(l.gs, "Deathstrike", 20, 6);
-    l.troops = place(l.gs, "Shock Trooper Sergeant", 18, 28);
-    std::vector<UnitId> gants;
-    for (const Unit& u : l.gs.units) {
-        if (u.side == Side::B && u.models.front().type_name == "Termagants") gants.push_back(u.id);
-    }
-    l.near = gants.at(0);
-    l.other = gants.at(1);
-    row_at(unit_at(l.gs, l.near), 18, 33);
-    row_at(unit_at(l.gs, l.other), 40, 40);
-    l.fex = place(l.gs, "Carnifex", 20, 37, Side::B);
-    if (marked) l.gs.markers.push_back(RuleMarker{Side::A, "Deathstrike Target marker", at(20, 33), 40.0f, l.strike});
-    start_game_paced(l.gs);
-    drive(l.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
-    return l;
-}
-action::Shoot fire(const GameState& gs, UnitId unit, const std::string& weapon, UnitId target) {
-    const Model& m = unit_at(gs, unit).models.front();
-    return action::Shoot{unit, ShootingType::Normal, {ShotDeclaration{m.id, weapon_index(m, weapon), 0, target}}};
-}
-const RuleMarker* marker_of(const GameState& gs, UnitId unit) { return target_marker(gs, unit_at(gs, unit)); }
-
-}  // namespace
 
 TEST(AR_DeathstrikeMissile, SelectedToShootItPlacesItsMarkerAnywhereThenMovesItElsewhere) {
     Launch l = launch(false);

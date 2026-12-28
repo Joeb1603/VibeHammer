@@ -172,6 +172,14 @@ struct SelectionDice {
 // hypothetical volleys; the engine rolls it before Select Targets).
 [[nodiscard]] SelectionDice selection_dice(const WeaponProfile& weapon, const WeaponSelection& selection,
                                            const AttackContext& context);
+// M211 (D-241): the same with the records in play (gather_attack_batches' own reading, shared with the bot's odds): the
+// records' modifiers of the A (M148), the abilities granted or removed that it reads (M174b), a target counted as fewer
+// than five models for [BLAST] (M168) and [RAPID FIRE] up to the full range (M174b). `fx`: record_attack_effects of the
+// same attack; `model` is one of `attacker`'s and `weapon` one of its profiles.
+[[nodiscard]] SelectionDice record_selection_dice(const GameState& state, const Unit& attacker, const Model& model,
+                                                  const WeaponProfile& weapon, const WeaponSelection& selection,
+                                                  const AttackContext& context, const Unit& target,
+                                                  const RecordAttackEffects& fx);
 // The same for a weapon with a fixed A: selection_dice(...).dice. Precondition (std::logic_error otherwise): the A is
 // fixed (D-069: a random A is rolled when its batch is resolved).
 [[nodiscard]] int gather_attack_dice(const WeaponProfile& weapon, const WeaponSelection& selection,
