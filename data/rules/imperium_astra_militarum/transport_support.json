@@ -30,14 +30,12 @@
     },
     {
       "when": {
-        "aura": {
-          "units": {
-            "side": "friendly",
-            "disembarked_from": "this"
-          }
-        }
+        "on": "start_of_phase",
+        "phase": "shooting",
+        "player": "self"
       },
-      "decision": "optional",
+      "who": "army",
+      "for": "phase",
       "do": [
         {
           "reroll": {
@@ -48,7 +46,8 @@
                 "selected": "transport_support",
                 "own": "transport"
               }
-            }
+            },
+            "decision": "optional"
           }
         }
       ]

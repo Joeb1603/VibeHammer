@@ -836,6 +836,9 @@ std::string weapons_words(const Json& attacks) {
             who = "a unit" + st;  // M162 (D-168)
         }
         if (!who.empty()) out += " against " + who + where;
+        if (rest.contains("own") && rest.at("own") == "transport") {  // M209 (D-239, F6): Transport Support
+            out += " selected by the TRANSPORT the attacking unit disembarked from this turn";
+        }
     }
     // M183 (D-209): D-164's attack conditions on the target (Indomitor Doctrines' "the closest eligible target").
     if (attacks.value("closest", false)) out += " against the closest eligible target";

@@ -7353,7 +7353,9 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     r.reads_hidden = has_key(j, "hidden");
     // M203 (D-233): CN4's and AT4's state, recorded only for a record that reads it.
     r.reads_was_charged = reads_event(j, "was_charged");
-    r.reads_disembarked_from = has_key(j, "disembarked_from") || has_key(j, "transport");  // M207 (D-237): and its place
+    // M207 (D-237): and its place; M209 (D-239, F6): and an attack's "own": "transport".
+    r.reads_disembarked_from =
+        has_key(j, "disembarked_from") || has_key(j, "transport") || has_key_value(j, "own", "transport");
     r.reads_set_up_phase = reads_phase_event(j, "set_up");                                 // M207 (D-237)
     r.reads_stratagems = has_key(j, "stratagems_this_phase") || has_key(j, "not_stratagems_this_phase");
     r.reads_against_closest = has_key_value(j, "against", "closest");
