@@ -1761,7 +1761,7 @@ as before; the coverage table shows nothing "not applied" in the catalogue but t
 
 ---
 
-### M214: the bot's waiting time (D-245)
+### M214: the bot's waiting time (D-245) ✅ Done
 
 From M212's review (D-242 section 6), the coordinator's ruling of 2026-12-28: its own small milestone, run before M189. In
 the review's 22 Astra Militarum games at 2,000 points the bot spent 47% of its thinking on reaction windows it then
@@ -1775,6 +1775,11 @@ only when nothing in it can gain. No tighter `chooser_budget` (it would cut the 
 **Done when:** the same 22 games measured with the old and the new bot, showing the waiting saved; the bot plays no worse
 (the same decisions, or head to head with army rules on a difference within chance); with army rules off every game byte for
 byte as before (the identity set); tests `D245_*`; the full `ctest`.
+
+**Results** (D-245): the 22 games play the same 21,728 decisions, and the bot thinks for 7.5 minutes in them instead of 102:
+the longest single wait 1.7 s instead of 32.8, 8 waits over a second instead of 1,416, one side's thinking in a battle round
+typically 1.7 s instead of 16.4. No window is skipped and nothing weighed was cut: the simulated turns read the army rules
+through an index, remember who sees whom and where big bases meet, and list only the answers they use. Next: M189.
 
 ---
 
