@@ -136,8 +136,8 @@ TEST(D148_Reader, EveryShippedRecordReadsAndWritesBackExactly) {
     // (D-203): 7 more (the Drop Pod's three rules and the wargear abilities of the datasheets it gives list building);
     // M206 (D-236): 51 more (the Astra Militarum army rules' and datasheet abilities' records); M208 (D-238): 33 more (the records of
     // M203's and M204's cases)
-    ASSERT_EQ(records.records.size(), 1759u);
-    ASSERT_EQ(records.files.size(), 1759u);
+    ASSERT_EQ(records.records.size(), 1801u);
+    ASSERT_EQ(records.files.size(), 1801u);
     for (std::size_t i = 0; i < records.records.size(); ++i) {
         SCOPED_TRACE(records.files[i]);
         const Json file = read_json_file(repo_root() / records.files[i]);

@@ -17,7 +17,7 @@
             "none_of": [
               {
                 "carrying": {
-                  "any_keywords": [
+                  "keywords": [
                     "INFANTRY"
                   ]
                 }
