@@ -85,13 +85,14 @@ TEST(D230_Survey, EveryRuleNotAppliedInTheCatalogueHasARow) {
     for (const Json& r : survey().at("rows")) rows.emplace(r.at("hash").get<std::string>(), &r);
     EXPECT_EQ(survey().at("catalogue").get<std::string>(), kCatalogue);
     int seen = 0;
-    std::map<std::string, int> out_keys;  // by hash: the Crucible's keys, out by M200's records
+    std::map<std::string, int> out_keys;  // by hash: the Crucible's keys, out by M200's and M209's records
     for (const Json& entry : report().at("catalogues")) {
         if (entry.at("catalogue").get<std::string>() != kCatalogue) continue;
         ++seen;
         for (const Json& r : entry.at("rules")) {
             const std::string status = r.at("status").get<std::string>();
-            // M200 (D-230): the Crucible's three texts were not applied at M200; its records make them not in play.
+            // M200 (D-230): the Crucible's three texts were not applied at M200; its records make them not in play. M209
+            // (D-239): and the Orders lines of its two commanders, which M201 brought in.
             const bool out = status == "not_in_play" && r.at("reason").get<std::string>() == kCrucibleReason &&
                              rows.count(r.at("hash").get<std::string>()) != 0;
             if (status != "not_applied" && !out) continue;
@@ -104,9 +105,12 @@ TEST(D230_Survey, EveryRuleNotAppliedInTheCatalogueHasARow) {
     for (const auto& [hash, row] : rows) {
         SCOPED_TRACE(row->at("name").get<std::string>());
         const int keys = out_keys.count(hash) != 0 ? out_keys.at(hash) : 0;
-        EXPECT_EQ(keys, row->at("record").get<std::string>() == "M200" ? row->at("keys").get<int>() : 0);
+        const Json& cases = row->at("cases");
+        // The Crucible's (X2); its wargear texts have no key (the fetch tool keeps none of theirs).
+        const bool crucible = std::find(cases.begin(), cases.end(), Json("X2")) != cases.end() && row->at("source") != "wargear";
+        EXPECT_EQ(keys, crucible ? row->at("keys").get<int>() : 0);
     }
-    EXPECT_EQ(out_keys.size(), 3u);
+    EXPECT_EQ(out_keys.size(), 5u);
 }
 
 TEST(D230_Survey, EveryRowNamesKnownCasesAndAMilestoneOfTheBatch) {

@@ -1,5 +1,5 @@
 {
-  "description": "M209 (D-239): a battle with army rules on: a Banehammer against three units of ten Termagants and a Carnifex, side A first, seed 209. In side A's first Shooting phase its tremor cannon targets one of the Termagants units: it and the other unit within 3\" of it take their battle-shock tests (Tremor Quake) before the attacks; every other answer neutral; it stops at the attacks' first roll.",
+  "description": "M209 (D-239): a battle with army rules on: a Banehammer against three units of ten Termagants and a Carnifex, side A first, seed 209. In side A's first Shooting phase its tremor cannon targets one of the Termagants units: it and the other unit within 3\" of it take their battle-shock tests (Tremor Quake) before the attacks; every other answer neutral; it stops once the Banehammer's attacks are resolved.",
   "expect": {
     "battle_round": 1,
     "models": [
@@ -9,62 +9,6 @@
         "wounds_remaining": 24,
         "x_mm": 750.3999633789063,
         "y_mm": 254.0
-      },
-      {
-        "model": 2,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 623.8499755859375,
-        "y_mm": 863.5999755859375
-      },
-      {
-        "model": 3,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 665.0499877929688,
-        "y_mm": 863.5999755859375
-      },
-      {
-        "model": 4,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 706.25,
-        "y_mm": 863.5999755859375
-      },
-      {
-        "model": 5,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 747.449951171875,
-        "y_mm": 863.5999755859375
-      },
-      {
-        "model": 6,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 788.6499633789063,
-        "y_mm": 863.5999755859375
-      },
-      {
-        "model": 7,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 623.8499755859375,
-        "y_mm": 904.7999877929688
-      },
-      {
-        "model": 8,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 665.0499877929688,
-        "y_mm": 904.7999877929688
-      },
-      {
-        "model": 9,
-        "unit": 2,
-        "wounds_remaining": 1,
-        "x_mm": 706.25,
-        "y_mm": 904.7999877929688
       },
       {
         "model": 10,
@@ -5042,6 +4986,75 @@
         "kind": "RollDice",
         "roll": "RuleTest",
         "unit": 3
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "RandomAttacks",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Hit",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Wound",
+        "unit": 1
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "DeclineStratagems"
+      },
+      "side": "A"
+    },
+    {
+      "action": {
+        "kind": "RollDice",
+        "roll": "Save",
+        "unit": 2
+      },
+      "side": "B"
+    },
+    {
+      "action": {
+        "kind": "OrderCasualties",
+        "priority": [
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "target": 2
       },
       "side": "B"
     }
