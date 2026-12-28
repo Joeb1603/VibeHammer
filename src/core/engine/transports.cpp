@@ -415,10 +415,17 @@ ValidationResult validate_details(const GameState& state, Side, const action::Ca
 
 void apply_details(GameState& state, Side, const action::CancelDisembark& a, DiceSource&, Events& events) {
     const DisembarkInProgress d = current_mut(state);
+    const bool no_set_up = !d.arrival && records_in_play(state) && !propose_current_disembark(state).has_value();
     end_current(state);
     // App 03.02 / 03.02.01: returned to its TRANSPORT; it has not been selected to move (an arrival disembark's unit was
     // never selected: D-175).
-    if (!d.arrival) find_embarked_mut(state, a.unit)->unit.phase_flags.selected_to_move = false;
+    if (!d.arrival) {
+        EmbarkedUnit& e = *find_embarked_mut(state, a.unit);
+        e.unit.phase_flags.selected_to_move = false;
+        // M212 (D-242): one that must disembark (Aerial Seeding) and has no legal set-up stays embarked, as D-175 has it
+        // for an arrival disembark: selected still, or the Move Units step would wait for it for ever.
+        if (no_set_up && must_disembark(state, e)) e.unit.phase_flags.selected_to_move = true;
+    }
     events.push_back(event::DisembarkCancelled{a.unit, d.transport});
 }
 

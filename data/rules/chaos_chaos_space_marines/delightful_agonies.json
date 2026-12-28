@@ -8,6 +8,7 @@
   },
   "effects": [
     {
+      "who": "this_model",
       "limit": "once_per_battle",
       "do": [
         {

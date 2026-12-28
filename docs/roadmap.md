@@ -267,7 +267,9 @@ batch 4.2 (the rest of Chaos Space Marines and Tyranids, block first), planned w
 (M157-M169, D-163-D-176) applied every rule of the two catalogues, their allied units' included, but Crucible content
 and 15 rules not in play in a Chaos Space Marines army; M170 (done, D-177) reviewed it
 (`docs/dev/reviews/2026-12-20_phase4_batch42_review.md`) and proposed batch 4.3, Space Marines with the chapters
-(M171-M183), planned from the coordinator's rulings.*
+(M171-M183), planned from the coordinator's rulings. Batch 4.3 (reviewed by M183, D-209) and batch 4.5, Astra Militarum
+(M200-M213, reviewed by M212, D-242, `docs/dev/reviews/2026-12-28_phase4_batch45_review.md`), are done; batches 4.4
+(Necrons) and 4.6 (the Knights) are planned, in part done, and paused (2026-12-28).*
 
 Datasheet abilities, faction rules, detachment rules, enhancements and stratagems. There are thousands of them, so
 they cannot be hand-written one function each. The plan is an **effect layer**: a rule is a data record made of a

@@ -362,6 +362,9 @@ PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vect
         if (normal::is_target_marker_answer(gs, r->action)) return std::move(*r);
         if (auto rest = normal::without_target_marker_uses(gs, weighed ? *weighed : legal)) weighed = std::move(rest);
     }
+    // M212 (D-242): nor the use of a rule that issues Orders at no cost: the window opens again after it, and weighing its
+    // other rules before each OFFICER's took minutes of a large army's Command phase.
+    if (weights.orders > 0.0 && normal::is_free_orders_answer(gs, r->action)) return std::move(*r);
     const std::vector<GameAction>& answers = weighed ? *weighed : legal;
     if (normal::chooser_applies(gs, answers, weights)) {
         // M211 (D-241): a stratagem that unlocks targets (D-240) is weighed with the shot it unlocks.

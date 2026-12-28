@@ -1311,6 +1311,42 @@ TEST(AR_AerialSeeding, ItsPassengersDisembarkAtOnceAfterARapidIngressInTheOppone
     }
 }
 
+TEST(AR_AerialSeeding, APassengerWithNoLegalSetUpStaysEmbarkedAndTheStepGoesOn) {
+    // M212 (D-242): the TRANSPORT arrives in its own player's Move Units step and every spot by it is within 8" of the
+    // enemy: the passengers must disembark, can't be set up, and stay embarked. The step doesn't wait for them again (a
+    // bot game went round for ever between StartDisembark and CancelDisembark).
+    Json j = transport_in_reserves();
+    j["army_rules"] = {{"A", {{"rules", Json::array()}}}, {"B", {{"rules", Json::array()}}}};
+    wh40k::test::add_test_record(j, Side::A, "d175_aerial_seeding", {"Stand-in Transport"});
+    GameState gs = build(j);
+    (void)start_game(gs);
+    const auto arrival_step = [](const GameState& s) {
+        return s.flow.battle_round == 2 && s.flow.stage == Stage::MoveUnits && turn_side(s) == Side::A &&
+               s.pending && std::holds_alternative<decision::MoveUnits>(s.pending->kind);
+    };
+    paced_neutral_until(gs, arrival_step);
+    ASSERT_TRUE(arrival_step(gs));
+    std::optional<GameAction> arrive;
+    for (const GameAction& a : legal_actions(gs, Side::A)) {
+        const auto* d = std::get_if<action::DeployUnit>(&a);
+        if (d != nullptr && d->unit == kTransport && !d->models.empty()) arrive = a;
+    }
+    ASSERT_TRUE(arrive.has_value());
+    (void)apply_action(gs, Side::A, *arrive);
+    ring_of_gants(gs);
+    const GameAction stay = action::StartMove{kPassengers, MoveType::RemainStationary, std::nullopt};
+    EXPECT_TRUE(any_has(rejection(gs, Side::A, stay), "must disembark"));
+    const GameAction out = action::StartDisembark{kPassengers, DisembarkMode::Rapid};
+    (void)apply_action(gs, Side::A, out);
+    ASSERT_TRUE(gs.pending && std::holds_alternative<decision::DisembarkSetUp>(gs.pending->kind));
+    ASSERT_FALSE(propose_current_disembark(gs).has_value());
+    (void)apply_action(gs, Side::A, action::CancelDisembark{kPassengers});
+    EXPECT_NE(find_embarked(gs, kPassengers), nullptr);
+    const std::vector<GameAction> legal = legal_actions(gs, Side::A);
+    EXPECT_EQ(std::find(legal.begin(), legal.end(), out), legal.end());
+    EXPECT_TRUE(any_has(rejection(gs, Side::A, out), "already been selected to move"));
+}
+
 TEST(AR_AerialSeeding, StartsInStrategicReservesInAScenarioThatSetsUpItsUnitsToo) {
     // Codex review (D-175 section 12): with automatic deployment the stand-in TRANSPORT is set up by its formation; the
     // test copy of Aerial Seeding's start_in_reserves block still places it in Strategic Reserves (with its passengers)

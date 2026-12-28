@@ -206,6 +206,13 @@ double order_option_value(const GameState& state, std::uint32_t option) {
     return gain - lost;
 }
 
+bool is_free_orders_answer(const GameState& state, const GameAction& answer) {
+    if (!state.pending || !std::holds_alternative<core::decision::UseStratagems>(state.pending->kind)) return false;
+    const auto* u = std::get_if<core::action::UseRule>(&answer);
+    return u != nullptr && issues_orders(state, u->record, u->effect) &&
+           state.army_rules->records[u->record].effects[u->effect].limit == core::RuleLimit::None;
+}
+
 std::optional<PolicyResult> decide_orders(const GameState& state, core::Side /*side*/, const std::vector<GameAction>& legal,
                                           const MoveWeights& weights) {
     if (weights.orders <= 0.0 || !state.pending || !state.army_rules || !core::orders_in_play(*state.army_rules)) {
@@ -213,7 +220,8 @@ std::optional<PolicyResult> decide_orders(const GameState& state, core::Side /*s
     }
     const core::DecisionKind& kind = state.pending->kind;
     if (std::holds_alternative<core::decision::UseStratagems>(kind)) {
-        // Every rule that issues Orders is used (an Order only helps; the chooser still weighs the rest).
+        // Every rule that issues Orders is used (an Order only helps; the chooser weighs one with a
+        // use limit: is_free_orders_answer).
         for (const GameAction& a : legal) {
             const auto* u = std::get_if<core::action::UseRule>(&a);
             if (u != nullptr && issues_orders(state, u->record, u->effect)) {
