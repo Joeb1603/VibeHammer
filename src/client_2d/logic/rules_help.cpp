@@ -251,6 +251,12 @@ HelpEntry weapon_ability_help(const core::WeaponAbility& ability) {
                             "remained stationary and a friendly unit can see the target; no hit re-rolls).";
                 h.rule = "24.19";
                 h.in_this_game = true;
+            } else if constexpr (std::is_same_v<T, ab::PlasmaWarhead>) {  // M210 (D-240)
+                h.summary = "Only in your Shooting phase, when the bearer remained stationary this turn and did not place "
+                            "or move its Deathstrike Target marker this phase. No target is selected: the attacks are "
+                            "resolved against each unit, friend or foe, within 6\" of the marker's centre, with a new "
+                            "roll for the number of attacks each time.";
+                h.in_this_game = true;
             } else if constexpr (std::is_same_v<T, ab::Harpooned>) {  // M166 (D-172)
                 h.summary = "When this unit declares a charge, if an enemy MONSTER or VEHICLE unit within 12\" was hit "
                             "by an attack made by this weapon this turn, the unit can use it: +2 to its charge roll, "
@@ -867,6 +873,10 @@ std::vector<EffectLine> effect_lines(const core::WeaponProfile& weapon,
                 line.text = "Indirect Fire: can target units out of sight in Indirect shooting";
                 line.kind = EffectKind::Info;
             }
+        } else if (std::holds_alternative<ab::PlasmaWarhead>(a)) {
+            // M210 (D-240)
+            line.text = "Plasma Warhead: attacks each unit within 6\" of its Deathstrike Target marker";
+            line.kind = EffectKind::Info;
         } else if (std::holds_alternative<ab::Harpooned>(a)) {
             // M166 (D-172)
             line.text = "Harpooned: a MONSTER or VEHICLE unit hit can be charged with +2 to the charge roll";
@@ -1013,7 +1023,9 @@ std::vector<EffectLine> random_characteristic_lines(const core::WeaponProfile& w
 }
 
 std::string profile_stats(const core::WeaponProfile& weapon) {
-    std::string out = weapon.range_mm ? inches(*weapon.range_mm) : std::string("Melee");
+    std::string out = weapon.range_mm                                 ? inches(*weapon.range_mm)
+                      : weapon.kind == core::WeaponKind::Ranged ? std::string("N/A")  // M210 (D-240): no target
+                                                                 : std::string("Melee");
     out += "  A" + core::to_string(weapon.attacks);
     const char* skill = weapon.kind == core::WeaponKind::Melee ? "WS" : "BS";
     out += std::string("  ") + skill + (weapon.skill ? std::to_string(*weapon.skill) + "+" : std::string(" N/A"));

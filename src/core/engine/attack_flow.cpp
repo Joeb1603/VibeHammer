@@ -92,6 +92,7 @@ std::vector<UnitId> retarget_options(const GameState& state, const AttackFlow& f
     if (f.context.snap_shooting) return {};
     std::vector<UnitId> out;
     const WeaponSelection& sel = f.selections[index];
+    if (sel.no_target) return out;  // M210 (D-240): a Plasma Warhead selects no target, so no new one either
     const Unit& unit = unit_ref(state, f.attacker);
     const Model* model = find_model(unit, sel.attacker);
     if (model == nullptr) return out;
@@ -579,6 +580,7 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
                                                       batch_feel_no_pain(state, b, damaging_step));  // M168 (D-174)
     events.push_back(event::SavesResolved{target.id, result});
     note_wounded(state, f, before, target);  // M168 (D-174)
+    note_wounds_lost(state, before);         // M210 (D-240)
     // M168 (D-174, Codex on PR 125): a retaliation's dice (Brutal Attrition) count the attacks allocated (05.03), one
     // per save roll resolved: those left once the unit was destroyed are lost (05.04), never allocated.
     note_retaliation(state, f.attacker, before, RetaliatePer::AttackAllocated, attack_kind(f),
@@ -633,6 +635,7 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
         attack_wound_origin(batch.profile, true).psychic_attack, feel_no_pain_of(state));  // D-144 follow-up; M168
     events.push_back(event::DevastatingWoundsInflicted{f.attacker, target.id, result});
     note_wounded(state, f, before, target);  // M168 (D-174)
+    note_wounds_lost(state, before);         // M210 (D-240)
     // M168 (D-174, Codex on PR 125): and each critical wound whose mortal wounds reach a model (none once lost).
     note_retaliation(state, f.attacker, before, RetaliatePer::AttackAllocated, attack_kind(f),
                      static_cast<int>(result.steps.size()));
@@ -792,7 +795,7 @@ void finish_attacks(GameState& state, Events& events) {
             if (std::find(t.shooters.begin(), t.shooters.end(), sel.attacker) == t.shooters.end()) {
                 t.shooters.push_back(sel.attacker);
             }
-            if (std::find(t.targets.begin(), t.targets.end(), sel.target) == t.targets.end()) {
+            if (!sel.no_target && std::find(t.targets.begin(), t.targets.end(), sel.target) == t.targets.end()) {
                 t.targets.push_back(sel.target);  // M168b (D-175)
             }
         }
@@ -920,6 +923,7 @@ std::string selected_profile_name(const GameState& state, UnitId attacker, const
 // M181 (D-198, F5): each attacking model's target with its weapon (Thundershock: "the target of that weapon").
 void note_aimed(const GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Trigger& t) {
     for (const WeaponSelection& sel : selections) {
+        if (sel.no_target) continue;  // M210 (D-240): a Plasma Warhead selects no target
         t.aimed.emplace_back(sel.attacker, sel.target);
         t.aimed_profiles.push_back(selected_profile_name(state, attacker, sel));
     }
@@ -1938,7 +1942,7 @@ void check_begin_preconditions(const GameState& state, UnitId attacker, const At
                                    " is not in the attacking unit");
         }
         const Unit* target = state.find_unit(s.target);
-        if (target == nullptr || target->side == unit->side) {
+        if (target == nullptr || (target->side == unit->side && !s.no_target)) {  // M210 (D-240): a Plasma Warhead's too
             throw std::logic_error("begin_attacks: the target of every weapon must be an enemy unit");
         }
     }
@@ -1963,7 +1967,7 @@ void start_attacks(GameState& state, UnitId attacker, const AttackContext& conte
         // M168b (D-175): the targets as they are now, for a has_shot rule reading "targeted" (Guns Blazing).
         for (const WeaponSelection& sel : selections) {
             const Unit* target = state.find_unit(sel.target);
-            if (target == nullptr || std::any_of(f.targeted.begin(), f.targeted.end(),
+            if (target == nullptr || sel.no_target || std::any_of(f.targeted.begin(), f.targeted.end(),
                                                  [&](const Unit& x) { return x.id == sel.target; })) {
                 continue;
             }

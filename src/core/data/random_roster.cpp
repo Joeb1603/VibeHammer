@@ -494,6 +494,12 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             for (const ArmyUnit& u : list.units) out.push_back(&pool.sheets.at(u.unit_file));
             return out;
         };
+        // M210 (D-240): a unit's datasheet with the roster's own Declare Battle Formations rules (Loyal Protector).
+        const auto with_rules = [&](std::size_t i) {
+            Datasheet ds = pool.sheets.at(list.units[i].unit_file);
+            set_unit_rules(c, faction.loaded.records.get(), list.units[i].unit_file, ds);
+            return ds;
+        };
         // 18.01 (app): a unit embarked within each DEDICATED TRANSPORT, else the transport is left out.
         for (std::size_t t = 0; t < list.units.size();) {
             const Datasheet& ts = pool.sheets.at(list.units[t].unit_file);
@@ -509,6 +515,7 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 const Datasheet& us = pool.sheets.at(u.unit_file);
                 if (us.transport || sheet_has(us, "Transport")) continue;
                 if (leader_role(us) == AttachedRole::Support) continue;  // attached below (25.04): goes with its bodyguard
+                if (takes_no_part(with_rules(i), false)) continue;       // joined below (M210, D-240)
                 candidates.push_back(i);
             }
             shuffle(candidates, rng);
@@ -593,11 +600,13 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
                 }
             }
         }
-        // 25.04, 19.01: every support unit attached to a bodyguard it can lead, else left out.
+        // 25.04, 19.01: every support unit attached to a bodyguard it can lead, else left out. M210 (D-240): so is every
+        // unit that must join one (own decision: a random army has no unit that takes no part in the battle).
         for (std::size_t i = 0; i < list.units.size();) {
-            const Datasheet& ds = pool.sheets.at(list.units[i].unit_file);
+            const Datasheet ds = with_rules(i);
             // M181b (D-199, LS2): or a Leader the army makes Support (Captain of the Honour Guard).
-            const bool support = leader_role(ds) == AttachedRole::Support ||
+            const bool joins = takes_no_part(ds, false);
+            const bool support = joins || leader_role(ds) == AttachedRole::Support ||
                                  roster_support(c, faction.loaded.records.get(), list, i, ds, sheets_of());
             if (list.units[i].attached_to || !support) {
                 ++i;
@@ -607,9 +616,12 @@ ArmyList random_roster_army(const Faction& faction, const DatasheetResolver& res
             std::vector<std::size_t> candidates;
             for (std::size_t b = 0; b < list.units.size(); ++b) {
                 const ArmyUnit& bu = list.units[b];
-                if (b == i || bu.attached_to || bu.embarked_in) continue;
-                const std::string& bname = pool.sheets.at(bu.unit_file).name;
-                if (std::find(can_lead.begin(), can_lead.end(), bname) != can_lead.end()) candidates.push_back(b);
+                if (b == i || (bu.attached_to && !joins) || bu.embarked_in) continue;
+                const Datasheet& bs = pool.sheets.at(bu.unit_file);
+                if (joins ? !cannot_join(ds, bs, {}).has_value()
+                          : std::find(can_lead.begin(), can_lead.end(), bs.name) != can_lead.end()) {
+                    candidates.push_back(b);
+                }
             }
             shuffle(candidates, rng);
             bool attached = false;

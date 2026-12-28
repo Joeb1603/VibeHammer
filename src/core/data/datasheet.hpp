@@ -12,6 +12,7 @@
 #include "core/geometry/primitives.hpp"
 #include "core/model/characteristics.hpp"
 #include "core/model/unit.hpp"
+#include "core/model/unit_join.hpp"
 #include "core/model/weapon.hpp"
 
 namespace wh40k::core {
@@ -162,6 +163,11 @@ struct Datasheet {
     // M138 (D-140): the datasheet's transport text where the fetch tool couldn't read it as a block (D-139 section 6):
     // shown only; such a datasheet has no transport capacity for 18.01.
     std::optional<std::string> transport_text;
+    // M210 (D-240): the unit's own Declare Battle Formations rules, from its records' muster parts (roster_role_sheets) or
+    // the scenario's unit ("joins", "leaders"), never the datasheet's file: the unit it joins (LA1) and the Leader units
+    // that can lead it when it is more than one (LA2).
+    std::optional<UnitJoin> joins;
+    std::optional<LeaderLimit> leaders;
 
     [[nodiscard]] const ModelTypeSheet* find_model_type(std::string_view name) const;
     [[nodiscard]] const Weapon* find_weapon(std::string_view name) const;

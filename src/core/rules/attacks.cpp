@@ -682,6 +682,8 @@ std::vector<AbilityEffect> ability_effects(const WeaponProfile& weapon, const We
         } else if (std::holds_alternative<ability::Harpooned>(a)) {
             // M166 (D-172): a hit on a MONSTER or VEHICLE unit counts for this unit's charge this turn.
             e.active = target != nullptr && (has_keyword(*target, "MONSTER") || has_keyword(*target, "VEHICLE"));
+        } else if (std::holds_alternative<ability::PlasmaWarhead>(a)) {
+            e.active = true;  // M210 (D-240): its attacks at each unit within 6" of its marker
         } else if (std::holds_alternative<ability::Lance>(a)) {
             if (context.charged) e.wound_modifier = 1;  // 24.21
         } else if (const auto* melta = std::get_if<ability::Melta>(&a)) {

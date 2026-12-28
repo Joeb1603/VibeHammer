@@ -1,0 +1,36 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "e19f-b9b8-75d5-8520",
+    "name": "Deathstrike Missile",
+    "hash": "fnv1a64:379c36f0cc7a2a43"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "selected_to_shoot",
+        "phase": "shooting",
+        "player": "self",
+        "if": {
+          "unit": {
+            "one_shot_left": "Deathstrike Missile"
+          }
+        }
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "place_marker": {
+            "name": "Deathstrike Target marker",
+            "diameter_mm": 40,
+            "anywhere": true,
+            "own": true,
+            "replaces": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -47,6 +47,9 @@ namespace wh40k::core {
 // 03.04: the enemy units `unit` is engaged with, in GameState order.
 [[nodiscard]] std::vector<UnitId> engaged_enemy_units(const GameState& state, const Unit& unit);
 
+// 03.04: whether two units (of opposing sides) are engaged with each other as they stand.
+[[nodiscard]] bool units_engaged(const Unit& a, const Unit& b);
+
 // 03.04: a unit is unengaged while it contains no engaged models.
 [[nodiscard]] bool is_engaged(const GameState& state, const Unit& unit);
 

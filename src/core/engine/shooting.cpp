@@ -23,7 +23,8 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::Shoot&
         }
         for (const ShootingType type : eligible_shooting_types(state, u)) {
             // D-004 / D-016: a template per unit and shooting type that has at least one valid shot.
-            if (has_shot_option(state, u, type)) {
+            // M210 (D-240): or a rule of its own it uses as it is selected to shoot (Designate Target, Adjust Target).
+            if (has_shot_option(state, u, type) || places_target_marker(state, u)) {
                 out.push_back(action::Shoot{u.id, type, {}});
             }
         }
@@ -94,7 +95,7 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     begin_firing_deck(state, a, events);  // M111 (D-113): 24.14, as the TRANSPORT is selected to shoot
     Unit& u = *state.find_unit(a.unit);
     // 04.02: the Select Targets facts are recorded before anything is rolled.
-    std::vector<WeaponSelection> selections = make_weapon_selections(state, u, a.type, a.shots);
+    std::vector<WeaponSelection> selections = make_weapon_selections(state, u, a.type, resolved_shots(state, u, a.shots));
     const AttackContext context = shooting_context(state, u, a.type);
     if (a.type == ShootingType::Snap) state.flow.snap_shooter.reset();  // D-097: Fire Overwatch's unit shoots now
     // M168b (D-175): a rule's unit keeps its rule's shooting until its attacks begin (start_attacks), so its rules
@@ -117,7 +118,10 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
     report_unreadable_target_abilities(state, selections, events);  // M105 (D-107): 24.33 / 24.24 not applied
     report_unreadable_damaged(u, events);                            // M117 (D-119): 24.39 not applied
     if (records_in_play(state)) {
-        mark_targeted(state, selections);  // M158 (D-164): "selected as the target of one or more attacks this phase"
+        // M210 (D-240): a Plasma Warhead selects no target.
+        std::vector<WeaponSelection> aimed_at = selections;
+        std::erase_if(aimed_at, [](const WeaponSelection& s) { return s.no_target; });
+        mark_targeted(state, aimed_at);  // M158 (D-164): "selected as the target of one or more attacks this phase"
         // M148 (D-150): the rules triggered as the unit is selected to shoot (a Dark Pact) are resolved first; its
         // attacks, recorded at Select Targets (04.02), are made after them. M149 (D-151): then the stratagems used
         // "just after an enemy unit has selected its targets" (Contemptuous Disregard, Rapid Regeneration), which read
@@ -131,7 +135,7 @@ void apply_details(GameState& state, Side, const action::Shoot& a, DiceSource&, 
         note_aimed(state, a.unit, selections, targets);  // M209 (D-239, F2)
         const bool fired = fire_trigger(state, selected, events);
         const bool aimed = fire_trigger(state, targets, events);
-        if (fire_targeted(state, a.unit, selections, events) || aimed || fired) return;  // M159 (D-165)
+        if (fire_targeted(state, a.unit, aimed_at, events) || aimed || fired) return;  // M159 (D-165)
         state.flow.deferred_shooting.reset();
     }
     note_ranged_attacks(state, a.unit);  // M174 (D-187; Codex on PR 141)

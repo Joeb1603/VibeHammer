@@ -728,8 +728,9 @@ MusterGains muster_gains(std::span<const RecordMuster* const> muster, const Army
                 // part too).
                 const std::optional<std::size_t> b = list.units[i].attached_to;
                 const bool leading = selected_by(i, m->rule) && sheet_matches(s.units, *sheet) && b && *b < list.units.size();
-                // the bodyguard unit whose parts gain it: i's own bodyguard, or i itself
-                const std::size_t body = b && *b < list.units.size() ? *b : i;
+                // the bodyguard unit whose parts gain it: i's own bodyguard, or i itself (M210, D-240: a joined unit's
+                // is the one it is part of)
+                const std::size_t body = attached_root(list, i);
                 bool led = false;
                 for (std::size_t j = 0; j < list.units.size() && j < sheets.size(); ++j) {
                     led = led || (j != i && list.units[j].attached_to == std::optional<std::size_t>(body) &&
@@ -750,9 +751,9 @@ MusterGains muster_gains(std::span<const RecordMuster* const> muster, const Army
                 from(m->rule);
             }
             // "and any CHARACTER units attached to them (excluding EPIC HEROES)"
-            const std::optional<std::size_t> b = list.units[i].attached_to;
-            if (s.attached && b && *b < list.units.size() && *b < sheets.size() && sheets[*b] != nullptr &&
-                selected_by(*b, m->rule) && sheet_matches(s.units, *sheets[*b]) && sheet_has_keyword(*sheet, "Character") &&
+            const std::size_t b = attached_root(list, i);
+            if (s.attached && b != i && b < sheets.size() && sheets[b] != nullptr && selected_by(b, m->rule) &&
+                sheet_matches(s.units, *sheets[b]) && sheet_has_keyword(*sheet, "Character") &&
                 !sheet_has_keyword(*sheet, "Epic Hero")) {
                 for (const std::string& a : s.abilities) add(out.abilities, a);
                 from(m->rule);
@@ -1011,6 +1012,13 @@ bool roster_support(const Catalogue& c, const RuleRecords* records, const ArmyLi
     return out;
 }
 
+void set_unit_rules(const Catalogue& c, const RuleRecords* records, const std::string& unit_file, Datasheet& sheet) {
+    for_unit_muster(c, records, unit_file, sheet, [&sheet](const RecordMuster& m) {
+        if (m.join) sheet.joins = m.join;
+        if (m.leaders) sheet.leaders = m.leaders;
+    });
+}
+
 std::vector<Datasheet> roster_role_sheets(const Catalogue& c, const RuleRecords* records, const ArmyList& list,
                                           std::span<const Datasheet* const> sheets) {
     std::vector<Datasheet> out;
@@ -1019,6 +1027,7 @@ std::vector<Datasheet> roster_role_sheets(const Catalogue& c, const RuleRecords*
             out.emplace_back();
         } else {
             out.push_back(roster_support(c, records, list, i, *sheets[i], sheets) ? as_support(*sheets[i]) : *sheets[i]);
+            if (list.roster && i < list.units.size()) set_unit_rules(c, records, list.units[i].unit_file, out.back());
         }
     }
     return out;

@@ -1,0 +1,17 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "army_rule",
+    "name": "Unit Composition",
+    "hash": "fnv1a64:464699d05b65a0e9"
+  },
+  "muster": {
+    "name": "Unit Composition",
+    "leaders": {
+      "up_to": 2,
+      "one_of": [
+        "COMMAND SQUAD"
+      ]
+    }
+  }
+}

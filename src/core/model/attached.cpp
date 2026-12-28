@@ -5,6 +5,7 @@
 #include <string>
 
 #include "core/data/load_error.hpp"
+#include "core/model/unit_join.hpp"
 
 namespace wh40k::core {
 
@@ -23,7 +24,18 @@ const AttachedUnit* attached_part_of(const Unit& unit, ModelId model) {
     return nullptr;
 }
 
-bool is_bodyguard_model(const Unit& unit, ModelId model) { return attached_part_of(unit, model) == nullptr; }
+bool is_attached(const Unit& unit) {
+    return std::any_of(unit.attached.begin(), unit.attached.end(),
+                       [](const AttachedUnit& part) { return part.role != AttachedRole::Joined; });
+}
+
+const AttachedUnit* leading_part_of(const Unit& unit, ModelId model) {
+    const AttachedUnit* part = attached_part_of(unit, model);
+    if (part == nullptr || part->role != AttachedRole::Joined) return part;
+    return part->joined_to && *part->joined_to < unit.attached.size() ? &unit.attached[*part->joined_to] : nullptr;
+}
+
+bool is_bodyguard_model(const Unit& unit, ModelId model) { return leading_part_of(unit, model) == nullptr; }
 
 const std::vector<AbilityText>& model_abilities(const Unit& unit, const Model& model) {
     const AttachedUnit* part = attached_part_of(unit, model.id);
@@ -65,7 +77,14 @@ std::string attached_unit_name(const Unit& unit) {
     return out;
 }
 
-const char* role_name(AttachedRole role) { return role == AttachedRole::Leader ? "leader" : "support"; }
+const char* role_name(AttachedRole role) {
+    switch (role) {
+        case AttachedRole::Leader: return "leader";
+        case AttachedRole::Support: return "support";
+        case AttachedRole::Joined: break;
+    }
+    return "joined";
+}
 
 void check_attached_parts(const Unit& unit) {
     const std::string who = "unit " + std::to_string(unit.id.v) + " '" + unit.name + "'";
@@ -73,7 +92,13 @@ void check_attached_parts(const Unit& unit) {
     int supports = 0;
     std::set<std::uint32_t> seen;
     for (const AttachedUnit& part : unit.attached) {
-        (part.role == AttachedRole::Leader ? leaders : supports) += 1;
+        if (part.role == AttachedRole::Leader) ++leaders;
+        if (part.role == AttachedRole::Support) ++supports;
+        if (part.joined_to && (part.role != AttachedRole::Joined || *part.joined_to >= unit.attached.size() ||
+                               unit.attached[*part.joined_to].role == AttachedRole::Joined)) {
+            throw DataError("state JSON: D-240: " + who + "'s attached " + part.name +
+                            " joined no leader or support part of it");
+        }
         if (part.models.empty()) throw DataError("state JSON: D-109: " + who + "'s attached " + part.name + " has no models");
         for (const ModelId id : part.models) {
             if (!seen.insert(id.v).second) {
@@ -82,9 +107,9 @@ void check_attached_parts(const Unit& unit) {
             }
         }
     }
-    if (leaders > 1 || supports > 1) {
+    if (leaders > kMaxLeaderUnits || supports > 1) {
         throw DataError("state JSON: 24.22 / 24.34 (D-109): " + who +
-                        " has more than one leader or support unit attached");
+                        " has more leader or support units attached than a rule allows");
     }
 }
 

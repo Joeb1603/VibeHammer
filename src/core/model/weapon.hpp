@@ -118,6 +118,12 @@ struct Precision {
 struct Harpooned {
     friend bool operator==(const Harpooned&, const Harpooned&) = default;
 };
+// M210 (D-240, LA4): the Deathstrike's [PLASMA WARHEAD] (its datasheet's own): shot only in your Shooting phase, if the
+// bearer Remained Stationary this turn and placed or moved no Deathstrike Target marker this phase; no target is selected:
+// its attacks are resolved against each unit within 6" of the centre of that marker, rolling for each on its own.
+struct PlasmaWarhead {
+    friend bool operator==(const PlasmaWarhead&, const PlasmaWarhead&) = default;
+};
 // Anything not recognised. Loaded and displayed; a profile with one can't be selected (D-071).
 struct Unknown {
     std::string text;
@@ -131,7 +137,7 @@ using WeaponAbilityVariant =
                  ability::DevastatingWounds, ability::SustainedHits, ability::ExtraAttacks, ability::IgnoresCover,
                  ability::Unknown, ability::Anti, ability::Melta, ability::Lance, ability::LethalHits,
                  ability::Psychic, ability::Cleave, ability::OneShot, ability::IndirectFire, ability::Precision,
-                 ability::Harpooned>;
+                 ability::Harpooned, ability::PlasmaWarhead>;
 // New alternatives are appended after Unknown: the bots' state_hash hashes the variant's index, so the older ones keep
 // theirs.
 

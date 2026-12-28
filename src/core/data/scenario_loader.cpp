@@ -199,6 +199,9 @@ void read_roster_fields(const Json& uj, Datasheet& ds, Unit& unit, const std::st
         ds = as_support(ds);
         unit.abilities = ds.abilities;
     }
+    // M210 (D-240): the unit's own Declare Battle Formations rules (its records' muster parts, by the roster).
+    if (uj.contains("joins")) ds.joins = parse_unit_join(uj.at("joins"), "scenario: " + where + " 'joins'");
+    if (uj.contains("leaders")) ds.leaders = parse_leader_limit(uj.at("leaders"), "scenario: " + where + " 'leaders'");
 }
 
 // M181b (D-199, LS1): the models of a unit split in the Declare Battle Formations step that form its second unit: those
@@ -1354,9 +1357,9 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             e.where = uwhere;
             entries.push_back(std::move(e));
         }
+        std::vector<std::optional<std::size_t>> attached_to;
         {
             std::vector<const Datasheet*> sheets;
-            std::vector<std::optional<std::size_t>> attached_to;
             for (const Entry& e : entries) {
                 sheets.push_back(&e.ds);
                 attached_to.push_back(e.attached_to);
@@ -1384,6 +1387,22 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             Unit unit = std::move(entries[i].unit);
             const std::string& uwhere = entries[i].where;
             const Json& uj = *entries[i].json;
+            if (takes_no_part(entries[i].ds, false)) {
+                // M210 (D-240, LA1): "If it is not possible to join this model to a COMMAND SQUAD, it does not take part
+                // in the battle and counts as having been destroyed" (attachment_problems: it could join none).
+                for (const char* key : {"formation", "reserves", "embarked_in", "split"}) {
+                    if (uj.contains(key)) {
+                        fail(uwhere + ": 19.01 (D-240): the unit joins no unit, so it takes no part in the battle: give "
+                                      "it no '" + key + "'");
+                    }
+                }
+                unit.id = UnitId{next_unit++};
+                unit.starting_strength = static_cast<int>(unit.models.size());
+                unit.models.clear();
+                entry_ids[i] = unit.id;
+                gs.units.push_back(std::move(unit));
+                continue;
+            }
             // M181b (D-199, LS1): split in the Declare Battle Formations step: the second unit takes these of its own
             // models (and their share of its points), its leader and support units stay with the first.
             std::vector<std::size_t> picked;
@@ -1394,15 +1413,20 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
             const int own_points = unit.points;
             const int own_models = static_cast<int>(unit.models.size());
             std::optional<Unit> second;
-            // D-109: 19.01's leader part, then the support part, each its models after the bodyguard's.
+            // D-109: 19.01's leader part, then the support part, each its models after the bodyguard's; then the units
+            // joined to it, each with the part of the unit it joined (M210, D-240).
             std::vector<std::pair<std::size_t, std::size_t>> part_models;  // (first model index, count) per part
             std::vector<std::size_t> part_entries;                          // M146 (D-148): each part's entry
-            for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support}) {
+            for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support, AttachedRole::Joined}) {
                 for (std::size_t k = 0; k < entries.size(); ++k) {
-                    if (entries[k].attached_to != i || leader_role(entries[k].ds) != role) continue;
+                    if (k == i || attached_root(attached_to, k) != i || leader_role(entries[k].ds) != role) continue;
                     const Unit& leader = entries[k].unit;
                     AttachedUnit part;
                     part.role = role;
+                    if (const auto host = std::find(part_entries.begin(), part_entries.end(), *entries[k].attached_to);
+                        host != part_entries.end()) {
+                        part.joined_to = static_cast<std::uint32_t>(host - part_entries.begin());
+                    }
                     part.name = leader.name;
                     part.faction_keywords = leader.faction_keywords;
                     part.keywords = leader.keywords;
@@ -1452,7 +1476,7 @@ GameState build_game_state_impl(const Json& scenario, const DatasheetResolver& r
                 BuiltPart body{unit.id, unit.side, entries[i].ds.name, entries[i].ds.faction_keywords, {},
                                entries[i].ds.entry_abilities, entries[i].unit_file, part_wargear(entries[i].ds)};
                 for (const Model& m : unit.models) {
-                    if (is_bodyguard_model(unit, m.id)) body.models.push_back(m.id);
+                    if (attached_part_of(unit, m.id) == nullptr) body.models.push_back(m.id);
                 }
                 parts->push_back(std::move(body));
                 for (std::size_t p = 0; p < unit.attached.size(); ++p) {

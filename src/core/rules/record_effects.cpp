@@ -342,6 +342,24 @@ bool near_holds(const GameState& s, const RecordUnitFilter& f, Side side, const 
     return near != f.near_none;
 }
 
+// M210 (D-240, LA4): "if it has not shot with its Deathstrike missile this battle": a model of the unit has that weapon,
+// not shot (24.26) nor selected in the shooting about to start (own decision: a player who declared it has chosen to shoot
+// it, so the marker's rule isn't offered for that shooting).
+bool one_shot_left(const GameState& s, const Unit& unit, std::string_view weapon) {
+    const auto selected = [&](const Model& m, std::size_t w) {
+        const std::optional<DeferredShooting>& d = s.flow.deferred_shooting;
+        return d && d->unit == unit.id && std::any_of(d->selections.begin(), d->selections.end(), [&](const WeaponSelection& x) {
+            return x.attacker == m.id && x.weapon_index == w;
+        });
+    };
+    for (const Model& m : unit.models) {
+        for (std::size_t w = 0; w < m.weapons.size(); ++w) {
+            if (same_name(m.weapons[w].name, weapon) && !m.weapons[w].one_shot_spent && !selected(m, w)) return true;
+        }
+    }
+    return false;
+}
+
 bool makeup_holds(const RecordUnitFilter& f, const Unit& unit, const std::vector<ModelId>& own) {
     for (const std::string& type : f.has_models) {
         // M209 (D-239, F5): "count" of them (one by default).
@@ -498,6 +516,7 @@ bool state_holds(const GameState& s, const RecordUnitFilter& f, Side side, const
     // M202 (D-232, OR1): affected by that Order, or by any Order.
     if (!f.order.empty() && !affected_by_order(s, unit, &f.order)) return false;
     if (f.order_any && !affected_by_order(s, unit, nullptr)) return false;
+    if (!f.one_shot_left.empty() && !one_shot_left(s, unit, f.one_shot_left)) return false;  // M210 (D-240, LA4)
     if (!f.army_includes.empty() && !army_includes_holds(s, side, f.army_includes.front())) return false;  // AS3
     if (!f.chosen_as.empty() && !chosen_holds(s, f.chosen_as, f.chosen_option, side, unit)) return false;
     if (!f.objective_chosen.empty() && !chosen_objective_holds(s, f.objective_chosen, side, unit, own)) return false;
@@ -871,12 +890,13 @@ const RecordHandWritten* hand_written_block(const RecordBlock& b, std::string_vi
 // 19.01: leader and support units both lead their bodyguard unit (M164, D-170: a support unit's "while this model is
 // leading a unit", Master of Executions' Warp-sighted Butcher); while one of them has a model left.
 bool led(const Unit& unit) {
-    return std::any_of(unit.attached.begin(), unit.attached.end(),
-                       [&unit](const AttachedUnit& part) { return models_left(unit, part) > 0; });
+    return std::any_of(unit.attached.begin(), unit.attached.end(), [&unit](const AttachedUnit& part) {
+        return part.role != AttachedRole::Joined && models_left(unit, part) > 0;  // M210 (D-240): not one it only joined
+    });
 }
 
-// A model of a leader or support unit leading `unit` (19.01; M164, D-170: both lead).
-bool is_leader_model(const Unit& unit, ModelId id) { return attached_part_of(unit, id) != nullptr; }
+// A model of a leader or support unit leading `unit` (19.01; M164, D-170: both lead; M210, D-240: or of one joined to it).
+bool is_leader_model(const Unit& unit, ModelId id) { return leading_part_of(unit, id) != nullptr; }
 
 bool any_source_in(const Unit& unit, const RecordAttachment& a) {
     if (a.models.empty()) return true;
@@ -2157,11 +2177,13 @@ std::string rule_option_label(const GameState& state, std::uint32_t record, std:
         }
     }
     if (const RuleResolution* res = state.flow.rule_running ? &*state.flow.rule_running : nullptr;
-        res != nullptr && res->rule.record == record && res->rule.effect == effect && !res->started && state.army_rules &&
+        res != nullptr && res->rule.record == record && res->rule.effect == effect && state.army_rules &&
         record < state.army_rules->records.size()) {
-        // M168 (D-174): a destroy_model step's pick: the model (one), or how many (several).
+        // M168 (D-174): a destroy_model step's pick: the model (one), or how many (several). M210 (D-240, LA3): with
+        // counted dice, after they are rolled.
         const RecordEffect& e = state.army_rules->records[record].effects.at(effect);
         const auto* d = res->step < e.steps.size() ? std::get_if<RecordDestroyModel>(&e.steps[res->step]) : nullptr;
+        if (d != nullptr && res->started != d->counted) d = nullptr;
         const Unit* u = d != nullptr && res->rule.unit ? state.find_unit(*res->rule.unit) : nullptr;
         if (u != nullptr) {
             const std::vector<ModelId> c = destroy_candidates(*d, *u);
@@ -3697,6 +3719,93 @@ bool fortification_engaged_only(const GameState& state, const Unit& unit) {
     return std::all_of(engaged.begin(), engaged.end(), [&state](UnitId id) {
         const Unit* other = state.find_unit(id);
         return other != nullptr && has_keyword(*other, "FORTIFICATION") && has_hand_written_block(state, *other, kFortification);
+    });
+}
+
+bool engagement_lifted(const GameState& state, const Unit& unit, bool fortifications) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr || is_destroyed(unit)) return false;
+    const std::vector<UnitId> engaged = engaged_enemy_units(state, unit);
+    if (engaged.empty()) return false;
+    return std::all_of(engaged.begin(), engaged.end(), [&](UnitId id) {
+        const Unit* other = state.find_unit(id);
+        if (other == nullptr) return false;
+        if (fortifications && has_keyword(*other, "FORTIFICATION") && has_hand_written_block(state, *other, kFortification)) {
+            return true;
+        }
+        bool lifted = false;
+        for_each_block(state, *ar, *other, nullptr, [&lifted](std::uint32_t, const RecordBlock& b) {
+            lifted = lifted || std::holds_alternative<RecordTargetsUnengaged>(b);
+        });
+        return lifted;
+    });
+}
+
+namespace {
+
+// The place_marker step with "replaces" of a record's effect, if any.
+const RecordPlaceMarker* replacing_marker(const RecordEffect& e) {
+    for (const RecordStep& st : e.steps) {
+        if (const auto* p = std::get_if<RecordPlaceMarker>(&st); p != nullptr && p->replaces) return p;
+    }
+    return nullptr;
+}
+
+// Each effect of `unit`'s own rules (a model that holds the rule left) with such a step, until `found` returns true.
+template <typename Found>
+bool any_replacing_marker(const ArmyRulesState& ar, const Unit& unit, Found found) {
+    for (const RecordAttachment& a : ar.attachments) {
+        if (a.side != unit.side || a.unit != std::optional<UnitId>(unit.id)) continue;
+        for (const RecordEffect& e : ar.records[a.record].effects) {
+            const RecordPlaceMarker* p = replacing_marker(e);
+            if (p == nullptr) continue;
+            const bool held = a.models.empty() || std::any_of(a.models.begin(), a.models.end(), [&unit](ModelId id) {
+                return find_model(unit, id) != nullptr;
+            });
+            if (held && found(a, e, *p)) return true;
+        }
+    }
+    return false;
+}
+
+}  // namespace
+
+bool own_shooting_phase(const GameState& state, const Unit& unit) {
+    const Side turn = state.flow.turn_in_round == 0 ? state.first_turn : opponent(state.first_turn);  // 07.02
+    return state.flow.stage == Stage::Shoot && unit.side == turn &&
+           !(state.flow.rule_shooter && state.flow.rule_shooter->unit == unit.id);
+}
+
+const RuleMarker* target_marker(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr || state.markers.empty()) return nullptr;
+    const RuleMarker* out = nullptr;
+    (void)any_replacing_marker(*ar, unit, [&](const RecordAttachment&, const RecordEffect&, const RecordPlaceMarker& p) {
+        for (const RuleMarker& m : state.markers) {
+            if (m.side == unit.side && m.unit == std::optional<UnitId>(unit.id) && m.name == p.name) out = &m;
+        }
+        return out != nullptr;
+    });
+    return out;
+}
+
+bool has_target_marker_rule(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    return ar != nullptr && any_replacing_marker(*ar, unit, [](const RecordAttachment&, const RecordEffect&,
+                                                               const RecordPlaceMarker&) { return true; });
+}
+
+bool places_target_marker(const GameState& state, const Unit& unit) {
+    const ArmyRulesState* ar = rules_of(state);
+    if (ar == nullptr || is_destroyed(unit)) return false;
+    return any_replacing_marker(*ar, unit, [&](const RecordAttachment& a, const RecordEffect& e, const RecordPlaceMarker&) {
+        if (!e.trigger) return false;
+        const RecordOn& o = *e.trigger;
+        if (std::find(o.on.begin(), o.on.end(), RecordTrigger::SelectedToShoot) == o.on.end()) return false;
+        // "In your Shooting phase, each time this model is selected to shoot, if it has not shot with its Deathstrike
+        // missile this battle".
+        if (!own_shooting_phase(state, unit)) return false;
+        return !o.unit_if || record_unit_matches(state, *o.unit_if, a.side, unit);
     });
 }
 

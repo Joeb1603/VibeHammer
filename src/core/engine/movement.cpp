@@ -484,7 +484,8 @@ void remain_stationary_instead(GameState& state, UnitId unit, Events& events) {
     // model was moved, no roll made); it stays selected to move (09.02).
     finish_move(state);
     // M101 (D-103): 10.07; M174 (D-187, CN2): or a record that reads it ("if this model Remains Stationary").
-    if (may_shoot_indirect(state, u) || any_record(state, &RuleRecord::reads_remained_stationary)) {
+    if (may_shoot_indirect(state, u) || any_record(state, &RuleRecord::reads_remained_stationary) ||
+        has_target_marker_rule(state, u)) {  // M210 (D-240)
         u.turn_flags.remained_stationary = true;
     }
     events.push_back(event::UnitRemainedStationary{unit});

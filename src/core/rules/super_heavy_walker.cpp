@@ -11,7 +11,7 @@
 namespace wh40k::core {
 
 bool has_super_heavy_walker(const Unit& unit) {
-    if (!is_attached(unit)) return has_core_ability<unit_ability::SuperHeavyWalker>(unit.abilities);
+    if (unit.attached.empty()) return has_core_ability<unit_ability::SuperHeavyWalker>(unit.abilities);
     return std::any_of(unit.models.begin(), unit.models.end(), [&unit](const Model& m) {
         return has_core_ability<unit_ability::SuperHeavyWalker>(model_abilities(unit, m));
     });

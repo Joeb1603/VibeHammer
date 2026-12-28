@@ -105,10 +105,15 @@ WeaponProfile parse_profile(const Json& j, WeaponKind weapon_kind_default, const
 
     const Json& range = require(j, "range_in", where);
     if (kind == WeaponKind::Ranged) {
-        if (!range.is_number()) {
+        // M210 (D-240, LA4): a [PLASMA WARHEAD] weapon has no Range ("N/A"): it selects no target.
+        const std::vector<std::string> own = string_list(j, "abilities", where);
+        const bool no_range = range == "N/A" && std::any_of(own.begin(), own.end(), [](const std::string& a) {
+            return std::holds_alternative<ability::PlasmaWarhead>(parse_weapon_ability(a));
+        });
+        if (!no_range && !range.is_number()) {
             fail(where, "ranged weapon needs a numeric range_in");
         }
-        p.range_mm = inches_to_mm(range.get<float>());
+        if (!no_range) p.range_mm = inches_to_mm(range.get<float>());
     } else if (!range.is_null()) {
         fail(where, "melee weapon must have range_in null");  // 02.04: R is 'Melee'
     }

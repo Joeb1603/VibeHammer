@@ -175,6 +175,7 @@ void to_json(Json& j, const WeaponAbility& v) {
             else if constexpr (std::is_same_v<T, IndirectFire>) j = Json{{"kind", "IndirectFire"}};
             else if constexpr (std::is_same_v<T, Precision>) j = Json{{"kind", "Precision"}};
             else if constexpr (std::is_same_v<T, Harpooned>) j = Json{{"kind", "Harpooned"}};
+            else if constexpr (std::is_same_v<T, PlasmaWarhead>) j = Json{{"kind", "PlasmaWarhead"}};  // M210 (D-240)
             else if constexpr (std::is_same_v<T, ExtraAttacks>) j = Json{{"kind", "ExtraAttacks"}};
             else if constexpr (std::is_same_v<T, IgnoresCover>) j = Json{{"kind", "IgnoresCover"}};
             else if constexpr (std::is_same_v<T, Unknown>) j = Json{{"kind", "Unknown"}, {"text", a.text}};
@@ -213,6 +214,7 @@ void from_json(const Json& j, WeaponAbility& v) {
     else if (kind == "IndirectFire") v = IndirectFire{};
     else if (kind == "Precision") v = Precision{};
     else if (kind == "Harpooned") v = Harpooned{};  // M166 (D-172)
+    else if (kind == "PlasmaWarhead") v = PlasmaWarhead{};  // M210 (D-240)
     else if (kind == "ExtraAttacks") v = ExtraAttacks{};
     else if (kind == "IgnoresCover") v = IgnoresCover{};
     else if (kind == "Anti") {
@@ -537,7 +539,7 @@ void from_json(const Json& j, TransportCapacity& v) {
 
 // D-109 (M107): an attached unit's leader or support part.
 void to_json(Json& j, const AttachedUnit& v) {
-    j = Json{{"role", v.role == AttachedRole::Leader ? "leader" : "support"},
+    j = Json{{"role", role_name(v.role)},
              {"name", v.name},
              {"faction_keywords", v.faction_keywords},
              {"keywords", v.keywords},
@@ -545,13 +547,17 @@ void to_json(Json& j, const AttachedUnit& v) {
              {"models", v.models}};
     if (v.points != 0) j["points"] = v.points;  // D-076: omitted at 0, as the unit's
     if (v.starting_wounds != 0) j["starting_wounds"] = v.starting_wounds;
+    if (v.joined_to) j["joined_to"] = *v.joined_to;  // M210 (D-240): omitted when absent
 }
 void from_json(const Json& j, AttachedUnit& v) {
     const std::string role = j.at("role").get<std::string>();
-    if (role != "leader" && role != "support") {
-        throw DataError("state JSON: D-109: an attached part's role is \"leader\" or \"support\", not \"" + role + "\"");
+    if (role != "leader" && role != "support" && role != "joined") {
+        throw DataError("state JSON: D-109: an attached part's role is \"leader\" or \"support\" (D-240: or \"joined\"), "
+                        "not \"" + role + "\"");
     }
-    v.role = role == "leader" ? AttachedRole::Leader : AttachedRole::Support;
+    v.role = role == "leader" ? AttachedRole::Leader : role == "support" ? AttachedRole::Support : AttachedRole::Joined;
+    v.joined_to.reset();
+    if (j.contains("joined_to")) v.joined_to = j.at("joined_to").get<std::uint32_t>();  // M210 (D-240)
     j.at("name").get_to(v.name);
     j.at("faction_keywords").get_to(v.faction_keywords);
     j.at("keywords").get_to(v.keywords);

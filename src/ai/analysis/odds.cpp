@@ -46,6 +46,7 @@ core::Unit stripped_for_attacks(const core::Unit& unit, bool feel_no_pain) {
     for (const core::AttachedUnit& part : unit.attached) {
         core::AttachedUnit p;
         p.role = part.role;
+        p.joined_to = part.joined_to;
         p.models = part.models;
         only(part.keywords, part.abilities, p.keywords, p.abilities);
         stripped.attached.push_back(std::move(p));

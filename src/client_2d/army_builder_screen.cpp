@@ -1270,8 +1270,12 @@ void ArmyBuilderScreen::draw_before_battle(ArmyBuilder& b, Side side, std::size_
         }
     };
     choice("Attached to", "##attach", b.attach_options(side, unit),
-           "Leader / Support: before the battle this unit can lead one of the units its datasheet lists, forming one "
-           "attached unit with it. Each bodyguard unit can have one leader and one support unit.",
+           b.joins_another(side, unit)
+               ? "Before the battle this unit joins one of these units and counts as part of it for the whole battle. "
+                 "If it must join one and can't, it takes no part in the battle and counts as destroyed."
+               : "Leader / Support: before the battle this unit can lead one of the units its datasheet lists, forming "
+                 "one attached unit with it. Each bodyguard unit can have one leader and one support unit (some can have "
+                 "two leaders).",
            [&b, side, unit](std::optional<std::size_t> to) { return b.set_attachment(side, unit, to); });
     choice("Embarked in", "##embark", b.embark_options(side, unit),
            "Transports: the unit starts the battle embarked within this TRANSPORT, not on the battlefield; it disembarks in "
@@ -1282,7 +1286,7 @@ void ArmyBuilderScreen::draw_before_battle(ArmyBuilder& b, Side side, std::size_
         const bool attached = b.list(side).units[unit].attached_to.has_value();
         bool on = b.in_reserves(side, unit);
         ImGui::BeginDisabled(attached);
-        if (theme::toggle("Strategic reserves", attached ? "with the unit it leads" : "", on,
+        if (theme::toggle("Strategic reserves", attached ? "with the unit it is attached to" : "", on,
                           attached ? "An attached unit goes into strategic reserves with its bodyguard unit: mark the "
                                      "bodyguard."
                                    : "Not set up during deployment; it arrives by an ingress move from battle round 2 (wholly "

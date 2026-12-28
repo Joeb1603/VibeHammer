@@ -162,6 +162,7 @@ void inflict_now(GameState& state, Unit& u, int count, const std::vector<ModelId
                                        feel_no_pain_of(state));  // M168 (D-174)
     }
     events.push_back(event::MortalWoundsInflicted{u.id, result});
+    note_wounds_lost(state, before);  // M210 (D-240)
     if (!result.steps.empty()) report_unreadable_feel_no_pain(u, events);
     for (const DamageResult& d : result.steps) {
         if (d.destroyed) model_destroyed(state, before, d.model, events);
