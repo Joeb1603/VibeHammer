@@ -787,8 +787,12 @@ detachments on both missions and the soak with army rules on clean, the reader r
 every faction's records swept for a rule that belongs to one model: Syll'esske's Delightful Agonies corrected. The bot
 uses a rule that issues Orders without weighing the window's other rules first (`is_free_orders_answer`,
 `normal/orders.hpp`): they were weighed again for each OFFICER, minutes in a large army's Command phase. A passenger that
-must disembark (Aerial Seeding) and has no legal set-up stays embarked instead of being asked for ever. Next is M214
-(D-245): the bot's waiting time.
+must disembark (Aerial Seeding) and has no legal set-up stays embarked instead of being asked for ever.
+M214 (D-245) cut the bot's waiting time with every answer as it was: in M212's 22 games at 2,000 points the longest wait went
+from 33 seconds to 1.7 and all the thinking from 102 minutes to 7.5. The army rules have an index (`ArmyRulesState::index`), so
+a query reads only the effects with the blocks it asks for; the bot remembers lines of sight and contact spots on its own
+copies of a state (`GameState::memos`, never part of the state); a simulated turn lists only the answers it reads
+(`LegalAnswers`); and "within X\"" is settled by the bounding circles first (`bases_within`). Next is M189 (D-215).
 The finished
 milestones are in `docs/plan_archive.md`.
 
@@ -1657,6 +1661,16 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   tests' `cards_of` (`tests/support/record_cards.hpp`: record files rendered as their cards). Read a [PLASMA WARHEAD] by
   form, never a rule's name; a model's own allowance or ability in a record is `"who": "this_model"`, or every model of its
   attached unit has it.
+- The bot's waiting time (M214, D-245): `core/state/record_index.hpp` (`RecordIndex`, built by `Shared<T>` through
+  `ArmyRulesState::prepare_shared`: derived, ignored by `==` and JSON). In `core/rules/record_effects.cpp` read blocks with
+  `for_each_block_in<T...>` / `for_each_owned_block_in<T...>`, naming every block type the callback reads (a type left out is
+  never seen), and an early way out must look at the persisting entries (`GameState::rule_effects`) as well as
+  `index.passive_kinds`. `GameState::memos` (`core/state/state_memos.hpp`: `SightMemo`, `SpotMemo`) is attached by
+  `Bot::decide` to its own copy only, so a state with memos stays on one thread: ask for a line of sight through
+  `sees_past_models` or `TerrainView::sees` / `fully_visible`, never the geometry directly, and whatever an answer depends on
+  is part of its key. Write "within X\" of" as `bases_within(a, b, mm)` (`core/geometry/within_range.hpp`), never
+  `within(base_distance(...))`. A playout's answer reads `LegalAnswers::list()` only where it needs the list
+  (`src/ai/fallback.hpp`).
 - M213's forms (D-243): what a transport capacity says of a model or a load is read only in
   `core/model/transport_rules.hpp` (`transport_refusals`, `transport_place`, `transport_cost`, `transport_load_problem`,
   `TransportLoad`), by `transport_problems` (`core/data/army_list.cpp`) and by `unit_load` / `capacity_problem`
