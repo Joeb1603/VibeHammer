@@ -327,12 +327,13 @@ int deploy_cover_count(const core::GameState& state, const core::action::DeployU
 
 std::optional<PolicyResult> heuristic_deploy_policy(const core::GameState& state, core::Side side,
                                                     const std::vector<core::GameAction>& legal, bool cover,
-                                                    bool infiltrate, double army_rule_odds) {
+                                                    bool infiltrate, double army_rule_odds, bool attack_facts) {
     if (!state.pending || !std::holds_alternative<core::decision::DeployUnits>(state.pending->kind)) {
         return std::nullopt;
     }
     analysis::OddsCache cache;
     cache.set_records(analysis::records_view(state, army_rule_odds));  // M154 (D-156)
+    cache.set_reads({attack_facts, true});                             // M211 (D-241)
     // The order: by role, then by id (deploy_order, with the assessments kept for the chosen unit).
     std::optional<std::pair<DeployRole, core::UnitId>> next;
     DeployAssessment chosen_role;

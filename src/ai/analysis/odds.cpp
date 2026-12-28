@@ -937,10 +937,12 @@ bool within_range(const core::WeaponProfile& profile, float gap_mm) {
 
 std::vector<core::AttackBatch> shooting_batches(const core::GameState& state, core::UnitId shooter,
                                                 core::ShootingType type,
-                                                std::span<const core::ShotDeclaration> shots) {
+                                                std::span<const core::ShotDeclaration> shots, bool every_unit) {
     const core::Unit* unit = state.find_unit(shooter);
     if (unit == nullptr || !core::shot_problems(state, *unit, type, shots).empty()) return {};
-    const auto selections = core::make_weapon_selections(state, *unit, type, shots);
+    const auto selections = every_unit
+                                ? core::make_weapon_selections(state, *unit, type, core::resolved_shots(state, *unit, shots))
+                                : core::make_weapon_selections(state, *unit, type, shots);
     // M96 (D-097): the type's context (15.09 snap shooting: only a 6 hits, no [HEAVY]); the same for 10.04-10.06.
     return core::gather_attack_batches(state, selections, core::shooting_context(state, *unit, type));
 }
@@ -980,7 +982,7 @@ double total_model_equivalents(std::span<const TargetOutcome> outcomes) {
 
 std::vector<TargetOutcome> evaluate_shots(OddsCache& cache, const core::GameState& state, core::UnitId shooter,
                                           core::ShootingType type, std::span<const core::ShotDeclaration> shots) {
-    const auto batches = shooting_batches(state, shooter, type, shots);
+    const auto batches = shooting_batches(state, shooter, type, shots, cache.reads().warheads);
     return evaluate_batches(cache, state, batches);
 }
 
@@ -1185,8 +1187,20 @@ void record_damaged(core::WeaponSelection& sel, const core::Unit& attacker, cons
 
 RecordsPick records_pick(const core::GameState& records, const core::Unit& attacker, const core::Model& model,
                          const core::WeaponProfile& p, core::WeaponSelection sel, const core::AttackContext& attack,
-                         const core::Unit& target) {
+                         const core::Unit& target, bool attack_facts) {
     sel.attacker = model.id;
+    if (attack_facts) {
+        // M211 (D-241): with M203's facts of the attack (D-233, AT3), as select_weapon_target and gather_attack_batches
+        // read them: a block that makes the target always within half range, then half range and cover, and the dice.
+        if (!sel.target_within_half_range &&
+            core::record_attack_effects(records, attacker, model, p, target).always_half_range) {
+            sel.target_within_half_range = true;
+        }
+        const core::AttackFacts facts{sel.target_within_half_range, sel.benefit_of_cover};
+        const core::RecordAttackEffects fx = core::record_attack_effects(records, attacker, model, p, target, &facts);
+        return RecordsPick{core::to_attack_profile(core::attack_values(p, sel, attack, &target, &fx)),
+                           core::record_selection_dice(records, attacker, model, p, sel, attack, target, fx)};
+    }
     const core::RecordAttackEffects fx = core::record_attack_effects(records, attacker, model, p, target);
     RecordsPick out{core::to_attack_profile(core::attack_values(p, sel, attack, &target, &fx)), {}};
     if (const std::optional<core::DiceExpr> a = core::record_weapon_attacks(records, attacker, model, p)) {
@@ -1258,7 +1272,7 @@ Volley unit_ranged_volley(OddsCache& cache, const core::Unit& attacker, const co
                 // M89 (D-090): 13.08 Benefit of Cover; not against an [IGNORES COVER] weapon (24.18, M90, D-091).
                 sel.benefit_of_cover = target_cover && core::cover_can_apply(abilities);
                 std::optional<RecordsPick> rp;
-                if (records != nullptr) rp = records_pick(*records, attacker, model, p, sel, attack, target);
+                if (records != nullptr) rp = records_pick(*records, attacker, model, p, sel, attack, target, cache.reads().attack_facts);
                 const core::AttackProfile ap = rp ? rp->profile : core::selection_attack_profile(p, sel, attack, target);
                 const core::SelectionDice sd = rp ? rp->dice : core::selection_dice(p, sel, attack);
                 std::vector<core::DiceExpr> random;
@@ -1323,7 +1337,7 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 std::optional<RecordsPick> rp;
                 if (records != nullptr) {
                     record_damaged(sel, attacker, model, core::weapon_abilities(*records, attacker, model, p));
-                    rp = records_pick(*records, attacker, model, p, sel, attack, target);
+                    rp = records_pick(*records, attacker, model, p, sel, attack, target, cache.reads().attack_facts);
                 }
                 const core::AttackProfile ap = rp ? rp->profile : core::selection_attack_profile(p, sel, attack, target);
                 // M102 (D-104): a random A (rolled before Select Targets in a fight) counts as its expression here.
@@ -1355,7 +1369,7 @@ Volley unit_melee_volley(OddsCache& cache, const core::Unit& attacker, const cor
                 std::optional<RecordsPick> rp;  // M154 (D-156)
                 if (records != nullptr) {
                     record_damaged(sel, attacker, model, core::weapon_abilities(*records, attacker, model, p));
-                    rp = records_pick(*records, attacker, model, p, sel, attack, target);
+                    rp = records_pick(*records, attacker, model, p, sel, attack, target, cache.reads().attack_facts);
                 }
                 const core::AttackProfile ap = rp ? rp->profile : core::selection_attack_profile(p, sel, attack, target);  // D-147
                 const core::SelectionDice sd = rp ? rp->dice : core::selection_dice(p, sel, attack);  // M102 (D-104): a random A too

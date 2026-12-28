@@ -767,6 +767,13 @@ two Leader units can lead, enemy units targeted while engaged with a unit that p
 target marker placed and moved, and [PLASMA WARHEAD], a weapon that selects no target, with which the Deathstrike loads
 (the Aegis Defence Line is out with the z axis); a replay (`tests/replays/m210_long_tail.json`); saves and replays keep
 format 9.
+M211a (batch 4.5, D-241; M211 split into M211a, the bot, and M211b, the client) taught the bot the batch's forms behind
+three keys, all on: a target marker placed and moved where next turn's missile is worth most, the missile counted at every
+unit within 6" (our own against it) and held for a better spot, its unit kept still and the others out of its reach
+(`target_marker`), M203's attack facts and the records' dice in its odds (`attack_facts`), and a stratagem that lets engaged
+units be targeted weighed with the shot it unlocks (`unlock_targets`); and it fixed the soak's fallbacks (several OFFICERs
+taken for a loop, [TWIN-LINKED] after a re-roll, a Move rolled as the unit is selected). With army rules off every game
+plays as before; saves and replays keep format 9.
 The finished
 milestones are in `docs/plan_archive.md`.
 
@@ -1619,6 +1626,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   `resolved_shots`: its attacks at every unit within 6" of the marker) and `WeaponSelection::no_target` (skip it wherever a
   rule reads the targets selected), and a unit selected to shoot with no weapon (`places_target_marker`). A new rule of
   these shapes is one of these forms, never code keyed on a rule's name.
+- M211a's bot for batch 4.5 (D-241): `normal/target_marker.hpp` (`WarheadValues`, `decide_target_marker`, `marker_shoot`,
+  `warhead_move_terms`, `warhead_threats`, behind `MoveWeights::target_marker`: read a [PLASMA WARHEAD] and a marker with
+  `"replaces"` by form, never a rule's name), `OddsCache::set_reads` (`attack_facts`, `warheads`) with core's
+  `record_selection_dice` (`core/rules/attacks.hpp`: the dice `gather_attack_batches` counts, shared with the odds) and
+  `within_plasma_warhead` (`core/rules/shooting.hpp`), the chooser's `unlocked_lines` / `RuleLine` (an answer weighed with
+  its own action to follow, `unlock_targets`), `Simulator::rolled` (a plan stops where the bot's own dice were rolled), and
+  the loop guard reading Orders, a window's rules and the one being resolved; tests pin the older bot with
+  `wh40k::test::without_m211`.
 - M213's forms (D-243): what a transport capacity says of a model or a load is read only in
   `core/model/transport_rules.hpp` (`transport_refusals`, `transport_place`, `transport_cost`, `transport_load_problem`,
   `TransportLoad`), by `transport_problems` (`core/data/army_list.cpp`) and by `unit_load` / `capacity_problem`

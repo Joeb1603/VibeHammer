@@ -250,6 +250,19 @@ double limit_cost(const GameState& state, const GameAction& a) {
     return core::record_effect(state, ref).limit == core::RuleLimit::OncePerBattle ? kOncePerBattleShare : 0.0;
 }
 
+// M211 (D-241): whether `u` is a faction stratagem's use whose effect lets enemy units engaged with its unit be selected
+// as targets (D-240's targets_unengaged block).
+bool unlocks_targets(const GameState& state, const core::action::UseStratagem& u) {
+    const std::optional<std::uint32_t> i = core::stratagem_record(u.stratagem);
+    if (!i || !state.army_rules || *i >= state.army_rules->records.size()) return false;
+    const std::vector<core::RecordEffect>& effects = state.army_rules->records[*i].effects;
+    return std::any_of(effects.begin(), effects.end(), [](const core::RecordEffect& e) {
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [](const core::RecordBlock& b) {
+            return std::holds_alternative<core::RecordTargetsUnengaged>(b);
+        });
+    });
+}
+
 }  // namespace
 
 bool turn_playout_over(const GameState& s, int round, int turn) {
@@ -367,6 +380,7 @@ std::vector<GameAction> chooser_answers(const GameState& state, const std::vecto
         const auto* u = std::get_if<core::action::UseStratagem>(&a);
         if (u == nullptr || u->discount || core::is_core_stratagem(u->stratagem)) continue;
         if (at_shoot && u->unit != *unit) continue;
+        if (weights.unlock_targets > 0.0 && unlocks_targets(state, *u)) continue;  // M211 (D-241): unlocked_lines
         auto it = std::find_if(seen.begin(), seen.end(), [u](const auto& x) { return x.first == u->stratagem; });
         if (it == seen.end()) it = seen.insert(seen.end(), {u->stratagem, 0});
         if (it->second >= 3) continue;
@@ -472,10 +486,49 @@ std::vector<std::optional<double>> budgeted_values(const GameState& state, core:
 
 }  // namespace
 
+std::vector<RuleLine> unlocked_lines(const GameState& state, core::Side side, const std::vector<GameAction>& legal,
+                                     std::uint64_t seed, const MoveWeights& weights, const ShotPlanner& plan) {
+    std::vector<RuleLine> out;
+    if (!(weights.unlock_targets > 0.0) || !state.pending ||
+        !std::holds_alternative<core::decision::Shoot>(state.pending->kind)) {
+        return out;
+    }
+    for (const GameAction& a : legal) {
+        if (out.size() >= kMaxUnlocks) break;
+        const auto* u = std::get_if<core::action::UseStratagem>(&a);
+        if (u == nullptr || u->discount || !unlocks_targets(state, *u)) continue;
+        GameAction use = *u;
+        if (weights.stratagem_discounts > 0.0) {  // the same use for less CP, where the side has a change for it
+            const auto twin = std::find_if(legal.begin(), legal.end(), [u](const GameAction& x) {
+                const auto* d = std::get_if<core::action::UseStratagem>(&x);
+                return d != nullptr && d->discount && plain(*d) == plain(*u);
+            });
+            if (twin != legal.end()) use = *twin;
+        }
+        Simulator sim(state, seed);
+        core::DiceState dice_state{seed, 0};
+        core::SeededDice dice(dice_state);
+        if (!sim.step_paced(side, use, dice).ok()) continue;
+        const GameState& after = sim.state();
+        if (!after.pending || after.pending->side != side ||
+            !std::holds_alternative<core::decision::Shoot>(after.pending->kind)) {
+            continue;
+        }
+        const std::optional<core::action::Shoot> shot = plan(after);
+        // The shot has to need the use: refused as things stand, taken once it is used.
+        if (!shot || core::validate_action(state, side, *shot).ok()) continue;
+        out.push_back({std::move(use), GameAction{*shot}});
+    }
+    return out;
+}
+
 std::optional<RuleChoice> choose_rule_answer(const GameState& state, core::Side side, const std::vector<GameAction>& legal,
-                                             const GameAction& policy, std::uint64_t seed, const MoveWeights& weights) {
+                                             const GameAction& policy, std::uint64_t seed, const MoveWeights& weights,
+                                             const std::vector<RuleLine>& lines) {
     if (!chooser_applies(state, legal, weights)) return std::nullopt;
-    const std::vector<GameAction> answers = chooser_answers(state, legal, policy, weights);
+    std::vector<GameAction> answers = chooser_answers(state, legal, policy, weights);
+    const std::size_t shared = answers.size();  // M211 (D-241): then `lines`, each with its own action to follow
+    for (const RuleLine& l : lines) answers.push_back(l.answer);
     if (answers.empty()) return std::nullopt;
     const int samples = std::clamp(static_cast<int>(weights.rule_samples), 1, kMaxRuleSamples);
     const std::uint64_t base = mix(seed, 0x63686f6full, 0);  // "choo": apart from the policy's own seed
@@ -485,6 +538,8 @@ std::optional<RuleChoice> choose_rule_answer(const GameState& state, core::Side 
     if (!std::holds_alternative<core::decision::UseStratagems>(state.pending->kind) && !is_choice_kind(state.pending->kind)) {
         follow = policy;
     }
+    std::vector<std::optional<GameAction>> follows(shared, follow);
+    for (const RuleLine& l : lines) follows.push_back(l.follow);
     const PlayoutPolicy play = playout_policy(weights);  // M169 (D-176)
     // values[0] the policy's answer, then each of `answers`.
     std::vector<std::optional<double>> values;
@@ -492,13 +547,15 @@ std::optional<RuleChoice> choose_rule_answer(const GameState& state, core::Side 
     if (weights.chooser_budget > 0.0) {
         std::vector<GameAction> all{policy};
         all.insert(all.end(), answers.begin(), answers.end());
-        std::vector<std::optional<GameAction>> follows(all.size(), follow);
-        follows.front().reset();
-        values = budgeted_values(state, side, all, follows, base, samples, play, weights.chooser_budget, used);
+        std::vector<std::optional<GameAction>> then{std::nullopt};
+        then.insert(then.end(), follows.begin(), follows.end());
+        values = budgeted_values(state, side, all, then, base, samples, play, weights.chooser_budget, used);
     } else {
         values.push_back(simulated_value(state, side, policy, std::nullopt, base, samples, play));
         if (!values.front()) return std::nullopt;
-        for (const GameAction& a : answers) values.push_back(simulated_value(state, side, a, follow, base, samples, play));
+        for (std::size_t i = 0; i < answers.size(); ++i) {
+            values.push_back(simulated_value(state, side, answers[i], follows[i], base, samples, play));
+        }
     }
     const std::optional<double> stay = values.front();
     if (!stay) return std::nullopt;  // the policy's answer is refused: Bot::decide falls back

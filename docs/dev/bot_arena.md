@@ -185,6 +185,11 @@ Bot strength is measured with the Release arena: `cmake --build --preset release
   M202 (D-232) adds `orders` (0 or 1): every rule that issues Orders used, each Order to the unit that gains the most
   from it now (read from the Order's blocks), and to every other unit it can also be issued to; it changes nothing in a
   game without Orders (no shipped record has them until M207), so it is on by the user's priority (D-162) unmeasured.
+  M211a (D-241) adds `target_marker`, `attack_facts` and `unlock_targets` (0 or 1 each), all 1: a target marker placed
+  where next turn's missile is worth most and the missile counted at every unit it hits; M203's attack facts (half range,
+  cover) and the records' dice in the odds; a stratagem that lets engaged units be targeted weighed with the shot it
+  unlocks. Each changes nothing in a game without army rules, and the bot at 0 for all three is M210's but for D-241's
+  fallback fixes.
   Since M86 (D-084) these battles play the objective mission, its block read from
   `data/scenarios/incursion_objectives_44x60.json`, as custom battles do in the client. `--mission <scenario file>`
   (M87) reads the block from another scenario instead (for tuning the mission's numbers), or since M118 (D-120) from a

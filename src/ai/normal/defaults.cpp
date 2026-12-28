@@ -303,7 +303,10 @@ std::optional<PolicyResult> reroll_failed_wound_rolls(const GameState& gs) {
         !gs.flow.attack || !gs.flow.attack->wound_rerolls) {
         return std::nullopt;
     }
-    const std::vector<std::size_t> failed = core::failed_wound_rolls(gs.flow.attack->wound_rerolls->rolls);
+    // M211 (D-241): a die a record's re-roll has already re-rolled is never re-rolled again (01.05.02, D-149).
+    std::vector<std::size_t> failed = core::failed_wound_rolls(gs.flow.attack->wound_rerolls->rolls);
+    const std::vector<std::size_t>& rerolled = gs.flow.attack->wound_rerolls->rerolled;
+    std::erase_if(failed, [&rerolled](std::size_t i) { return std::binary_search(rerolled.begin(), rerolled.end(), i); });
     return PolicyResult{core::action::RerollWoundRolls{failed},
                         "Re-roll the " + std::to_string(failed.size()) + " failed wound roll" +
                             (failed.size() == 1 ? "" : "s") + " ([TWIN-LINKED], 24.38)",

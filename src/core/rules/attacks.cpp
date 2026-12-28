@@ -729,6 +729,31 @@ void apply_dice_abilities(const RecordAttackEffects& fx, WeaponProfile& profile)
 
 }  // namespace
 
+SelectionDice record_selection_dice(const GameState& state, const Unit& attacker, const Model& model,
+                                    const WeaponProfile& weapon, const WeaponSelection& selection,
+                                    const AttackContext& context, const Unit& target, const RecordAttackEffects& fx) {
+    // M148 (D-150): with the records' modifiers of its A (Chance for Glory).
+    std::optional<WeaponProfile> modified;
+    const AttackFacts facts{selection.target_within_half_range, selection.benefit_of_cover};  // M203 (D-233, AT3)
+    if (auto modified_a = record_weapon_attacks(state, attacker, model, weapon, &facts)) {
+        modified = weapon;
+        modified->attacks = *modified_a;
+    }
+    // M174b (D-189, WA1): the abilities its A dice read ([RAPID FIRE], [BLAST], [CLEAVE]) as the records leave them:
+    // granted ones added ("have [CLEAVE 1]", "have [BLAST 1]"), removed ones taken away ("Do not have [Blast]").
+    if (dice_abilities_changed(fx)) {
+        if (!modified) modified = weapon;
+        apply_dice_abilities(fx, *modified);
+    }
+    // M168 (D-174): a target treated as containing fewer than five models for [BLAST] (Preservation Imperative).
+    WeaponSelection counted = selection;
+    if (counted.target_models_at_selection >= 5 && record_blast_fewer(state, target)) counted.target_models_at_selection = 4;
+    // M174b (D-189, WA1): "[Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack's
+    // maximum range" (Codex Fire-Patterns): its target was within range at Select Targets (04.02).
+    if (fx.rapid_fire_full_range) counted.target_within_half_range = true;
+    return selection_dice(modified ? *modified : weapon, counted, context);
+}
+
 SaveAgainst save_against(const GameState& state, UnitId attacker, const WeaponSelection& selection,
                          const AttackProfile& profile, WeaponKind kind) {
     SaveAgainst against{kind, false, {}, {}};
@@ -775,33 +800,10 @@ std::vector<AttackBatch> gather_attack_batches(const GameState& state,
         const AttackProfile profile =
             to_attack_profile(fx ? attack_values(wp, sel, context, &require_unit(state, sel.target), &*fx)
                                  : attack_values(wp, sel, context, &require_unit(state, sel.target)));
-        // M148 (D-150): with the records' modifiers of its A (Chance for Glory).
-        std::optional<WeaponProfile> modified;
-        if (records_in_play(state)) {
-            const Unit& attacker = *find_unit_of_model(state, sel.attacker);
-            const AttackFacts facts{sel.target_within_half_range, sel.benefit_of_cover};  // M203 (D-233, AT3)
-            if (auto modified_a = record_weapon_attacks(state, attacker, require_model(state, sel.attacker), wp, &facts)) {
-                modified = wp;
-                modified->attacks = *modified_a;
-            }
-        }
-        // M174b (D-189, WA1): the abilities its A dice read ([RAPID FIRE], [BLAST], [CLEAVE]) as the records leave them:
-        // granted ones added ("have [CLEAVE 1]", "have [BLAST 1]"), removed ones taken away ("Do not have [Blast]").
-        if (fx && dice_abilities_changed(*fx)) {
-            if (!modified) modified = wp;
-            apply_dice_abilities(*fx, *modified);
-        }
-        // M168 (D-174): a target treated as containing fewer than five models for [BLAST] (Preservation Imperative).
-        WeaponSelection counted = sel;
-        if (records_in_play(state) && counted.target_models_at_selection >= 5) {
-            if (const Unit* t = state.find_unit(sel.target); t != nullptr && record_blast_fewer(state, *t)) {
-                counted.target_models_at_selection = 4;
-            }
-        }
-        // M174b (D-189, WA1): "[Rapid Fire] attacks benefit from [Rapid Fire] when targeting units up to that attack's
-        // maximum range" (Codex Fire-Patterns): its target was within range at Select Targets (04.02).
-        if (fx && fx->rapid_fire_full_range) counted.target_within_half_range = true;
-        const SelectionDice dice = selection_dice(modified ? *modified : wp, counted, context);
+        const SelectionDice dice =
+            fx ? record_selection_dice(state, *find_unit_of_model(state, sel.attacker), require_model(state, sel.attacker), wp,
+                                       sel, context, require_unit(state, sel.target), *fx)
+               : selection_dice(wp, sel, context);
 
         if (std::find(target_order.begin(), target_order.end(), sel.target) == target_order.end()) {
             target_order.push_back(sel.target);

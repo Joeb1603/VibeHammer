@@ -92,6 +92,11 @@ struct HitRuleFacts {
 // weapon (24.18) and not one that ignores the worsened BS (24.29 [PSYCHIC]).
 [[nodiscard]] bool cover_can_apply(const WeaponAbilities& weapon);
 
+// M210 (D-240, LA4): "each unit within 6\" of the centre of its Deathstrike Target marker" (D-009: any part of any of its
+// models' bases): the units a Plasma Warhead fired at a marker centred at `marker` makes attacks at. M211 (D-241): public
+// for the client's preview and the bot.
+inline constexpr float kPlasmaWarheadIn = 6.0f;
+[[nodiscard]] bool within_plasma_warhead(const Position& marker, const Unit& unit);
 // M210 (D-240, LA4): the declarations as their attacks are resolved: a Plasma Warhead's is made for each unit of either
 // side within 6" of the centre of its marker ("rolling for each unit ... individually"), the enemy's first and its own
 // last; any other as it is.

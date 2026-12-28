@@ -27,6 +27,7 @@
 #include "normal/rule_positions.hpp"
 #include "normal/shooting.hpp"
 #include "normal/stratagems.hpp"
+#include "normal/target_marker.hpp"
 #include "normal/transports.hpp"
 #include "unit_style.hpp"
 
@@ -44,14 +45,42 @@ bool is_fight_move(const GameState& gs) {
            (gs.flow.move->type == core::MoveType::PileIn || gs.flow.move->type == core::MoveType::Consolidation);
 }
 
+// One decision's odds: the bot keeps no state between decisions but its plan memo.
+analysis::OddsCache odds_cache(const GameState& gs, const normal::MoveWeights& weights) {
+    analysis::OddsCache cache;
+    cache.set_records(analysis::records_view(gs, weights.army_rule_odds));  // M154 (D-156): null without records
+    cache.set_reads({weights.attack_facts > 0.0, weights.target_marker > 0.0});  // M211 (D-241)
+    return cache;
+}
+
+// M91 (D-092): the Shoot decision's terrain (its sight, shared by the aim, the plan and the hold-fire score).
+std::optional<normal::ShootTerrain> shoot_terrain(const GameState& gs, const normal::MoveWeights& weights) {
+    if (!normal::cover_on(gs, weights)) return std::nullopt;
+    return normal::ShootTerrain{std::make_shared<analysis::TerrainSight>(gs), weights};
+}
+
+// The best shot at the Shoot decision (nullopt: none worth making). M87 (D-086): with the objective part of the aim,
+// under a mission.
+std::optional<normal::ShootingChoice> best_shot(analysis::OddsCache& cache, const GameState& gs,
+                                                const std::vector<GameAction>& legal, const normal::MoveWeights& weights,
+                                                const normal::ShootTerrain* terrain,
+                                                std::vector<core::UnitId>* held = nullptr) {
+    const double fire = normal::objectives_on(gs, weights) ? weights.objective_fire : 0.0;
+    return normal::choose_shooting(cache, gs, legal, fire, terrain, held, weights.deadly_demise,
+                                   normal::kill_cards_weight(weights));
+}
+
 // The bot's own answer, or nullopt for the defaults'.
 std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, const std::vector<GameAction>& legal,
                                           std::uint64_t seed, const normal::MoveWeights& weights) {
     using namespace core;
-    analysis::OddsCache cache;  // per decision: the bot keeps no state between decisions but its plan memo
-    cache.set_records(analysis::records_view(gs, weights.army_rule_odds));  // M154 (D-156): null without records
+    analysis::OddsCache cache = odds_cache(gs, weights);
     const DecisionKind& kind = gs.pending->kind;
     if (auto o = normal::decide_orders(gs, side, legal, weights)) return o;  // M202 (D-232): Orders
+    // M211 (D-241): a target marker's rule used, and its marker placed, where next turn's missile is worth most.
+    if (weights.target_marker > 0.0) {
+        if (auto m = normal::decide_target_marker(cache, gs, side, legal)) return m;
+    }
     // M95 (D-096): a reaction window, only with a stratagem key on (otherwise the session declines it).
     if (std::holds_alternative<decision::UseStratagems>(kind)) {
         // M182b (D-202): a Combat Doctrine's use (normal/doctrines.hpp) with the rule_answers key on; the window opens
@@ -77,9 +106,7 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
         if (auto r = normal::decide_remove_marker(gs, side, legal)) return r;  // D-293
     }
     if (std::holds_alternative<decision::Shoot>(kind)) {
-        // M91 (D-092): the decision's terrain (its sight, shared by the aim, the plan and the hold-fire score).
-        std::optional<normal::ShootTerrain> terrain;
-        if (normal::cover_on(gs, weights)) terrain = normal::ShootTerrain{std::make_shared<analysis::TerrainSight>(gs), weights};
+        const std::optional<normal::ShootTerrain> terrain = shoot_terrain(gs, weights);
         // D-293 (mission_actions): the mission's actions first (16.01: a unit that has shot can't start one).
         if (auto r = normal::decide_mission_action(cache, gs, side, legal, seed, weights, terrain ? &*terrain : nullptr)) return r;
         // M97 (D-099): 15.05 Explosives first (its unit can still shoot afterwards, and can't use it once it has shot).
@@ -88,12 +115,13 @@ std::optional<PolicyResult> normal_answer(const GameState& gs, core::Side side, 
                 return single(pick->action, pick->why);
             }
         }
-        // M87 (D-086): the objective part of the aim, under a mission.
-        const double fire = normal::objectives_on(gs, weights) ? weights.objective_fire : 0.0;
         std::vector<UnitId> held;
-        if (const auto c = normal::choose_shooting(cache, gs, legal, fire, terrain ? &*terrain : nullptr, &held,
-                                                           weights.deadly_demise, normal::kill_cards_weight(weights))) {
+        if (const auto c = best_shot(cache, gs, legal, weights, terrain ? &*terrain : nullptr, &held)) {
             return single(action::Shoot{c->unit, c->type, c->shots}, normal::describe_shooting(gs, *c));
+        }
+        // M211 (D-241): no shot worth making: a unit selected to shoot with no weapon for its target marker (D-240).
+        if (weights.target_marker > 0.0) {
+            if (auto m = normal::marker_shoot(cache, gs, legal)) return m;
         }
         if (!held.empty()) {
             std::string names;
@@ -329,9 +357,23 @@ PolicyResult normal_policy(const GameState& gs, core::Side side, const std::vect
         if (normal::is_doctrine_answer(gs, r->action)) return std::move(*r);
         weighed = normal::without_doctrine_uses(gs, legal);
     }
+    // M211 (D-241): nor a target marker's use: the playouts end before its missile is fired.
+    if (weights.target_marker > 0.0) {
+        if (normal::is_target_marker_answer(gs, r->action)) return std::move(*r);
+        if (auto rest = normal::without_target_marker_uses(gs, weighed ? *weighed : legal)) weighed = std::move(rest);
+    }
     const std::vector<GameAction>& answers = weighed ? *weighed : legal;
     if (normal::chooser_applies(gs, answers, weights)) {
-        if (auto c = normal::choose_rule_answer(gs, side, answers, r->action, seed, weights)) {
+        // M211 (D-241): a stratagem that unlocks targets (D-240) is weighed with the shot it unlocks.
+        const auto plan = [&](const core::GameState& after) -> std::optional<core::action::Shoot> {
+            analysis::OddsCache cache = odds_cache(after, weights);
+            const std::optional<normal::ShootTerrain> terrain = shoot_terrain(after, weights);
+            const auto c = best_shot(cache, after, core::legal_actions(after, side), weights, terrain ? &*terrain : nullptr);
+            if (!c) return std::nullopt;
+            return core::action::Shoot{c->unit, c->type, c->shots};
+        };
+        const std::vector<normal::RuleLine> lines = normal::unlocked_lines(gs, side, answers, seed, weights, plan);
+        if (auto c = normal::choose_rule_answer(gs, side, answers, r->action, seed, weights, lines)) {
             return PolicyResult{std::move(c->action), std::move(c->reason), {}};
         }
     }

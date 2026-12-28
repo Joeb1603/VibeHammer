@@ -6,6 +6,7 @@
 #include "core/engine/engine.hpp"
 #include "core/engine/move_not_made.hpp"
 #include "core/engine/movement.hpp"
+#include "core/rules/record_effects.hpp"
 #include "deploy_policy.hpp"
 #include "normal/mission_actions.hpp"
 #include "normal/normal_bot.hpp"
@@ -17,7 +18,11 @@ namespace {
 
 // Accepted by the engine and, for a commit, not going to be reverted (D-054). The first problem, if any.
 std::optional<std::string> problem(const core::GameState& state, core::Side side, const core::GameAction& a) {
-    if (core::is_template(a)) return "D-054: " + std::string(core::action_name(a)) + " is an unfilled template";
+    // M211 (D-241): a unit selected to shoot with no weapon, to place or move its target marker (D-240), is a whole answer.
+    const auto* shoot = std::get_if<core::action::Shoot>(&a);
+    const core::Unit* shooter = shoot != nullptr && shoot->shots.empty() ? state.find_unit(shoot->unit) : nullptr;
+    const bool marker_only = shooter != nullptr && core::places_target_marker(state, *shooter);
+    if (core::is_template(a) && !marker_only) return "D-054: " + std::string(core::action_name(a)) + " is an unfilled template";
     const core::ValidationResult v = core::validate_action(state, side, a);
     if (!v.ok()) return v.reasons.front();
     // M182b (D-202): a rule's move or a rolled fight move with no model moved that would not stand is not made
@@ -40,11 +45,28 @@ std::uint64_t decision_seed(const core::GameState& state) {
 
 namespace {
 
+void add(Fnv1a& h, const core::TriggeredRule& r) {
+    h.u64(r.record);
+    h.u64(r.effect);
+    h.u64(static_cast<std::uint64_t>(r.side));
+    h.flag(r.unit.has_value());
+    if (r.unit) h.u64(r.unit->v);
+    h.flag(r.about.has_value());
+    if (r.about) h.u64(r.about->v);
+}
+
 // M169 (D-176): the loop guard's hash (D-054): the state's, with the army rules' uses and persisting effects, which
 // state_hash doesn't read, only when there are some (so every other state is guarded as before). Two optional rules
 // used one after the other in one window change only those, and were taken for a loop at the third decision.
+// M211 (D-241): with the Orders issued this battle round, the rules the window still offers, those queued and the step
+// being resolved too: several OFFICERs asked in turn, each issuing its Orders or none, change nothing else.
 std::uint64_t loop_guard_hash(const core::GameState& state, std::uint64_t hash) {
-    if (state.rule_uses.empty() && state.rule_effects.empty()) return hash;
+    const core::FlowState& f = state.flow;
+    const bool offers = f.window && !f.window->triggered.empty();
+    if (state.rule_uses.empty() && state.rule_effects.empty() && state.orders_issued.empty() && !offers &&
+        f.rule_queue.empty() && !f.rule_running) {
+        return hash;
+    }
     Fnv1a h;
     h.u64(hash);
     h.u64(0x72756c73ull);  // "ruls"
@@ -71,6 +93,44 @@ std::uint64_t loop_guard_hash(const core::GameState& state, std::uint64_t hash) 
         h.u64(e.selected.size());
         for (const core::UnitId sel : e.selected) h.u64(sel.v);
         h.i32(e.wounds);
+    }
+    h.u64(state.orders_issued.size());
+    for (const core::IssuedOrder& o : state.orders_issued) {
+        h.u64(o.unit.v);
+        h.flag(o.model.has_value());
+        if (o.model) h.u64(o.model->v);
+    }
+    h.u64(offers ? f.window->triggered.size() : 0u);
+    if (offers) {
+        for (const core::TriggeredRule& r : f.window->triggered) add(h, r);
+    }
+    h.u64(f.rule_queue.size());
+    for (const core::QueuedRule& q : f.rule_queue) {
+        h.flag(q.offer.has_value());
+        if (q.offer) {
+            h.u64(q.offer->triggered.size());
+            for (const core::TriggeredRule& r : q.offer->triggered) add(h, r);
+        } else {
+            add(h, q.rule);
+        }
+    }
+    h.flag(f.rule_running.has_value());
+    if (f.rule_running) {
+        const core::RuleResolution& r = *f.rule_running;
+        add(h, r.rule);
+        h.u64(r.step);
+        h.flag(r.started);
+        h.u64(r.owed.size());
+        h.u64(r.selected.size());
+        h.i32(r.heal_left);
+        h.u64(r.redeployed.size());
+        h.i32(r.orders_issued);
+        h.flag(r.order_officer.has_value());
+        if (r.order_officer) h.u64(r.order_officer->v);
+        h.flag(r.order_unit.has_value());
+        if (r.order_unit) h.u64(r.order_unit->v);
+        h.u64(r.order_also_done.size());
+        h.u64(r.order_also_units.size());
     }
     return h.value();
 }
@@ -129,7 +189,8 @@ BotChoice Bot::decide(const core::GameState& state, core::Side side) {
             // in id order when the heuristic has no answer).
             std::optional<PolicyResult> deploy = heuristic_deploy_policy(state, side, legal, normal::cover_on(state, config_.move),
                                                                          config_.move.infiltrate > 0.0,  // D-108
-                                                                         config_.move.army_rule_odds);   // D-156
+                                                                         config_.move.army_rule_odds,    // D-156
+                                                                         config_.move.attack_facts > 0.0);  // D-241
             if (!deploy) deploy = deploy_policy(state, side, legal);
             if (deploy) {
                 chosen = std::move(deploy);

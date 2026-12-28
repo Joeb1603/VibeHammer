@@ -32,8 +32,13 @@
 // steps times the units on the battlefield) would be spent (the PLAN's ruling 6; a decision within it is taken exactly
 // as unbounded).
 
+// M211 (D-241): with `unlock_targets` on, a stratagem that lets units engaged with its unit be selected as targets
+// (D-240's targets_unengaged) is weighed with the shot it unlocks (RuleLine), whichever unit fires it and whatever the
+// policy's own answer is, ending the shooting included.
+
 #include <cstddef>
 #include <cstdint>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -104,6 +109,24 @@ struct PlayoutPolicy {
                                                     const std::optional<core::GameAction>& follow, std::uint64_t seed,
                                                     int samples, const PlayoutPolicy& policy = {});
 
+// M211 (D-241): an answer weighed with the action that follows it when the same decision is pending again, instead of
+// the policy's.
+struct RuleLine {
+    core::GameAction answer;
+    std::optional<core::GameAction> follow;
+};
+
+// M211 (D-241): the best shot of a state at its Shoot decision, as the policy chooses it (nullopt: none worth making).
+using ShotPlanner = std::function<std::optional<core::action::Shoot>(const core::GameState&)>;
+
+// M211 (D-241): at the Shoot decision, each listed use of a stratagem with a targets_unengaged block (D-240), with the
+// shot `plan` makes once it is used (simulated on a scratch copy with the bot's own dice), where that shot is at a unit
+// only the use lets it target; at most kMaxUnlocks. Empty with `unlock_targets` off.
+inline constexpr std::size_t kMaxUnlocks = 3;
+[[nodiscard]] std::vector<RuleLine> unlocked_lines(const core::GameState& state, core::Side side,
+                                                   const std::vector<core::GameAction>& legal, std::uint64_t seed,
+                                                   const MoveWeights& weights, const ShotPlanner& plan);
+
 struct RuleChoice {
     core::GameAction action;
     std::string reason;
@@ -111,9 +134,11 @@ struct RuleChoice {
 };
 
 // The answer to take instead of `policy`, or nullopt to keep the policy's (nothing weighed, or nothing beats it).
+// M211 (D-241): `lines` are weighed beside chooser_answers', each with its own action to follow.
 [[nodiscard]] std::optional<RuleChoice> choose_rule_answer(const core::GameState& state, core::Side side,
                                                            const std::vector<core::GameAction>& legal,
                                                            const core::GameAction& policy, std::uint64_t seed,
-                                                           const MoveWeights& weights);
+                                                           const MoveWeights& weights,
+                                                           const std::vector<RuleLine>& lines = {});
 
 }  // namespace wh40k::ai::normal

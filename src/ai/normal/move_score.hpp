@@ -86,6 +86,7 @@
 #include "normal/mission_actions.hpp"
 #include "normal/mission_values.hpp"
 #include "normal/objectives.hpp"
+#include "normal/target_marker.hpp"
 #include "normal/value.hpp"
 
 namespace wh40k::ai::normal {
@@ -364,6 +365,20 @@ struct MoveWeights {
     // D-296: such a game is also played with `objective_fight` at at least mission_fight (0 to 1): a pile-in or a
     // consolidation is weighed with what it does to the objectives. At 0 as before.
     double mission_fight = 1.0;
+    // M211 (D-241), the bot for batch 4.5, 0 or 1 each; like M154's, each changes nothing in a game without army rules.
+    // - `attack_facts`: the hypothetical volleys (army_rule_odds) read what the engine decides at Select Targets for the
+    //   records' effects: within half range, always so by a block, the benefit of cover, and the dice as gathered (a
+    //   granted [RAPID FIRE], [BLAST] or [CLEAVE]); at 0 as M154.
+    // - `target_marker`: a target marker and the missile fired at it ([PLASMA WARHEAD], normal/target_marker.hpp): the
+    //   marker placed and moved where next turn's missile is worth most, with no weapon to shoot too; the missile's
+    //   attacks counted at every unit within 6", our own against it, and the missile held for a better spot; its unit
+    //   still when it is worth firing; units kept out of the 6". At 0 as M210.
+    // - `unlock_targets`: at the Shoot step the chooser also weighs a stratagem that lets engaged enemy units be selected
+    //   as targets ("targets_unengaged": CALLOUS SACRIFICE) on a unit other than the one that will shoot, with the best
+    //   shot it opens; at 0 only on the shooting unit itself (as M210).
+    double attack_facts = 1.0;
+    double target_marker = 1.0;
+    double unlock_targets = 1.0;
 };
 
 // D-293: `given` as the bot plays it in `state` (mission_aggression, mission_charge and mission_fight applied).
@@ -396,6 +411,7 @@ struct MoveScore {
     double actions = 0.0;    // D-293 (mission_actions): the action the unit starts there instead of shooting and charging
     // D-293: the action's line was kept over one with a charge (p_charge is 0 then), so a refined score still has to price it.
     bool may_charge = false;
+    double warhead = 0.0;    // M211 (D-241): 0 or less: within reach of a target marker whose missile may be fired
     double shape = 0.0;      // D-194 (ranks): - ranks x line_share, a unit of five models or more not engaged
     double total = 0.0;
     // What the reason says.
@@ -629,6 +645,8 @@ public:
     // where a unit stands).
     [[nodiscard]] CardPositions* card_positions() noexcept { return card_positions_ ? &*card_positions_ : nullptr; }
     [[nodiscard]] double card_rate() const noexcept { return card_rate_; }
+    // M211 (D-241): the target markers whose missiles the unit's end is weighed against (none: as before).
+    [[nodiscard]] const std::vector<WarheadThreat>& warheads() const noexcept { return warheads_; }
     // D-293 (mission_actions): the actions open to the unit where it ends, and their VP rate in shares (null: off).
     [[nodiscard]] bool action_bars_shooting() const noexcept { return action_bars_shooting_; }
     [[nodiscard]] ActionPositions* action_positions() noexcept { return action_positions_ ? &*action_positions_ : nullptr; }
@@ -807,6 +825,7 @@ private:
     bool action_bars_shooting_ = true;
     double action_rate_ = 0.0;
     double card_rate_ = 0.0;
+    std::vector<WarheadThreat> warheads_;  // M211 (D-241)
 };
 
 // The whole-turn score of ending the move at `plan` (cheap: every candidate gets one).

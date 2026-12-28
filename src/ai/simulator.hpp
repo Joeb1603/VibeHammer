@@ -43,6 +43,9 @@ public:
     // M154 (D-156): the bot's own dice from `dice_seed` on (as a new Simulator's), the state kept.
     void reseed(std::uint64_t dice_seed) noexcept { dice_ = core::DiceState{dice_seed, 0}; }
 
+    // M211 (D-241): whether the bot's own dice have been rolled since the Simulator was made, reset or reseeded.
+    [[nodiscard]] bool rolled() const noexcept { return dice_.position != 0; }
+
     // Simulated actions so far (the work budget counts these, never wall-clock time; D-054).
     [[nodiscard]] std::size_t steps() const noexcept { return steps_; }
 
