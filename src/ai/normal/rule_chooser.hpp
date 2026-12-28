@@ -100,6 +100,9 @@ struct PlayoutPolicy {
 // at the enemy unit most of its options reach (the lowest id on a tie); nullopt when none shoots (the step ends).
 [[nodiscard]] std::optional<core::action::Shoot> playout_shot(const core::GameState& state,
                                                              const std::vector<core::GameAction>& legal);
+// M214 (D-245): the same without the listed answers: a playout at a Shoot decision needs only the first unit that shoots, and
+// listing them reads every unit's options. The same shot as from core::legal_actions' list.
+[[nodiscard]] std::optional<core::action::Shoot> playout_shot(const core::GameState& state);
 
 // The mean playout_value of answering `state`'s decision for `side` with `answer` (then `follow`, when the same
 // decision is pending again: the policy's Shoot after a stratagem used at the Shoot step), over `samples` playouts

@@ -169,7 +169,7 @@ void add_spot(std::vector<Spot>& out, const Problem& pb, const Mover& m, const c
     out.push_back(Spot{p, tier_of(gap), gap, path});
 }
 
-std::vector<Spot> spots_for(const Problem& pb, const Mover& m) {
+std::vector<Spot> spots_for(const core::GameState& state, const Problem& pb, const Mover& m) {
     std::vector<Spot> out;
     for (std::size_t ti = 0; ti < pb.targets.size(); ++ti) {
         const TargetModel& t = pb.targets[ti];
@@ -203,7 +203,7 @@ std::vector<Spot> spots_for(const Problem& pb, const Mover& m) {
             });
             if (cached == pb.ring_spots.end()) {
                 const int every = static_cast<int>(dirs.size() / step);
-                std::vector<std::optional<core::Position>> spots = contact_ring(t.pose(), m.base, m.facing, every, ring);
+                std::vector<std::optional<core::Position>> spots = contact_ring(state, t.pose(), m.base, m.facing, every, ring);
                 RingSpots r{ti, m.base, m.facing, ring, std::vector<std::optional<core::Position>>(dirs.size())};
                 for (std::size_t k = 0; k < spots.size(); ++k) r.spots[k * step] = spots[k];
                 cached = pb.ring_spots.insert(pb.ring_spots.end(), std::move(r));
@@ -277,7 +277,7 @@ Problem set_up(const core::GameState& state) {
     for (const TargetModel& t : pb.targets) pb.all_round = pb.all_round && t.base.shape == core::BaseShape::Round;
     for (Mover& m : pb.movers) {
         if (!m.movable) continue;
-        m.spots = spots_for(pb, m);
+        m.spots = spots_for(state, pb, m);
         for (std::size_t i = 0; i < m.spots.size(); ++i) m.by_move.push_back(i);
         std::stable_sort(m.by_move.begin(), m.by_move.end(), [&](std::size_t a, std::size_t b) {
             const Spot& x = m.spots[a];

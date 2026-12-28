@@ -21,6 +21,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/pose.hpp"
 #include "core/geometry/units.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/model/attached.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/charge.hpp"
@@ -196,7 +197,7 @@ std::vector<UnitId> engaged_with_model(const GameState& state, const Model& m, S
     for (const Unit& e : state.units) {
         if (e.side == side || is_destroyed(e)) continue;
         for (const Model& x : e.models) {
-            if (within(base_distance(pose_of(m), pose_of(x)), kEngagementRangeMm)) {
+            if (bases_within(pose_of(m), pose_of(x), kEngagementRangeMm)) {
                 out.push_back(e.id);
                 break;
             }
@@ -242,7 +243,7 @@ std::vector<UnitId> detonate_candidates(const GameState& state, const Unit& u, M
     for (const Unit& e : state.units) {
         if (e.side == u.side || is_destroyed(e)) continue;
         for (const Model& x : e.models) {
-            if (within(base_distance(pose_of(*m), pose_of(x)), mm)) {
+            if (bases_within(pose_of(*m), pose_of(x), mm)) {
                 out.push_back(e.id);
                 break;
             }
@@ -273,7 +274,7 @@ std::optional<Position> nearest_spot(const GameState& state, UnitId unit, Model 
                 for (const Unit& e : state.units) {
                     if (e.side == u->side || engaged) continue;
                     for (const Model& x : e.models) {
-                        if (within(base_distance(pose_of(model), pose_of(x)), kEngagementRangeMm)) engaged = true;
+                        if (bases_within(pose_of(model), pose_of(x), kEngagementRangeMm)) engaged = true;
                     }
                 }
                 if (engaged) continue;
@@ -511,7 +512,7 @@ std::optional<std::string> marker_problem(const GameState& state, const RuleReso
     if (u == nullptr || u->models.empty()) return std::string("D-175: the rule's unit is not on the battlefield") + tail;
     const float within_mm = inches_to_mm(static_cast<float>(p.within_in));
     if (std::none_of(u->models.begin(), u->models.end(),
-                     [&](const Model& m) { return within(base_distance(pose, pose_of(m)), within_mm); })) {
+                     [&](const Model& m) { return bases_within(pose, pose_of(m), within_mm); })) {
         return "D-175: the marker is not within " + std::to_string(p.within_in) + "\" of " + unit_label(u->id) + tail;
     }
     const float keep = inches_to_mm(static_cast<float>(p.more_than_in));
@@ -628,7 +629,7 @@ void remove_markers_near(GameState& state, const MarkerRemovalRule& rule, const 
         const BasePose pose{mk.position, Base{BaseShape::Round, mk.diameter_mm, 0.0f}, 0.0f};
         const bool near = mk.side != u.side && mk.name == rule.name &&
                           std::any_of(u.models.begin(), u.models.end(), [&](const Model& m) {
-                              return within(base_distance(pose, pose_of(m)), mm);
+                              return bases_within(pose, pose_of(m), mm);
                           });
         if (!near) {
             ++k;

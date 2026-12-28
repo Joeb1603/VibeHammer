@@ -71,6 +71,14 @@ namespace visibility_detail {
 // the blockers into PlacedModels). Precondition: every base is round.
 [[nodiscard]] bool round_line_of_sight(const PosedModel& observer, const PosedModel& observed,
                                        std::span<const PosedModel> blockers);
+// M214 (D-245): an oval base among the two models and the blockers: which code the overloads for posed models take when no
+// terrain is near (D-017's, or D-074's).
+[[nodiscard]] bool any_oval(const PosedModel& observer, const PosedModel& observed, std::span<const PosedModel> blockers);
+// M214 (D-245): has_line_of_sight (posed models; `terrain` empty: the overload without) with that question answered, for a
+// caller that has left out the blockers far from the line (SightMemo): `any_oval` is the whole list's.
+[[nodiscard]] bool line_of_sight(const PosedModel& observer, const PosedModel& observed,
+                                 std::span<const PosedModel> blockers, std::span<const TerrainShape* const> terrain,
+                                 bool any_oval);
 }  // namespace visibility_detail
 
 }  // namespace wh40k::core

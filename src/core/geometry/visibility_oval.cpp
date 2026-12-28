@@ -2,7 +2,10 @@
 // Inputs with only round bases go to the D-017 code in visibility.cpp, bit-identical.
 
 #include <algorithm>
+#include <array>
 #include <cmath>
+#include <cstddef>
+#include <span>
 #include <vector>
 
 #include "core/geometry/oval.hpp"
@@ -50,6 +53,20 @@ Vec unit_at_deg(double deg) {
     double c = 1.0;
     oval_detail::sin_cos_deg(deg, s, c);
     return Vec{c, s};
+}
+
+// M214 (D-245): unit_at_deg(360 k / N) for k = 0..N, worked out once: the angles every tangent search and every base's
+// sample points read (the same values, bit for bit: the same function of the same angle).
+template <int N>
+const std::array<Vec, static_cast<std::size_t>(N) + 1>& turn_table() {
+    static const std::array<Vec, static_cast<std::size_t>(N) + 1> table = [] {
+        std::array<Vec, static_cast<std::size_t>(N) + 1> t{};
+        for (int k = 0; k <= N; ++k) {
+            t[static_cast<std::size_t>(k)] = unit_at_deg(360.0 * static_cast<double>(k) / static_cast<double>(N));
+        }
+        return t;
+    }();
+    return table;
 }
 
 // The shape's extent from its centre along the unit normal n.
@@ -236,17 +253,27 @@ void oval_tangents(const Shape& x, const Shape& y, std::vector<Line>& out) {
         const Vec n = unit_at_deg(deg);
         return dot(n, dc) + support_radius(x, n) + support_radius(y, n);
     };
-    double prev = outer(0.0);
+    // M214 (D-245): the samples' normals from the table, and both functions of one normal together (the same values).
+    const std::array<Vec, kTangentSamples + 1>& normals = turn_table<kTangentSamples>();
+    double prev = 0.0;
     double best_deg = 0.0;
-    double best = inner(0.0);
-    for (int k = 1; k <= kTangentSamples; ++k) {
+    double best = 0.0;
+    for (int k = 0; k <= kTangentSamples; ++k) {
         const double deg = 360.0 * static_cast<double>(k) / static_cast<double>(kTangentSamples);
-        const double f = outer(deg);
+        const Vec n = normals[static_cast<std::size_t>(k)];
+        const double base = dot(n, dc) + support_radius(x, n);
+        const double sy = support_radius(y, n);
+        const double f = base - sy;
+        const double g = base + sy;
+        if (k == 0) {
+            prev = f;
+            best = g;
+            continue;
+        }
         if ((prev < 0.0) != (f < 0.0)) {
             out.push_back(tangent_line(x, unit_at_deg(bisect(outer, deg - 360.0 / kTangentSamples, deg))));
         }
         prev = f;
-        const double g = inner(deg);
         if (g < best) {
             best = g;
             best_deg = deg;
@@ -293,22 +320,19 @@ void common_tangents(const Shape& a, const Shape& b, std::vector<Line>& out) {
 // The centre and points round the edge: D-017's 32 on a round base, 64 on an oval.
 std::vector<Vec> sample_points(const Shape& s) {
     std::vector<Vec> out{s.e.c};
-    const int n = s.is_round ? kRoundSamples : kOvalSamples;
-    for (int k = 0; k < n; ++k) {
-        const Vec t = unit_at_deg(360.0 * static_cast<double>(k) / static_cast<double>(n));
+    const std::span<const Vec> turns = s.is_round ? std::span<const Vec>(turn_table<kRoundSamples>())
+                                                  : std::span<const Vec>(turn_table<kOvalSamples>());
+    const std::size_t n = turns.size() - 1;  // its last entry is the first again
+    out.reserve(n + 1);
+    for (std::size_t k = 0; k < n; ++k) {
+        const Vec t = turns[k];
         out.push_back(s.e.c + s.e.u * (s.e.a * t.x) + s.e.v * (s.e.b * t.y));
     }
     return out;
 }
 
-}  // namespace
-
-bool has_line_of_sight(const PosedModel& observer, const PosedModel& observed, std::span<const PosedModel> blockers) {
-    const auto is_round = [](const PosedModel& m) { return m.base.shape == BaseShape::Round; };
-    if (is_round(observer) && is_round(observed) && std::all_of(blockers.begin(), blockers.end(), is_round)) {
-        // Round bases only: D-017, bit-identical (M65: the same code on these spans, no copy).
-        return visibility_detail::round_line_of_sight(observer, observed, blockers);
-    }
+// has_line_of_sight without terrain when an oval base is involved.
+bool oval_line_of_sight(const PosedModel& observer, const PosedModel& observed, std::span<const PosedModel> blockers) {
     const double half_width = kLineOfSightWidthMm / 2.0;
     const Shape from = shape_of(observer, 0.0);
     const Shape to = shape_of(observed, 0.0);
@@ -348,6 +372,12 @@ bool has_line_of_sight(const PosedModel& observer, const PosedModel& observed, s
     return false;
 }
 
+}  // namespace
+
+bool has_line_of_sight(const PosedModel& observer, const PosedModel& observed, std::span<const PosedModel> blockers) {
+    return visibility_detail::line_of_sight(observer, observed, blockers, {},
+                                            visibility_detail::any_oval(observer, observed, blockers));
+}
 
 // ---- M88 (D-088): terrain ----
 
@@ -490,10 +520,27 @@ std::size_t first_clear_segment(std::span<const SightSegment> segments, std::spa
 
 bool has_line_of_sight(const PosedModel& observer, const PosedModel& observed, std::span<const PosedModel> blockers,
                        std::span<const TerrainShape* const> terrain) {
+    return visibility_detail::line_of_sight(observer, observed, blockers, terrain,
+                                            visibility_detail::any_oval(observer, observed, blockers));
+}
+
+bool visibility_detail::any_oval(const PosedModel& observer, const PosedModel& observed,
+                                 std::span<const PosedModel> blockers) {
+    const auto is_oval = [](const PosedModel& m) { return m.base.shape != BaseShape::Round; };
+    return is_oval(observer) || is_oval(observed) || std::any_of(blockers.begin(), blockers.end(), is_oval);
+}
+
+bool visibility_detail::line_of_sight(const PosedModel& observer, const PosedModel& observed,
+                                      std::span<const PosedModel> blockers, std::span<const TerrainShape* const> terrain,
+                                      bool any_oval) {
     const Shape from = shape_of(observer, 0.0);
     const Shape to = shape_of(observed, 0.0);
     const std::vector<const TerrainShape*> near_t = near_terrain(from, to, terrain);
-    if (near_t.empty()) return has_line_of_sight(observer, observed, blockers);  // no terrain near: as before
+    if (near_t.empty()) {
+        // No terrain near. Round bases only: D-017, bit-identical (M65: the same code on these spans, no copy).
+        return any_oval ? oval_line_of_sight(observer, observed, blockers)
+                        : visibility_detail::round_line_of_sight(observer, observed, blockers);
+    }
 
     TerrainBlockers b;
     const double reach = std::max(from.e.a, to.e.a) + kHalfWidthMm;

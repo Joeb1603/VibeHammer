@@ -14,6 +14,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -126,6 +127,8 @@ private:
     BotConfig config_;
     std::vector<PlannedStep> memo_;  // the plan's remaining steps, next first
     LoopGuard guard_;
+    // M214 (D-245): the lines of sight and contact spots worked out so far, attached to decide's own copy of each state.
+    core::StateMemos memos_;
     std::size_t memo_hits_ = 0;
     std::size_t fallbacks_ = 0;
 };

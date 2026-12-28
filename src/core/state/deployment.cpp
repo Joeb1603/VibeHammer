@@ -18,6 +18,7 @@
 #include "core/geometry/pose.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/geometry/units.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/core_abilities.hpp"
 #include "core/rules/record_effects.hpp"
@@ -406,7 +407,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                 // TRANSPORT is engaged with"; 18.05 (app): engaged when no unengaged set-up can be found.
                 const bool may_engage = where.engage_any || std::find(where.may_engage.begin(), where.may_engage.end(),
                                                                       t.id) != where.may_engage.end();
-                if (t.enemy && !may_engage && within(base_distance(a, t.poses[k]), kEngagementRangeMm)) {
+                if (t.enemy && !may_engage && bases_within(a, t.poses[k], kEngagementRangeMm)) {
                     if (out == nullptr) return false;
                     if (!engaged_at) {
                         // The reason names the first pair found (as before M76); the models list grows below.
@@ -454,7 +455,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
             if (!wholly_within(v.field, m.pose())) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{"03.02: " + model_text(m.id) + " is not wholly on the battlefield", {m.id}});
-            } else if (where.within_only ? !within(base_distance(m.pose(), where.transport), where.distance_mm)
+            } else if (where.within_only ? !bases_within(m.pose(), where.transport, where.distance_mm)
                                          : !wholly_within_of(m.pose(), where.transport, where.distance_mm)) {
                 if (out == nullptr) return false;
                 on_field.push_back(SetUpProblem{rule + model_text(m.id) + (where.within_only ? " is not within " : " is not wholly within ") + inches + " of " +
@@ -481,7 +482,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                 why = "03.02: " + model_text(m.id) + " is not wholly on the battlefield";
             } else if (!where.sources.empty() &&
                        std::none_of(where.sources.begin(), where.sources.end(), [&p](const Where::Source& s) {
-                           return s.wholly ? wholly_within_of(p, s.pose, s.mm) : within(base_distance(p, s.pose), s.mm);
+                           return s.wholly ? wholly_within_of(p, s.pose, s.mm) : bases_within(p, s.pose, s.mm);
                        })) {
                 const Where::Source& s = where.sources.front();
                 why = "D-175: " + model_text(m.id) + " is not " + (s.wholly ? "wholly within " : "within ") +
@@ -523,7 +524,7 @@ bool check_placed(const SetUpView& v, UnitId unit, const std::vector<PosedModel>
                 if (t.id != *where.must_engage) continue;
                 for (const BasePose& e : t.poses) {
                     for (const PosedModel& m : placed) {
-                        engages = engages || within(base_distance(m.pose(), e), kEngagementRangeMm);
+                        engages = engages || bases_within(m.pose(), e, kEngagementRangeMm);
                     }
                 }
             }
@@ -677,7 +678,7 @@ bool marker_area_holds(const SetUpView& v, const std::vector<PosedModel>& placed
                        float mm, float keep_mm, bool wholly) {
     const bool marker = std::any_of(markers.begin(), markers.end(), [&](const BasePose& k) {
         return std::all_of(placed.begin(), placed.end(), [&](const PosedModel& m) {
-            return wholly ? wholly_within_of(m.pose(), k, mm) : within(base_distance(m.pose(), k), mm);
+            return wholly ? wholly_within_of(m.pose(), k, mm) : bases_within(m.pose(), k, mm);
         });
     });
     if (!marker || keep_mm <= 0.0f) return marker;
@@ -1351,7 +1352,7 @@ std::optional<action::DeployUnit> place_one_by_one(const GameState& state, const
         bool done = false;
         for (const Spot& spot : spots) {
             const PosedModel c{m.id, spot.at, m.base, 0.0f};
-            if (where.within_only ? !within(base_distance(c.pose(), where.transport), where.distance_mm)
+            if (where.within_only ? !bases_within(c.pose(), where.transport, where.distance_mm)
                                   : !wholly_within_of(c.pose(), where.transport, where.distance_mm)) {
                 continue;
             }

@@ -686,11 +686,15 @@ PolicyResult decide_stratagems(analysis::OddsCache& cache, const GameState& stat
         return PolicyResult{decline, "No Epic Challenge: no enemy CHARACTER to pick out within reach", {}};
     }
     if (w->timing == core::WindowTiming::StartOfPhase) {
-        // M112 (D-114): at the start of the enemy's Shooting phase, 15.10 Smokescreen.
+        // M112 (D-114): at the start of the enemy's Shooting phase, 15.10 Smokescreen. M148 (D-150): or a rule or faction
+        // stratagem at the start of any phase, turn or battle round (the chooser's, D-156).
         if (weights.smokescreen > 0.0) {
             if (const auto pick = best_smokescreen(state)) return PolicyResult{pick->action, pick->why, {}};
         }
-        return PolicyResult{decline, "No Smokescreen", {}};
+        const bool smoke = std::any_of(w->options.begin(), w->options.end(), [](const core::StratagemOption& o) {
+            return o.stratagem == core::Stratagem::Smokescreen;
+        });
+        return PolicyResult{decline, smoke ? "No Smokescreen" : "No rule or stratagem at the start of the phase", {}};
     }
     if (w->timing == core::WindowTiming::AfterAttacks) {
         if (weights.counteroffensive > 0.0) {

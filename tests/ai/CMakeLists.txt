@@ -79,6 +79,7 @@ add_executable(wh40k_ai_tests
     m210_test.cpp
     m211_test.cpp
     m212_test.cpp
+    m214_test.cpp
     m182b_chooser_test.cpp
     m182b_doctrines_test.cpp
     d160_test.cpp

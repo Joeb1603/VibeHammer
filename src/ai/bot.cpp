@@ -149,14 +149,23 @@ void Bot::forget() noexcept {
     guard_.clear();
 }
 
-BotChoice Bot::decide(const core::GameState& state, core::Side side) {
+BotChoice Bot::decide(const core::GameState& game, core::Side side) {
     BotChoice out;
-    if (!state.pending || state.pending->side != side) {
+    if (!game.pending || game.pending->side != side) {
         out.stopped = true;
         out.problems.push_back("D-054: the bot has no decision to answer");
         out.reason = "Nothing to do";
         return out;
     }
+    // M214 (D-245): the bot thinks on its own copy, which remembers the lines of sight and contact spots worked out on it
+    // (the same answers): this decision's simulations share them, and the next decisions', as most models stand where
+    // they stood.
+    if (!memos_.sight || memos_.sight->terrain() != game.terrain) {
+        memos_.sight = std::make_shared<core::SightMemo>(game.terrain);
+    }
+    if (!memos_.spots) memos_.spots = std::make_shared<core::SpotMemo>();
+    core::GameState state = game;
+    state.memos = memos_;
     const std::uint64_t hash = state_hash(state);
     const bool looping = guard_.visit(loop_guard_hash(state, hash));
     std::vector<core::GameAction> legal = core::legal_actions(state, side);

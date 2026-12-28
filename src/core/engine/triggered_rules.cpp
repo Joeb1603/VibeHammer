@@ -24,6 +24,7 @@
 #include "core/geometry/engagement.hpp"
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
+#include "core/geometry/within_range.hpp"
 #include "core/model/keywords.hpp"
 #include "core/rules/aircraft.hpp"
 #include "core/rules/characteristics.hpp"
@@ -151,7 +152,7 @@ bool measured_from(const GameState& state, const RecordUnitFilter& f, const Unit
         const float range = inches_to_mm(static_cast<float>(f.within_in));
         const bool near = std::any_of(from.models.begin(), from.models.end(), [&](const Model& m) {
             if (!mine(m)) return false;
-            if (last != nullptr) return within(base_distance(pose_of(m), pose_of(*last)), range);
+            if (last != nullptr) return bases_within(pose_of(m), pose_of(*last), range);
             const std::optional<float> d = model_distance_to_unit(pose_of(m), to);
             return d && within(*d, range);
         });
@@ -198,7 +199,7 @@ bool unit_trigger_holds(const GameState& state, const RecordAttachment& a, const
             const float range = inches_to_mm(static_cast<float>(o.destroyed_within_in));
             return std::any_of(holder->models.begin(), holder->models.end(), [&](const Model& m) {
                 return (a.models.empty() || contains(a.models, m.id)) &&
-                       within(base_distance(pose_of(m), pose_of(v.model)), range);
+                       bases_within(pose_of(m), pose_of(v.model), range);
             });
         };
         const bool any = std::any_of(t.destroyed.begin(), t.destroyed.end(), [&](const AttackVictim& v) {
@@ -852,7 +853,7 @@ bool friendly_model_near(const GameState& state, const RuleResolution& res, cons
         return std::any_of(u.models.begin(), u.models.end(), [&](const Model& m) {
             if (m.wounds_remaining <= 0 || !record_model_matches(f, u, m)) return false;
             return std::any_of(own.models.begin(), own.models.end(), [&](const Model& b) {
-                return (from.empty() || contains(from, b.id)) && within(base_distance(pose_of(b), pose_of(m)), range);
+                return (from.empty() || contains(from, b.id)) && bases_within(pose_of(b), pose_of(m), range);
             });
         });
     });

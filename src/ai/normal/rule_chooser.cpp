@@ -11,6 +11,7 @@
 #include "core/rules/characteristics.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
+#include "core/rules/shooting.hpp"
 #include "core/state/objectives.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/stratagems.hpp"
@@ -94,6 +95,26 @@ std::optional<GameAction> first_of(const std::vector<GameAction>& legal) {
     return std::nullopt;
 }
 
+// The shot playout_shot picks for one unit from its plan: every weapon at the enemy unit most of its options reach (the
+// lowest id on a tie: options come in a fixed order); none when that isn't legal.
+std::optional<core::action::Shoot> shot_of_plan(const GameState& state, const client::ShotPlan& plan) {
+    std::vector<std::pair<core::UnitId, int>> counts;
+    for (const client::ShotOption& o : plan.options()) {
+        auto it = std::find_if(counts.begin(), counts.end(),
+                               [&o](const auto& c) { return c.first == o.declaration.target; });
+        if (it == counts.end()) it = counts.insert(counts.end(), {o.declaration.target, 0});
+        ++it->second;
+    }
+    std::optional<std::pair<core::UnitId, int>> best;
+    for (const auto& c : counts) {
+        if (!best || c.second > best->second || (c.second == best->second && c.first < best->first)) best = c;
+    }
+    if (!best) return std::nullopt;
+    core::action::Shoot shot = plan.every_weapon_at(best->first);
+    if (shot.shots.empty() || !core::validate_action(state, state.pending->side, GameAction{shot}).ok()) return std::nullopt;
+    return shot;
+}
+
 // The playouts' answer to a decision: a roll made, a window declined, a unit selected to fight fights, a model returned
 // is returned (the first listed set-up); M169 (D-176): to the end of the turn, a unit shoots (playout_shot), and with
 // the rule's surges a rule's surge move is started; otherwise the fallback's preferred answer (D-054), else the first
@@ -102,15 +123,20 @@ std::optional<GameAction> playout_answer(const GameState& s, const PlayoutPolicy
     const core::DecisionKind& k = s.pending->kind;
     if (const auto* r = std::get_if<core::decision::RollDice>(&k)) return core::action::RollDice{r->roll, r->unit};
     if (std::holds_alternative<core::decision::UseStratagems>(k)) return core::action::DeclineStratagems{};
-    const std::vector<GameAction> legal = core::legal_actions(s, s.pending->side);
+    if (std::holds_alternative<core::decision::Shoot>(k)) {
+        // M214 (D-245): the Shoot step's templates (10.02: every unit's and type's options) are not listed: the first
+        // unit with a shot is enough, and without one the step ends (the fallback's preferred answer).
+        if (policy.turn) {
+            if (auto shot = playout_shot(s)) return GameAction{std::move(*shot)};
+        }
+        return core::action::EndShootStep{};
+    }
+    LegalAnswers legal(s);  // M214 (D-245): listed only where they are read
     if (std::holds_alternative<core::decision::SelectUnitToFight>(k)) {
-        if (auto f = first_of<core::action::SelectToFight>(legal)) return f;
+        if (auto f = first_of<core::action::SelectToFight>(legal.list())) return f;
     }
     if (std::holds_alternative<core::decision::ReturnModel>(k)) {
-        if (auto r = first_of<core::action::ReturnModel>(legal)) return r;
-    }
-    if (policy.turn && std::holds_alternative<core::decision::Shoot>(k)) {
-        if (auto shot = playout_shot(s, legal)) return GameAction{std::move(*shot)};
+        if (auto r = first_of<core::action::ReturnModel>(legal.list())) return r;
     }
     if (policy.rule_surges && rule_surge_offered(s)) {
         // As decide_surge_move (normal/flying.cpp): an offer whose move didn't stand (its roll standing, D-005) and a
@@ -124,11 +150,11 @@ std::optional<GameAction> playout_answer(const GameState& s, const PlayoutPolicy
             return c.isolated.empty() && c.too_far.empty();
         }();
         if (!retry && coherent) {
-            if (auto start = first_of<core::action::StartSurgeMove>(legal)) return start;
+            if (auto start = first_of<core::action::StartSurgeMove>(legal.list())) return start;
         }
     }
     if (auto p = preferred_answer(s, legal)) return p;
-    for (const GameAction& a : legal) {
+    for (const GameAction& a : legal.list()) {
         if (!core::is_template(a)) return a;
     }
     return std::nullopt;
@@ -278,6 +304,21 @@ PlayoutPolicy playout_policy(const MoveWeights& weights) {
                          weights.playout_offboard > 0.0};
 }
 
+std::optional<core::action::Shoot> playout_shot(const GameState& state) {
+    if (!state.pending || !std::holds_alternative<core::decision::Shoot>(state.pending->kind)) return std::nullopt;
+    for (const core::Unit& u : state.units) {
+        if (u.side != state.pending->side) continue;
+        for (const core::ShootingType type : core::eligible_shooting_types(state, u)) {
+            const client::ShotPlan plan(state, u.id, type);
+            // The first type with a template (10.02's listing: a shot option, or a rule used as the unit is selected).
+            if (plan.options().empty() && !core::places_target_marker(state, u)) continue;
+            if (auto shot = shot_of_plan(state, plan)) return shot;
+            break;
+        }
+    }
+    return std::nullopt;
+}
+
 std::optional<core::action::Shoot> playout_shot(const GameState& state, const std::vector<GameAction>& legal) {
     if (!state.pending) return std::nullopt;
     std::vector<core::UnitId> tried;
@@ -287,23 +328,7 @@ std::optional<core::action::Shoot> playout_shot(const GameState& state, const st
         if (std::find(tried.begin(), tried.end(), t->unit) != tried.end()) continue;  // its first offered type only
         tried.push_back(t->unit);
         if (state.find_unit(t->unit) == nullptr) continue;
-        const client::ShotPlan plan(state, t->unit, t->type);
-        // The enemy unit most of the unit's options reach (the lowest id on a tie: options come in a fixed order).
-        std::vector<std::pair<core::UnitId, int>> counts;
-        for (const client::ShotOption& o : plan.options()) {
-            auto it = std::find_if(counts.begin(), counts.end(),
-                                   [&o](const auto& c) { return c.first == o.declaration.target; });
-            if (it == counts.end()) it = counts.insert(counts.end(), {o.declaration.target, 0});
-            ++it->second;
-        }
-        std::optional<std::pair<core::UnitId, int>> best;
-        for (const auto& c : counts) {
-            if (!best || c.second > best->second || (c.second == best->second && c.first < best->first)) best = c;
-        }
-        if (!best) continue;
-        core::action::Shoot shot = plan.every_weapon_at(best->first);
-        if (shot.shots.empty()) continue;
-        if (core::validate_action(state, state.pending->side, GameAction{shot}).ok()) return shot;
+        if (auto shot = shot_of_plan(state, client::ShotPlan(state, t->unit, t->type))) return shot;
     }
     return std::nullopt;
 }

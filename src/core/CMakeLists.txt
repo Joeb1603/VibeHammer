@@ -116,7 +116,10 @@ add_library(wh40k_core STATIC
     state/force_disposition.cpp
     state/mission_pack.cpp
     state/flow.cpp
+    state/record_index.cpp
     state/rule_record.cpp
+    state/sight_memo.cpp
+    state/spot_memo.cpp
     state/rule_uses.cpp
     state/game_state.cpp
     state/mission_queries.cpp

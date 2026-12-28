@@ -2,6 +2,7 @@
 
 #include "core/geometry/distance.hpp"
 #include "core/geometry/oval.hpp"
+#include "core/geometry/within_range.hpp"
 
 namespace wh40k::core {
 
@@ -38,7 +39,7 @@ std::vector<ModelId> engaged_models(std::span<const PlacedModel> unit,
 // ---- D-074: posed models ----
 
 bool models_engaged(const PosedModel& a, const PosedModel& b) {
-    return within(base_distance(a.pose(), b.pose()), kEngagementRangeMm);
+    return bases_within(a.pose(), b.pose(), kEngagementRangeMm);
 }
 
 bool units_engaged(std::span<const PosedModel> unit, std::span<const PosedModel> enemy) {
