@@ -2464,8 +2464,11 @@ void queue_retaliations(GameState& state, UnitId attacker) {
 
 void note_wounds_lost(GameState& state, const Unit& before) {
     if (!any_record(state, &RuleRecord::counts_enemy_wounds)) return;
-    const Unit* now = find_unit_anywhere(state, before.id);
-    const int lost = remaining_wounds(before) - (now != nullptr ? remaining_wounds(*now) : 0);
+    // A unit embarked or in reserves (a disembark's hazard rolls, 18.04 / 18.05) is within Engagement Range of nothing: its
+    // models keep the places they left the battlefield from. A destroyed unit stays in `units`, with no models.
+    const Unit* now = state.find_unit(before.id);
+    if (now == nullptr) return;
+    const int lost = remaining_wounds(before) - remaining_wounds(*now);
     if (lost <= 0) return;
     const ArmyRulesState& ar = *state.army_rules;
     // "after the attacking unit has finished making its attacks"; own decision: wounds lost outside attacks (a rule's

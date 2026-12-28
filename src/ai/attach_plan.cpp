@@ -57,9 +57,9 @@ std::vector<std::size_t> free_made_support(const core::ArmyList& list, const cor
 }
 
 // M182b (D-202): 25.04 "Each support unit in your roster must be attached to a bodyguard unit": each of `pending` (from
-// `k` on) attached to one of its bodyguard candidates, in candidate order, the first whole whose list is legal (core's
-// army_problems, and no more transport problems than `transport`, as attach_leaders' own trials); nullopt when none is
-// within `trials` (a bound on the search: the rule's units are few, Cato Sicarius an EPIC HERO).
+// `k` on) attached to one of its bodyguard candidates, in candidate order (last, to none: D-240), the first whole whose
+// list is legal (core's army_problems, and no more transport problems than `transport`, as attach_leaders' own trials);
+// nullopt when none is within `trials` (a bound on the search: the rule's units are few, Cato Sicarius an EPIC HERO).
 std::optional<core::ArmyList> attach_pending(const core::ArmyList& list, const std::vector<std::size_t>& pending,
                                              std::size_t k, const core::Faction& faction,
                                              const core::DatasheetResolver& resolve,
@@ -80,7 +80,10 @@ std::optional<core::ArmyList> attach_pending(const core::ArmyList& list, const s
             return out;
         }
     }
-    return std::nullopt;
+    // M210 (D-240): or left free, where that is legal: a Loyal Protector with no COMMAND SQUAD left to join takes no part
+    // in the battle (army_problems refuses a free support unit, or one that could still join).
+    if (trials < 0) return std::nullopt;
+    return attach_pending(list, pending, k + 1, faction, resolve, sheets, points, transport, trials);
 }
 
 constexpr int kMaxPendingTrials = 64;

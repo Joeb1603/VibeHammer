@@ -759,6 +759,20 @@ TEST(D240_Forms, WoundsLostOutsideAttacksAreRolledForAtOnceAndEachModelIsItsPlay
     EXPECT_TRUE(deciding<decision::Shoot>(c.gs, Side::A));
 }
 
+TEST(D240_Forms, WoundsLostOffTheBattlefieldAreNotCounted) {
+    // An embarked unit's hazard rolls (18.04, 18.05): its models keep the places they embarked from.
+    Combat c = combat();
+    paced(c.gs, use_on(c.gs, kSacrifice, c.troops).value());
+    const Unit before = unit_at(c.gs, c.fex);
+    const auto it = std::find_if(c.gs.units.begin(), c.gs.units.end(), [&](const Unit& u) { return u.id == c.fex; });
+    c.gs.embarked.push_back(EmbarkedUnit{c.tank, *it});
+    c.gs.units.erase(it);
+    c.gs.embarked.back().unit.models.front().wounds_remaining -= 3;
+    detail::note_wounds_lost(c.gs, before);
+    EXPECT_TRUE(c.gs.flow.retaliations.empty());
+    EXPECT_FALSE(detail::triggered_rules_pending(c.gs));
+}
+
 // ==== D240_Replay: tests/replays/m210_long_tail.json (army rules on: the four rules in one battle) ====
 
 namespace {
