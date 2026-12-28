@@ -39,7 +39,23 @@
       "core": true
     }
   ],
-  "transport_text": "This model has a transport capacity of 13 INQUISITOR INFANTRY and INQUISITORIAL AGENT models. It cannot transport TERMINATOR models.",
+  "transport": {
+    "capacity": 13,
+    "keywords": [],
+    "any_of": [
+      [
+        "Inquisitor",
+        "Infantry"
+      ],
+      [
+        "Inquisitorial Agents"
+      ]
+    ],
+    "excluded_keywords": [
+      "Terminator"
+    ],
+    "text": "This model has a transport capacity of 13 INQUISITOR INFANTRY and INQUISITORIAL AGENT models. It cannot transport TERMINATOR models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

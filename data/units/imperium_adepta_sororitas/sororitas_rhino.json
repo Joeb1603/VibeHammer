@@ -43,7 +43,18 @@
       "core": true
     }
   ],
-  "transport_text": "This model has a transport capacity of 12 ADEPTA SORORITAS INFANTRY models. It cannot transport JUMP PACK models or the TRIUMPH OF SAINT KATHERINE.",
+  "transport": {
+    "capacity": 12,
+    "keywords": [
+      "Adepta Sororitas",
+      "Infantry"
+    ],
+    "excluded_keywords": [
+      "Jump Pack",
+      "Triumph of Saint Katherine"
+    ],
+    "text": "This model has a transport capacity of 12 ADEPTA SORORITAS INFANTRY models. It cannot transport JUMP PACK models or the TRIUMPH OF SAINT KATHERINE."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

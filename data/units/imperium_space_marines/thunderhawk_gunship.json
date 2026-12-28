@@ -52,7 +52,47 @@
       ]
     }
   ],
-  "transport_text": "This model has a transport capacity of 30 ADEPTUS ASTARTES INFANTRY or ADEPTUS ASTARTES MOUNTED models. Each JUMP PACK, WULFEN, GRAVIS or TERMINATOR model takes up the space of 2 models. Each CENTURION model takes up the space of 3 models. Each MOUNTED model takes up the space of 4 models.",
+  "transport": {
+    "capacity": 30,
+    "keywords": [],
+    "any_of": [
+      [
+        "Adeptus Astartes",
+        "Infantry"
+      ],
+      [
+        "Adeptus Astartes",
+        "Mounted"
+      ]
+    ],
+    "costs": [
+      {
+        "keyword": "Jump Pack",
+        "models": 2
+      },
+      {
+        "keyword": "Wulfen",
+        "models": 2
+      },
+      {
+        "keyword": "Gravis",
+        "models": 2
+      },
+      {
+        "keyword": "Terminator",
+        "models": 2
+      },
+      {
+        "keyword": "Centurion",
+        "models": 3
+      },
+      {
+        "keyword": "Mounted",
+        "models": 4
+      }
+    ],
+    "text": "This model has a transport capacity of 30 ADEPTUS ASTARTES INFANTRY or ADEPTUS ASTARTES MOUNTED models. Each JUMP PACK, WULFEN, GRAVIS or TERMINATOR model takes up the space of 2 models. Each CENTURION model takes up the space of 3 models. Each MOUNTED model takes up the space of 4 models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

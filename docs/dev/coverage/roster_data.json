@@ -1967,7 +1967,7 @@
   },
   "transports": {
     "read": 81,
-    "blocks": 56,
+    "blocks": 79,
     "wahapedia": 91,
     "wahapedia_names": 65,
     "names": 65,
@@ -1975,7 +1975,7 @@
       {
         "name": "Falcon",
         "path": "data/units/aeldari_aeldari_library/falcon.json",
-        "block": false,
+        "block": true,
         "capacity": 6,
         "wahapedia": [
           6
@@ -2015,7 +2015,7 @@
       {
         "name": "Wave Serpent",
         "path": "data/units/aeldari_aeldari_library/wave_serpent.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2025,7 +2025,7 @@
       {
         "name": "Ynnari Raider",
         "path": "data/units/aeldari_aeldari_library/ynnari_raider.json",
-        "block": false,
+        "block": true,
         "capacity": 11,
         "wahapedia": [
           11
@@ -2035,7 +2035,7 @@
       {
         "name": "Ynnari Venom",
         "path": "data/units/aeldari_aeldari_library/ynnari_venom.json",
-        "block": false,
+        "block": true,
         "capacity": 6,
         "wahapedia": [
           6
@@ -2045,7 +2045,7 @@
       {
         "name": "Chaos Land Raider",
         "path": "data/units/chaos_chaos_space_marines/chaos_land_raider.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12,
@@ -2087,7 +2087,7 @@
       {
         "name": "Chaos Land Raider",
         "path": "data/units/chaos_emperors_children/chaos_land_raider.json",
-        "block": false,
+        "block": true,
         "capacity": 14,
         "wahapedia": [
           12,
@@ -2098,7 +2098,7 @@
       {
         "name": "Chaos Rhino",
         "path": "data/units/chaos_emperors_children/chaos_rhino.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2170,7 +2170,7 @@
       {
         "name": "Immolator",
         "path": "data/units/imperium_adepta_sororitas/immolator.json",
-        "block": false,
+        "block": true,
         "capacity": 6,
         "wahapedia": [
           6
@@ -2180,7 +2180,7 @@
       {
         "name": "Sororitas Rhino",
         "path": "data/units/imperium_adepta_sororitas/sororitas_rhino.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2210,7 +2210,7 @@
       {
         "name": "Orion Assault Dropship",
         "path": "data/units/imperium_adeptus_custodes/orion_assault_dropship.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2220,7 +2220,7 @@
       {
         "name": "Archaeopter Transvector",
         "path": "data/units/imperium_adeptus_mechanicus/archaeopter_transvector.json",
-        "block": false,
+        "block": true,
         "capacity": 11,
         "wahapedia": [
           11
@@ -2230,7 +2230,7 @@
       {
         "name": "Skorpius Dunerider",
         "path": "data/units/imperium_adeptus_mechanicus/skorpius_dunerider.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2260,7 +2260,7 @@
       {
         "name": "Inquisitorial Chimera",
         "path": "data/units/imperium_agents_of_the_imperium/inquisitorial_chimera.json",
-        "block": false,
+        "block": true,
         "capacity": 13,
         "wahapedia": [
           13
@@ -2340,7 +2340,7 @@
       {
         "name": "Taurox Prime",
         "path": "data/units/imperium_astra_militarum_library/taurox_prime.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2451,7 +2451,7 @@
       {
         "name": "Stormraven Gunship",
         "path": "data/units/imperium_grey_knights/stormraven_gunship.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2552,7 +2552,7 @@
       {
         "name": "Thunderhawk Gunship",
         "path": "data/units/imperium_space_marines/thunderhawk_gunship.json",
-        "block": false,
+        "block": true,
         "capacity": 30,
         "wahapedia": [
           30
@@ -2572,7 +2572,7 @@
       {
         "name": "Kapricus Carrier",
         "path": "data/units/leagues_of_votann/kapricus_carrier.json",
-        "block": false,
+        "block": true,
         "capacity": 5,
         "wahapedia": [
           5
@@ -2592,7 +2592,7 @@
       {
         "name": "Tyrannocyte",
         "path": "data/units/library_tyranids/tyrannocyte.json",
-        "block": false,
+        "block": true,
         "capacity": 20,
         "wahapedia": [
           20
@@ -2652,7 +2652,7 @@
       {
         "name": "Gorkanaut",
         "path": "data/units/orks/gorkanaut.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2672,7 +2672,7 @@
       {
         "name": "Hunta Rig",
         "path": "data/units/orks/hunta_rig.json",
-        "block": false,
+        "block": true,
         "capacity": 22,
         "wahapedia": [
           22
@@ -2682,7 +2682,7 @@
       {
         "name": "Kill Rig",
         "path": "data/units/orks/kill_rig.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2692,7 +2692,7 @@
       {
         "name": "Morkanaut",
         "path": "data/units/orks/morkanaut.json",
-        "block": false,
+        "block": true,
         "capacity": 12,
         "wahapedia": [
           12
@@ -2780,7 +2780,7 @@
       {
         "name": "Hierophant",
         "path": "data/units/tyranids/hierophant.json",
-        "block": false,
+        "block": true,
         "capacity": 20,
         "wahapedia": [
           20

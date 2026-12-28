@@ -233,39 +233,39 @@ Detachments that change a leader's list:
 
 ## Transports (18.01)
 
-81 datasheets state a transport capacity in BSData: 56 as M111's `transport` block, 25 as `transport_text` (an Abilities profile that states a capacity counts: D-139). They have 65 distinct names (the five legions' Chaos Land Raiders and Rhinos are separate datasheets). Wahapedia has 91 non-Legends transport rows under 65 distinct names (a datasheet listed in several factions is a row in each); 81 of ours agree with a capacity Wahapedia gives that name.
+81 datasheets state a transport capacity in BSData: 79 as M111's `transport` block, 2 as `transport_text` (an Abilities profile that states a capacity counts: D-139). They have 65 distinct names (the five legions' Chaos Land Raiders and Rhinos are separate datasheets). Wahapedia has 91 non-Legends transport rows under 65 distinct names (a datasheet listed in several factions is a row in each); 81 of ours agree with a capacity Wahapedia gives that name.
 
 | Datasheet | Block | Capacity | Wahapedia |
 |---|---|---:|---:|
-| Falcon | text | 6 | 6 |
+| Falcon | yes | 6 | 6 |
 | Raider | yes | 11 | 11 |
 | Starweaver | yes | 6 | 6 |
 | Venom | yes | 6 | 6 |
-| Wave Serpent | text | 12 | 12 |
-| Ynnari Raider | text | 11 | 11 |
-| Ynnari Venom | text | 6 | 6 |
-| Chaos Land Raider | text | 12 | 12, 14 |
+| Wave Serpent | yes | 12 | 12 |
+| Ynnari Raider | yes | 11 | 11 |
+| Ynnari Venom | yes | 6 | 6 |
+| Chaos Land Raider | yes | 12 | 12, 14 |
 | Chaos Rhino | yes | 12 | 12 |
 | Chaos Land Raider | yes | 14 | 12, 14 |
 | Chaos Rhino | yes | 12 | 12 |
-| Chaos Land Raider | text | 14 | 12, 14 |
-| Chaos Rhino | text | 12 | 12 |
+| Chaos Land Raider | yes | 14 | 12, 14 |
+| Chaos Rhino | yes | 12 | 12 |
 | Chaos Land Raider | yes | 12 | 12, 14 |
 | Chaos Rhino | yes | 12 | 12 |
 | Chaos Land Raider | yes | 14 | 12, 14 |
 | Chaos Rhino | yes | 12 | 12 |
 | Goliath Rockgrinder | yes | 6 | 6 |
 | Goliath Truck | yes | 12 | 12 |
-| Immolator | text | 6 | 6 |
-| Sororitas Rhino | text | 12 | 12 |
+| Immolator | yes | 6 | 6 |
+| Sororitas Rhino | yes | 12 | 12 |
 | Anathema Psykana Rhino | yes | 12 | 12 |
 | Coronus Grav-carrier | yes | 8 | 8 |
-| Orion Assault Dropship | text | 12 | 12 |
-| Archaeopter Transvector | text | 11 | 11 |
-| Skorpius Dunerider | text | 12 | 12 |
+| Orion Assault Dropship | yes | 12 | 12 |
+| Archaeopter Transvector | yes | 11 | 11 |
+| Skorpius Dunerider | yes | 12 | 12 |
 | Corvus Blackstar | yes | 12 | 12 |
 | Imperial Rhino | yes | 12 | 12 |
-| Inquisitorial Chimera | text | 13 | 13 |
+| Inquisitorial Chimera | yes | 13 | 13 |
 | Sisters of Battle Immolator | yes | 6 | 6 |
 | Banehammer | yes | 26 | 26 |
 | Centaur RSV | yes | 12 | 12 |
@@ -273,7 +273,7 @@ Detachments that change a leader's list:
 | Doomhammer | yes | 26 | 26 |
 | Stormlord | yes | 40 | 40 |
 | Taurox | yes | 12 | 12 |
-| Taurox Prime | text | 12 | 12 |
+| Taurox Prime | yes | 12 | 12 |
 | Valkyrie | yes | 12 | 12 |
 | Impulsor | yes | 7 | 7 |
 | Repulsor | yes | 14 | 14 |
@@ -284,7 +284,7 @@ Detachments that change a leader's list:
 | Land Raider Redeemer | yes | 14 | 14 |
 | Razorback | yes | 6 | 6 |
 | Rhino | yes | 12 | 12 |
-| Stormraven Gunship | text | 12 | 12 |
+| Stormraven Gunship | yes | 12 | 12 |
 | Corvus Blackstar | yes | 12 | 12 |
 | Drop Pod | yes | 12 | 12 |
 | Impulsor | yes | 7 | 7 |
@@ -294,21 +294,21 @@ Detachments that change a leader's list:
 | Repulsor | yes | 14 | 14 |
 | Repulsor Executioner | yes | 7 | 7 |
 | Rhino | yes | 12 | 12 |
-| Thunderhawk Gunship | text | 30 | 30 |
+| Thunderhawk Gunship | yes | 30 | 30 |
 | Hekaton Land Fortress | yes | 14 | 14 |
-| Kapricus Carrier | text | 5 | 5 |
+| Kapricus Carrier | yes | 5 | 5 |
 | Sagitaur | yes | 6 | 6 |
-| Tyrannocyte | text | 20 | 20 |
+| Tyrannocyte | yes | 20 | 20 |
 | Ghost Ark | yes | 10 | 10 |
 | Night Scythe | yes | 1 | 1 |
 | Battlewagon | yes | 22 | 22 |
 | Big'ed Bossbunka | yes | 11 | 11 |
 | Gargantuan Squiggoth | yes | 22 | 22 |
-| Gorkanaut | text | 12 | 12 |
+| Gorkanaut | yes | 12 | 12 |
 | Gunwagon | yes | 12 | 12 |
-| Hunta Rig | text | 22 | 22 |
-| Kill Rig | text | 12 | 12 |
-| Morkanaut | text | 12 | 12 |
+| Hunta Rig | yes | 22 | 22 |
+| Kill Rig | yes | 12 | 12 |
+| Morkanaut | yes | 12 | 12 |
 | Stompa | yes | 22 | 22 |
 | Trukk | yes | 12 | 12 |
 | Devilfish | yes | 12 | 12 |
@@ -317,7 +317,7 @@ Detachments that change a leader's list:
 | Tidewall Gunrig | yes | 11 | 11 |
 | Tidewall Shieldline | text | 11 | 11 |
 | Harridan | yes | 20 | 20 |
-| Hierophant | text | 20 | 20 |
+| Hierophant | yes | 20 | 20 |
 
 Wahapedia's transports BSData states no capacity for (0):
 

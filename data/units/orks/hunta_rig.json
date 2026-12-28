@@ -157,7 +157,14 @@
       ]
     }
   ],
-  "transport_text": "This model has a transport capacity of 22 BEAST SNAGGAS INFANTRY models.",
+  "transport": {
+    "capacity": 22,
+    "keywords": [
+      "Beast Snagga",
+      "Infantry"
+    ],
+    "text": "This model has a transport capacity of 22 BEAST SNAGGAS INFANTRY models."
+  },
   "composition": {
     "min_models": 1,
     "max_models": 1

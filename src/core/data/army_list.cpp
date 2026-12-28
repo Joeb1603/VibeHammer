@@ -21,6 +21,7 @@
 #include "core/data/unit_files.hpp"
 #include "core/data/zone_layout.hpp"
 #include "core/geometry/units.hpp"
+#include "core/model/transport_rules.hpp"
 #include "core/rules/attacks.hpp"
 
 namespace wh40k::core {
@@ -943,8 +944,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             // army_problems reports a datasheet that can't be loaded.
         }
     }
-    std::vector<int> used(n, 0);
-    std::vector<int> used_also(n, 0);  // M185 (D-211): the second pool's
+    std::vector<TransportLoad> used(n);
     std::vector<bool> carries(n, false);
     const std::vector<std::vector<std::size_t>> formed = formed_units(list);
     for (std::size_t i = 0; i < n; ++i) {
@@ -990,8 +990,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
         for (const std::vector<std::size_t>& f : formed) {
             if (f.front() == i) parts = f;
         }
-        int spaces = 0;
-        int also_spaces = 0;  // M185 (D-211)
+        TransportLoad need;
         bool eligible = true;
         const Catalogue* data = faction != nullptr ? faction->loaded.data.get() : nullptr;
         const RuleRecords* records = faction != nullptr ? faction->loaded.records.get() : nullptr;
@@ -1004,74 +1003,58 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
                 eligible = false;
                 break;
             }
-            const bool keywords_ok = std::all_of(cap.keywords.begin(), cap.keywords.end(),
-                                                 [&](const std::string& k) { return cap_keyword(ps, k); }) &&
-                                     std::none_of(cap.excluded_keywords.begin(), cap.excluded_keywords.end(),
-                                                  [&](const std::string& k) { return cap_keyword(ps, k); });
-            if (p == i) bodyguard_eligible = keywords_ok;
+            const auto has = [&](const std::string& k) { return cap_keyword(ps, k); };
+            const std::vector<std::string> refusals = transport_refusals(cap, has);
+            if (p == i) bodyguard_eligible = refusals.empty();
             // M180 (D-197; D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that
             // its Bodyguard unit can embark within" (Authority of the Inquisition), as the engine's
             // embark_problem: a leader part with the record is eligible where its bodyguard is.
             const bool as_bodyguard = p != i && bodyguard_eligible && data != nullptr &&
                                       roster_embarks_as_bodyguard(*data, records, list.units[p], ps);
-            // M185 (D-211): a part not eligible for the capacity's keywords that has every keyword of its second pool
-            // ("and 1 NECRONS INFANTRY CHARACTER model": the Ghost Ark) takes one of that pool's spaces per model.
-            if (cap.also && !keywords_ok && !as_bodyguard &&
-                std::all_of(cap.also->keywords.begin(), cap.also->keywords.end(),
-                            [&](const std::string& k) { return cap_keyword(ps, k); })) {
-                for (const ArmyModelGroup& g : list.units[p].models) also_spaces += g.count;
-                continue;
-            }
-            static const std::vector<std::string> kNone;
-            for (const std::string& k : as_bodyguard ? kNone : cap.keywords) {
-                if (!cap_keyword(ps, k)) {
-                    out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
-                                      "' (it is not " + k + ")"});
-                    eligible = false;
+            // Each model by its own W (M213, D-243), in the pool it is eligible for: a second one (M185, D-211: the Ghost
+            // Ark's CHARACTER) or the TRANSPORT's other load (M213, D-243), each one space per model.
+            const auto wounds_of = [&ps](const std::string& type) {
+                for (const ModelTypeSheet& m : ps.model_types) {
+                    if (m.name == type) return m.characteristics.wounds;
                 }
-            }
-            for (const std::string& k : as_bodyguard ? kNone : cap.excluded_keywords) {
-                if (cap_keyword(ps, k)) {
-                    out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name +
-                                      "' (it can't transport " + k + " models)"});
-                    eligible = false;
-                }
-            }
-            int each = 1;
-            for (const TransportCost& c : cap.costs) {
-                if (has_sheet_keyword(ps, c.keyword)) each = std::max(each, c.models);
-            }
+                return 1;  // army_problems reports a model type the datasheet doesn't have
+            };
             // M179 (D-196, F7): a record's "transport_spaces" for its models (D-189, TP2), counted where it takes
             // more space than the datasheet's own count (own decision): the list then fits whether the battle is
             // played with army rules (the loader's check_embarked_capacity) or without (capacity_problem).
             for (const ArmyModelGroup& g : list.units[p].models) {
+                const int wounds = wounds_of(g.type);
+                const TransportPlace place = transport_place(cap, has, wounds);
+                if (place == TransportPlace::Also) {
+                    need.also += g.count;
+                    continue;
+                }
+                if (place == TransportPlace::Other) {
+                    need.other += g.count;
+                    continue;
+                }
+                if (place == TransportPlace::None && !as_bodyguard) {
+                    for (const std::string& why : refusals) {
+                        out.push_back({i, "18.01: '" + ps.name + "' is not eligible to embark within '" + ts.name + "' (" +
+                                          why + ")"});
+                    }
+                    eligible = false;
+                    break;  // once per part
+                }
+                const int each = transport_cost(cap, has, wounds);
                 const std::optional<int> own =
                     data != nullptr ? roster_transport_spaces(*data, records, list.units[p], ps, g.type) : std::nullopt;
-                spaces += std::max(own.value_or(each), each) * g.count;
+                need.main += std::max(own.value_or(each), each) * g.count;
             }
         }
         if (!eligible) continue;
         carries[t] = true;
-        if (cap.units) spaces = 1;  // M185 (D-211): "a transport capacity of 1 NECRONS INFANTRY unit"
-        if (cap.also && used_also[t] + also_spaces > cap.also->capacity) {
-            out.push_back({i, "18.01 (D-211): it has " + std::to_string(also_spaces) + " model(s) for '" + ts.name +
-                              "''s capacity of " + std::to_string(cap.also->capacity) + " such model(s), with " +
-                              std::to_string(std::max(0, cap.also->capacity - used_also[t])) + " left"});
+        if (cap.units) need = TransportLoad{1, 0, 0};  // M185 (D-211): "a transport capacity of 1 NECRONS INFANTRY unit"
+        if (auto problem = transport_load_problem(cap, used[t], need, "it", "'" + ts.name + "'")) {
+            out.push_back({i, *problem});
             continue;
         }
-        if (cap.units && used[t] + spaces > cap.capacity) {
-            out.push_back({i, "18.01: '" + ts.name + "' has a transport capacity of " + std::to_string(cap.capacity) +
-                              " unit(s), and " + std::to_string(used[t]) + " already embarked"});
-            continue;
-        }
-        if (used[t] + spaces > cap.capacity) {
-            out.push_back({i, "18.01: it takes up the space of " + std::to_string(spaces) + " models, and '" + ts.name +
-                              "' has " + std::to_string(std::max(0, cap.capacity - used[t])) +
-                              " left of its transport capacity of " + std::to_string(cap.capacity)});
-            continue;
-        }
-        used[t] += spaces;
-        used_also[t] += also_spaces;
+        used[t] += need;
     }
     for (std::size_t t = 0; t < n; ++t) {
         if (sheets[t] && has_sheet_keyword(*sheets[t], "Dedicated Transport") && !carries[t]) {

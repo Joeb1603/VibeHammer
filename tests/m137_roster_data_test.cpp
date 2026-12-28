@@ -125,7 +125,8 @@ TEST(D139_RosterData, EveryTransportBlockIsM111sAndLoads) {
         const Json& b = file.at("transport");
         EXPECT_EQ(b.at("capacity"), t.at("capacity")) << path;
         EXPECT_TRUE(b.at("capacity").get<int>() >= 1 && b.at("capacity").get<int>() <= kMaxTransportCapacity);
-        EXPECT_FALSE(b.at("keywords").empty()) << path;
+        // Its keywords, or one of several sets of them (M213, D-243).
+        EXPECT_NE(b.at("keywords").empty(), !b.contains("any_of")) << path;
         for (const Json& cost : b.value("costs", Json::array())) {
             EXPECT_TRUE(cost.at("models").get<int>() >= kMinTransportCost &&
                         cost.at("models").get<int>() <= kMaxTransportCost) << path;
@@ -138,5 +139,5 @@ TEST(D139_RosterData, EveryTransportBlockIsM111sAndLoads) {
     }
     EXPECT_EQ(blocks, report().at("transports").at("blocks").get<std::size_t>());
     EXPECT_EQ(blocks + texts, report().at("transports").at("read").get<std::size_t>());
-    EXPECT_GT(loaded, 20u);   // 22 at the pin: the others are hulls without a sourced footprint
+    EXPECT_GT(loaded, 20u);   // 61 at the pin: the others are hulls without a sourced footprint
 }

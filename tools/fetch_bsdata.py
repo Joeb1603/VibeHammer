@@ -1443,8 +1443,9 @@ def read_bodyguards(idx: Index, cats: list[dict], unit: dict, unit_name: str, se
 # ---------------------------------------------------------------------------------------------------
 # M137 (D-139): BSData's Transport profile read into M111's "transport" block (18.01, D-113 part 2). The block holds
 # one capacity of models with every keyword of a list, minus excluded keywords, with models taking more space by
-# keyword; a text that says more (alternatives with "or", a second capacity, a Wounds characteristic, a typo) is not
-# guessed: it is written as "transport_text" (display only) with the reason.
+# keyword (M213, D-243: also one of several keyword sets, exceptions to an exclusion, a Wounds characteristic, one load or
+# another, datasheet names and BSData's slips); a text that says more is not guessed: it is written as "transport_text"
+# (display only) with the reason.
 # ---------------------------------------------------------------------------------------------------
 TRANSPORT_PROFILE = "74f8-5443-9d6d-1f1e"   # the game system's "Transport" profile type
 _KEYWORD_CACHE: dict[int, tuple[list[dict], dict[str, str]]] = {}
@@ -1492,14 +1493,59 @@ def split_keywords(phrase: str, known: dict[str, str]) -> list[str] | None:
     return out
 
 
-def keyword_items(text: str, known: dict[str, str]) -> list[str] | None:
-    """A list of single keywords ("TERMINATOR, JUMP PACK or POSSESSED") or None when an item is not one keyword."""
+_NAME_CACHE: dict[int, tuple[list[dict], dict[str, str]]] = {}
+
+
+def datasheet_names(cats: list[dict]) -> dict[str, str]:
+    """M213 (D-243): every unit and model entry's name of the catalogues, by its lower-case form: a capacity names a
+    datasheet as if it were a keyword (app 02.01.01), also where no category has its name (Hernkyn Yaegirs)."""
+    key = id(cats)
+    if key not in _NAME_CACHE or _NAME_CACHE[key][0] is not cats:
+        out: dict[str, str] = {}
+        for c in cats:
+            for e in (c.get("sharedSelectionEntries", []) or []) + (c.get("selectionEntries", []) or []):
+                if e.get("type") in ("unit", "model") and (n := (e.get("name") or "").strip()):
+                    out.setdefault(keyword_key(n), n)
+        _NAME_CACHE[key] = (cats, out)
+    return _NAME_CACHE[key][1]
+
+
+def loose_keywords(phrase: str, known: dict[str, str], names: dict[str, str]) -> list[str] | None:
+    """M213 (D-243): a phrase split_keywords can't read, as keywords and datasheet names, each in the singular or the
+    plural whichever the catalogues have ("FLAWLESS BLADE", "BEAST SNAGGAS INFANTRY"), a leading "the" dropped where it
+    isn't part of the name ("the TRIUMPH OF SAINT KATHERINE"); None when a word is left over."""
+    def word(seg: str) -> str | None:
+        forms = [seg, seg + "s"] + ([seg[:-1]] if seg.endswith("s") else [])
+        return next((t[f] for f in forms for t in (known, names) if f in t), None)
+
+    words = keyword_key(phrase).split(" ")
+    out, i = [], 0
+    while i < len(words):
+        for j in range(len(words), i, -1):
+            hit = word(" ".join(words[i:j]))
+            if hit is not None:
+                out.append(hit)
+                i = j
+                break
+        else:
+            if i == 0 and words[0] == "the" and len(words) > 1:
+                i = 1
+                continue
+            return None
+    return out
+
+
+def keyword_items(text: str, known: dict[str, str], names: dict[str, str] | None = None) -> list[str] | None:
+    """A list of single keywords ("TERMINATOR, JUMP PACK or POSSESSED") or None when an item is not one keyword. With
+    `names` (M213, D-243): an item no keyword matches may be a datasheet's name (loose_keywords)."""
     out = []
     for item in re.split(r",\s*|\s*/\s*|\s+or\s+|\s+and\s+", text.strip()):
         item = re.sub(r"\s+models?$", "", item.strip(), flags=re.IGNORECASE)
         if not item:
             continue
         kws = split_keywords(item, known)
+        if (kws is None or len(kws) != 1) and names is not None:
+            kws = loose_keywords(item, known, names)
         if kws is None or len(kws) != 1:
             return None
         out.append(kws[0])
@@ -1511,25 +1557,63 @@ _CAPACITY = re.compile(r"^This (?:model|fortification) has a transport capacity 
 _CANNOT = re.compile(r"^(?:It|This model) cannot transport (.+?)$", re.IGNORECASE)
 _EACH = re.compile(r"^Each (.+?) takes? (?:up )?the space of (\d+) models?$", re.IGNORECASE)
 # M185 (D-211): "a transport capacity of 1 NECRONS INFANTRY unit" (the Night Scythe) and "of 10 NECRON WARRIOR models and
-# 1 NECRONS INFANTRY CHARACTER model" (the Ghost Ark), each the paragraph's one sentence.
+# 1 NECRONS INFANTRY CHARACTER model" (the Ghost Ark), the second with further sentences too since M213 (the Stormraven).
 _CAPACITY_UNITS = re.compile(r"^This model has a transport capacity of (\d+) (.+?) units?\.?$", re.IGNORECASE)
 _CAPACITY_AND = re.compile(r"^This model has a transport capacity of (\d+) (.+?) models and (\d+) (.+?) models?\.?$",
                            re.IGNORECASE)
+# M213 (D-243): several named units (the Ynnari Raider); one load or another (the Tyrannocyte's one sentence, the Orion
+# Assault Dropship's three); a cost's W condition (the Tyrannocyte, the Hierophant); an exclusion with exceptions (the
+# Wave Serpent); "models that can FLY" (the Hierophant).
+_CAPACITY_NAMED = re.compile(r"^This model has a transport capacity of (\d+) models from the following units: (.+)$",
+                             re.IGNORECASE)
+_CAPACITY_OR = re.compile(r"^(This model has a transport capacity of \d+ .+? models), or (\d+) (.+?) models?"
+                          r"(?: with a Wounds characteristic of (\d+) or less)?$", re.IGNORECASE)
+_OR = re.compile(r"^Or (\d+) (.+?) models?$", re.IGNORECASE)
+_WHILE_OTHER = re.compile(r"^While transporting \d+ (.+?) units?, this unit also has a transport capacity of (\d+) "
+                          r"(.+?) models?$", re.IGNORECASE)
+_WOUNDS_OVER = re.compile(r"^(?:(.+?) )?models? with a Wounds characteristic of more than (\d+)$", re.IGNORECASE)
+_EXCEPT = re.compile(r"^(.+?) \(excluding (.+?)\)$", re.IGNORECASE)
+_THAT_CAN = re.compile(r"^models that can (.+?)$", re.IGNORECASE)
+# M213 (D-243): BSData's slips in a capacity's wording, read as Wahapedia's text of the same datasheet has them; the text
+# shown stays BSData's.
+_CAPACITY_SLIPS = (
+    (re.compile(r"\b(Infantry)(models)\b", re.IGNORECASE), r"\1 \2"),               # Emperor's Children's Chaos Rhino
+    (re.compile(r"(?<!models) (?=\(excluding )", re.IGNORECASE), " models "),         # Heretic Astartes' Land Raider
+    (re.compile(r"\bIn (?=cannot transport)", re.IGNORECASE), "It "),                 # Morkanaut
+    (re.compile(r"(?<=models) (?=It cannot transport)", re.IGNORECASE), ". "),        # Gorkanaut
+)
 
 
-def capacity_keywords(phrase: str, known: dict[str, str]) -> list[str] | None:
+def capacity_keywords(phrase: str, known: dict[str, str], names: dict[str, str] | None = None) -> list[str] | None:
     """M185 (D-211): a capacity's phrase as keywords (split_keywords), or one datasheet name in the singular
-    ("NECRON WARRIOR" for Necron Warriors: app 02.01.01's name as a keyword)."""
+    ("NECRON WARRIOR" for Necron Warriors: app 02.01.01's name as a keyword). M213 (D-243): with `names`, else as
+    loose_keywords reads it."""
     kws = split_keywords(phrase, known)
     if kws is None:
         plural = split_keywords(phrase + "s", known)
         if plural is not None and len(plural) == 1:
             return plural
+        if names is not None:
+            return loose_keywords(phrase, known, names)
     return kws
 
 
-def parse_transport(text: str, known: dict[str, str]) -> tuple[dict | None, str]:
-    """M137 (D-139): a Transport profile's text as M111's block, or (None, why not)."""
+def capacity_sets(phrase: str, known: dict[str, str], names: dict[str, str]) -> list[list[str]] | None:
+    """M213 (D-243): "SKITARII INFANTRY or TECH-PRIEST INFANTRY" as its keyword sets. A set of one keyword that isn't a
+    datasheet's name is refused: it could share the other's words ("HERETIC ASTARTES INFANTRY or MOUNTED")."""
+    out = []
+    for part in re.split(r"\s+or\s+|\s+and\s+", phrase, flags=re.IGNORECASE):
+        kws = capacity_keywords(re.sub(r"\s+models?$", "", part, flags=re.IGNORECASE), known, names)
+        if kws is None or (len(kws) == 1 and keyword_key(kws[0]) not in names):
+            return None
+        out.append(kws)
+    return out if len(out) > 1 else None
+
+
+def parse_transport(text: str, known: dict[str, str], names: dict[str, str] | None = None) -> tuple[dict | None, str]:
+    """M137 (D-139): a Transport profile's text as M111's block, or (None, why not). `names`: the datasheets'
+    (datasheet_names; M213, D-243)."""
+    names = names or {}
     shown = plain_text(text)
     paras = shown.split("\n\n")
     if "transport capacity of" not in paras[0].lower():
@@ -1544,54 +1628,102 @@ def parse_transport(text: str, known: dict[str, str]) -> tuple[dict | None, str]
         if not 1 <= int(m.group(1)) <= 100:
             return None, "no capacity of 1 to 100 units"
         return {"capacity": int(m.group(1)), "keywords": kws, "units": True, "text": shown}, ""
-    if len(paras) == 1 and (m := _CAPACITY_AND.match(one)):  # M185 (D-211)
-        main, also = capacity_keywords(m.group(2), known), capacity_keywords(m.group(4), known)
-        if main is None or also is None:
-            return None, f"a keyword not known in '{m.group(2)}' or '{m.group(4)}'"
-        if not 1 <= int(m.group(1)) <= 100 or not 1 <= int(m.group(3)) <= 100:
-            return None, "no capacity of 1 to 100 models"
-        return {"capacity": int(m.group(1)), "keywords": main,
-                "also": {"capacity": int(m.group(3)), "keywords": also}, "text": shown}, ""
-    block: dict = {"capacity": 0, "keywords": [], "excluded_keywords": [], "costs": []}
-    sentences = [x.strip() for x in re.split(r"(?<=[a-z0-9)])\.(?:\s+|$)", paras[0], flags=re.IGNORECASE) if x.strip()]
+    for slip, right in _CAPACITY_SLIPS:
+        one = slip.sub(right, one)
+    block: dict = {"capacity": 0, "keywords": [], "any_of": [], "excluded_keywords": [], "excluded_unless": [], "costs": [],
+                   "also": {}, "or": {}}
+
+    def exclude(phrase: str) -> str:
+        """An exclusion's phrase into the block; why not, or ""."""
+        if m := _THAT_CAN.match(phrase):
+            phrase = m.group(1)
+        spared = None
+        if m := _EXCEPT.match(phrase):  # the exceptions are the last item's (own decision, D-243)
+            phrase, spared = m.group(1), keyword_items(m.group(2), known, names)
+            if spared is None:
+                return f"exceptions that are not a list of keywords: '{m.group(2)}'"
+        ex = keyword_items(phrase, known, names)
+        if ex is None:
+            return f"an exclusion that is not a list of keywords: '{phrase}'"
+        if spared is not None:
+            block["excluded_unless"].append({"keyword": ex.pop(), "unless": spared})
+        block["excluded_keywords"] += ex
+        return ""
+
+    def capacity(number: str, phrase: str) -> str:
+        """The capacity itself into the block; why not, or ""."""
+        if block["capacity"]:
+            return "a second capacity"
+        if re.search(r"\bor\b|\band\b|,|/|<", phrase, re.IGNORECASE):
+            sets = None if re.search(r"[,/<]", phrase) else capacity_sets(phrase, known, names)
+            if sets is None:
+                return f"alternatives in '{phrase}'"
+            block["any_of"] = sets
+        else:
+            kws = capacity_keywords(phrase, known, names)
+            if kws is None:
+                return f"a keyword not known in '{phrase}'"
+            block["keywords"] = kws
+        block["capacity"] = int(number)
+        return ""
+
+    def other(number: str, phrase: str, wounds: str | None) -> str:
+        """The other load into the block; why not, or ""."""
+        kws = capacity_keywords(phrase, known, names)
+        if not block["capacity"] or block["or"] or kws is None:
+            return f"another load the reader doesn't know: '{phrase}'"
+        block["or"] = {"capacity": int(number), "keywords": kws} | ({"wounds_at_most": int(wounds)} if wounds else {})
+        return ""
+
+    sentences = [x.strip() for x in re.split(r"(?<=[a-z0-9)])\.(?:\s+|$)", one, flags=re.IGNORECASE) if x.strip()]
     for sentence in sentences:
         sentence = sentence.rstrip(".")
         parts = re.split(r"\s+and each\s+", sentence, flags=re.IGNORECASE)
         parts = [parts[0]] + [f"Each {p}" for p in parts[1:]]
         for part in parts:
-            if m := _CAPACITY.match(part):
-                if block["capacity"]:
-                    return None, "a second capacity"
-                phrase = m.group(2)
-                if re.search(r"\bor\b|\band\b|,|/|<", phrase, re.IGNORECASE):
-                    return None, f"alternatives in '{phrase}'"
-                kws = split_keywords(phrase, known)
-                if kws is None:
-                    return None, f"a keyword not known in '{phrase}'"
-                block["capacity"] = int(m.group(1))
-                block["keywords"] = kws
-                if m.group(3):
-                    ex = keyword_items(m.group(3), known)
-                    if ex is None:
-                        return None, f"an exclusion that is not a list of keywords: '{m.group(3)}'"
-                    block["excluded_keywords"] += ex
+            why = ""
+            if m := _CAPACITY_NAMED.match(part):  # M213 (D-243)
+                units = [names.get(keyword_key(n)) for n in m.group(2).split(",")]
+                if block["capacity"] or None in units or len(units) < 2:
+                    return None, f"named units the reader doesn't know: '{m.group(2)}'"
+                block["capacity"], block["any_of"] = int(m.group(1)), [[n] for n in units]
+            elif m := _CAPACITY_AND.match(part):  # M185 (D-211)
+                pool = capacity_keywords(m.group(4), known, names)
+                why = capacity(m.group(1), m.group(2))
+                if not why and pool is None:
+                    why = f"a keyword not known in '{m.group(4)}'"
+                block["also"] = {"capacity": int(m.group(3)), "keywords": pool}
+            elif (m := _CAPACITY_OR.match(part)) and (c := _CAPACITY.match(m.group(1))):  # M213 (D-243)
+                why = capacity(c.group(1), c.group(2)) or other(m.group(2), m.group(3), m.group(4))
+            elif m := _CAPACITY.match(part):
+                why = capacity(m.group(1), m.group(2)) or (exclude(m.group(3)) if m.group(3) else "")
+            elif m := _OR.match(part):  # M213 (D-243)
+                why = other(m.group(1), m.group(2), None)
+            elif m := _WHILE_OTHER.match(part):  # M213 (D-243)
+                if not block["or"] or capacity_keywords(m.group(1), known, names) != block["or"]["keywords"] or \
+                        capacity_keywords(m.group(3), known, names) != block["keywords"]:
+                    why = f"a capacity beside another load the reader doesn't know: '{part[:80]}'"
+                else:
+                    block["or"]["with"] = int(m.group(2))
             elif m := _CANNOT.match(part):
-                ex = keyword_items(m.group(1), known)
-                if ex is None:
-                    return None, f"an exclusion that is not a list of keywords: '{m.group(1)}'"
-                block["excluded_keywords"] += ex
+                why = exclude(m.group(1))
             elif m := _EACH.match(part):
-                items = keyword_items(m.group(1), known)
+                w = _WOUNDS_OVER.match(m.group(1))  # M213 (D-243)
+                phrase = (w.group(1) or "") if w else m.group(1)
+                items = keyword_items(phrase, known, names) if phrase else [""]
                 if items is None:
-                    return None, f"a model taking more space that is not a list of keywords: '{m.group(1)}'"
-                block["costs"] += [{"keyword": k, "models": int(m.group(2))} for k in items]
+                    return None, f"a model taking more space that is not a list of keywords: '{phrase}'"
+                block["costs"] += [{"keyword": k, "models": int(m.group(2))} | ({"wounds_over": int(w.group(2))} if w else {})
+                                   for k in items]
             else:
-                return None, f"a sentence the reader doesn't know: '{part[:80]}'"
-    if not 1 <= block["capacity"] <= 100:
+                why = f"a sentence the reader doesn't know: '{part[:80]}'"
+            if why:
+                return None, why
+    if not 1 <= block["capacity"] <= 100 or any(p and not 1 <= p["capacity"] <= 100 for p in (block["also"], block["or"])):
         return None, "no capacity of 1 to 100 models"
     if any(not 2 <= c["models"] <= 10 for c in block["costs"]):
         return None, "a model taking the space of more than 10 or fewer than 2 models"
-    for k in ("excluded_keywords", "costs"):
+    for k in ("any_of", "excluded_keywords", "excluded_unless", "costs", "also", "or"):
         if not block[k]:
             del block[k]
     block["text"] = shown
@@ -1632,7 +1764,7 @@ def read_transport(idx: Index, cats: list[dict], unit: dict, model_nodes: list[d
     elif comp_max != 1:
         block, why = None, "a TRANSPORT unit of more than one model (D-113 part 2)"
     else:
-        block, why = parse_transport(text, known_keywords(cats))
+        block, why = parse_transport(text, known_keywords(cats), datasheet_names(cats))
     if block is None:
         print(f"note: '{unit_name}': Transport profile not read into a capacity: {why}; written as transport_text "
               "(D-139)", file=sys.stderr)

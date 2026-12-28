@@ -2629,6 +2629,100 @@ class D211_Transport(unittest.TestCase):
         self.assertIsNone(fb.capacity_keywords("UNHEARD OF", known))
 
 
+class D243_Transport(unittest.TestCase):
+    """M213 (D-243): the capacities M111's block couldn't hold, and the reader's words for them."""
+    KNOWN = {k.lower(): k for k in ("Infantry", "Mounted", "Skitarii", "Tech-Priest", "Jump Pack", "Terminator", "Ynnari",
+                                    "Asuryani", "Yvraine", "Monster", "Tyranids", "Fly", "Beast Snagga", "Orks",
+                                    "Mega Armour", "Dreadnought", "Adeptus Custodes", "Heretic Astartes", "Grey Knights")}
+    NAMES = {n.lower(): n for n in ("Flawless Blades", "Hernkyn Yaegirs", "Yvraine", "The Visarch", "Obliterators",
+                                    "Venerable Dreadnought", "Triumph of Saint Katherine", "Ghazghkull Thraka",
+                                    "Inquisitorial Agents")}
+
+    def read(self, text):
+        block, why = fb.parse_transport("This model has a transport capacity of " + text, self.KNOWN, self.NAMES)
+        self.assertEqual(why, "", text)
+        self.assertTrue(block.pop("text").startswith("This model has"))
+        return block
+
+    def refused(self, text):
+        block, why = fb.parse_transport("This model has a transport capacity of " + text, self.KNOWN, self.NAMES)
+        self.assertIsNone(block, text)
+        return why
+
+    def test_one_of_several_keyword_sets(self):
+        self.assertEqual(self.read("11 Skitarii Infantry or Tech-priest Infantry models. It cannot transport Jump Pack models."),
+                         {"capacity": 11, "keywords": [], "any_of": [["Skitarii", "Infantry"], ["Tech-Priest", "Infantry"]],
+                          "excluded_keywords": ["Jump Pack"]})
+        self.assertEqual(self.read("13 Skitarii Infantry and Inquisitorial Agent models.")["any_of"],
+                         [["Skitarii", "Infantry"], ["Inquisitorial Agents"]])
+        # One keyword that names no datasheet could share the other's words: not guessed.
+        self.assertIn("alternatives", self.refused("6 Heretic Astartes Infantry or Mounted models."))
+        self.assertIn("alternatives", self.refused("6 Skitarii Infantry or Unheard Of models."))
+
+    def test_named_units(self):
+        self.assertEqual(self.read("6 models from the following units: The Visarch, Yvraine.\n\nBefore the battle, a unit is "
+                                   "split into two units."),
+                         {"capacity": 6, "keywords": [], "any_of": [["The Visarch"], ["Yvraine"]]})
+        self.assertIn("doesn't know", self.refused("6 models from the following units: Yvraine, Unheard Of."))
+
+    def test_an_exclusion_with_exceptions_is_the_last_items(self):
+        block = self.read("6 Infantry models. It cannot transport JUMP PACK models or YNNARI models (excluding ASURYANI, "
+                          "YVRAINE and THE VISARCH models).")
+        self.assertEqual(block["excluded_keywords"], ["Jump Pack"])
+        self.assertEqual(block["excluded_unless"], [{"keyword": "Ynnari", "unless": ["Asuryani", "Yvraine", "The Visarch"]}])
+        self.assertIn("exceptions", self.refused("6 Infantry models. It cannot transport YNNARI models (excluding UNHEARD OF "
+                                                 "models)."))
+
+    def test_a_wounds_condition(self):
+        block = self.read("20 Tyranids Infantry models, or 1 Tyranids Monster model with a Wounds characteristic of 12 or less. "
+                          "Each Infantry model with a Wounds characteristic of more than 1 takes up the space of 3 models.")
+        self.assertEqual(block["costs"], [{"keyword": "Infantry", "models": 3, "wounds_over": 1}])
+        self.assertEqual(block["or"], {"capacity": 1, "keywords": ["Tyranids", "Monster"], "wounds_at_most": 12})
+        block = self.read("20 Tyranids Infantry models. Each model with a Wounds characteristic of more than 1 takes up the space "
+                          "of 3 models. This model cannot transport models that can FLY.")
+        self.assertEqual(block["costs"], [{"keyword": "", "models": 3, "wounds_over": 1}])
+        self.assertEqual(block["excluded_keywords"], ["Fly"])
+
+    def test_another_load_with_a_capacity_beside_it(self):
+        text = ("12 Adeptus Custodes Infantry models. Or 1 Dreadnought models. While transporting 1 Dreadnought unit, this unit "
+                "also has a transport capacity of 6 Adeptus Custodes Infantry models.")
+        self.assertEqual(self.read(text), {"capacity": 12, "keywords": ["Adeptus Custodes", "Infantry"],
+                                           "or": {"capacity": 1, "keywords": ["Dreadnought"], "with": 6}})
+        self.assertIn("beside another load", self.refused(text.replace("6 Adeptus Custodes", "6 Orks")))
+        self.assertIn("beside another load", self.refused(text.replace(" Or 1 Dreadnought models.", "")))
+
+    def test_a_second_pool_with_costs(self):
+        self.assertEqual(self.read("12 Grey Knights Infantry models and 1 Grey Knights Venerable Dreadnought model. Each "
+                                   "Terminator model takes up the space of 2 models."),
+                         {"capacity": 12, "keywords": ["Grey Knights", "Infantry"], "costs": [{"keyword": "Terminator", "models": 2}],
+                          "also": {"capacity": 1, "keywords": ["Grey Knights", "Venerable Dreadnought"]}})
+
+    def test_datasheet_names_and_bsdatas_slips(self):
+        self.assertEqual(self.read("5 Hernkyn Yaegir models."), {"capacity": 5, "keywords": ["Hernkyn Yaegirs"]})
+        self.assertEqual(self.read("22 BEAST SNAGGAS INFANTRY models.")["keywords"], ["Beast Snagga", "Infantry"])
+        self.assertEqual(self.read("12 Orks Infantrymodels (excluding Terminator and Flawless Blade models)."),
+                         {"capacity": 12, "keywords": ["Orks", "Infantry"], "excluded_keywords": ["Terminator", "Flawless Blades"]})
+        self.assertEqual(self.read("12 Heretic Astartes Infantry (excluding Obliterator and Jump Pack models)."),
+                         {"capacity": 12, "keywords": ["Heretic Astartes", "Infantry"],
+                          "excluded_keywords": ["Obliterators", "Jump Pack"]})
+        self.assertEqual(self.read("12 Infantry models. It cannot transport Jump Pack models or the TRIUMPH OF SAINT KATHERINE.")
+                         ["excluded_keywords"], ["Jump Pack", "Triumph of Saint Katherine"])
+        orks = {"capacity": 12, "keywords": ["Orks", "Infantry"], "excluded_keywords": ["Ghazghkull Thraka"],
+                "costs": [{"keyword": "Mega Armour", "models": 2}, {"keyword": "Jump Pack", "models": 2}]}
+        rest = "cannot transport GHAZGHKULL THRAKA models. Each MEGA ARMOUR/JUMP PACK model takes up the space of 2 models."
+        self.assertEqual(self.read("12 ORKS INFANTRY models It " + rest), orks)
+        self.assertEqual(self.read("12 ORKS INFANTRY models. In " + rest), orks)
+
+    def test_what_the_reader_doesnt_know_is_still_refused(self):
+        self.assertIn("doesn't know", self.refused("11 Infantry models. If this model is equipped with a platform, it has room."))
+        self.assertIn("not known", self.refused("11 Unheard Of models."))
+
+    def test_the_names_are_the_units_and_models(self):
+        cats = [{"sharedSelectionEntries": [{"type": "unit", "name": "Yaegirs"}, {"type": "upgrade", "name": "Sword"}],
+                 "selectionEntries": [{"type": "model", "name": "Skatros"}]}]
+        self.assertEqual(fb.datasheet_names(cats), {"yaegirs": "Yaegirs", "skatros": "Skatros"})
+
+
 class D211_Corrections(unittest.TestCase):
     def test_a_model_name(self):
         nodes = {"f": {"sharedSelectionEntries": [unit("u", "Crawlers", selectionEntries=[
