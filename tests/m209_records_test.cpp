@@ -587,6 +587,61 @@ TEST(AR_TremorQuake, TheTargetAndEachEnemyInfantryUnitWithin3OfItTestBeforeTheAt
     }
 }
 
+namespace {
+// Every die rolls `face`.
+class OneFace final : public DiceSource {
+public:
+    explicit OneFace(int face) : face_(face) {}
+    [[nodiscard]] int roll_d6() override { return face_; }
+
+private:
+    int face_;
+};
+}  // namespace
+
+// 04.03.03: a weapon whose target is gone selects a new one, and the rule is made "just after selecting a target" for it.
+TEST(AR_TremorQuake, ANewTargetSelectedForTheCannonTestsToo) {
+    Quake q = quake();
+    unit_at(q.gs, q.near).models.resize(1);
+    start_game_paced(q.gs);
+    drive(q.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    const Model m = unit_at(q.gs, q.tank).models.front();
+    paced(q.gs, action::Shoot{q.tank, ShootingType::Normal,
+                              {ShotDeclaration{m.id, weapon_index(m, "Lascannon"), 0, q.near},
+                               ShotDeclaration{m.id, weapon_index(m, "Tremor cannon"), 0, q.near}}});
+    std::vector<UnitId> tested;
+    bool moved = false;
+    for (int i = 0; i < 80 && q.gs.pending && !(moved && q.gs.flow.attack && rolling(q.gs, RollKind::RandomAttacks)); ++i) {
+        GameAction a = neutral(q.gs);
+        if (const auto* d = std::get_if<decision::SelectAttackBatch>(&q.gs.pending->kind); d != nullptr && !moved) {
+            for (const GameAction& x : legal_actions(q.gs, q.gs.pending->side)) {  // the lascannon first
+                const auto* s = std::get_if<action::SelectAttackBatch>(&x);
+                if (s == nullptr) continue;
+                const AttackBatch& b = q.gs.flow.attack->batches[s->batch];
+                const std::size_t w = q.gs.flow.attack->selections[b.selections.front()].weapon_index;
+                if (w == weapon_index(m, "Lascannon")) a = x;
+            }
+        }
+        if (std::holds_alternative<decision::RetargetAttacks>(q.gs.pending->kind)) {
+            EXPECT_TRUE(is_destroyed(unit_at(q.gs, q.near)));
+            tested.clear();  // only what the new target brings
+            for (const GameAction& x : legal_actions(q.gs, Side::A)) {
+                const auto* r = std::get_if<action::RetargetAttacks>(&x);
+                if (r != nullptr && r->retargets.size() == 1 && r->retargets.front().target == q.far) a = x;
+            }
+            ASSERT_TRUE(std::holds_alternative<action::RetargetAttacks>(a));
+            moved = true;
+        }
+        if (rolling(q.gs, RollKind::RuleTest)) tested.push_back(std::get<decision::RollDice>(q.gs.pending->kind).unit);
+        OneFace dice{rolling(q.gs, RollKind::Hit) || rolling(q.gs, RollKind::Wound) ? 6 : 1};
+        apply_action_paced(q.gs, decider(q.gs), a, dice);
+    }
+    ASSERT_TRUE(moved);
+    ASSERT_TRUE(q.gs.flow.attack.has_value());  // the cannon's attacks are still to be made
+    EXPECT_EQ(tested, std::vector<UnitId>{q.far});
+    EXPECT_TRUE(unit_at(q.gs, q.far).battle_shocked);
+}
+
 TEST(AR_ConcussiveWave, OneDieForTheTargetAndEveryOtherUnitWithin3) {
     Quake q = quake("stormsword");
     q.gs = at_stage(q.gs, Stage::Shoot, Side::A);
@@ -599,6 +654,52 @@ TEST(AR_ConcussiveWave, OneDieForTheTargetAndEveryOtherUnitWithin3) {
     EXPECT_EQ(wounds_of(unit_at(q.gs, q.near)), near - 2);
     EXPECT_EQ(wounds_of(unit_at(q.gs, q.other)), other);
     EXPECT_EQ(wounds_of(unit_at(q.gs, q.fex)), fex - 3);
+}
+
+// 04.03.03: a target the siege cannon selected first and lost before its attacks was selected for it all the same: the units
+// near it roll too, and those near its new target.
+TEST(AR_ConcussiveWave, AFirstTargetReplacedByANewOneCountsToo) {
+    Quake q = quake("stormsword");
+    unit_at(q.gs, q.near).models.resize(1);
+    start_game_paced(q.gs);
+    drive(q.gs, [](const GameState& g) { return deciding<decision::Shoot>(g, Side::A); });
+    const int fex = wounds_of(unit_at(q.gs, q.fex));  // within 3" of the first target alone
+    const Model m = unit_at(q.gs, q.tank).models.front();
+    paced(q.gs, action::Shoot{q.tank, ShootingType::Normal,
+                              {ShotDeclaration{m.id, weapon_index(m, "Lascannon"), 0, q.near},
+                               ShotDeclaration{m.id, weapon_index(m, "Stormsword siege cannon"), 0, q.near}}});
+    bool moved = false;
+    int waves = 0;
+    const auto shooting = [](const GameState& g) {
+        return g.flow.attack || g.flow.deferred_shooting || g.flow.rule_running || !g.flow.rule_queue.empty();
+    };
+    for (int i = 0; i < 200 && q.gs.pending && shooting(q.gs); ++i) {
+        GameAction a = neutral(q.gs);
+        if (const auto* d = std::get_if<decision::SelectAttackBatch>(&q.gs.pending->kind); d != nullptr && !moved) {
+            for (const GameAction& x : legal_actions(q.gs, q.gs.pending->side)) {  // the lascannon first
+                const auto* s = std::get_if<action::SelectAttackBatch>(&x);
+                if (s == nullptr) continue;
+                const AttackBatch& b = q.gs.flow.attack->batches[s->batch];
+                if (q.gs.flow.attack->selections[b.selections.front()].weapon_index == weapon_index(m, "Lascannon")) a = x;
+            }
+        }
+        if (std::holds_alternative<decision::RetargetAttacks>(q.gs.pending->kind)) {
+            for (const GameAction& x : legal_actions(q.gs, Side::A)) {
+                const auto* r = std::get_if<action::RetargetAttacks>(&x);
+                if (r != nullptr && r->retargets.size() == 1 && r->retargets.front().target == q.far) a = x;
+            }
+            ASSERT_TRUE(std::holds_alternative<action::RetargetAttacks>(a));
+            moved = true;
+        }
+        const bool wave = rolling(q.gs, RollKind::RuleRoll);
+        waves += wave ? 1 : 0;
+        OneFace dice{wave || rolling(q.gs, RollKind::Hit) || rolling(q.gs, RollKind::Wound) ? 6 : 1};
+        apply_action_paced(q.gs, decider(q.gs), a, dice);
+    }
+    ASSERT_TRUE(moved);
+    EXPECT_FALSE(q.gs.flow.attack.has_value());
+    EXPECT_GE(waves, 2);  // the new target, and the Carnifex near the first one
+    EXPECT_EQ(wounds_of(unit_at(q.gs, q.fex)), fex - 1);  // D3: 1
 }
 
 // ==== The Leman Russ Commander ====
@@ -984,6 +1085,18 @@ TEST(AR_DeathKorpsOfKriegMediPack, D3TroopersAndOneMoreWithTwoMediPacks) {
     }
 }
 
+// One medi-pack left as the rule is used: a D3, even where the second medi-pack is among the models returned.
+TEST(AR_DeathKorpsOfKriegMediPack, ReturningTheSecondMediPackReturnsNoMore) {
+    const std::string pack = "Death Korps Trooper w/ Death Korps medi-pack";
+    Medic m = medic({with_types(am("death_korps_of_krieg", 30.0f), pack, 2)},
+                    {pack, "Death Korps Trooper", "Death Korps Trooper", "Death Korps Trooper", "Death Korps Trooper"});
+    const auto [types, back] = healed(m, "Death Korps of Krieg Medi-pack", 5);  // D3: 3
+    EXPECT_TRUE(types.contains(pack));
+    const auto& models = unit_at(m.gs, m.squad).models;
+    EXPECT_EQ(std::count_if(models.begin(), models.end(), [&](const Model& x) { return x.type_name == pack; }), 2);
+    EXPECT_EQ(back, 3);
+}
+
 namespace {
 // The bearer's squad with an enemy unit `gap_in` from the bearer.
 struct Mine {
@@ -1039,6 +1152,24 @@ TEST(AR_RemoteMine, OnA3PlusAVisibleUnitWithin9SuffersD3MortalWoundsOncePerBattl
     EXPECT_FALSE(window_pending(m.gs) && offered(m.gs, "Remote mine").has_value());
     m.gs = at_stage(m.gs, Stage::Shoot, Side::A, 2);
     EXPECT_TRUE(triggered_effects(m.gs, start_of_phase(), record_index(m.gs, "Remote mine")).empty());
+}
+
+// The FORTIFICATION keyword as the datasheets have it: the 2D3 form selects such a unit, the D3 form doesn't.
+TEST(AR_RemoteMine, AFortificationSuffers2D3) {
+    for (const bool fortification : {false, true}) {
+        for (const std::uint32_t effect : {0u, 1u}) {
+            SCOPED_TRACE(effect);
+            Mine m = mine("krieg_combat_engineers", "Krieg Combat Engineer w/ Remote mine", 6.0f, Stage::NotStarted);
+            if (fortification) unit_at(m.gs, m.enemy).keywords.push_back("Fortification");
+            start_game_paced(m.gs);
+            drive(m.gs, [](const GameState& g) { return phase_start(g, Phase::Shooting) || g.flow.battle_round == 2; });
+            auto use = offered(m.gs, "Remote mine");
+            ASSERT_TRUE(use.has_value());
+            use->effect = effect;
+            paced(m.gs, *use);
+            EXPECT_EQ(deciding<decision::SelectRuleTargets>(m.gs, Side::A), fortification == (effect == 1));
+        }
+    }
 }
 
 TEST(AR_MeltaMine, AtTheStartOfAnyPhaseWithin3OfTheBearer) {
@@ -1168,7 +1299,7 @@ TEST(D239_Forms, RefusalsNameTheirReason) {
     const P range_ptr("/effects/0/do/0/order_range");
     EXPECT_TRUE(has(edited("mobile_command_vehicle", range_ptr, Json{{"embarked", true}, {"one_officer", true}}), "D-239"));
     // F5.
-    EXPECT_TRUE(has(edited("death_korps_of_krieg_medi_pack", P("/effects/0/do/1/if/models/count"), 1), "D-239"));
+    EXPECT_TRUE(has(edited("death_korps_of_krieg_medi_pack", P("/effects/0/do/0/if/models/count"), 1), "D-239"));
     // F6: the TRANSPORT's own selection names one.
     EXPECT_NE(edited("transport_support", P("/effects/1/do/0/reroll/attacks/target"), Json{{"own", "transport"}}), "accepted");
     // F7.
@@ -1203,7 +1334,7 @@ GameState m209_initial() {
 }
 
 // In side A's first Shooting phase the Banehammer's tremor cannon targets the nearer Termagants; every other answer
-// neutral. It stops at the attacks' first roll.
+// neutral. It stops at the first decision once its attacks are resolved, no roll waiting (D095_Closure plays it inline too).
 Match m209_match(GameState initial) {
     const UnitId tank = initial.units.front().id;
     std::optional<UnitId> target;
@@ -1214,7 +1345,7 @@ Match m209_match(GameState initial) {
     bool shot = false;
     for (int guard = 0; guard < 400 && match.state().pending; ++guard) {
         const GameState& gs = match.state();
-        if (shot && (rolling(gs, RollKind::RandomAttacks) || rolling(gs, RollKind::Hit))) break;
+        if (shot && !gs.flow.attack && !gs.flow.deferred_shooting && !roll_pending(gs) && !window_pending(gs)) break;
         GameAction a = neutral(gs);
         if (!shot && deciding<decision::Shoot>(gs, Side::A)) {
             const Model& m = unit_at(gs, tank).models.front();
@@ -1244,7 +1375,7 @@ TEST(D239_Replay, TheM209ReplayTestsTheUnitsNearTheTremorCannonsTarget) {
         return d != nullptr && d->roll == RollKind::RuleTest;
     });
     EXPECT_EQ(tests, 2);
-    ASSERT_TRUE(r.final_state.flow.attack.has_value());
+    EXPECT_FALSE(roll_pending(r.final_state));
     const Match match = m209_match(m209_initial());
     EXPECT_EQ(match.steps(), saved.steps);
     EXPECT_EQ(match.state(), r.final_state);
@@ -1258,7 +1389,7 @@ TEST(D239_Replay, DISABLED_RegenerateM209Replay) {
         "M209 (D-239): a battle with army rules on: a Banehammer against three units of ten Termagants and a Carnifex, side A "
         "first, seed 209. In side A's first Shooting phase its tremor cannon targets one of the Termagants units: it and "
         "the other unit within 3\" of it take their battle-shock tests (Tremor Quake) before the attacks; every other answer "
-        "neutral; it stops at the attacks' first roll.");
+        "neutral; it stops once the Banehammer's attacks are resolved.");
     const ReplayResult r = run_replay(replay, repo_root());
     ASSERT_TRUE(r.ok()) << *r.failed_step << ": " << r.reasons.front();
     replay.expect = replay_expectation(r.final_state);

@@ -1622,8 +1622,11 @@ TEST(AR_VoxRelay, AnEmbarkedOfficerIssuesOrdersToTransportsAnywhere) {
     Json castellan = am("cadian_castellan", 30.0f);
     castellan["embarked_in"] = 2;
     castellan.erase("formation");
-    GameState gs = battle({castellan, am("cadian_shock_troops", 20.0f), am("chimera", 40.0f), am("taurox", 50.0f), riders}, {termagants()},
-                          "Mechanised Assault");
+    // Without the Chimera's own Mobile Command Vehicle (M209), which lets an embarked OFFICER issue Orders by itself.
+    GameState gs = build(wh40k::test::without_records(
+        battle_json({castellan, am("cadian_shock_troops", 20.0f), am("chimera", 40.0f), am("taurox", 50.0f), riders}, {termagants()},
+                    "Mechanised Assault"),
+        {"Mobile Command Vehicle"}));
     const UnitId chimera = place(gs, "Chimera", 28, 12);
     const UnitId troops = place(gs, "Shock Trooper Sergeant", 30, 8);
     const UnitId taurox = place(gs, "Taurox", 4, 12);

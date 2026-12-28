@@ -866,6 +866,11 @@ bool fire_trigger(GameState& state, const Trigger& t, Events& events, bool front
 // `front`: queued ahead of the rules already waiting (M168b, D-175: new targets selected while the attacks go on).
 bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events,
                    bool front = false);
+// 04.03.03: `attacker`'s weapons whose targets were gone have selected new ones (`selections`), before their attacks: the
+// attacking unit's own mandatory targets_selected rules (M209, D-239 F2: Tremor Quake), then the new targets' targeted
+// ones (fire_targeted), ahead of the rules already waiting. No stratagem window: 15's "has selected its targets" is the
+// Select Targets step's.
+bool fire_retargeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events);
 // M159 (D-165): the triggers of a model destroyed (model_destroyed, destroys_model) and the attacks' victims, called by
 // model_destroyed while the model's unit is on the battlefield.
 void model_destroyed_triggers(GameState& state, const Unit& before, const Model& model, Events& events);

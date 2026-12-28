@@ -527,6 +527,6 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   byte for byte the same; `m207_orders.json`'s generator keeps M208's rules out (`without_records`, `m208_rule_names`).
 - M209 (D-239): no format change. New: `m209_tremor_quake.json` (`D239_Replay`), army rules on: a Banehammer against three
   units of ten Termagants and a Carnifex, side A first, seed 209: in side A's first Shooting phase its tremor cannon targets
-  one unit, and it and the other unit within 3" of it take battle-shock tests before the attacks, where it stops. Every other
-  replay is byte for byte the same; the generators of `m207_orders.json` and `m208_hasty_extraction.json` keep M209's rules out
-  (`m209_rule_names`).
+  one unit, and it and the other unit within 3" of it take battle-shock tests before the attacks; it stops once those are
+  resolved. Every other replay is byte for byte the same; the generators of `m207_orders.json` and
+  `m208_hasty_extraction.json` keep M209's rules out (`m209_rule_names`).

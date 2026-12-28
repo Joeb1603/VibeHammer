@@ -109,7 +109,7 @@ TEST(M164_Cards, EveryRecordOfM164IsWordedWithoutRawJson) {
     if (std::getenv("M164_PRINT") != nullptr) std::printf("%s", all.c_str());
     for (const std::string& words :
          {"is being led by a CHARACTER model", "if the rule's choice was option", "destroyed an enemy unit this phase",
-          "targets this unit", "this unit ends", "not already selected", "leadership roll", "by 2, rounding up",
+          "targets this unit", "this unit ends", "that no earlier selection of this rule still holds", "leadership roll", "by 2, rounding up",
           "Just after", "equipped with 2 or more of", "can also lead", "has selected Paragon of Hatred",
           "bodyguard models", "contains a Dark Apostle model", "if it is a unit that is within 3\"",
           // Codex on PR 121: Death Hex's limit for the army, Soul Eater's cumulative +1 A, Fleet Command's condition.

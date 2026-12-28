@@ -2453,6 +2453,21 @@ bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSe
     return fired;
 }
 
+bool fire_retargeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events) {
+    if (!records_in_play(state)) return false;
+    const bool targeted = fire_targeted(state, attacker, selections, events, true);
+    Trigger t;
+    t.kind = RecordTrigger::TargetsSelected;
+    t.unit = attacker;
+    note_aimed(state, attacker, selections, t);
+    std::vector<QueuedRule> own;
+    for (const TriggeredRule& r : triggered_rules(state, t)) {
+        if (!effect_of(state, r).optional) own.push_back(QueuedRule{std::nullopt, r});
+    }
+    state.flow.rule_queue.insert(state.flow.rule_queue.begin(), own.begin(), own.end());
+    return targeted || !own.empty();
+}
+
 namespace {
 
 // M159 (D-165): whether a record reads the attacks' victims (a has_shot or has_fought trigger's "destroyed").
@@ -2656,13 +2671,16 @@ void fire_move_ended(GameState& state, Events& events) {
 }
 
 namespace {
-// M168b (D-175): the queue's first entry is a rule (or the window) of the targeted trigger.
+// M168b (D-175): the queue's first entry is a rule (or the window) of the targeted trigger, or (M209, D-239) a rule of the
+// attacking unit's own for a weapon's new target (fire_retargeted: Tremor Quake).
 bool targeted_rule_first(const GameState& state) {
     if (state.flow.rule_queue.empty()) return false;
     const QueuedRule& q = state.flow.rule_queue.front();
     if (q.offer) return q.offer->timing == WindowTiming::AfterTargeted;
     const RecordEffect& e = effect_of(state, q.rule);
-    return e.trigger && std::find(e.trigger->on.begin(), e.trigger->on.end(), RecordTrigger::Targeted) != e.trigger->on.end();
+    return e.trigger && std::any_of(e.trigger->on.begin(), e.trigger->on.end(), [](RecordTrigger t) {
+        return t == RecordTrigger::Targeted || t == RecordTrigger::TargetsSelected;
+    });
 }
 }  // namespace
 

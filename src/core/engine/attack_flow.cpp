@@ -797,6 +797,17 @@ void finish_attacks(GameState& state, Events& events) {
             }
         }
         note_aimed(state, f.attacker, f.selections, t);
+        // M209 (D-239): and each weapon's first target where it selected a new one (04.03.03): it was selected for that
+        // weapon too, so a rule about a named weapon's targets rolls near both (Concussive Wave). The done batch keeps it.
+        std::vector<WeaponSelection> replaced;
+        for (const AttackBatch& b : f.batches) {
+            for (const std::size_t si : b.selections) {
+                if (f.selections[si].target == b.target) continue;
+                replaced.push_back(f.selections[si]);
+                replaced.back().target = b.target;
+            }
+        }
+        note_aimed(state, f.attacker, replaced, t);
         t.targeted = f.targeted;  // M168b (D-175): as they were when targeted
         for (const std::size_t b : f.hit_batches) {
             for (const std::size_t si : f.batches[b].selections) {
@@ -1851,11 +1862,12 @@ void apply_details(GameState& state, Side, const action::RetargetAttacks& a, Dic
     const std::size_t first = f.batches.size();
     f.batches.insert(f.batches.end(), batches.begin(), batches.end());
     f.batch_done.resize(f.batches.size(), false);
-    // M168b (D-175, Codex review): the new targets' targeted rules (Formless Horror) come before these attacks.
+    // M168b (D-175, Codex review): the new targets' targeted rules (Formless Horror) come before these attacks, and the
+    // attacking unit's own for a weapon's new target (M209, D-239: Tremor Quake).
     const std::vector<WeaponSelection> selected = records_in_play(state) ? fresh : std::vector<WeaponSelection>{};
     const UnitId attacker = f.attacker;
     events.push_back(event::AttacksRetargeted{f.attacker, std::move(retargets), std::move(fresh), first, std::move(batches)});
-    if (!selected.empty()) (void)fire_targeted(state, attacker, selected, events, true);
+    if (!selected.empty()) (void)fire_retargeted(state, attacker, selected, events);
 }
 
 void apply_details(GameState& state, Side, const action::OrderCasualties& a, DiceSource& dice, Events& events) {
