@@ -726,6 +726,8 @@ std::string action_label(const core::GameState& state, const core::GameAction& a
             } else if constexpr (std::is_same_v<T, a::PlaceMarker>) {
                 // M168b (D-175): "SURPRISE ASSAULT: place the marker at (21.3", 28.0")".
                 const auto* d = state.pending ? std::get_if<core::decision::PlaceMarker>(&state.pending->kind) : nullptr;
+                // M211b (D-244): the panel's headline names the Deathstrike and its rule already.
+                if (placing_warhead(state)) return "Place the marker at " + at_inches(x.position);
                 return (d != nullptr ? core::record_name(state, d->record) + ": " : running_rule(state)) +
                        "place the marker at " + at_inches(x.position);
             } else if constexpr (std::is_same_v<T, a::DeclineRuleShooting>) {

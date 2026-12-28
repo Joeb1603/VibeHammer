@@ -380,6 +380,7 @@ TEST(M211b_Missile, TheMarkersDecisionSaysWhatItDoes) {
     const std::string hint = decision_hint(first).value_or("");
     EXPECT_TRUE(has(hint, "every unit within 6\" of the marker, your own too")) << hint;
     EXPECT_FALSE(has(hint, "near the unit")) << hint;
+    EXPECT_EQ(action_label(first, action::PlaceMarker{{in(20), in(12)}}), "Place the marker at (20.0\", 12.0\")");
     const GameState moved = placing(true);
     EXPECT_TRUE(has(decision_headline(moved, *moved.pending), "move Deathstrike")) << decision_headline(moved, *moved.pending);
 }

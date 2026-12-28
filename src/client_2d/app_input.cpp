@@ -251,9 +251,12 @@ void App::handle_mouse() {
     const auto hovered = model_at(state(), camera_, mouse);
     // M76: the ghost of a unit being placed is drawn over the battlefield's models, so it is hovered first.
     const std::optional<core::ModelId> ghost = deploy_drag_ ? std::nullopt : ghost_model_at(mouse);
+    // M211b (D-244): while a target marker is placed at the mouse the panel lists the units it would hit, and no hover card
+    // covers its circle.
+    const bool placing_marker = !warheads_.empty() && warheads_.front().placing;
     if (ghost && !measuring()) {
         draw_ghost_tooltip(*ghost);
-    } else if (hovered && !drag_ && !deploy_drag_ && !measuring()) {
+    } else if (hovered && !drag_ && !deploy_drag_ && !measuring() && !placing_marker) {
         draw_tooltip(*hovered);
     }
     // D-034: a right-click (not a right-drag, which pans) on a model opens its unit's datasheet.
