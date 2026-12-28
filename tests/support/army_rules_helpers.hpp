@@ -186,6 +186,14 @@ inline const std::vector<std::string>& m209_rule_names() {
     return names;
 }
 
+// M210 (D-240): the names of the rules M210 applies by its records (the long tail), left out of the games of
+// m207_orders.json, m208_hasty_extraction.json and m209_tremor_quake.json by their generators.
+inline const std::vector<std::string>& m210_rule_names() {
+    static const std::vector<std::string> names{"CALLOUS SACRIFICE", "Deathstrike Missile", "Loyal Protector",
+                                                "Unit Composition"};
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {

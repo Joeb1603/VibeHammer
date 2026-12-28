@@ -1819,9 +1819,10 @@ std::filesystem::path m207_path() { return repo_root() / "tests/replays/m207_ord
 
 // The Company with the Termagants 12" from the Shock Troops, side A first, seed 207.
 GameState m207_initial() {
-    // The rules M208 and M209 apply are left out: the file is the game M207 recorded.
+    // The rules M208, M209 and M210 apply are left out: the file is the game M207 recorded.
     std::vector<std::string> later = wh40k::test::m208_rule_names();
     later.insert(later.end(), wh40k::test::m209_rule_names().begin(), wh40k::test::m209_rule_names().end());
+    later.insert(later.end(), wh40k::test::m210_rule_names().begin(), wh40k::test::m210_rule_names().end());
     GameState gs = build(wh40k::test::without_records(
         battle_json({am("cadian_castellan", 30.0f), am("cadian_shock_troops", 20.0f), am("kasrkin", 10.0f)}),
         later));

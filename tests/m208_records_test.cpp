@@ -1291,8 +1291,10 @@ std::filesystem::path m208_path() { return repo_root() / "tests/replays/m208_has
 
 // A Cadian Castellan 1" from a Chimera with Kasrkin aboard, ten Termagants 5" from the Castellan; side B first, seed 211.
 GameState m208_initial() {
-    // The rules M209 applies are left out: the file is the game M208 recorded.
-    Lift l = lift("", "Mechanised Assault", 1.0f, wh40k::test::m209_rule_names());
+    // The rules M209 and M210 apply are left out: the file is the game M208 recorded.
+    std::vector<std::string> later = wh40k::test::m209_rule_names();
+    later.insert(later.end(), wh40k::test::m210_rule_names().begin(), wh40k::test::m210_rule_names().end());
+    Lift l = lift("", "Mechanised Assault", 1.0f, later);
     const Model& hull = unit_at(l.gs, l.chimera).models.front();
     unit_at(l.gs, l.chimera).models.front().position = wh40k::test::at(30, 24);
     unit_at(l.gs, l.squad).models.front().position =
