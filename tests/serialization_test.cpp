@@ -67,7 +67,8 @@ TEST(Serialization, EveryWeaponAbilityRoundTrips) {
         ability::LethalHits{ability::TargetCondition{{"monster", "vehicle"}, true}}, ability::Psychic{},
         ability::Cleave{2}, ability::OneShot{},
         ability::IndirectFire{}, ability::Precision{},  // M101 (24.19, 24.28)
-        ability::Harpooned{}};                          // M166 (D-172)
+        ability::Harpooned{},                           // M166 (D-172)
+        ability::PlasmaWarhead{}};                      // M210 (D-240)
     // Guard: the list above covers every alternative of the variant.
     ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility::Variant>);
     for (const auto& a : all) {

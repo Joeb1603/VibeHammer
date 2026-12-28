@@ -256,6 +256,7 @@ HelpEntry weapon_ability_help(const core::WeaponAbility& ability) {
                             "or move its Deathstrike Target marker this phase. No target is selected: the attacks are "
                             "resolved against each unit, friend or foe, within 6\" of the marker's centre, with a new "
                             "roll for the number of attacks each time.";
+                h.rule = "D-240";
                 h.in_this_game = true;
             } else if constexpr (std::is_same_v<T, ab::Harpooned>) {  // M166 (D-172)
                 h.summary = "When this unit declares a charge, if an enemy MONSTER or VEHICLE unit within 12\" was hit "

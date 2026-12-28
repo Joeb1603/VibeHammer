@@ -63,7 +63,8 @@ TEST(M24_RulesHelp, EveryWeaponAbilityHasPlainHelp) {
                                          ability::LethalHits{}, ability::Psychic{}, ability::Cleave{1},
                                          ability::OneShot{},
                                          ability::IndirectFire{}, ability::Precision{},  // M101 (24.19, 24.28)
-                                         ability::Harpooned{}};                          // M166 (D-172)
+                                         ability::Harpooned{},                           // M166 (D-172)
+                                         ability::PlasmaWarhead{}};                      // M210 (D-240)
     ASSERT_EQ(all.size(), std::variant_size_v<WeaponAbility::Variant>);
     for (const WeaponAbility& a : all) expect_readable(weapon_ability_help(a));
     EXPECT_TRUE(weapon_ability_help(ability::Heavy{}).in_this_game);
@@ -71,6 +72,7 @@ TEST(M24_RulesHelp, EveryWeaponAbilityHasPlainHelp) {
     EXPECT_TRUE(weapon_ability_help(ability::TwinLinked{}).in_this_game);  // M61 (D-072): 24.38 is in the game now
     EXPECT_EQ(weapon_ability_help(ability::TwinLinked{}).rule, "24.38");
     EXPECT_FALSE(weapon_ability_help(ability::Unknown{"Conversion"}).in_this_game);
+    EXPECT_TRUE(weapon_ability_help(ability::PlasmaWarhead{}).in_this_game);  // M210 (D-240)
     // M60 (D-071): 24.15, 24.36 and 24.11 are in the game now.
     EXPECT_TRUE(weapon_ability_help(ability::Hazardous{}).in_this_game);
     EXPECT_EQ(weapon_ability_help(ability::SustainedHits{1}).rule, "24.36");
