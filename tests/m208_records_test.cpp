@@ -263,10 +263,13 @@ struct Lift {
     UnitId squad;
     UnitId chimera;
 };
-Lift lift(const std::string& enhancement, const std::string& detachment, float gap_in) {
+Lift lift(const std::string& enhancement, const std::string& detachment, float gap_in,
+          const std::vector<std::string>& without = {}) {
     Json castellan = am("cadian_castellan", 10.0f);
     if (!enhancement.empty()) castellan = bearing(castellan, enhancement, "Cadian Castellan", detachment);
-    Lift l{battle({castellan, am("chimera", 30.0f), riding(am("kasrkin", 50.0f), 1)}, {termagants()}, detachment), {}, {}};
+    const Json scenario =
+        battle_json({castellan, am("chimera", 30.0f), riding(am("kasrkin", 50.0f), 1)}, {termagants()}, detachment);
+    Lift l{build(wh40k::test::without_records(scenario, without)), {}, {}};
     l.chimera = place(l.gs, "Chimera", 30, 14);
     l.squad = unit_with(l.gs, Side::A, "Cadian Castellan").id;
     around(unit_at(l.gs, l.squad), unit_at(l.gs, l.chimera), gap_in);
@@ -1288,7 +1291,8 @@ std::filesystem::path m208_path() { return repo_root() / "tests/replays/m208_has
 
 // A Cadian Castellan 1" from a Chimera with Kasrkin aboard, ten Termagants 5" from the Castellan; side B first, seed 211.
 GameState m208_initial() {
-    Lift l = lift("", "Mechanised Assault", 1.0f);
+    // The rules M209 applies are left out: the file is the game M208 recorded.
+    Lift l = lift("", "Mechanised Assault", 1.0f, wh40k::test::m209_rule_names());
     const Model& hull = unit_at(l.gs, l.chimera).models.front();
     unit_at(l.gs, l.chimera).models.front().position = wh40k::test::at(30, 24);
     unit_at(l.gs, l.squad).models.front().position =

@@ -125,6 +125,8 @@ cmake --build build/linux && (cd build/linux && ctest)
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D237_Replay.DISABLED_RegenerateM207Replay
 # and m208_hasty_extraction.json (army rules on: a charge target embarks by HASTY EXTRACTION, seed 211) (M208):
 ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D238_Replay.DISABLED_RegenerateM208Replay
+# and m209_tremor_quake.json (army rules on: battle-shock tests as the tremor cannon selects its target, seed 209) (M209):
+./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D239_Replay.DISABLED_RegenerateM209Replay
 # M96's check that a format change adds only declines: the old files (git show HEAD:) in a directory, each new file
 # must be its old file converted by with_roll_steps:
 WH40K_FORMAT3_DIR=<dir> ./build/linux/tests/wh40k_tests --gtest_also_run_disabled_tests --gtest_filter=D097_Replays.DISABLED_CompareWithFormat3Files
@@ -523,3 +525,8 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   Termagants select the Castellan as their charge target, side A uses HASTY EXTRACTION, the Castellan embarks and the
   Termagants select their charge targets again, where it stops. `D095_Closure` checks it paced only. Every other replay is
   byte for byte the same; `m207_orders.json`'s generator keeps M208's rules out (`without_records`, `m208_rule_names`).
+- M209 (D-239): no format change. New: `m209_tremor_quake.json` (`D239_Replay`), army rules on: a Banehammer against three
+  units of ten Termagants and a Carnifex, side A first, seed 209: in side A's first Shooting phase its tremor cannon targets
+  one unit, and it and the other unit within 3" of it take battle-shock tests before the attacks, where it stops. Every other
+  replay is byte for byte the same; the generators of `m207_orders.json` and `m208_hasty_extraction.json` keep M209's rules out
+  (`m209_rule_names`).

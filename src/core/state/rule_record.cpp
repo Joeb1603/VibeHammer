@@ -4154,6 +4154,18 @@ void check_selected_steps(const RecordEffect& e, const std::string& where) {
             st);
         if (reads && !selected) fail(where, "D-165 (own decision): a step on the \"selected\" units follows a select step");
     }
+    // M209 (D-239, F7): an embark of the selected unit names the distance its selection does ("wholly within 6" of this
+    // TRANSPORT", Mount Up!), or neither does (18.02's 3", D-199).
+    const RecordSelect* selection = nullptr;
+    for (const RecordStep& st : e.steps) {
+        if (const auto* sel = std::get_if<RecordSelect>(&st)) selection = sel;
+        const auto* em = std::get_if<RecordEmbarkStep>(&st);
+        if (em != nullptr && em->selected && selection != nullptr &&
+            em->wholly_within_in != selection->units.wholly_within_in) {
+            fail(where, "D-199: the selected unit embarks within its selection's own distance (M209, D-239: the same "
+                        "\"wholly_within_in\" in both)");
+        }
+    }
     // M160 (D-166, own decision): "to_reserves" places its player's own units into Strategic Reserves (20.02: "remove it
     // from the battlefield and place it into Strategic Reserves"): the units the effect selected are friendly ones.
     for (std::size_t k = 0; k < e.steps.size(); ++k) {
@@ -7449,6 +7461,17 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
     });
     if (fights_next && (!r.stratagem || r.stratagem->when.phase != RecordPhase::Fight || r.stratagem->target.up_to > 1)) {
         fail(where, "D-191 (own decision): \"fight_next\" is a Fight phase stratagem's, for its one target");
+    }
+    // M209 (D-239): a destroying weapon's Deadly Demise and a TRANSPORT's "one_officer" range are read of the whole unit,
+    // not model by model.
+    for (const RecordEffect& e : r.effects) {
+        if (e.who == RecordWho::Unit) continue;
+        for (const RecordBlock& b : e.blocks) {
+            const auto* d = std::get_if<RecordDeadlyDemise>(&b);
+            if (d != nullptr && !d->weapons.empty()) fail(where, "D-239: a Deadly Demise \"on\" of \"weapons\" is for \"who\": \"unit\"");
+            const auto* o = std::get_if<RecordOrders>(&b);
+            if (o != nullptr && o->one_officer) fail(where, "D-239: \"one_officer\" is for \"who\": \"unit\"");
+        }
     }
     // M168 (D-174): the automatic Deadly Demise is a deadly_demise moment's stratagem's, and that moment's effect.
     const bool automatic = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {

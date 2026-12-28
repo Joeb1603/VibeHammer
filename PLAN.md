@@ -1707,7 +1707,16 @@ the coverage report rather than merging it.
       Tidewall Shieldline keep their text (D-243 section 4). The block's four new fields, read in one place by the army
       checks and in play (`core/model/transport_rules.hpp`), and a datasheet's name read in a cost. Eight of the nine DEDICATED TRANSPORTs can be mustered with a unit aboard; the Kapricus Carrier needs its
       split (its faction's batch). Rapid Deployment is played.
-11. **M209: the records M201 brings in** (high). The tanks' abilities and the wargear abilities, 49 rows (16 after M202-M204).
+11. ✅ Done. **M209: the records M201 brings in** (high, D-239). The tanks' abilities and the wargear abilities, 50 rows
+    (16 after M202-M204).
+    - Acceptance: one record per row whose datasheet loads (`AR_<Rule>` each, `D239_Survey`), the others named with their
+      reason; the small forms they need with their refusals (`D239_Forms`); Calm Under Fire played with the Leman Russ
+      Commander's own Orders line; a replay; the coverage report regenerated; the full `ctest`, the identity set, the soak
+      with army rules on.
+    - Results: 42 records in `data/rules/imperium_astra_militarum/` for 39 rows (the hulls', the TRANSPORTs' and the
+      wargear's abilities, two Crucible Orders lines not in play), the seven forms of D-239 section 2;
+      `tests/replays/m209_tremor_quake.json`. Ten rows wait for a hull without a sourced footprint (Rogal Dorns, Cyclops,
+      Hippogriff, Centaur RSV, Aegis Defence Line) and Brute Shield for its option, which the fetch tool drops.
 12. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
     Defence Line.
 13. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.

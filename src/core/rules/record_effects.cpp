@@ -3600,7 +3600,8 @@ bool record_close_quarters_allows(const GameState& state, const Unit& unit, cons
     // as before.
     const bool by_ability = std::any_of(cq->abilities.begin(), cq->abilities.end(),
                                         [&profile](const WeaponAbility& a) { return has_ability_of_kind(profile, a); });
-    const bool named_weapon = (!cq->weapons.empty() || (!cq->every_ranged && cq->abilities.empty())) && weapon_of(named, profile);
+    // M209 (D-239, F1): a block of the penalty alone names no weapon, so it lets none shoot.
+    const bool named_weapon = !cq->weapons.empty() && weapon_of(named, profile);
     if (!(cq->every_ranged && profile.kind == WeaponKind::Ranged) && !by_ability && !named_weapon) return false;
     // "provided no other friendly units are also within Engagement Range of that enemy unit"
     for (const UnitId other : engaged_enemy_units(state, target)) {

@@ -171,6 +171,21 @@ inline const std::vector<std::string>& m208_rule_names() {
     return names;
 }
 
+// M209 (D-239): the names of the rules M209 applies by its records (the hulls' and the wargear's), left out of the games of
+// m207_orders.json and m208_hasty_extraction.json by their generators (its Leman Russ Commander's "Orders" line shares its
+// name with M207's records and is in neither game).
+inline const std::vector<std::string>& m209_rule_names() {
+    static const std::vector<std::string> names{
+        "Alchemyk Counteragents", "Armour Obliteration", "Armoured Spearhead", "Banehammer", "Close-quarters Warfare",
+        "Close-range Titan Killer", "Concussive Wave", "Damaged: 1-4 Wounds Remaining", "Damaged: 1-8 Wounds Remaining",
+        "Death Befitting An Officer", "Death Korps of Krieg Medi-pack", "Earthshaker Rounds", "Flak Battery",
+        "Flush Them Out", "Furious Barrage", "Gung-ho Executioners", "Line-breaker", "Medi-pack", "Melta mine",
+        "Mobile Command Vehicle", "Mount Up!", "Rapid Deployment", "Regimental Standard", "Remote mine",
+        "Rolling Fortress", "Slabshield", "Suppression Bombardment", "Tank-killer", "Titan-killer", "Transport Support",
+        "Tremor Quake", "Urban Warfare", "Vox-caster", "Vox-net", "Withering Hail"};
+    return names;
+}
+
 // M148 (D-150): `scenario`'s army rules with the rules named listed as not applied and their records left out (as before
 // the milestone that applies them), so an earlier milestone's tests of its own rules play as they did.
 inline nlohmann::json without_records(nlohmann::json scenario, const std::vector<std::string>& names) {
