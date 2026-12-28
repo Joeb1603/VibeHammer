@@ -1,0 +1,12 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4fc5-184d-b305-3551",
+    "name": "Orders",
+    "hash": "fnv1a64:642760134f7ac5d4"
+  },
+  "not_in_play": {
+    "crucible": true
+  }
+}

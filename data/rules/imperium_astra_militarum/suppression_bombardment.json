@@ -1,0 +1,44 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "d11b-c49d-41bf-1f36",
+    "name": "Suppression Bombardment",
+    "hash": "fnv1a64:391aed5986ae88a9"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_shooting_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Wyvern quad stormshard mortar"
+              ],
+              "not_keywords": [
+                "MONSTER",
+                "VEHICLE"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "hit",
+            "subtract": 1
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,57 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "4b67-f814-358e-f776",
+    "name": "Transport Support",
+    "hash": "fnv1a64:f29c7805f3b93e26"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "for": "phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true
+            },
+            "count": 1,
+            "as": "transport_support"
+          }
+        }
+      ]
+    },
+    {
+      "when": {
+        "aura": {
+          "units": {
+            "side": "friendly",
+            "disembarked_from": "this"
+          }
+        }
+      },
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "selected": "transport_support",
+                "own": "transport"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

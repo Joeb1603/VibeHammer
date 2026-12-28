@@ -795,11 +795,8 @@ void finish_attacks(GameState& state, Events& events) {
             if (std::find(t.targets.begin(), t.targets.end(), sel.target) == t.targets.end()) {
                 t.targets.push_back(sel.target);  // M168b (D-175)
             }
-            // M181 (D-198, F5): each attacking model's target with its weapon (Thundershock: "the target of that
-            // weapon").
-            t.aimed.emplace_back(sel.attacker, sel.target);
-            t.aimed_profiles.push_back(selected_profile_name(state, f.attacker, sel));
         }
+        note_aimed(state, f.attacker, f.selections, t);
         t.targeted = f.targeted;  // M168b (D-175): as they were when targeted
         for (const std::size_t b : f.hit_batches) {
             for (const std::size_t si : f.batches[b].selections) {
@@ -907,6 +904,14 @@ std::string selected_profile_name(const GameState& state, UnitId attacker, const
         if (sel.profile_index < w.profiles.size()) return w.profiles[sel.profile_index].name;
     }
     return {};
+}
+
+// M181 (D-198, F5): each attacking model's target with its weapon (Thundershock: "the target of that weapon").
+void note_aimed(const GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Trigger& t) {
+    for (const WeaponSelection& sel : selections) {
+        t.aimed.emplace_back(sel.attacker, sel.target);
+        t.aimed_profiles.push_back(selected_profile_name(state, attacker, sel));
+    }
 }
 
 std::optional<PendingDecision> attack_decision(const GameState& state) {

@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "a7c2-1534-93b0-c0eb",
+    "entry": "Slabshield",
+    "name": "Slabshield",
+    "hash": "fnv1a64:c9814d28f3810939"
+  },
+  "effects": [
+    {
+      "who": "bearer",
+      "do": [
+        {
+          "modify": {
+            "value": "W",
+            "add": 1
+          }
+        }
+      ]
+    }
+  ]
+}

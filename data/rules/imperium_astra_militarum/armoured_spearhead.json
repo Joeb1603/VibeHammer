@@ -1,0 +1,39 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "c581-3ab5-49a0-9ec0",
+    "name": "Armoured Spearhead",
+    "hash": "fnv1a64:96c31ce33624301d"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "ones"
+          }
+        }
+      ]
+    },
+    {
+      "who": "this_model",
+      "decision": "optional",
+      "do": [
+        {
+          "reroll": {
+            "roll": "hit",
+            "dice": "any",
+            "attacks": {
+              "target": {
+                "objective": "not_controlled"
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

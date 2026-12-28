@@ -1,0 +1,46 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "497-36ad-8ecb-f7c7",
+    "entry": "Medi-pack",
+    "name": "Medi-pack",
+    "hash": "fnv1a64:f71b10e66e14f81f"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "any_of": [
+                {
+                  "keywords": [
+                    "TEMPESTUS SCIONS"
+                  ]
+                },
+                {
+                  "types": [
+                    "Tempestus Scion",
+                    "Tempestus Scion w/ Regimental Standard",
+                    "Tempestus Scion w/ Master Vox",
+                    "Tempestus Scion w/ Medi-pack"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

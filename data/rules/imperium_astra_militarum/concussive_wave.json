@@ -1,0 +1,48 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "67bc-a760-7ed5-9952",
+    "name": "Concussive Wave",
+    "hash": "fnv1a64:a0ab19f503705760"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "unit",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "targets": true,
+              "weapons": [
+                "Stormsword siege cannon"
+              ],
+              "within_in": 3,
+              "others": {}
+            },
+            "count": "all"
+          }
+        },
+        {
+          "roll": {
+            "on": 5,
+            "units": "selected",
+            "do": [
+              {
+                "mortal_wounds": {
+                  "dice": "D3"
+                }
+              }
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

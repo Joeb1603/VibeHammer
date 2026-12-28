@@ -204,6 +204,7 @@ void to_json(nlohmann::json& j, const IssuedOrder& v) {
     }
     if (v.command_phase) j["command_phase"] = true;
     if (v.command_only) j["command_only"] = true;
+    if (v.through) j["through"] = *v.through;  // M209 (D-239)
     if (v.funded_by) {
         j["funded_by"] = nlohmann::json{{"record", v.funded_by->record}, {"effect", v.funded_by->effect},
                                         {"block", v.funded_by->block}};
@@ -225,6 +226,8 @@ void from_json(const nlohmann::json& j, IssuedOrder& v) {
     }
     v.command_phase = j.value("command_phase", false);
     v.command_only = j.value("command_only", false);
+    v.through.reset();
+    if (const auto it = j.find("through"); it != j.end()) v.through = it->get<UnitId>();
     v.funded_by.reset();
     if (const auto it = j.find("funded_by"); it != j.end()) {
         RuleBlockRef b;

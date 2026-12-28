@@ -182,6 +182,9 @@ struct IssuedOrder {
     // addition's Order, so it no longer counts once that phase is over (decided as it is issued: Codex on PR 196).
     // Omitted from JSON when false.
     bool command_only = false;
+    // M209 (D-239, F4): issued by an embarked OFFICER through the "one_officer" range of this TRANSPORT (Mobile Command
+    // Vehicle: no other embarked OFFICER uses it that phase). Omitted from JSON when absent.
+    std::optional<UnitId> through;
     friend bool operator==(const IssuedOrder&, const IssuedOrder&) = default;
 };
 

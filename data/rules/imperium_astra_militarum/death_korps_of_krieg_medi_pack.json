@@ -1,0 +1,75 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "wargear_ability",
+    "datasheet": "ade0-fa44-d4cf-4fc8",
+    "entry": "Death Korps of Krieg Medi-pack",
+    "name": "Death Korps of Krieg Medi-pack",
+    "hash": "fnv1a64:f698b50062c5cf76"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "start_of_phase",
+        "phase": "command",
+        "player": "self"
+      },
+      "who": "unit",
+      "decision": "optional",
+      "do": [
+        {
+          "unless": {
+            "models": {
+              "contains": [
+                "Death Korps Trooper w/ Death Korps medi-pack"
+              ],
+              "count": 2
+            }
+          },
+          "heal": {
+            "dice": "D3",
+            "return_models": true,
+            "models": {
+              "types": [
+                "Death Korps Trooper",
+                "Death Korps Trooper w/ Death Korps medi-pack",
+                "Death Korps Trooper w/ Vox-caster",
+                "Death Korps Trooper w/ Flamer",
+                "Death Korps Trooper w/ Grenade launcher",
+                "Death Korps Trooper w/ Long-las",
+                "Death Korps Trooper w/ Meltagun",
+                "Death Korps Trooper w/ Plasma gun"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "models": {
+              "contains": [
+                "Death Korps Trooper w/ Death Korps medi-pack"
+              ],
+              "count": 2
+            }
+          },
+          "heal": {
+            "dice": "D3+1",
+            "return_models": true,
+            "models": {
+              "types": [
+                "Death Korps Trooper",
+                "Death Korps Trooper w/ Death Korps medi-pack",
+                "Death Korps Trooper w/ Vox-caster",
+                "Death Korps Trooper w/ Flamer",
+                "Death Korps Trooper w/ Grenade launcher",
+                "Death Korps Trooper w/ Long-las",
+                "Death Korps Trooper w/ Meltagun",
+                "Death Korps Trooper w/ Plasma gun"
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

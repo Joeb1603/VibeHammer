@@ -1,0 +1,21 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "8277-6399-5d74-760d",
+    "name": "Close-quarters Warfare",
+    "hash": "fnv1a64:dae8fe86665d3744"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "close_quarters": {
+            "no_hit_penalty": true
+          }
+        }
+      ]
+    }
+  ]
+}

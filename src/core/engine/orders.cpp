@@ -126,6 +126,7 @@ void record_issued_order(GameState& state, Side side, const OrderIssue& issue, b
     x.command_phase = phase_of(state.flow.stage) == Phase::Command && turn == side;
     if (!c.spent.empty()) x.funded_by = c.spent.front();
     x.command_only = c.command_only;
+    x.through = order_through(state, issue);  // M209 (D-239, F4)
     state.orders_issued.push_back(x);
     spend_order_blocks(state, side, issue.issuer, c.spent, false);
 }

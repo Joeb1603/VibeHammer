@@ -188,6 +188,9 @@ struct RecordUnitFilter {
     // those keywords ("within Synapse Range of your friendly TYRANIDS unit (excluding NEUROGAUNT units)": Neurocytes).
     std::vector<std::string> in_aura_not_from;
     std::vector<std::string> has_models;
+    // M209 (D-239, F5): "count": N models of each of those types ("if this unit contains two models equipped with a Death
+    // Korps medi-pack": Death Korps of Krieg Medi-pack).
+    int has_models_count = 1;
     int at_least_models = 0;
     std::vector<RecordUnitFilter> every_other;  // one filter
     std::vector<std::string> except_models;
@@ -203,6 +206,10 @@ struct RecordUnitFilter {
     // M159 (D-165): "own" (with "selected") and "engaged" (measured filters).
     bool own = false;
     bool engaged = false;
+    // M209 (D-239, F6): an attack target's "own": "transport": the selection of the TRANSPORT the attacking unit
+    // disembarked from this turn ("each time a friendly model that disembarked from this TRANSPORT this turn makes an attack
+    // that targets that enemy unit": Transport Support; UnitTurnFlags::disembarked_from).
+    bool own_transport = false;
     // M162 (D-168): "used" (above).
     std::string used;
     std::optional<bool> used_passed;
@@ -930,6 +937,8 @@ struct RecordTally {
 // M203 (D-233, AT4): "weapons": "all": every ranged weapon (Ceaseless Cannonade); "abilities": the weapons with one of
 // these abilities of their own (POINT-BLANK BARRAGE's [BLAST] weapons); "no_hit_penalty": {"except": [abilities]}: the
 // attacks with a weapon of one of them keep 10.06's penalty (Ceaseless Cannonade's [INDIRECT FIRE] weapons).
+// M209 (D-239, F1): "no_hit_penalty" without weapons or abilities: no weapon gains 10.06's shooting, the penalty is not
+// suffered (Close-quarters Warfare).
 struct RecordCloseQuarters {
     std::vector<std::string> weapons;
     bool no_hit_penalty = false;
@@ -1229,6 +1238,10 @@ struct RecordOrders {
     std::string marker;                    // a range's
     bool regardless = false;               // a range's
     bool embarked = false;                 // a range's
+    // M209 (D-239, F4): an embarked range's "one_officer": true: one OFFICER model embarked within the TRANSPORT each of
+    // its player's Command phases, whatever its number of Orders ("one OFFICER model embarked within this TRANSPORT can
+    // issue Orders": Mobile Command Vehicle), read from IssuedOrder::through.
+    bool one_officer = false;
     bool next = false;                     // a range's or an also's
     RecordOrderAlso also;
     bool battle = false;                   // a lasting's
@@ -1562,6 +1575,10 @@ struct RecordSelect {
     // true: never the rule's own unit ("one other IMPERIAL KNIGHTS model": the Knights' KC1).
     std::vector<WeaponAbility> abilities;
     bool other = false;
+    // M209 (D-239, F2): "others": a filter: with a named weapon's "targets" and "within_in", which units within that
+    // distance of a target join it, instead of `units` ("the target unit and every other enemy INFANTRY unit within 3\" of
+    // that unit": Tremor Quake; no "side": either side's, "every other unit within 3\"": Concussive Wave).
+    std::optional<RecordUnitFilter> others;
     friend bool operator==(const RecordSelect&, const RecordSelect&) = default;
 };
 // "choose": one of `options` lists of blocks (their blocks are the effect's, RecordEffect::block_option).
@@ -1609,6 +1626,11 @@ struct RecordRollModifier {
     // M181 (D-198, F9): "if_engaged_with": a unit of this filter was within Engagement Range of the rule's model where it
     // was destroyed (TriggeredRule::about_model; "+2 to that roll if this model was engaged with an enemy WARLORD unit").
     std::optional<RecordUnitFilter> engaged_with;
+    // M209 (D-239, F3): "near_models": {"within_in": N, "models": a filter of model keywords and types}: one or more
+    // friendly models of the filter within N" of the rule's models, its own unit's too ("adding 1 to the result if there
+    // are one or more friendly OFFICER models within 6\"": Vox-caster).
+    std::optional<RecordUnitFilter> near_models;
+    int near_in = 0;
     friend bool operator==(const RecordRollModifier&, const RecordRollModifier&) = default;
 };
 // "roll": one D6; on "on"+ the player gains "cp" CP. M149 (D-151): or a table of results ("table": Fleshy Curse's D6).
@@ -1905,6 +1927,8 @@ struct RecordShootStep {
 // TRANSPORT) at once; "new_charge_targets": true: the trigger's charging unit then selects new charge targets for that
 // charge move (11.04: its Charge move not begun; "That enemy unit can then select new charge targets": Combat
 // Embarkation).
+// M209 (D-239, F7): "selected" with "wholly_within_in": N: wholly within N" of the TRANSPORT instead of 18.02's 3" (Mount
+// Up!: "one friendly ... unit ... that is wholly within 6\" of this TRANSPORT"; 0: 18.02's).
 struct RecordEmbarkStep {
     int wholly_within_in = 6;
     bool selected = false;

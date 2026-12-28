@@ -1,0 +1,23 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "cf23-58db-8ba4-9ec8",
+    "name": "Mobile Command Vehicle",
+    "hash": "fnv1a64:6edd85ab9b4aa8e6"
+  },
+  "effects": [
+    {
+      "who": "this_model",
+      "do": [
+        {
+          "order_range": {
+            "embarked": true,
+            "command_phase": true,
+            "one_officer": true
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,49 @@
+{
+  "kind": "vibehammer-army-rule",
+  "source": {
+    "kind": "datasheet_ability",
+    "datasheet": "bf53-4ab3-ff75-9aa0",
+    "name": "Earthshaker Rounds",
+    "hash": "fnv1a64:8ef344f561896b42"
+  },
+  "effects": [
+    {
+      "when": {
+        "on": "has_shot",
+        "phase": "shooting",
+        "player": "self"
+      },
+      "who": "selected",
+      "for": "until_your_next_shooting_phase",
+      "do": [
+        {
+          "select": {
+            "units": {
+              "side": "enemy",
+              "hit": true,
+              "weapons": [
+                "Earthshaker cannon"
+              ],
+              "keywords": [
+                "INFANTRY"
+              ]
+            },
+            "count": 1
+          }
+        },
+        {
+          "modify": {
+            "value": "M",
+            "subtract": 2
+          }
+        },
+        {
+          "modify": {
+            "value": "charge",
+            "subtract": 2
+          }
+        }
+      ]
+    }
+  ]
+}

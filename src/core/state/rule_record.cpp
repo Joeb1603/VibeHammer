@@ -267,8 +267,12 @@ void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where, b
     if (j.contains("models")) {
         const Json& m = j.at("models");
         const std::string at = where + " models";
-        only_keys(m, {"contains", "at_least", "every_other", "except"}, at);
+        only_keys(m, {"contains", "count", "at_least", "every_other", "except"}, at);
         f.has_models = names_of(m, "contains", at);
+        if (m.contains("count")) {  // M209 (D-239, F5): N models of each of those types
+            f.has_models_count = positive(m, "count", at);
+            if (f.has_models.empty() || f.has_models_count < 2) fail(at, "D-239: \"count\" is of the \"contains\" types (2 or more)");
+        }
         if (m.contains("at_least")) f.at_least_models = positive(m, "at_least", at);
         if (m.contains("every_other")) {
             f.every_other.push_back(unit_filter(m.at("every_other"), at + " every_other", false, true));
@@ -616,7 +620,11 @@ RecordAttackFilter attack_filter(const Json& j, const std::string& where) {
         // M179 (D-196, F8): the target is an enemy unit, so its Engagement Range is of friendly units ("an enemy unit
         // within Engagement Range of one or more friendly VEHICLE units"): read as an enemy filter, then sideless.
         if (target.is_object()) target["side"] = "enemy";
+        // M209 (D-239, F6): "own": "transport": the selection of the TRANSPORT the attacking unit disembarked from.
+        const bool transports = target.is_object() && target.contains("own") && target.at("own") == "transport";
+        if (transports) target["own"] = true;
         f.target = owned_filter(target, where + " target", false, true);  // M159 (D-165): "own"
+        f.target.own_transport = transports;
         f.target.friendly.reset();
     }
     // M158 (D-164): an attack against the unit may name its attacker's state ("if that enemy unit is Battle-shocked"),
@@ -1495,13 +1503,18 @@ RecordBlock orders_block(const std::string& kind, const Json& b, const std::stri
     }
     if (kind == "order_range") {
         x.kind = OrderBlockKind::Range;
-        only_keys(b, {"in", "marker", "within_in", "units", "regardless", "embarked", "command_phase", "next", "orders"},
+        only_keys(b, {"in", "marker", "within_in", "units", "regardless", "embarked", "command_phase", "next", "orders",
+                      "one_officer"},
                   at);
         // M207 (D-237): only for those Orders ("issue the Move! Move! Move! Order to any number of ... units on the
         // battlefield": Over the Top).
         if (b.contains("orders")) x.orders = order_names(b.at("orders"), at + " orders");
         order_flag(b, "regardless", x.regardless, at);
         order_flag(b, "embarked", x.embarked, at);
+        order_flag(b, "one_officer", x.one_officer, at);  // M209 (D-239, F4)
+        if (x.one_officer && (!x.embarked || !b.contains("command_phase"))) {
+            fail(at, "D-239: \"one_officer\" goes with \"embarked\" and \"command_phase\"");
+        }
         order_flag(b, "command_phase", x.command_phase, at);
         order_flag(b, "next", x.next, at);
         if (b.contains("marker")) x.marker = text(b, "marker", at);
@@ -1890,10 +1903,13 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         only_keys(b, {"weapons", "no_hit_penalty"}, at);
         RecordCloseQuarters x;
         x.weapons = names_of(b, "weapons", at);
-        if (x.weapons.empty()) fail(at, "D-175: \"close_quarters\" names its weapons");
         if (b.contains("no_hit_penalty")) {
             if (b.at("no_hit_penalty") != true) fail(at, "D-175: \"no_hit_penalty\" is true or omitted");
             x.no_hit_penalty = true;
+        }
+        // M209 (D-239, F1): or no weapon, the penalty alone not suffered (Close-quarters Warfare).
+        if (x.weapons.empty() && (b.contains("weapons") || !x.no_hit_penalty)) {
+            fail(at, "D-175: \"close_quarters\" names its weapons (D-239: or \"no_hit_penalty\": true alone)");
         }
         return x;
     }
@@ -2916,6 +2932,17 @@ RecordStep select_step(const Json& b, const std::string& at) {
         x.weapons = names_of(units, "weapons", at);
         units.erase("weapons");
     }
+    if (units.is_object() && units.contains("others")) {
+        // M209 (D-239, F2): "the target unit and every other enemy INFANTRY unit within 3\" of that unit".
+        if (!x.targets || x.weapons.empty() || !units.contains("within_in")) {
+            fail(at, "D-239: \"others\" goes with a named weapon's \"targets\" and \"within_in\"");
+        }
+        x.others = unit_filter(units.at("others"), at + " others");
+        if (x.others->reads_state() || !x.others->selected.empty()) {
+            fail(at, "D-239: \"others\" are units of keywords and a side");
+        }
+        units.erase("others");
+    }
     if (units.is_object() && units.contains("destroyer")) {
         // M168 (D-174): the unit that destroyed the trigger's unit.
         if (x.hit || x.targets || units.at("destroyer") != true) {
@@ -2943,6 +2970,10 @@ RecordStep select_step(const Json& b, const std::string& at) {
         units.erase(k);
     }
     x.units = owned_filter(units, at + " units", true, true);  // M159 (D-165): "engaged" and "own" too
+    if (x.embark && !x.charge_targets && x.units.wholly_within_in == 0) {
+        // M209 (D-239, F7): Mount Up!: "one friendly ... unit ... wholly within 6\" of this TRANSPORT".
+        fail(at, "D-239: \"embark\" goes with \"charge_targets\" or a \"wholly_within_in\" of the TRANSPORT");
+    }
     if ((x.charge_targets || x.embark) && x.units.friendly != std::optional<bool>(true)) {
         fail(at, "D-199: \"charge_targets\" and \"embark\" select friendly units (\"side\": \"friendly\")");
     }
@@ -2999,12 +3030,13 @@ std::vector<RecordRollModifier> roll_modifiers_of(const Json& ms, const std::str
     std::vector<RecordRollModifier> out;
     if (!ms.is_array() || ms.empty()) fail(at, "D-164: \"modifiers\" is a non-empty list");
     for (const Json& m : ms) {
-        only_keys(m, {"add", "if", "per", "if_engaged_with"}, at + " modifier");
+        only_keys(m, {"add", "if", "per", "if_engaged_with", "near_models"}, at + " modifier");
         RecordRollModifier r;
         r.add = positive(m, "add", at);
         if (static_cast<int>(m.contains("if")) + static_cast<int>(m.contains("per")) +
-                static_cast<int>(m.contains("if_engaged_with")) != 1) {
-            fail(at, "D-164: a roll's modifier has \"if\" or \"per\" (D-198: or \"if_engaged_with\")");
+                static_cast<int>(m.contains("if_engaged_with")) + static_cast<int>(m.contains("near_models")) != 1) {
+            fail(at, "D-164: a roll's modifier has \"if\" or \"per\" (D-198: or \"if_engaged_with\"; D-239: or "
+                     "\"near_models\")");
         }
         if (m.contains("if")) {
             r.if_subject = unit_filter(m.at("if"), at + " if");
@@ -3012,6 +3044,14 @@ std::vector<RecordRollModifier> roll_modifiers_of(const Json& ms, const std::str
         } else if (m.contains("per")) {
             r.per = unit_filter(m.at("per"), at + " per");
             if (!r.per->friendly) fail(at, "D-164: \"per\" names its units' side");
+        } else if (m.contains("near_models")) {
+            // M209 (D-239, F3): "if there are one or more friendly OFFICER models within 6\"".
+            const Json& n = m.at("near_models");
+            only_keys(n, {"within_in", "models"}, at + " near_models");
+            r.near_in = positive(n, "within_in", at + " near_models");
+            if (!n.contains("models")) fail(at, "D-239: \"near_models\" names its \"models\"");
+            r.near_models = unit_filter(n.at("models"), at + " near_models models", false, true);
+            if (r.near_models->friendly) fail(at, "D-239: \"near_models\" are friendly models (no side)");
         } else {
             r.engaged_with = unit_filter(m.at("if_engaged_with"), at + " if_engaged_with");
             if (r.engaged_with->friendly != std::optional<bool>(false) || r.engaged_with->reads_state() ||
@@ -3603,10 +3643,10 @@ RecordStep embark_step(const Json& b, const std::string& at) {
     }
     if (b.contains("selected")) {
         // M181b (D-199, F1): the selected unit embarks within the rule's own unit (Combat Embarkation).
-        if (b.at("selected") != true || b.contains("wholly_within_in")) {
-            fail(at, "D-199: \"selected\" is true, with no \"wholly_within_in\" (the selection's own 3\")");
-        }
+        if (b.at("selected") != true) fail(at, "D-199: \"selected\" is true");
         x.selected = true;
+        // M209 (D-239, F7): or wholly within N" (Mount Up!), as its selection.
+        x.wholly_within_in = b.contains("wholly_within_in") ? positive(b, "wholly_within_in", at) : 0;
         if (b.contains("new_charge_targets")) {
             if (b.at("new_charge_targets") != true) fail(at, "D-199: \"new_charge_targets\" is true or omitted");
             x.new_charge_targets = true;
@@ -5952,6 +5992,16 @@ void check_lasting_trigger(const RecordEffect& e, const std::string& where) {
     }
 }
 
+// M209 (D-239, F2): a rule of the attacking unit's own at targets_selected ("just after selecting a target for this
+// model's tremor cannon"): mandatory, with a selection of its named weapon's targets.
+bool names_aimed_weapon(const RecordEffect& e) {
+    return !e.optional && e.who != RecordWho::Army && e.trigger && !e.trigger->units &&
+           std::any_of(e.steps.begin(), e.steps.end(), [](const RecordStep& st) {
+               const auto* x = std::get_if<RecordSelect>(&st);
+               return x != nullptr && x->targets && !x->weapons.empty();
+           });
+}
+
 void check_reaction(const RecordEffect& e, const std::string& where) {
     const bool objective = e.trigger && e.trigger->on == std::vector<RecordTrigger>{RecordTrigger::EndsAnyMove} &&
                            e.trigger->units && e.trigger->units->friendly == std::optional<bool>(false) &&
@@ -5987,6 +6037,7 @@ RecordEffect effect_of(const Json& j, const RuleRecord& r, const std::string& wh
     if (check_cost_change_effect(e, where)) return e;
     for (const RecordTrigger t : {RecordTrigger::ShootStep, RecordTrigger::TargetsSelected, RecordTrigger::StratagemTargets,
                                   RecordTrigger::ConsolidateStep, RecordTrigger::PileInStep}) {
+        if (t == RecordTrigger::TargetsSelected && e.trigger && has_trigger(*e.trigger, t) && names_aimed_weapon(e)) continue;
         if (e.trigger && has_trigger(*e.trigger, t)) {
             fail(where, "D-151: '" + std::string(to_string(t)) + "' is a stratagem's WHEN (or a cost change's)");
         }
