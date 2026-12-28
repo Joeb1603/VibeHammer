@@ -92,6 +92,12 @@ struct HitRuleFacts {
 // weapon (24.18) and not one that ignores the worsened BS (24.29 [PSYCHIC]).
 [[nodiscard]] bool cover_can_apply(const WeaponAbilities& weapon);
 
+// M210 (D-240, LA4): the declarations as their attacks are resolved: a Plasma Warhead's is made for each unit of either
+// side within 6" of the centre of its marker ("rolling for each unit ... individually"), the enemy's first and its own
+// last; any other as it is.
+[[nodiscard]] std::vector<ShotDeclaration> resolved_shots(const GameState& state, const Unit& unit,
+                                                          std::span<const ShotDeclaration> shots);
+
 // 04.02 Select Targets: turns valid declarations into WeaponSelections, recording the Select Targets
 // facts (24.05, 24.30) and the 10.06 MONSTER/VEHICLE hit roll penalty. Precondition: shot_problems
 // is empty.

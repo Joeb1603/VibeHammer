@@ -56,6 +56,7 @@
 #include <nlohmann/json.hpp>
 
 #include "core/model/unit.hpp"
+#include "core/model/unit_join.hpp"
 #include "core/model/weapon.hpp"
 #include "core/state/surging.hpp"
 #include "core/rules/modifier_pipeline.hpp"
@@ -283,6 +284,10 @@ struct RecordUnitFilter {
     // being affected by an Order").
     std::string order;
     bool order_any = false;
+    // M210 (D-240, LA4): "one_shot_left": weapon name: one or more of its models has that [ONE SHOT] weapon, not shot this
+    // battle (24.26) nor selected in the shooting about to start ("if it has not shot with its Deathstrike missile this
+    // battle").
+    std::string one_shot_left;
     // Whether the filter's own parts read any of M158's state (its branches aside).
     [[nodiscard]] bool reads_own_state() const {
         return strength != RecordStrength::Any || battle_shocked || !this_turn.empty() || !this_phase.empty() ||
@@ -294,7 +299,7 @@ struct RecordUnitFilter {
                !equipped_with.empty() || !objective_state.empty() || !carrying.empty() || embark_within_in != 0 ||
                edge_wholly_in != 0 || !warlord.empty() || !stratagems_this_phase.empty() ||
                !not_stratagems_this_phase.empty() ||
-               !order.empty() || order_any;
+               !order.empty() || order_any || !one_shot_left.empty();
     }
     // Whether the filter reads any of M158's state (a filter of keywords alone reads none; a filter with branches is
     // read as one that does).
@@ -839,7 +844,10 @@ struct RecordDeadlyDemise {
 // "destroys_model": each enemy model the unit's own attacks destroy, its dice the unit's once its attacks are resolved
 // (Glut of Souls: "each time it makes an attack that destroys an enemy model, roll one D6 ... after all of its attacks
 // have been resolved"; the retaliation effect's subject is then the unit).
-enum class RetaliatePer : std::uint8_t { AttackAllocated, ModelDestroyed, DestroysModel };
+// M210 (D-240, LA3): "enemy_wound_lost": each wound an enemy model loses while its unit is within Engagement Range of the
+// unit, by whatever takes it, the unit's own once the attacking unit's attacks are resolved, or at once outside attacks
+// (CALLOUS SACRIFICE).
+enum class RetaliatePer : std::uint8_t { AttackAllocated, ModelDestroyed, DestroysModel, EnemyWoundLost };
 // "victim": only the models of this filter destroyed count ("if one or more enemy CHARACTER models were destroyed as a
 // result of those attacks"); "as": the count's name, read by a retaliation effect that names it.
 struct RecordRetaliate {
@@ -946,6 +954,12 @@ struct RecordCloseQuarters {
     std::vector<WeaponAbility> abilities;
     std::vector<WeaponAbility> penalty_kept;
     friend bool operator==(const RecordCloseQuarters&, const RecordCloseQuarters&) = default;
+};
+// M210 (D-240, LA3): "targets_unengaged": true: for selecting the targets of ranged weapons, enemy units are not within
+// Engagement Range of the effect's unit (CALLOUS SACRIFICE): 04.02's and 17.03's checks of an engaged target. The unit's
+// own close-quarters shooting (10.06) stays (own decision: the rule only lifts a restriction).
+struct RecordTargetsUnengaged {
+    friend bool operator==(const RecordTargetsUnengaged&, const RecordTargetsUnengaged&) = default;
 };
 // "use_datasheet": {"datasheet": its file (data/units/...), "unless_types": [model types]}: while the unit contains no
 // model of those types, it uses that datasheet (its name, keywords and abilities, and their records: ArmyRulesState::templates); the
@@ -1263,7 +1277,8 @@ using RecordBlockVariant = std::variant<RecordModify, RecordGrant, RecordCritica
                                  RecordEmbarkAsBodyguard, RecordRemoveAbility, RecordRapidFireRange, RecordAddWeapon,
                                  RecordNoStratagems, RecordExplosives, RecordOrders,          // M202 (D-232)
                                  RecordScreen, RecordHalfRange, RecordOnlyTarget, RecordShockedTarget,  // M203
-                                 RecordOnActivation>;                                         // M188 (D-214)
+                                 RecordOnActivation,                                          // M188 (D-214)
+                                 RecordTargetsUnengaged>;                                     // M210 (D-240)
 
 WH40K_VARIANT_COMPILED_ONCE(RecordBlock, RecordBlockVariant);
 
@@ -1806,6 +1821,9 @@ struct RecordDestroyModel {
     // M204 (D-234, DD1): "deadly_demise": false: the model destroyed suffers no Deadly Demise ("instead of using this
     // model's Deadly Demise ability": Demolition Charges; its own steps roll instead).
     bool no_deadly_demise = false;
+    // M210 (D-240, LA3): "dice": "counted" (a retaliation's): its D6s are rolled together, then one model is destroyed for
+    // each `on`+, each its player's pick ("roll one D6: on a 4+, one model from your unit is destroyed").
+    bool counted = false;
     friend bool operator==(const RecordDestroyModel&, const RecordDestroyModel&) = default;
 };
 // M168 (D-174): "tally_cp": {"at_least": N, "cp": M}: if its record's tally (a "tally" entry of its side) is N or more,
@@ -1872,6 +1890,9 @@ struct RecordPlaceMarker {
     bool anywhere = false;
     bool own = false;
     bool outside_opponent_zone = false;  // "anywhere ... that is not in your opponent's deployment zone"
+    // M210 (D-240, LA4): "replaces": true (with "own"): its unit has one such marker: placed when it has none, otherwise
+    // moved to anywhere else (Designate Target, Adjust Target); recorded in UnitPhaseFlags::placed_marker.
+    bool replaces = false;
     friend bool operator==(const RecordPlaceMarker&, const RecordPlaceMarker&) = default;
 };
 // "detonate": {"within_in": N, "table": rows}: for each model of the rule's unit within N" of one or more enemy units, in
@@ -2510,6 +2531,8 @@ struct RecordMuster {
     // M185 (D-211, X11): a datasheet ability's "no_enhancements": true: its units can't be given Enhancements ("This
     // model cannot be given Enhancements": C'tan Shard, the Transcendent C'tan).
     bool no_enhancements = false;
+    std::optional<UnitJoin> join;        // M210 (D-240, LA1): a datasheet ability's "join" (unit_join.hpp)
+    std::optional<LeaderLimit> leaders;  // M210 (D-240, LA2): a datasheet's or its army rule's "leaders"
     friend bool operator==(const RecordMuster&, const RecordMuster&) = default;
 };
 
@@ -2560,6 +2583,7 @@ struct RuleRecord {
     // each hitting selection's profile abilities as its batch hits: AttackFlow::hit_abilities).
     bool reads_hit_abilities = false;
     bool has_screen = false;             // M203 (D-233, CV1): a "screen" block
+    bool counts_enemy_wounds = false;    // M210 (D-240, LA3): a "retaliate" block "per": "enemy_wound_lost"
     bool reads_disembarked_from = false;
     bool reads_set_up_phase = false;     // M207 (D-237): "this_phase": ["set_up"] (UnitPhaseFlags::set_up)
     bool reads_stratagems = false;

@@ -108,7 +108,7 @@ std::optional<RecordBlock> m203_block(const std::string& kind, const Json& b, co
 // half_range block and a screen).
 [[nodiscard]] bool m203_stratagem_block(const RecordBlock& b) {
     return std::holds_alternative<RecordOnlyTarget>(b) || std::holds_alternative<RecordHalfRange>(b) ||
-           std::holds_alternative<RecordScreen>(b);
+           std::holds_alternative<RecordScreen>(b) || std::holds_alternative<RecordTargetsUnengaged>(b);  // M210 (D-240)
 }
 std::optional<RecordStep> m203_step(const std::string& kind, const Json& b, const std::string& at);
 std::optional<RecordOn> m203_on(const Json& w, const std::string& where, bool stratagem);
@@ -385,6 +385,10 @@ void state_parts(const Json& j, RecordUnitFilter& f, const std::string& where, b
         f.objective_state = text(j, "objective_state", where);
         if (f.objective_state.empty()) fail(where, "D-187: \"objective_state\" names a state");
     }
+    if (j.contains("one_shot_left")) {  // M210 (D-240, LA4)
+        f.one_shot_left = text(j, "one_shot_left", where);
+        if (f.one_shot_left.empty()) fail(where, "D-240: \"one_shot_left\" names a [ONE SHOT] weapon");
+    }
     if (j.contains("army_includes")) {
         f.army_includes.push_back(unit_filter(j.at("army_includes"), where + " army_includes"));
         const RecordUnitFilter& a = f.army_includes.front();
@@ -418,14 +422,15 @@ RecordUnitFilter unit_filter(const Json& j, const std::string& where, bool relat
                       "in_aura", "models", "any_of", "types", "bodyguard", "used", "none_of", "all_of", "visible_to",
                       "has_ability", "led", "chosen", "armed", "near_marker", "moved_over", "attached", "doctrine",
                       "army_includes", "terrain_area", "hidden", "entrenched", "equipped_with", "objective_state",
-                      "carrying", "embark_within_in", "order"},
+                      "carrying", "embark_within_in", "order", "one_shot_left"},
                   where);
     } else {
         only_keys(j, {"side", "keywords", "not_keywords", "selected", "any_keywords", "within_in", "visible", "strength",
                       "battle_shocked", "this_turn", "this_phase", "objective", "opponent_zone", "edge", "near",
                       "in_aura", "models", "any_of", "used", "none_of", "all_of", "visible_to", "has_ability", "led",
                       "chosen", "near_marker", "moved_over", "attached", "doctrine", "army_includes", "terrain_area",
-                      "hidden", "entrenched", "equipped_with", "objective_state", "carrying", "embark_within_in", "order"},
+                      "hidden", "entrenched", "equipped_with", "objective_state", "carrying", "embark_within_in", "order",
+                      "one_shot_left"},
                   where);
     }
     RecordUnitFilter f;
@@ -1837,6 +1842,10 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
         }
         return x;
     }
+    if (kind == "targets_unengaged") {  // M210 (D-240, LA3): CALLOUS SACRIFICE
+        if (b != true) fail(at, "D-240: \"targets_unengaged\" is true");
+        return RecordTargetsUnengaged{};
+    }
     if (kind == "retaliate") {  // M168 (D-174): Brutal Attrition, Selfless Demise
         only_keys(b, {"per", "type", "max_dice", "victim", "as"}, at);
         RecordRetaliate x;
@@ -1854,12 +1863,18 @@ RecordBlock do_block_of(const Json& j, const std::string& where) {
             x.per = RetaliatePer::ModelDestroyed;
         } else if (per == "destroys_model") {
             x.per = RetaliatePer::DestroysModel;
+        } else if (per == "enemy_wound_lost") {
+            x.per = RetaliatePer::EnemyWoundLost;  // M210 (D-240, LA3)
         } else {
-            fail(at, "D-174: \"per\" is \"attack_allocated\", \"model_destroyed\" or \"destroys_model\", not '" + per +
-                         "'");
+            fail(at, "D-174: \"per\" is \"attack_allocated\", \"model_destroyed\" or \"destroys_model\" (D-240: or "
+                     "\"enemy_wound_lost\"), not '" + per + "'");
         }
         if (b.contains("type")) x.type = weapon_kind(b.at("type"), at);
         if (b.contains("max_dice")) x.max_dice = positive(b, "max_dice", at);
+        if (x.per == RetaliatePer::EnemyWoundLost && (x.type || x.max_dice != 0 || x.victim || !x.as.empty())) {
+            fail(at, "D-240 (own decision): \"enemy_wound_lost\" counts every wound, whatever takes it (no \"type\", "
+                     "\"max_dice\", \"victim\" or \"as\")");
+        }
         return x;
     }
     if (kind == "deadly_demise") {  // M168 (D-174): Detonator, Corrosive Viscera
@@ -3412,7 +3427,7 @@ RecordStep tally_cp_step(const Json& b, const std::string& at) {
 
 // M168 (D-174)
 RecordStep destroy_model_step(const Json& b, const std::string& at) {
-    only_keys(b, {"models", "up_to", "on", "mortal_wounds", "units", "silent", "deadly_demise"}, at);
+    only_keys(b, {"models", "up_to", "on", "mortal_wounds", "units", "silent", "deadly_demise", "dice"}, at);
     RecordDestroyModel x;
     if (b.contains("deadly_demise")) {
         // M204 (D-234, DD1): "instead of using this model's Deadly Demise ability" (Demolition Charges).
@@ -3428,8 +3443,9 @@ RecordStep destroy_model_step(const Json& b, const std::string& at) {
         if (b.at("silent") != true) fail(at, "D-175: \"silent\" is true or omitted");
         x.silent = true;
     }
-    if (!b.contains("models")) fail(at, "D-174: \"destroy_model\" names its \"models\"");
-    x.models = unit_filter(b.at("models"), at + " models", false, true);
+    // M210 (D-240): "one model from your unit is destroyed", for counted dice, names none.
+    if (!b.contains("models") && !b.contains("dice")) fail(at, "D-174: \"destroy_model\" names its \"models\"");
+    if (b.contains("models")) x.models = unit_filter(b.at("models"), at + " models", false, true);
     if (x.models.friendly || x.models.reads_state() || !x.models.selected.empty()) {
         fail(at, "D-174: the models destroyed are of model keywords, types or \"bodyguard\"");
     }
@@ -3439,6 +3455,15 @@ RecordStep destroy_model_step(const Json& b, const std::string& at) {
         if (x.on < 2 || x.on > 6) fail(at, "D-150: a D6's success is 2-6");
     }
     if (b.contains("mortal_wounds")) x.mortal_wounds = positive(b, "mortal_wounds", at);
+    if (b.contains("dice")) {
+        // M210 (D-240, LA3): a retaliation's dice, a model of the unit destroyed for each success (CALLOUS SACRIFICE).
+        if (b.at("dice") != "counted") fail(at, "D-240: a destroy_model's \"dice\" are \"counted\" or omitted");
+        x.counted = true;
+        if (x.on == 0 || x.up_to != 1 || x.mortal_wounds != 0 || x.units != RecordUnits::Subject || x.no_deadly_demise ||
+            x.silent) {
+            fail(at, "D-240: counted dice destroy one model of the rule's unit for each \"on\"+ (no other part)");
+        }
+    }
     return x;
 }
 
@@ -3526,7 +3551,9 @@ RecordStep place_unit_step(const Json& b, const std::string& at) {
 }
 
 RecordStep place_marker_step(const Json& b, const std::string& at) {
-    only_keys(b, {"name", "diameter_mm", "within_in", "more_than_in", "anywhere", "own", "outside_opponent_zone"}, at);
+    only_keys(b, {"name", "diameter_mm", "within_in", "more_than_in", "anywhere", "own", "outside_opponent_zone",
+                  "replaces"},
+              at);
     RecordPlaceMarker x;
     x.name = text(b, "name", at);
     if (x.name.empty()) fail(at, "D-175: a marker has a name");
@@ -3539,6 +3566,12 @@ RecordStep place_marker_step(const Json& b, const std::string& at) {
     x.own = b.contains("own");
     x.outside_opponent_zone = b.contains("outside_opponent_zone");  // "not in your opponent's deployment zone"
     if (x.outside_opponent_zone && !x.anywhere) fail(at, "D-187: \"outside_opponent_zone\" goes with \"anywhere\"");
+    if (b.contains("replaces")) {
+        // M210 (D-240, LA4): one marker of its unit's, placed, then moved (Designate Target, Adjust Target).
+        if (b.at("replaces") != true) fail(at, "D-240: \"replaces\" is true or omitted");
+        if (!x.own || !x.anywhere) fail(at, "D-240: \"replaces\" goes with \"own\" and \"anywhere\"");
+        x.replaces = true;
+    }
     if (x.anywhere) {
         if (b.contains("within_in") || b.contains("more_than_in")) {
             fail(at, "D-187: a marker set up \"anywhere\" has no distances");
@@ -6930,9 +6963,11 @@ RecordMuster muster_parts_of(const Json& j, const std::string& where) {
         if (j.at("no_enhancements") != true) fail(where, "D-211: \"no_enhancements\" is true or omitted");
         out.no_enhancements = true;
     }
+    if (j.contains("join")) out.join = parse_unit_join(j.at("join"), where + " join");              // M210 (D-240, LA1)
+    if (j.contains("leaders")) out.leaders = parse_leader_limit(j.at("leaders"), where + " leaders");  // LA2
     if (!j.contains("keywords") && !j.contains("warlord") && !j.contains("select") && !j.contains("cannot_include") &&
         !j.contains("allies") && !j.contains("bodyguard") && !j.contains("at_most") && !j.contains("split") &&
-        !j.contains("support_with") && !j.contains("no_enhancements")) {
+        !j.contains("support_with") && !j.contains("no_enhancements") && !j.contains("join") && !j.contains("leaders")) {
         fail(where, "D-174: \"name\" goes with a muster part (\"keywords\", \"warlord\" or \"select\"; D-180: "
                     "\"cannot_include\" or \"allies\"; D-189: \"bodyguard\"; D-196: \"at_most\")");
     }
@@ -7302,44 +7337,53 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         if (r.key.kind == RuleKind::DatasheetAbility) {
             // M173 (D-180, AS4): a datasheet ability's selection in the Declare Battle Formations step ("you can select
             // one friendly ... unit. That unit has Scouts 6\"").
-            only_keys(m, {"select", "name", "bodyguard", "at_most", "split", "support_with", "no_enhancements"}, at);
+            only_keys(m, {"select", "name", "bodyguard", "at_most", "split", "support_with", "no_enhancements", "join",
+                          "leaders"},
+                      at);
             if (!m.contains("select") && !m.contains("bodyguard") && !m.contains("at_most") && !m.contains("split") &&
-                !m.contains("support_with") && !m.contains("no_enhancements")) {
+                !m.contains("support_with") && !m.contains("no_enhancements") && !m.contains("join") &&
+                !m.contains("leaders")) {
                 fail(at, "D-180: a datasheet ability's \"muster\" is a selection (\"select\"; D-189: or \"bodyguard\"; "
                          "D-196: or \"at_most\"; D-199: or \"split\" or \"support_with\"; D-211: or "
-                         "\"no_enhancements\")");
+                         "\"no_enhancements\"; D-240: or \"join\" or \"leaders\")");
             }
         } else if (r.key.kind == RuleKind::ArmyRule) {
             // M181b (D-199, LS1): a core army rule a datasheet lists (Let Loose the Wolves) splits its unit.
             // Its other muster parts are a detachment rule's (D-168), named so before the keys are read.
-            if (!m.contains("split") || std::any_of(m.items().begin(), m.items().end(), [](const auto& kv) {
-                    return kv.key() != "name" && kv.key() != "split";
+            // M210 (D-240, LA2): or widens its Leader units (Unit Composition's two).
+            const char* part = m.contains("leaders") ? "leaders" : "split";
+            if (!m.contains(part) || std::any_of(m.items().begin(), m.items().end(), [part](const auto& kv) {
+                    return kv.key() != "name" && kv.key() != part;
                 })) {
                 fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step; D-180: or a datasheet "
-                         "ability's selection; D-199: an army rule's \"muster\" is a \"split\" alone, with its \"name\")");
+                         "ability's selection; D-199: an army rule's \"muster\" is a \"split\" alone, with its "
+                         "\"name\"; D-240: or its \"leaders\" alone)");
             }
         } else if (r.key.kind != RuleKind::DetachmentRule) {
             fail(at, "D-168: \"muster\" is a detachment rule's (the Muster Armies step; D-180: or a datasheet ability's "
                      "selection; D-199: or an army rule's split)");
         }
         if (r.key.kind == RuleKind::DetachmentRule &&
-            (m.contains("split") || m.contains("support_with") || m.contains("no_enhancements"))) {
+            (m.contains("split") || m.contains("support_with") || m.contains("no_enhancements") || m.contains("join") ||
+             m.contains("leaders"))) {
             fail(at, "D-199: \"split\" and \"support_with\" are a datasheet's (its ability or the army rule it lists; "
-                     "D-211: \"no_enhancements\" too)");
+                     "D-211: \"no_enhancements\" too; D-240: \"join\" and \"leaders\" too)");
         }
         only_keys(m, {"marks", "keywords", "warlord", "select", "name", "cannot_include", "allies", "bodyguard", "at_most",
-                      "split", "support_with", "no_enhancements"},
+                      "split", "support_with", "no_enhancements", "join", "leaders"},
                   at);
         if (!m.contains("marks") && !m.contains("keywords") && !m.contains("warlord") && !m.contains("select") &&
             !m.contains("cannot_include") && !m.contains("allies") && !m.contains("bodyguard") && !m.contains("at_most") &&
-            !m.contains("split") && !m.contains("support_with") && !m.contains("no_enhancements")) {
+            !m.contains("split") && !m.contains("support_with") && !m.contains("no_enhancements") && !m.contains("join") &&
+            !m.contains("leaders")) {
             fail(at, "D-168: \"muster\" names its part (\"marks\", \"keywords\", \"warlord\" or \"select\"; D-180: "
                      "\"cannot_include\" or \"allies\")");
         }
         if (m.contains("marks")) r.marks = marks_of(m, at);  // M162 (D-168)
         if (m.contains("keywords") || m.contains("warlord") || m.contains("select") || m.contains("name") ||
             m.contains("cannot_include") || m.contains("allies") || m.contains("bodyguard") || m.contains("at_most") ||
-            m.contains("split") || m.contains("support_with") || m.contains("no_enhancements")) {
+            m.contains("split") || m.contains("support_with") || m.contains("no_enhancements") || m.contains("join") ||
+            m.contains("leaders")) {
             r.muster = muster_parts_of(m, at);  // M168 (D-174)
         }
     }
@@ -7501,6 +7545,13 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
         return std::any_of(e.blocks.begin(), e.blocks.end(),
                            [](const RecordBlock& b) { return std::holds_alternative<RecordRetaliate>(b); });
     });
+    // M210 (D-240, LA3)
+    r.counts_enemy_wounds = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
+        return std::any_of(e.blocks.begin(), e.blocks.end(), [](const RecordBlock& b) {
+            const auto* x = std::get_if<RecordRetaliate>(&b);
+            return x != nullptr && x->per == RetaliatePer::EnemyWoundLost;
+        });
+    });
     // M168b (D-175): a mortal_thralls block counts too (its count is the Damage of the wound rolls it replaces, named
     // "mortal_thralls"), and mortal wounds of "counted" dice are its retaliation's.
     const bool thralls = std::any_of(r.effects.begin(), r.effects.end(), [](const RecordEffect& e) {
@@ -7514,8 +7565,9 @@ RuleRecord parse_rule_record(const Json& j, const std::string& where) {
             const auto* p = std::get_if<RecordPool>(&st);
             const auto* h = std::get_if<RecordHeal>(&st);
             const auto* m = std::get_if<RecordMortalWounds>(&st);
+            const auto* d = std::get_if<RecordDestroyModel>(&st);  // M210 (D-240, LA3)
             return (p != nullptr && p->per == RecordPoolPer::Counted) || (h != nullptr && h->counted_on != 0) ||
-                   (m != nullptr && m->counted);
+                   (m != nullptr && m->counted) || (d != nullptr && d->counted);
         });
     };
     std::vector<std::string> names;

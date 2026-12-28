@@ -33,6 +33,7 @@
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
 #include "core/rules/shooting.hpp"
+#include "core/rules/surging.hpp"
 #include "core/state/queries.hpp"
 #include "core/state/reserves.hpp"
 #include "core/state/transports.hpp"
@@ -1102,7 +1103,33 @@ const Unit* destroy_subject(const GameState& state, const RuleResolution& res, c
     return id ? state.find_unit(*id) : nullptr;
 }
 
+// M210 (D-240, LA3): counted dice once rolled (RuleResolution::heal_left: the successes): one model for each, its
+// player's pick (the first where every one left is destroyed, or one is left), then the next step.
+void destroy_counted_model(GameState& state, RuleResolution& res, const RecordDestroyModel& d, Events& events) {
+    Unit* u = res.rule.unit ? state.find_unit(*res.rule.unit) : nullptr;
+    const std::vector<ModelId> c = u != nullptr ? destroy_candidates(d, *u) : std::vector<ModelId>{};
+    if (c.empty() || res.heal_left <= 0) {  // gone, no dice, or done
+        res.heal_left = 0;
+        res.faces.clear();
+        next_step(res);
+        return;
+    }
+    const ModelId id = res.doomed.empty() ? c.front() : res.doomed.front();
+    res.doomed.clear();
+    --res.heal_left;
+    const Unit before = *u;
+    std::erase_if(u->models, [id](const Model& m) { return m.id == id; });
+    model_destroyed(state, before, id, events);
+    if (const Unit* now = state.find_unit(before.id); now != nullptr && is_destroyed(*now)) {
+        unit_destroyed(state, before.id, std::nullopt, true, events, find_model(before, id));
+    }
+}
+
 void destroy_model_progress(GameState& state, RuleResolution& res, const RecordDestroyModel& d, Events& events) {
+    if (d.counted) {
+        destroy_counted_model(state, res, d, events);
+        return;
+    }
     const std::optional<UnitId> subject = destroy_unit_id(res, d);
     Unit* u = subject ? state.find_unit(*subject) : nullptr;
     if (u == nullptr || (res.started && res.doomed.empty())) {  // gone, or done (its mortal wounds inflicted)
@@ -2424,6 +2451,8 @@ void queue_retaliations(GameState& state, UnitId attacker) {
             if (c.unit == c.attacker) r.unit = c.unit;
             // M168b (D-175): Mortal Thralls' count is its DAMNED unit's, the unit that suffers the mortal wounds.
             if (c.as == kMortalThralls) r.unit = c.unit;
+            // M210 (D-240, LA3): the wounds enemy models lost are its unit's ("one model from your unit is destroyed").
+            if (rec.counts_enemy_wounds) r.unit = c.unit;
             r.about = attacker;
             r.count = c.dice;
             q.push_back(QueuedRule{std::nullopt, r});
@@ -2431,6 +2460,40 @@ void queue_retaliations(GameState& state, UnitId attacker) {
     }
     std::erase_if(state.flow.retaliations, [attacker](const RetaliationCount& c) { return c.attacker == attacker; });
     state.flow.rule_queue.insert(state.flow.rule_queue.end(), q.begin(), q.end());
+}
+
+void note_wounds_lost(GameState& state, const Unit& before) {
+    if (!any_record(state, &RuleRecord::counts_enemy_wounds)) return;
+    const Unit* now = find_unit_anywhere(state, before.id);
+    const int lost = remaining_wounds(before) - (now != nullptr ? remaining_wounds(*now) : 0);
+    if (lost <= 0) return;
+    const ArmyRulesState& ar = *state.army_rules;
+    // "after the attacking unit has finished making its attacks"; own decision: wounds lost outside attacks (a rule's
+    // mortal wounds, a deadly demise) are rolled for at once, counted as the losing unit's own.
+    const UnitId cause = state.flow.attack ? state.flow.attack->attacker : before.id;
+    for (const ActiveRuleEffect& x : state.rule_effects) {
+        if (x.side == before.side || !x.unit || x.record >= ar.records.size()) continue;
+        const RuleRecord& rec = ar.records[x.record];
+        if (!rec.counts_enemy_wounds || x.effect >= rec.effects.size()) continue;
+        const std::vector<RecordBlock>& blocks = rec.effects[x.effect].blocks;
+        const bool counts = std::any_of(blocks.begin(), blocks.end(), [](const RecordBlock& b) {
+            const auto* r = std::get_if<RecordRetaliate>(&b);
+            return r != nullptr && r->per == RetaliatePer::EnemyWoundLost;
+        });
+        // "while that model's unit is within Engagement Range of your unit" (own decision: read once for the wounds
+        // inflicted together, with the unit as it stood before them).
+        const Unit* own = counts ? state.find_unit(*x.unit) : nullptr;
+        if (own == nullptr || is_destroyed(*own) || !units_engaged(before, *own)) continue;
+        auto it = std::find_if(state.flow.retaliations.begin(), state.flow.retaliations.end(), [&](const RetaliationCount& c) {
+            return c.record == x.record && c.side == x.side && c.unit == *x.unit && c.attacker == cause;
+        });
+        if (it == state.flow.retaliations.end()) {
+            state.flow.retaliations.push_back(RetaliationCount{x.record, x.side, *x.unit, cause, 0, {}});
+            it = std::prev(state.flow.retaliations.end());
+        }
+        it->dice += lost;
+    }
+    if (!state.flow.attack) queue_retaliations(state, cause);
 }
 
 bool fire_targeted(GameState& state, UnitId attacker, const std::vector<WeaponSelection>& selections, Events& events,
@@ -2969,6 +3032,17 @@ std::optional<PendingDecision> triggered_rule_decision(const GameState& state) {
         // M168 (D-174): its player picks the models (one: which; several: how many), then a D6 for each (`on`).
         const Unit* u = destroy_subject(state, res, *d);
         if (u == nullptr) return std::nullopt;
+        if (d->counted) {
+            // M210 (D-240, LA3): the counted D6s together, then a pick for each success while there is a choice.
+            const std::vector<ModelId> c = destroy_candidates(*d, *u);
+            if (c.empty() || res.rule.count <= 0) return std::nullopt;
+            if (!res.started) return PendingDecision{res.rule.side, decision::RollDice{RollKind::RuleRoll, u->id}};
+            if (res.heal_left <= 0 || !res.doomed.empty() || static_cast<std::size_t>(res.heal_left) >= c.size()) {
+                return std::nullopt;
+            }
+            return PendingDecision{u->side, decision::ChooseRuleOption{res.rule.record, res.rule.effect, res.rule.unit,
+                                                                       static_cast<std::uint32_t>(c.size())}};
+        }
         if (!res.started) {
             const std::vector<ModelId> c = destroy_candidates(*d, *u);
             const std::size_t most = d->up_to == 0 ? c.size() : std::min<std::size_t>(c.size(), static_cast<std::size_t>(d->up_to));
@@ -3865,11 +3939,17 @@ void make_rule_roll(GameState& state, RollKind roll, DiceSource& dice, Events& e
                 return;
             }
             if (std::holds_alternative<RecordDestroyModel>(e.steps.at(res.step))) {
-                // M168 (D-174): a D6 for each model picked.
-                for (std::size_t k = 0; k < res.doomed.size(); ++k) res.faces.push_back(dice.roll_d6());
-                const int on = std::get<RecordDestroyModel>(e.steps.at(res.step)).on;
-                const bool any = std::any_of(res.faces.begin(), res.faces.end(), [on](int f) { return f >= on; });
-                events.push_back(event::RuleDiceRolled{name, res.rule.side, res.rule.unit, res.faces, 0, on, any});
+                // M168 (D-174): a D6 for each model picked. M210 (D-240, LA3): or the counted ones, before the picks.
+                const RecordDestroyModel& d = std::get<RecordDestroyModel>(e.steps.at(res.step));
+                const std::size_t n = d.counted ? static_cast<std::size_t>(res.rule.count) : res.doomed.size();
+                for (std::size_t k = 0; k < n; ++k) res.faces.push_back(dice.roll_d6());
+                const int on = d.on;
+                const auto successes = std::count_if(res.faces.begin(), res.faces.end(), [on](int f) { return f >= on; });
+                events.push_back(event::RuleDiceRolled{name, res.rule.side, res.rule.unit, res.faces, 0, on, successes > 0});
+                if (d.counted) {
+                    res.heal_left = static_cast<int>(successes);
+                    res.started = true;
+                }
                 return;
             }
             const RecordRollStep& x = std::get<RecordRollStep>(e.steps.at(res.step));
@@ -4061,7 +4141,7 @@ void describe_rule_roll(const GameState& state, RollDiceInfo& info) {
                 return;
             }
             if (const auto* d = std::get_if<RecordDestroyModel>(&e.steps.at(res.step))) {  // M168 (D-174)
-                info.dice = static_cast<int>(res.doomed.size());
+                info.dice = d->counted ? res.rule.count : static_cast<int>(res.doomed.size());  // D-240: counted
                 info.expression = std::to_string(info.dice) + "D6";
                 info.need = d->on;
                 return;

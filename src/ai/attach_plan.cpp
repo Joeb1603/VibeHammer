@@ -18,13 +18,19 @@ namespace wh40k::ai {
 namespace {
 
 // The bodyguards unit `i` can lead (19.01: its datasheet's list) that are attached to no unit themselves, the most
-// points first (ties: list order).
+// points first (ties: list order). M210 (D-240): or, for a unit that joins one, the units it can join.
 std::vector<std::size_t> bodyguard_candidates(const core::ArmyList& list,
                                               const std::vector<std::optional<core::Datasheet>>& sheets,
                                               const std::vector<int>& points, std::size_t i) {
     std::vector<std::size_t> out;
+    std::vector<const core::Datasheet*> ptrs;
+    std::vector<std::optional<std::size_t>> attached_to;
+    for (std::size_t k = 0; k < list.units.size(); ++k) {
+        ptrs.push_back(&*sheets[k]);
+        attached_to.push_back(list.units[k].attached_to);
+    }
     for (std::size_t b = 0; b < list.units.size(); ++b) {
-        if (b == i || list.units[b].attached_to || core::cannot_lead(*sheets[i], *sheets[b])) continue;
+        if (b == i || (list.units[b].attached_to && !sheets[i]->joins) || core::cannot_attach(ptrs, attached_to, i, b)) continue;
         out.push_back(b);
     }
     std::stable_sort(out.begin(), out.end(), [&points](std::size_t x, std::size_t y) { return points[x] > points[y]; });
@@ -32,8 +38,8 @@ std::vector<std::size_t> bodyguard_candidates(const core::ArmyList& list,
 }
 
 // M182b (D-202): the list's free units the army makes Support (D-199's LS2, Captain of the Honour Guard: core's
-// roster_support, read from the roster's records, never a datasheet's name); none for a format-1 list or without the
-// faction's catalogue.
+// roster_support, read from the roster's records, never a datasheet's name), and (M210, D-240) those that must join
+// another (Loyal Protector); none for a format-1 list or without the faction's catalogue.
 std::vector<std::size_t> free_made_support(const core::ArmyList& list, const core::Faction& faction,
                                            const std::vector<std::optional<core::Datasheet>>& sheets) {
     std::vector<std::size_t> out;
@@ -42,7 +48,8 @@ std::vector<std::size_t> free_made_support(const core::ArmyList& list, const cor
     for (const std::optional<core::Datasheet>& s : sheets) ptrs.push_back(&*s);
     for (std::size_t i = 0; i < list.units.size(); ++i) {
         if (!list.units[i].attached_to &&
-            core::roster_support(*faction.loaded.data, faction.loaded.records.get(), list, i, *sheets[i], ptrs)) {
+            (core::takes_no_part(*sheets[i], false) ||
+             core::roster_support(*faction.loaded.data, faction.loaded.records.get(), list, i, *sheets[i], ptrs))) {
             out.push_back(i);
         }
     }
@@ -94,6 +101,9 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
             points.push_back(core::unit_points(*sheets.back(), u, copies.earlier(&*sheets.back(), u.unit_file),
                                                core::army_catalogue(faction)));
             copies.add(&*sheets.back(), u.unit_file);
+            if (list.roster && faction.loaded.data != nullptr) {  // M210 (D-240): joins and two leaders
+                core::set_unit_rules(*faction.loaded.data, faction.loaded.records.get(), u.unit_file, *sheets.back());
+            }
         } catch (const core::DataError&) {
             return list;
         }
@@ -104,6 +114,7 @@ core::ArmyList attach_leaders(const core::ArmyList& list, const core::Faction& f
         // Calgar) left free makes the list illegal (25.04: a support unit is attached), and the plan attaches it
         // first, as Support (the role is the army's, read by army_problems), to the bodyguard with the most points it
         // can lead, the list then legal; its other leaders follow as for a legal list. Any other illegal list is kept.
+        // M210 (D-240): a unit that must join another (Loyal Protector) is joined to one the same way.
         const std::vector<std::size_t> pending = free_made_support(list, faction, sheets);
         if (pending.empty()) return list;
         int trials = kMaxPendingTrials;
@@ -160,7 +171,7 @@ core::ArmyList place_reserves(const core::ArmyList& list, const core::Faction& f
         // 24.09: every model, so every part attached to it too.
         bool all = true;
         for (std::size_t k = 0; k < out.units.size(); ++k) {
-            if (out.units[k].attached_to == i && !deep[k]) all = false;
+            if (k != i && core::attached_root(out, k) == i && !deep[k]) all = false;
         }
         if (!all) continue;
         core::ArmyList trial = out;

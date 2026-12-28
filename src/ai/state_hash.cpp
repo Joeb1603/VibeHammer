@@ -129,6 +129,7 @@ void add(Fnv1a& h, const core::Unit& u) {
         h.u64(p.epic_challenge->v);
     }
     if (p.smokescreen) h.u64(0x736d6f6bull);  // "smok"
+    if (p.placed_marker) h.u64(0x706d726bull);  // "pmrk": M210 (D-240), only when set
     if (p.moved) h.u64(0x6d766564ull);  // "mved": M113 (D-115), 21.02, only when set (only with surge rules)
     if (u.transport) {
         h.u64(0x74726e73ull);  // "trns": its capacity (fixed for the game)
@@ -152,6 +153,7 @@ void add(Fnv1a& h, const core::Unit& u) {
         h.u64(0x61747464ull);  // "attd"
         for (const core::AttachedUnit& part : u.attached) {
             h.u64(static_cast<std::uint64_t>(part.role));
+            if (part.joined_to) h.u64(std::uint64_t{*part.joined_to} + 1);  // M210 (D-240): only a joined part's
             h.u64(part.models.size());
             for (const core::ModelId m : part.models) add(h, m);
         }

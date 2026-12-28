@@ -508,6 +508,9 @@ bool offer_deadly_demise(GameState& state, Events& events);
 void note_retaliation(GameState& state, UnitId attacker, const Unit& target, RetaliatePer per, WeaponKind kind, int n,
                       const Unit* victim_unit = nullptr, const Model* victim = nullptr);
 void queue_retaliations(GameState& state, UnitId attacker);
+// M210 (D-240, LA3): the wounds the models of a unit just lost (`before`: the unit as it stood), counted for the opposing
+// "enemy_wound_lost" retaliations of the units it was engaged with (CALLOUS SACRIFICE).
+void note_wounds_lost(GameState& state, const Unit& before);
 [[nodiscard]] bool deadly_demise_waits_for_rules(const GameState& state);
 void make_deadly_demise_roll(GameState& state, RollKind roll, DiceSource& dice, Events& events);
 void describe_deadly_demise_roll(const GameState& state, RollKind roll, RollDiceInfo& info);

@@ -20,7 +20,7 @@ bool can_fly(const Unit& unit) { return has_keyword(unit, "Fly"); }
 bool model_can_fly(const Unit& unit, const Model& model) { return model_has_keyword(unit, model, "Fly"); }
 
 bool has_hover(const Unit& unit) {
-    if (!is_attached(unit)) return has_core_ability<unit_ability::Hover>(unit.abilities);
+    if (unit.attached.empty()) return has_core_ability<unit_ability::Hover>(unit.abilities);
     return std::any_of(unit.models.begin(), unit.models.end(), [&unit](const Model& m) {
         return has_core_ability<unit_ability::Hover>(model_abilities(unit, m));
     });

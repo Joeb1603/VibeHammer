@@ -141,8 +141,11 @@ struct MusterPart {
 [[nodiscard]] std::vector<ArmyProblem> no_enhancement_problems(const ArmyList& list, const Catalogue& c,
                                                                const RuleRecords* records,
                                                                std::span<const Datasheet* const> sheets);
-// The list's datasheets with roster_support's swap made (as_support), each a copy; `sheets[i]` nullptr stays an empty
-// datasheet.
+// M210 (D-240): sets the datasheet's `joins` and `leaders` (Loyal Protector, Unit Composition) from its datasheet
+// abilities' and army rules' muster parts; unchanged without them.
+void set_unit_rules(const Catalogue& c, const RuleRecords* records, const std::string& unit_file, Datasheet& sheet);
+// The list's datasheets with roster_support's swap made (as_support) and set_unit_rules' rules set, each a copy;
+// `sheets[i]` nullptr stays an empty datasheet.
 [[nodiscard]] std::vector<Datasheet> roster_role_sheets(const Catalogue& c, const RuleRecords* records,
                                                         const ArmyList& list, std::span<const Datasheet* const> sheets);
 

@@ -158,21 +158,12 @@ std::optional<std::string> capacity_problem(const Unit& transport, const Unit& u
     }
     const TransportCapacity& cap = *transport.transport;
     const bool records = state != nullptr && records_in_play(*state);
-    // M174b (D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that its Bodyguard unit
-    // can embark within" (Authority of the Inquisition): checked once the bodyguard part's models are.
-    bool bodyguard_eligible = true;
-    if (records && is_attached(unit)) {
-        for (const Model& m : unit.models) {
-            if (!is_bodyguard_model(unit, m.id)) continue;
-            bodyguard_eligible = bodyguard_eligible &&
-                                 transport_refusals(cap, PassengerKeywords(unit, m, nullptr, nullptr)).empty();
-        }
-    }
     for (const Model& m : unit.models) {
-        if (records && is_attached(unit) && bodyguard_eligible && !is_bodyguard_model(unit, m.id) &&
-            record_embarks_as_bodyguard(*state, unit, m)) {
-            continue;
-        }
+        // M174b (D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that its Bodyguard
+        // unit can embark within" (Authority of the Inquisition); M210 (D-240, LA1): "While this model is joined to a
+        // unit, it can embark within any TRANSPORT that unit can" (Loyal Protector): the unit it is in is judged by the
+        // unit's other models, each eligible itself.
+        if (records && attached_part_of(unit, m.id) != nullptr && record_embarks_as_bodyguard(*state, unit, m)) continue;
         const PassengerKeywords has(unit, m, state, &transport);
         if (transport_place(cap, has, wounds_characteristic(unit, m)) == TransportPlace::None) {
             return "18.01: " + model_text(m.id) + " of " + who + " is not eligible to embark within " + where + " (" +

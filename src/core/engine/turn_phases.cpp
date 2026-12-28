@@ -250,6 +250,7 @@ void on_leave_stage(GameState& state, Events& events) {
             u.phase_flags.stratagems.clear();  // M203 (D-233, CN4): "this phase" (set only with a record reading it)
             u.phase_flags.destroyed_unit = false;  // M164 (D-170): "this phase" (set only with a record reading it)
             u.phase_flags.set_up = false;  // M207 (D-237): "this phase" (set only with a record reading it)
+            u.phase_flags.placed_marker = false;  // M210 (D-240, LA4): "this phase" (set only by such a step)
             u.phase_flags.destroyed_model = false;  // M174 (D-187, CN2): "this phase" (set only with a record reading it)
             // M150 (D-152): app 09.05.01's "in a phase" (recorded for every unit only with records in play).
             if (records_in_play(state)) u.phase_flags.made_normal_move = false;
@@ -443,7 +444,9 @@ void apply_details(GameState& state, Side, const action::StartMove& a, DiceSourc
         // 09.04: no models are moved; no rules triggered by starting or ending a move.
         // M101 (D-103): 10.07 reads "remained stationary this turn" for a unit with an [INDIRECT FIRE] weapon.
         // M174 (D-187, CN2): or a record that reads it.
-        if (may_shoot_indirect(state, *u) || any_record(state, &RuleRecord::reads_remained_stationary)) {
+        // M210 (D-240): or a unit with a marker rule for its Plasma Warhead ("only if it Remained Stationary this turn").
+        if (may_shoot_indirect(state, *u) || any_record(state, &RuleRecord::reads_remained_stationary) ||
+            has_target_marker_rule(state, *u)) {
             u->turn_flags.remained_stationary = true;
         }
         events.push_back(event::UnitRemainedStationary{a.unit});

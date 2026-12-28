@@ -283,6 +283,9 @@ struct ArmyProblem {
 // D-109 (M107): the units the list forms (19.01), in list order of their bodyguards: each the index of a unit that is
 // attached to no other, then the index of its leader, then of its support (when attached). An index out of range is
 // left out (army_problems reports it).
+// M210 (D-240): the unit of the list that unit `i` is part of: the last of the units it is attached to in turn (a unit
+// that joined a unit leading another is part of that attached unit); `i` itself when it is attached to none.
+[[nodiscard]] std::size_t attached_root(const ArmyList& list, std::size_t i);
 [[nodiscard]] std::vector<std::vector<std::size_t>> formed_units(const ArmyList& list);
 
 // M110 (D-112): 20.01 for a list: a unit attached to another can't carry "reserves" (it goes with its bodyguard), no

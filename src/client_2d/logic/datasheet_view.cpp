@@ -51,7 +51,7 @@ std::string upper(std::string_view s) {
 DatasheetWeaponRow weapon_row(const core::WeaponProfile& p) {
     DatasheetWeaponRow r;
     r.name = p.name;
-    r.range = p.range_mm ? inches(*p.range_mm) : "Melee";
+    r.range = p.range_mm ? inches(*p.range_mm) : p.kind == core::WeaponKind::Ranged ? "N/A" : "Melee";  // D-240
     r.attacks = core::to_string(p.attacks);
     r.skill = p.skill ? plus(p.skill) : "N/A";
     r.strength = std::to_string(p.strength);
@@ -145,6 +145,7 @@ std::string weapon_ability_label(const core::WeaponAbility& ability) {
             else if constexpr (std::is_same_v<T, ab::IndirectFire>) return "[INDIRECT FIRE]";  // 24.19 (M101)
             else if constexpr (std::is_same_v<T, ab::Precision>) return "[PRECISION]";         // 24.28 (M101)
             else if constexpr (std::is_same_v<T, ab::Harpooned>) return "[HARPOONED]";         // M166 (D-172)
+            else if constexpr (std::is_same_v<T, ab::PlasmaWarhead>) return "[PLASMA WARHEAD]";  // M210 (D-240)
             else if constexpr (std::is_same_v<T, ab::ExtraAttacks>) return "[EXTRA ATTACKS]";
             else if constexpr (std::is_same_v<T, ab::IgnoresCover>) return "[IGNORES COVER]";
             else if constexpr (std::is_same_v<T, ab::Anti>) {
@@ -322,7 +323,12 @@ DatasheetView datasheet_view(const core::Unit& unit, const core::ArmyRulesState*
         std::size_t led = 0;
         for (const core::AttachedUnit& p : unit.attached) led += p.models.size();
         const auto bodyguard_total = static_cast<std::size_t>(std::max(0, unit.starting_strength - static_cast<int>(led)));
-        v.parts.push_back(unit.name + " (bodyguard unit): " + models(core::bodyguard_models_left(unit), bodyguard_total));
+        // M210 (D-240): its own datasheet's models (a unit that joined it has its own line).
+        const auto own = std::count_if(unit.models.begin(), unit.models.end(), [&unit](const core::Model& m) {
+            return core::attached_part_of(unit, m.id) == nullptr;
+        });
+        v.parts.push_back(unit.name + (core::is_attached(unit) ? " (bodyguard unit): " : ": ") +
+                          models(static_cast<int>(own), bodyguard_total));
         for (const core::AttachedUnit& p : unit.attached) {
             v.parts.push_back(p.name + " (" + core::role_name(p.role) + " unit): " +
                               models(core::models_left(unit, p), p.models.size()));

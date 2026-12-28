@@ -137,6 +137,8 @@ std::vector<UnitId> engaged_enemy_units(const GameState& state, const Unit& unit
     return out;
 }
 
+bool units_engaged(const Unit& a, const Unit& b) { return engaged_units(a, b); }
+
 bool is_engaged(const GameState& state, const Unit& unit) {
     // M54: the first engaged enemy unit is enough (the same tests as engaged_enemy_units).
     for (const Unit& other : state.units) {

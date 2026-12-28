@@ -474,6 +474,15 @@ std::vector<GameAction> legal_for(const GameState& state, const decision::SetUpB
 
 namespace {
 
+// M210 (D-240, LA4): the marker a step with "replaces" moves: the one its unit has (none: it is placed).
+RuleMarker* replaced_marker(GameState& state, const RuleResolution& res, const RecordPlaceMarker& p) {
+    if (!p.replaces || !res.rule.unit) return nullptr;
+    const auto it = std::find_if(state.markers.begin(), state.markers.end(), [&](const RuleMarker& m) {
+        return m.side == res.rule.side && m.unit == res.rule.unit && m.name == p.name;
+    });
+    return it != state.markers.end() ? &*it : nullptr;
+}
+
 std::optional<std::string> marker_problem(const GameState& state, const RuleResolution& res, const RecordPlaceMarker& p,
                                           const Position& at) {
     const BasePose pose{at, Base{BaseShape::Round, p.diameter_mm, 0.0f}, 0.0f};
@@ -488,6 +497,13 @@ std::optional<std::string> marker_problem(const GameState& state, const RuleReso
         // within that zone, D-009).
         if (p.outside_opponent_zone && !more_than(pose_distance(zone_of(state, opponent(res.rule.side)), pose), 0.0f)) {
             return std::string("D-187: the marker is in the opponent's deployment zone") + tail;
+        }
+        // M210 (D-240): Adjust Target: "move that marker to anywhere else on the battlefield".
+        if (p.replaces && std::any_of(state.markers.begin(), state.markers.end(), [&](const RuleMarker& m) {
+                return m.side == res.rule.side && m.unit == res.rule.unit && m.name == p.name &&
+                       within(centre_distance(m.position, at), 0.0f);
+            })) {
+            return std::string("D-240: the marker is moved to anywhere else, not where it is") + tail;
         }
         return std::nullopt;
     }
@@ -579,6 +595,19 @@ ValidationResult validate_details(const GameState& state, Side, const action::Pl
 void apply_details(GameState& state, Side side, const action::PlaceMarker& a, DiceSource&, Events& events) {
     const RecordPlaceMarker p = *running_step<RecordPlaceMarker>(state);
     RuleResolution& res = *state.flow.rule_running;
+    if (p.replaces && res.rule.unit) {
+        // M210 (D-240, LA4): its unit's Designate Target or Adjust Target this phase: it can't shoot its missile.
+        if (Unit* u = state.find_unit(*res.rule.unit)) u->phase_flags.placed_marker = true;
+        if (RuleMarker* old = replaced_marker(state, res, p)) {
+            events.push_back(event::MarkerChanged{record_name(state, res.rule.record), side, p.name, old->position, true,
+                                                  res.rule.unit});
+            old->position = a.position;
+            events.push_back(event::MarkerChanged{record_name(state, res.rule.record), side, p.name, a.position, false,
+                                                  res.rule.unit});
+            res.started = true;
+            return;
+        }
+    }
     // M174 (D-187, TK1): an "own" marker is its unit's.
     state.markers.push_back(RuleMarker{side, p.name, a.position, p.diameter_mm, p.own ? res.rule.unit : std::nullopt});
     events.push_back(event::MarkerChanged{record_name(state, res.rule.record), side, p.name, a.position, false, res.rule.unit});

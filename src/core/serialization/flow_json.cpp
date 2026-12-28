@@ -70,6 +70,7 @@ void to_json(Json& j, const UnitPhaseFlags& v) {
     if (!v.cannot_target.empty()) j["cannot_target"] = v.cannot_target;  // D-175: omitted when empty
     if (v.destroyed_model) j["destroyed_model"] = true;                  // D-187: omitted when false
     if (v.set_up) j["set_up"] = true;                                    // D-237: omitted when false
+    if (v.placed_marker) j["placed_marker"] = true;                      // D-240: omitted when false
 }
 void from_json(const Json& j, UnitPhaseFlags& v) {
     j.at("selected_to_move").get_to(v.selected_to_move);
@@ -103,6 +104,7 @@ void from_json(const Json& j, UnitPhaseFlags& v) {
     v.cannot_target = j.value("cannot_target", std::vector<UnitId>{});  // D-175
     v.destroyed_model = j.value("destroyed_model", false);  // D-187
     v.set_up = j.value("set_up", false);                    // D-237
+    v.placed_marker = j.value("placed_marker", false);      // D-240
 }
 
 // ---- moves ----
@@ -394,6 +396,7 @@ void to_json(Json& j, const WeaponSelection& v) {
     if (v.rolled_attacks) j["rolled_attacks"] = *v.rolled_attacks;  // D-104: omitted when absent
     if (v.precision) j["precision"] = true;                         // D-114 (15.03): omitted when false
     if (v.plunging_fire) j["plunging_fire"] = true;                 // D-148 (22.05): omitted when false
+    if (v.no_target) j["no_target"] = true;                         // D-240: omitted when false
 }
 void from_json(const Json& j, WeaponSelection& v) {
     j.at("attacker").get_to(v.attacker);
@@ -412,6 +415,7 @@ void from_json(const Json& j, WeaponSelection& v) {
     if (const auto it = j.find("rolled_attacks"); it != j.end() && !it->is_null()) v.rolled_attacks = it->get<int>();
     v.precision = j.contains("precision") && j.at("precision").get<bool>();  // D-114
     v.plunging_fire = j.contains("plunging_fire") && j.at("plunging_fire").get<bool>();  // D-148
+    v.no_target = j.contains("no_target") && j.at("no_target").get<bool>();              // D-240
 }
 
 void to_json(Json& j, const AttackProfile& v) {

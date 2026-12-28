@@ -35,6 +35,7 @@ struct ArmyRulesState;
 namespace wh40k::core {
 
 struct GameState;
+struct RuleMarker;
 
 // Whether a record is in play (army rules on with an attachment): the off path's one check.
 [[nodiscard]] bool records_in_play(const GameState& state) noexcept;
@@ -634,6 +635,23 @@ struct OnlyTargets {
 [[nodiscard]] bool record_shocked_target(const GameState& state, const Unit& unit);
 // "fortification": `unit` is within Engagement Range only of enemy FORTIFICATION units with the rule (and of one at least).
 [[nodiscard]] bool fortification_engaged_only(const GameState& state, const Unit& unit);
+
+// M210 (D-240, LA3): an engaged enemy unit that can be selected as the target of ranged weapons as if it were unengaged
+// (04.02): each unit it is engaged with has a "targets_unengaged" block in force (CALLOUS SACRIFICE), or with
+// `fortifications` is a FORTIFICATION with its rule (as fortification_engaged_only).
+[[nodiscard]] bool engagement_lifted(const GameState& state, const Unit& unit, bool fortifications);
+
+// M210 (D-240, LA4): "in your Shooting phase" for a unit selected to shoot: the Shoot step of its player's turn, and not
+// a rule's own shooting (app 07.02.01 Out of Phase Rules).
+[[nodiscard]] bool own_shooting_phase(const GameState& state, const Unit& unit);
+// M210 (D-240, LA4): `unit`'s marker of a place_marker step with "replaces" ("its Deathstrike Target marker"); nullptr
+// while it has none on the battlefield.
+[[nodiscard]] const RuleMarker* target_marker(const GameState& state, const Unit& unit);
+// Whether `unit` has a rule of its own with such a step.
+[[nodiscard]] bool has_target_marker_rule(const GameState& state, const Unit& unit);
+// Whether such a step of `unit`'s own is offered as it is selected to shoot now ("you can do one of the following in
+// addition to resolving this model's ranged attacks"), so it can be selected to shoot with no weapon to shoot.
+[[nodiscard]] bool places_target_marker(const GameState& state, const Unit& unit);
 // "close_quarters": `model`'s `profile` is a weapon its block names, and `target` (engaged with `unit`) is engaged with
 // no other unit of `unit`'s side: it can target it (10.06's [BLAST] exception lifted: Siege Shield).
 [[nodiscard]] bool record_close_quarters_allows(const GameState& state, const Unit& unit, const Model& model,

@@ -86,7 +86,9 @@ std::vector<UnitRow> unit_rows(const ArmyBuilder& b, Side side, const std::vecto
         if (const int models = b.models(side, i); models > 1) row.name += " \u00d7" + std::to_string(models);
         row.warlord = list.roster && list.roster->warlord && list.roster->warlord->unit == i;
         const auto note = [&row](const std::string& text) { row.notes += (row.notes.empty() ? "" : " \u00b7 ") + text; };
-        if (u.attached_to && *u.attached_to < list.units.size()) note("leads " + builder_unit_name(b, side, *u.attached_to));
+        if (u.attached_to && *u.attached_to < list.units.size()) {
+            note((b.joins_another(side, i) ? "joined to " : "leads ") + builder_unit_name(b, side, *u.attached_to));
+        }
         if (u.enhancement) note(u.enhancement->name);
         if (u.mark) note(title_words(*u.mark));
         if (u.embarked_in && *u.embarked_in < list.units.size()) note("in " + builder_unit_name(b, side, *u.embarked_in));

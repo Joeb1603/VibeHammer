@@ -136,7 +136,7 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
             if (u == nullptr) continue;
             // M167 (D-173): a grant while led is written only into a unit led when the game is built (19.01), and holds
             // while the rule's own models are in it (its sources).
-            if (e.when == RecordWhen::Led && u->attached.empty()) continue;
+            if (e.when == RecordWhen::Led && !is_attached(*u)) continue;
             const std::vector<Model> models = u->models;
             for (const Model& m : models) {
                 switch (e.who) {
@@ -145,7 +145,7 @@ void write_grants(GameState& state, const ArmyRulesState& rules, const RecordAtt
                         if (std::find(a.models.begin(), a.models.end(), m.id) != a.models.end()) give(*u, m, {});
                         break;
                     case RecordWho::Leaders: {
-                        const AttachedUnit* part = attached_part_of(*u, m.id);
+                        const AttachedUnit* part = leading_part_of(*u, m.id);
                         if (part != nullptr && part->role == AttachedRole::Leader) give(*u, m, a.models);
                         break;
                     }
@@ -588,7 +588,7 @@ void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::ve
             // to it are not returned (its bodyguard part alone).
             Unit c = u;
             c.attached.clear();
-            std::erase_if(c.models, [&u](const Model& m) { return !is_bodyguard_model(u, m.id); });
+            std::erase_if(c.models, [&u](const Model& m) { return attached_part_of(u, m.id) != nullptr; });
             for (Model& m : c.models) m.wounds_remaining = m.characteristics.wounds;
             c.points = 0;  // own decision (D-175): a unit a rule adds is worth no points
             c.starting_wounds = 0;
@@ -596,7 +596,7 @@ void build_rule_templates(GameState& state, ArmyRulesState& rules, const std::ve
             for (RecordAttachment a : rules.attachments) {
                 if (a.unit != u.id || rules.records.at(a.record).key.kind == RuleKind::Enhancement) continue;
                 const bool named = !a.models.empty();
-                std::erase_if(a.models, [&u](ModelId m) { return !is_bodyguard_model(u, m); });
+                std::erase_if(a.models, [&u](ModelId m) { return attached_part_of(u, m) != nullptr; });
                 if (named && a.models.empty()) continue;
                 t.attachments.push_back(std::move(a));
             }

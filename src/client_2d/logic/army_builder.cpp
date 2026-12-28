@@ -674,9 +674,7 @@ std::vector<AttachOptionView> ArmyBuilder::embark_options(Side side, std::size_t
 bool ArmyBuilder::in_reserves(Side side, std::size_t unit) const {
     const core::ArmyList& l = list(side);
     if (unit >= l.units.size()) return false;
-    const core::ArmyUnit& u = l.units[unit];
-    if (u.attached_to && *u.attached_to < l.units.size()) return l.units[*u.attached_to].reserves;
-    return u.reserves;
+    return l.units[core::attached_root(l, unit)].reserves;
 }
 
 std::vector<std::optional<core::Datasheet>> ArmyBuilder::leading_sheets(Side side, const core::ArmyList& l) const {
@@ -713,7 +711,7 @@ std::optional<std::string> ArmyBuilder::attach_refusal(Side side, std::size_t un
         attached_to.push_back(trial.units[i].attached_to);
     }
     if (!sheets[unit] || !sheets[bodyguard]) return "the unit's datasheet can't be loaded";
-    if (auto why = core::cannot_lead(*sheets[unit], *sheets[bodyguard])) return why;
+    if (auto why = core::cannot_attach(ptrs, attached_to, unit, bodyguard)) return why;
     for (const core::AttachmentProblem& p : core::attachment_problems(ptrs, attached_to)) {
         if (p.unit == unit || attached_to[p.unit] == bodyguard) return p.reason;
         if (attached_to[p.unit] && *attached_to[p.unit] == unit) {
@@ -731,14 +729,26 @@ std::vector<AttachOptionView> ArmyBuilder::attach_options(Side side, std::size_t
     const std::optional<core::Datasheet>& sheet = sheets[unit];
     if (!sheet || !core::leader_role(*sheet)) return out;
     const std::optional<std::size_t> now = list(side).units[unit].attached_to;
+    std::vector<const core::Datasheet*> ptrs;
+    std::vector<std::optional<std::size_t>> attached_to;
+    for (std::size_t i = 0; i < sheets.size(); ++i) {
+        ptrs.push_back(sheets[i] ? &*sheets[i] : nullptr);
+        attached_to.push_back(list(side).units[i].attached_to);
+    }
     out.push_back(AttachOptionView{std::nullopt, "Not attached", std::nullopt, !now});
     for (std::size_t b = 0; b < list(side).units.size(); ++b) {
         if (b == unit) continue;
         const std::optional<core::Datasheet>& other = sheets[b];
-        if (!other || core::cannot_lead(*sheet, *other)) continue;  // only the units it can lead (19.01)
+        // Only the units it can lead (19.01), or join (M210, D-240).
+        if (!other || core::cannot_attach(ptrs, attached_to, unit, b)) continue;
         out.push_back(AttachOptionView{b, unit_label(side, b), attach_refusal(side, unit, b), now == b});
     }
     return out;
+}
+
+bool ArmyBuilder::joins_another(Side side, std::size_t unit) const {
+    const std::vector<std::optional<core::Datasheet>> sheets = leading_sheets(side, list(side));
+    return unit < sheets.size() && sheets[unit] && sheets[unit]->joins;
 }
 
 std::string ArmyBuilder::unit_label(Side side, std::size_t unit) const {

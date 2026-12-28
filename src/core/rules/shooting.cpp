@@ -282,12 +282,14 @@ std::optional<std::string> target_problem(const Unit& unit, const Model& model, 
                    ", which " + unit_label(unit.id) + " is engaged with";
         }
     } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target) &&
-               !fortification_engaged_only(facts.state(), target)) {
+               !engagement_lifted(facts.state(), target, true)) {
         // 17.03: in your Shooting phase, enemy MONSTER/VEHICLE units that are engaged can be selected as targets.
-        // M168b (D-175): so can a unit engaged only with FORTIFICATIONs holding the rule (Fortification).
+        // M168b (D-175): so can a unit engaged only with FORTIFICATIONs holding the rule (Fortification). M210 (D-240,
+        // LA3): or only with units it isn't considered engaged with for selecting targets (CALLOUS SACRIFICE).
         return "04.02: " + unit_label(target.id) + " is engaged; targets must be unengaged";
     }
-    if (facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && blast() && !rule_allows()) {
+    if (facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && blast() && !rule_allows() &&
+        !engagement_lifted(facts.state(), target, false)) {
         // Rules Appendix FAQ and the 17.03 diagram: [BLAST] weapons cannot target an engaged MONSTER/VEHICLE unit
         // (D-073).
         return "17.03: '" + profile.name + "' is a [BLAST] weapon and cannot target " + unit_label(target.id) +
@@ -340,10 +342,11 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
             return false;  // 10.06 (D-175: Siege Shield)
         }
     } else if (facts.target_engaged(target) && !unit_is_monster_or_vehicle(target) &&
-               !fortification_engaged_only(facts.state(), target)) {
-        return false;  // 04.02 (17.03: an engaged MONSTER/VEHICLE unit can be targeted; D-175: Fortification)
+               !engagement_lifted(facts.state(), target, true)) {
+        return false;  // 04.02 (17.03: an engaged MONSTER/VEHICLE unit can be targeted; D-175, D-240: lifted)
     }
-    if (facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && blast() && !rule_allows()) {
+    if (facts.target_engaged(target) && unit_is_monster_or_vehicle(target) && blast() && !rule_allows() &&
+        !engagement_lifted(facts.state(), target, false)) {
         return false;  // 17.03, Rules Appendix FAQ (D-073; D-175: Siege Shield)
     }
     // 24.24 (M105, D-107): no [INDIRECT FIRE] weapon from more than a Lone Operative's X" away.
@@ -354,11 +357,47 @@ bool target_ok(const Unit& unit, const Model& model, const WeaponProfile& profil
            (indirect_at(type, abilities) || facts.visible(model, target));  // M174b (D-189, WA3): the modified Range
 }
 
+// M210 (D-240, LA4): the Deathstrike missile's "Plasma Warhead": "The bearer can only shoot with this weapon in your
+// Shooting phase, and only if it Remained Stationary this turn and you did not use its Deathstrike Missile ability to
+// Designate Target or Adjust Target this phase"; its attacks are resolved for each unit within 6" of the centre of its
+// marker, so it needs one. Never in a rule's own shooting (app 07.02.01 Out of Phase Rules).
+bool is_plasma_warhead(const WeaponProfile& profile) {
+    return std::any_of(profile.abilities.begin(), profile.abilities.end(),
+                       [](const WeaponAbility& a) { return std::holds_alternative<ability::PlasmaWarhead>(a); });
+}
+
+std::optional<std::string> plasma_warhead_problem(const GameState& state, const Unit& unit, const WeaponProfile& profile,
+                                                  ShootingType type) {
+    const std::string tail = " ('" + profile.name + "', Plasma Warhead)";
+    if (type == ShootingType::Snap || !own_shooting_phase(state, unit)) {
+        return "D-240: " + unit_label(unit.id) + " can only shoot with it in your Shooting phase" + tail;
+    }
+    if (!unit.turn_flags.remained_stationary) {
+        return "D-240: " + unit_label(unit.id) + " did not Remain Stationary this turn" + tail;
+    }
+    if (unit.phase_flags.placed_marker) {
+        return "D-240: " + unit_label(unit.id) + " placed or moved its marker this phase" + tail;
+    }
+    if (target_marker(state, unit) == nullptr) {
+        return "D-240: " + unit_label(unit.id) + " has no marker on the battlefield" + tail;
+    }
+    return std::nullopt;
+}
+
+// "each unit within 6\" of the centre of its Deathstrike Target marker" (D-009: any part of any of its models' bases).
+bool within_plasma_warhead(const RuleMarker& marker, const Unit& unit) {
+    const BasePose centre{marker.position, Base{BaseShape::Round, 0.0f, 0.0f}, 0.0f};
+    const std::optional<float> d = model_distance_to_unit(centre, unit);
+    return d && within(*d, inches_to_mm(6.0f));
+}
+
 // M54: the checks of declaration_problem that don't depend on the target, as a yes/no (04.01, D-026, D-071,
 // 10.05, 10.06). D-069: a random A or D is rolled, so it is no reason to refuse (D-002 is replaced).
 bool profile_selectable(const GameState& state, const Unit& unit, const Model& model, const Weapon& weapon,
                         const WeaponProfile& profile, ShootingType type) {
-    if (profile.kind != WeaponKind::Ranged || !profile.range_mm) return false;
+    const bool plasma = is_plasma_warhead(profile);  // M210 (D-240): no range, no target
+    if (profile.kind != WeaponKind::Ranged || (!profile.range_mm && !plasma)) return false;
+    if (plasma && plasma_warhead_problem(state, unit, profile, type)) return false;
     const WeaponAbilities abilities = weapon_abilities(state, unit, model, profile);  // D-147: in play
     if (unimplemented_ability_problem(profile)) return false;
     if (one_shot_problem(weapon, profile)) return false;  // 24.26 (M100, D-102)
@@ -384,8 +423,10 @@ void for_each_shot_option(const GameState& state, const Unit& unit, ShootingType
                     if (target.side == unit.side || is_destroyed(target)) {
                         continue;
                     }
-                    if (target_ok(unit, model, profile, type, target, facts) &&
-                        !found(ShotDeclaration{model.id, w, p, target.id})) {
+                    // M210 (D-240): a Plasma Warhead's declaration names an enemy unit its attacks are resolved against.
+                    const bool ok = is_plasma_warhead(profile) ? within_plasma_warhead(*target_marker(state, unit), target)
+                                                               : target_ok(unit, model, profile, type, target, facts);
+                    if (ok && !found(ShotDeclaration{model.id, w, p, target.id})) {
                         return;
                     }
                 }
@@ -409,7 +450,8 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
         return "04.01: '" + weapon.name + "' has no profile " + std::to_string(shot.profile_index);
     }
     const WeaponProfile& profile = weapon.profiles[shot.profile_index];
-    if (profile.kind != WeaponKind::Ranged || !profile.range_mm) {
+    const bool plasma = is_plasma_warhead(profile);  // M210 (D-240): no range, no target
+    if (profile.kind != WeaponKind::Ranged || (!profile.range_mm && !plasma)) {
         return "04.01: '" + profile.name + "' is not a ranged weapon; models shoot with ranged weapons";
     }
     if (auto p = unimplemented_ability_problem(profile)) return p;  // D-026, D-071 (D-069: random A / D are rolled)
@@ -429,6 +471,16 @@ std::optional<std::string> declaration_problem(const GameState& state, const Uni
     }
     if (is_destroyed(*target)) {
         return "04.02: " + unit_label(shot.target) + " is not on the battlefield";
+    }
+    if (plasma) {
+        // M210 (D-240): "do not select a target": the declaration names one enemy unit its attacks are resolved against
+        // (own decision: it is shot only while there is one), and no rule about a target applies.
+        if (auto p = plasma_warhead_problem(state, unit, profile, type)) return p;
+        if (!within_plasma_warhead(*target_marker(state, unit), *target)) {
+            return "D-240: " + unit_label(target->id) + " is not within 6\" of the centre of " + unit_label(unit.id) +
+                   "'s marker ('" + profile.name + "', Plasma Warhead)";
+        }
+        return std::nullopt;
     }
     return target_problem(unit, *model, profile, type, *target, facts);
 }
@@ -591,6 +643,9 @@ std::vector<std::string> shot_problems(const GameState& state, const Unit& unit,
                                        std::span<const ShotDeclaration> shots) {
     std::vector<std::string> out;
     if (shots.empty()) {
+        // M210 (D-240): a unit with a rule it uses as it is selected to shoot ("in addition to resolving this model's
+        // ranged attacks": Designate Target, Adjust Target) can be selected with no weapon to shoot.
+        if (type != ShootingType::Snap && places_target_marker(state, unit)) return out;
         out.push_back("D-016: select at least one weapon and target for " + unit_label(unit.id) +
                       " (an empty Shoot action is the template legal_actions returns)");
         return out;
@@ -700,6 +755,34 @@ AttackContext shooting_context(const GameState& state, const Unit& unit, Shootin
     return context;
 }
 
+std::vector<ShotDeclaration> resolved_shots(const GameState& state, const Unit& unit,
+                                            std::span<const ShotDeclaration> shots) {
+    std::vector<ShotDeclaration> out;
+    for (const ShotDeclaration& s : shots) {
+        const Model* model = find_model(unit, s.model);
+        const RuleMarker* marker =
+            model != nullptr && is_plasma_warhead(model->weapons.at(s.weapon_index).profiles.at(s.profile_index))
+                ? target_marker(state, unit)
+                : nullptr;
+        if (marker == nullptr) {
+            out.push_back(s);
+            continue;
+        }
+        const auto each = [&](auto of) {
+            for (const Unit& u : state.units) {
+                if (is_destroyed(u) || !of(u) || !within_plasma_warhead(*marker, u)) continue;
+                ShotDeclaration at = s;
+                at.target = u.id;
+                out.push_back(at);
+            }
+        };
+        each([&unit](const Unit& u) { return u.side != unit.side; });
+        each([&unit](const Unit& u) { return u.side == unit.side && u.id != unit.id; });
+        each([&unit](const Unit& u) { return u.id == unit.id; });
+    }
+    return out;
+}
+
 std::vector<WeaponSelection> make_weapon_selections(const GameState& state, const Unit& unit, ShootingType type,
                                                     std::span<const ShotDeclaration> shots) {
     std::vector<WeaponSelection> out;
@@ -712,6 +795,7 @@ std::vector<WeaponSelection> make_weapon_selections(const GameState& state, cons
         const Model& model = *find_model(unit, s.model);
         const WeaponProfile& profile = model.weapons[s.weapon_index].profiles[s.profile_index];
         const WeaponAbilities abilities = weapon_abilities(state, unit, model, profile);  // D-147: in play
+        sel.no_target = is_plasma_warhead(profile);  // M210 (D-240)
         // Both exceptions: a [CLOSE-QUARTERS] weapon at a unit this unit is engaged with.
         std::optional<bool> cq_at_engaged;
         const auto close_quarters_at_engaged = [&] {

@@ -1074,7 +1074,7 @@ std::vector<UnitId> selected_attack_targets(const GameState& state, UnitId attac
     const std::optional<DeferredShooting>& d = state.flow.deferred_shooting;
     if (!d || d->unit != attacker) return out;
     for (const WeaponSelection& w : d->selections) {
-        if (!contains(out, w.target)) out.push_back(w.target);
+        if (!w.no_target && !contains(out, w.target)) out.push_back(w.target);
     }
     return out;
 }

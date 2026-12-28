@@ -810,13 +810,22 @@ int army_points(const ArmyList& list, const Faction& faction, const DatasheetRes
     return total;
 }
 
+std::size_t attached_root(const ArmyList& list, std::size_t i) {
+    std::size_t at = i;
+    for (std::size_t steps = 0; steps < list.units.size(); ++steps) {
+        const std::optional<std::size_t>& to = list.units[at].attached_to;
+        if (!to || *to >= list.units.size() || *to == i) break;
+        at = *to;
+    }
+    return at;
+}
+
 namespace {
 
 // M110 (D-112): whether unit i of the list goes into strategic reserves (its own flag, or its bodyguard's).
 // The list index of the unit `i` is set up with: its bodyguard (D-109), then that unit's TRANSPORT (M111, D-113).
 std::size_t carrier_of(const ArmyList& list, std::size_t i) {
-    const ArmyUnit& u = list.units[i];
-    if (u.attached_to && *u.attached_to < list.units.size()) i = *u.attached_to;
+    i = attached_root(list, i);
     const ArmyUnit& b = list.units[i];
     if (b.embarked_in && *b.embarked_in < list.units.size() && *b.embarked_in != i) i = *b.embarked_in;
     return i;
@@ -923,9 +932,7 @@ int reserves_points(const ArmyList& list, const DatasheetResolver& resolve) {
 
 bool starts_embarked(const ArmyList& list, std::size_t i) {
     if (i >= list.units.size()) return false;
-    const ArmyUnit& u = list.units[i];
-    const std::size_t b = u.attached_to && *u.attached_to < list.units.size() ? *u.attached_to : i;
-    return list.units[b].embarked_in.has_value();
+    return list.units[attached_root(list, i)].embarked_in.has_value();
 }
 
 std::vector<ArmyProblem> transport_problems(const ArmyList& list, const DatasheetResolver& resolve) {
@@ -994,7 +1001,23 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
         bool eligible = true;
         const Catalogue* data = faction != nullptr ? faction->loaded.data.get() : nullptr;
         const RuleRecords* records = faction != nullptr ? faction->loaded.records.get() : nullptr;
-        bool bodyguard_eligible = true;  // M180 (D-197): the bodyguard part's keywords (parts.front() is unit i)
+        // M180 (D-197; D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that its
+        // Bodyguard unit can embark within" (Authority of the Inquisition), as the engine's embark_problem; M210 (D-240,
+        // LA1): "While this model is joined to a unit, it can embark within any TRANSPORT that unit can" (Loyal
+        // Protector): a part with the record is eligible where the unit it is attached to is (parts.front() is unit i,
+        // eligible by its own keywords).
+        const auto as_its_unit = [&](std::size_t p) {
+            std::size_t at = p;
+            for (std::size_t steps = 0; steps < n && at != i; ++steps) {
+                if (!sheets[at] || data == nullptr ||
+                    !roster_embarks_as_bodyguard(*data, records, list.units[at], *sheets[at])) {
+                    break;
+                }
+                at = *list.units[at].attached_to;
+            }
+            if (at == p) return false;
+            return !sheets[at] || transport_refusals(cap, [&](const std::string& k) { return cap_keyword(*sheets[at], k); }).empty();
+        };
         for (const std::size_t p : parts) {
             if (!sheets[p]) continue;
             const Datasheet& ps = *sheets[p];
@@ -1005,12 +1028,7 @@ std::vector<ArmyProblem> transport_problems(const ArmyList& list, const Datashee
             }
             const auto has = [&](const std::string& k) { return cap_keyword(ps, k); };
             const std::vector<std::string> refusals = transport_refusals(cap, has);
-            if (p == i) bodyguard_eligible = refusals.empty();
-            // M180 (D-197; D-189, TP2): "While this model is leading a unit, it can embark within any TRANSPORT that
-            // its Bodyguard unit can embark within" (Authority of the Inquisition), as the engine's
-            // embark_problem: a leader part with the record is eligible where its bodyguard is.
-            const bool as_bodyguard = p != i && bodyguard_eligible && data != nullptr &&
-                                      roster_embarks_as_bodyguard(*data, records, list.units[p], ps);
+            const bool as_bodyguard = as_its_unit(p);
             // Each model by its own W (M213, D-243), in the pool it is eligible for: a second one (M185, D-211: the Ghost
             // Ark's CHARACTER) or the TRANSPORT's other load (M213, D-243), each one space per model.
             const auto wounds_of = [&ps](const std::string& type) {
@@ -1266,24 +1284,25 @@ std::vector<std::vector<std::size_t>> formed_units(const ArmyList& list) {
         out.push_back({i});
     }
     for (std::size_t i = 0; i < list.units.size(); ++i) {
-        const std::optional<std::size_t> b = list.units[i].attached_to;
-        if (b && *b < list.units.size() && at[*b] < out.size()) out[at[*b]].push_back(i);
+        const std::size_t b = attached_root(list, i);  // M210 (D-240): a unit joined to a leader's with that leader
+        if (b != i && at[b] < out.size()) out[at[b]].push_back(i);
     }
     return out;
 }
 
 namespace {
 
-// D-109: the bases of each unit the list forms, an attached unit's leader (then support) after its bodyguard, as
-// build_game_state places them (leader before support, each in list order).
+// D-109: the bases of each unit the list forms, an attached unit's leader (then support, then the units joined to it,
+// D-240) after its bodyguard, as build_game_state places them (leader before support, each in list order).
 // M110 (D-112): only the units set up during deployment (a unit in strategic reserves has no slot).
 std::vector<std::vector<Base>> formed_footprints(const ArmyList& list, const std::vector<Datasheet>& sheets) {
     std::vector<std::vector<Base>> out;
     for (const std::vector<std::size_t>& formed : formed_units(list)) {
         if (list.units[formed.front()].reserves) continue;
         if (list.units[formed.front()].embarked_in) continue;  // M111 (D-113): embarked, not set up
+        if (takes_no_part(sheets[formed.front()], false)) continue;  // M210 (D-240)
         std::vector<Base> bases = unit_bases(sheets[formed.front()], list.units[formed.front()]);
-        for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support}) {
+        for (const AttachedRole role : {AttachedRole::Leader, AttachedRole::Support, AttachedRole::Joined}) {
             for (std::size_t k = 1; k < formed.size(); ++k) {
                 if (leader_role(sheets[formed[k]]) != role) continue;
                 const std::vector<Base> more = unit_bases(sheets[formed[k]], list.units[formed[k]]);
@@ -1365,9 +1384,14 @@ std::vector<ArmyProblem> roster_army_problems(const ArmyList& list, const Factio
             clean_units = false;
         }
         for (std::size_t i = 0; i < list.units.size(); ++i) {
-            if (resolved[i] && !list.units[i].attached_to && leader_role(sheets[i]) == AttachedRole::Support) {
+            const ArmyUnit& u = list.units[i];
+            if (resolved[i] && !u.attached_to && leader_role(sheets[i]) == AttachedRole::Support) {
                 out.push_back({i, "25.04: " + sheets[i].name + " is a support unit (24.34): every support unit must be "
                                   "attached to a bodyguard unit"});
+            }
+            if (resolved[i] && takes_no_part(sheets[i], u.attached_to.has_value()) && (u.reserves || u.embarked_in)) {
+                out.push_back({i, "19.01 (D-240): " + sheets[i].name + " joins no unit, so it takes no part in the battle: "
+                                  "it can't start in strategic reserves or embarked"});
             }
         }
     }
@@ -1739,12 +1763,11 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
         // M173 (D-180, AS4): the leaders attached to it, whose "leads" selection the bodyguard unit gains too, and the
         // other parts attached to its own bodyguard (19.01: one unit, so a leader's selection is the support unit's
         // too).
-        const std::optional<std::size_t> own_body = list.units[i].attached_to;
+        const std::size_t own_body = attached_root(list, i);
         std::vector<Datasheet> leaders;
         leaders.reserve(list.units.size() + 1);  // and the WARLORD's below: `sheets` points into it
         for (std::size_t j = 0; j < list.units.size(); ++j) {
-            const std::optional<std::size_t> to = list.units[j].attached_to;
-            if (j == i || !to || (*to != i && to != own_body)) continue;
+            if (j == i || sheets[j] != nullptr || attached_root(list, j) != own_body) continue;
             leaders.push_back(resolve(list.units[j].unit_file));
             sheets[j] = &leaders.back();
         }
@@ -1787,6 +1810,16 @@ void add_roster_fields(Json& unit, const ArmyList& list, std::size_t i, const Fa
         std::vector<const Datasheet*> ptrs;
         for (std::size_t k = 0; k < all.size(); ++k) ptrs.push_back(resolved[k] ? &all[k] : nullptr);
         if (roster_support(*faction.loaded.data, records, list, i, sheet, ptrs)) unit["role"] = "support";
+    }
+    if (faction.loaded.data != nullptr) {
+        // M210 (D-240): the unit's own Declare Battle Formations rules, where the battle needs them: a unit that joins one
+        // or must (Loyal Protector), a unit led by more than one Leader unit (Unit Composition).
+        Datasheet rules = sheet;
+        set_unit_rules(*faction.loaded.data, records, list.units[i].unit_file, rules);
+        if (rules.joins && (list.units[i].attached_to || rules.joins->must)) unit["joins"] = unit_join_json(*rules.joins);
+        const auto attached = std::count_if(list.units.begin(), list.units.end(),
+                                            [i](const ArmyUnit& u) { return u.attached_to == std::optional<std::size_t>(i); });
+        if (rules.leaders && attached > 1) unit["leaders"] = leader_limit_json(*rules.leaders);
     }
     if (list.units[i].split && faction.loaded.data != nullptr) {
         // M181b (D-199, LS1): the unit split in the Declare Battle Formations step, by its rule's form.
@@ -1841,6 +1874,7 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                     continue;
                 }
                 if (list.units[f.front()].embarked_in) continue;  // M111 (D-113): embarked, not set up
+                if (takes_no_part(role_sheets[f.front()], false)) continue;  // M210 (D-240): it takes no part
                 slot_of[f.front()] = next++;
             }
         }
@@ -1863,7 +1897,7 @@ Json custom_battle_scenario(const ArmyList& a, const ArmyList& b, Side first_tur
                 unit["embarked_in"] = *u.embarked_in;  // D-113 (18.01): starts embarked, no formation
             } else if (u.reserves) {
                 unit["reserves"] = true;  // D-112 (20.01): placed in strategic reserves, no formation
-            } else if (mode == DeploymentMode::Auto) {  // D-081: no formation when set up by hand
+            } else if (mode == DeploymentMode::Auto && slot_of[i]) {  // D-081: no formation when set up by hand
                 const LayoutSlot& slot = layout.slots[slot_of[i].value()];
                 Json formation{{"ranks", slot.ranks}, {"gap_in", 0}, {"centre_x_in", slot.centre_x_in}, {"anchor", "zone_front"}};
                 if (slot.depth_in != 0.0f) formation["depth_in"] = slot.depth_in;

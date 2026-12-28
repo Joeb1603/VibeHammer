@@ -81,6 +81,10 @@ struct WeaponSelection {
     // by or at AIRCRAFT, 23.03) has its BS improved by 1 (decided here, as the benefit of cover). The height clause
     // waits for the z axis (TODO(z), D-087). Omitted from JSON when false.
     bool plunging_fire = false;
+    // M210 (D-240, LA4): the weapon's attacks are resolved against this unit without selecting it as a target (the
+    // Deathstrike's Plasma Warhead): a friendly unit too, no rule about its attacks' targets hears it, and no new target
+    // (04.03.03). Omitted from JSON when false.
+    bool no_target = false;
     friend bool operator==(const WeaponSelection&, const WeaponSelection&) = default;
 };
 

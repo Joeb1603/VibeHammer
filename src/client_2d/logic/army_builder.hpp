@@ -413,6 +413,8 @@ public:
     // M107 (D-109): the "Attached to" control's choices for a leader or support unit ("Not attached" first, then each
     // unit of the list its datasheet can lead); empty for a unit with neither ability.
     [[nodiscard]] std::vector<AttachOptionView> attach_options(core::Side side, std::size_t unit) const;
+    // M210 (D-240): the unit joins another instead of leading it (Loyal Protector): it counts as part of that unit.
+    [[nodiscard]] bool joins_another(core::Side side, std::size_t unit) const;
     // "Legionaries 2": the datasheet name and the unit's position (the name alone in a one-unit list), as the screen
     // names units.
     [[nodiscard]] std::string unit_label(core::Side side, std::size_t unit) const;

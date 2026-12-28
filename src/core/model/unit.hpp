@@ -190,6 +190,10 @@ struct UnitPhaseFlags {
     // enemy model this phase": Righteous Fury). Recorded only with a record in play that reads it; cleared on leaving
     // each End of Phase step. JSON omitted when false.
     bool destroyed_model = false;
+    // M210 (D-240, LA4): the unit placed or moved a marker of its own this phase (a place_marker step with "replaces":
+    // "you did not use its Deathstrike Missile ability to Designate Target or Adjust Target this phase"). Cleared on
+    // leaving each End of Phase step. JSON omitted when false.
+    bool placed_marker = false;
     friend bool operator==(const UnitPhaseFlags&, const UnitPhaseFlags&) = default;
 };
 
@@ -209,10 +213,15 @@ struct RangedAttackRecord {
 // D-109 (M107): 19.01 Forming Attached Units. A leader (24.22) or support (24.34) unit leading a bodyguard unit, as a
 // part of the attached unit it forms with it: its datasheet's name, keywords and abilities (held by its own models:
 // 19.03, 19.04, D-109 part 5), its models by id as set up, and its points and starting wounds (D-076, per part).
-enum class AttachedRole : std::uint8_t { Leader, Support };
+// M210 (D-240, LA1): Joined: a unit that joined the unit in the Declare Battle Formations step and counts as part of it
+// for the rest of the battle (Loyal Protector; UnitJoin, unit_join.hpp): part of the unit's own body, whose models are
+// bodyguard models, or, with `joined_to`, of the leader part at that index of `Unit::attached` (a COMMAND SQUAD leading
+// a unit).
+enum class AttachedRole : std::uint8_t { Leader, Support, Joined };
 
 struct AttachedUnit {
     AttachedRole role = AttachedRole::Leader;
+    std::optional<std::uint32_t> joined_to{};  // M210 (D-240): JSON omitted when absent
     std::string name;  // 02.01: the leader or support unit's datasheet name
     std::vector<std::string> faction_keywords;
     std::vector<std::string> keywords;
@@ -248,8 +257,8 @@ struct Unit {
     UnitPhaseFlags phase_flags;
     // D-088 (M88): JSON "ranged_attacks", omitted when both are false (always, without terrain).
     RangedAttackRecord ranged_attacks;
-    // D-109 (M107): the leader and support units leading this one (19.01), leader first. JSON "attached", omitted when
-    // empty, so every unit that isn't attached reads and writes as before.
+    // D-109 (M107): the leader and support units leading this one (19.01), leader first (M210, D-240: then the units that
+    // joined it). JSON "attached", omitted when empty, so every unit that isn't attached reads and writes as before.
     std::vector<AttachedUnit> attached;
     // M108 (D-110): 16.01: the action the unit is performing, from its start until it completes or does not (it moved,
     // left the battlefield or was battle-shocked). JSON "performing", omitted when absent.
