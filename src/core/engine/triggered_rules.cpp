@@ -2462,14 +2462,12 @@ void queue_retaliations(GameState& state, UnitId attacker) {
     state.flow.rule_queue.insert(state.flow.rule_queue.end(), q.begin(), q.end());
 }
 
-void note_wounds_lost(GameState& state, const Unit& before) {
+void note_wounds_lost(GameState& state, const Unit& before, const std::vector<DamageResult>& steps) {
     if (!any_record(state, &RuleRecord::counts_enemy_wounds)) return;
     // A unit embarked or in reserves (a disembark's hazard rolls, 18.04 / 18.05) is within Engagement Range of nothing: its
     // models keep the places they left the battlefield from. A destroyed unit stays in `units`, with no models.
-    const Unit* now = state.find_unit(before.id);
-    if (now == nullptr) return;
-    const int lost = remaining_wounds(before) - remaining_wounds(*now);
-    if (lost <= 0) return;
+    if (state.find_unit(before.id) == nullptr) return;
+    if (std::none_of(steps.begin(), steps.end(), [](const DamageResult& d) { return d.wounds_lost > 0; })) return;
     const ArmyRulesState& ar = *state.army_rules;
     // "after the attacking unit has finished making its attacks"; own decision: wounds lost outside attacks (a rule's
     // mortal wounds, a deadly demise) are rolled for at once, counted as the losing unit's own.
@@ -2483,10 +2481,19 @@ void note_wounds_lost(GameState& state, const Unit& before) {
             const auto* r = std::get_if<RecordRetaliate>(&b);
             return r != nullptr && r->per == RetaliatePer::EnemyWoundLost;
         });
-        // "while that model's unit is within Engagement Range of your unit" (own decision: read once for the wounds
-        // inflicted together, with the unit as it stood before them).
         const Unit* own = counts ? state.find_unit(*x.unit) : nullptr;
-        if (own == nullptr || is_destroyed(*own) || !units_engaged(before, *own)) continue;
+        if (own == nullptr || is_destroyed(*own)) continue;
+        // "Each time an enemy model loses a wound while that model's unit is within Engagement Range of your unit": judged
+        // for each attack's damage with the unit as it stood before it (own decision: the wounds of the last engaged model
+        // count, those the others lose after it don't).
+        Unit standing = before;
+        int lost = 0;
+        for (const DamageResult& d : steps) {
+            if (!units_engaged(standing, *own)) break;
+            lost += d.wounds_lost;
+            if (d.destroyed) std::erase_if(standing.models, [&d](const Model& m) { return m.id == d.model; });
+        }
+        if (lost == 0) continue;
         auto it = std::find_if(state.flow.retaliations.begin(), state.flow.retaliations.end(), [&](const RetaliationCount& c) {
             return c.record == x.record && c.side == x.side && c.unit == *x.unit && c.attacker == cause;
         });
