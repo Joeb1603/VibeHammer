@@ -13,6 +13,7 @@
 #include "core/model/keywords.hpp"
 #include "core/model/unit_join.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/core_abilities.hpp"
 #include "core/rules/shooting.hpp"
 #include "core/state/transports.hpp"
 
@@ -152,6 +153,14 @@ TEST(AR_LoyalProtector, TheModelJoinsACommandSquadLeadingAUnitAndCountsAsPartOfI
     EXPECT_TRUE(model_has_keyword(u, ogryn, "Loyal Protector"));
     EXPECT_FALSE(model_has_keyword(u, u.models.front(), "Loyal Protector"));
     EXPECT_EQ(Json(gs).get<GameState>(), gs);
+    // 05.03: the CHARACTER models' groups come after the Shock Troops', the Ogryn's own among them.
+    const auto groups = create_allocation_groups(u);
+    ASSERT_GE(groups.size(), 3u);
+    EXPECT_FALSE(groups.front().character);
+    EXPECT_TRUE(groups.back().character);
+    EXPECT_TRUE(std::any_of(groups.begin(), groups.end(), [&ogryn](const AllocationGroup& g) {
+        return g.character && g.models == std::vector<ModelId>{ogryn.id};
+    }));
     const std::string name = attached_unit_name(u);
     EXPECT_TRUE(has(name, "Ogryn Bodyguard")) << name;
 }
@@ -228,6 +237,26 @@ TEST(AR_LoyalProtector, ItEmbarksWhereItsUnitCanTakingTheSpaceOfThreeModels) {
     // Not where the COMMAND SQUAD itself can't.
     taurox.transport->any_of = {{"Ogryn"}};
     EXPECT_NE(refusal_at(12), std::string());
+}
+
+TEST(AR_LoyalProtector, TheOfficersOfTheUnitItIsInHaveFeelNoPain4WhileItIsThere) {
+    // The Ogryn Bodyguard rule (M206, D-236), in play now that the model can be in an OFFICER's unit.
+    GameState gs = battle({led_by_two(am("cadian_shock_troops", 20.0f)), attached(am("cadian_command_squad", 20.0f), 0),
+                           joined(am("ogryn_bodyguard", 20.0f), 1), attached(am("cadian_castellan", 20.0f), 0)});
+    const auto of = [&gs](const std::string& type) {
+        const Unit& u = side_a(gs);
+        for (const Model& m : u.models) {
+            if (m.type_name == type) return model_feel_no_pain(gs, u, m);
+        }
+        throw std::logic_error("no " + type);
+    };
+    EXPECT_EQ(of("Cadian Commander"), std::optional<int>(4));
+    EXPECT_EQ(of("Cadian Castellan"), std::optional<int>(4));  // "one or more OFFICER models ... in the same unit"
+    EXPECT_EQ(of("Shock Trooper"), std::nullopt);
+    EXPECT_EQ(of("Ogryn Bodyguard"), std::optional<int>(6));
+    Unit& u = unit_at(gs, side_a(gs).id);
+    std::erase_if(u.models, [](const Model& m) { return m.type_name == "Ogryn Bodyguard"; });
+    EXPECT_EQ(of("Cadian Commander"), std::nullopt);
 }
 
 TEST(AR_LoyalProtector, ARosterJoinsItWithItsRulesCheckedAndWritesThemIntoTheBattle) {
@@ -372,6 +401,19 @@ TEST(AR_CallousSacrifice, TheEnemyUnitsEngagedWithItAloneCanBeSelectedAsTargets)
     // Until the end of the phase.
     drive(c.gs, [](const GameState& g) { return deciding<decision::Charge>(g, Side::A); });
     EXPECT_FALSE(engagement_lifted(c.gs, unit_at(c.gs, c.fex), false));
+}
+
+TEST(AR_CallousSacrifice, AnInfantryUnitEngagedWithItCanBeTargeted) {
+    Combat c = combat();
+    row_at(unit_at(c.gs, c.gants), 10, 22);  // 04.02: an engaged unit that is no MONSTER or VEHICLE is no target
+    row_at(unit_at(c.gs, c.fex), 45, 40);
+    ASSERT_TRUE(is_engaged(c.gs, unit_at(c.gs, c.gants)));
+    const auto cannon = [&](const GameState& gs) { return refusal(gs, Side::A, tank_shot(gs, c.tank, kCannon, c.gants)); };
+    EXPECT_TRUE(has(cannon(c.gs), "04.02")) << cannon(c.gs);
+    paced(c.gs, use_on(c.gs, kSacrifice, c.troops).value());
+    EXPECT_EQ(cannon(c.gs), std::string());
+    // Its own shooting stays close-quarters shooting (10.06): the lift is about targets, not its shooting type.
+    EXPECT_EQ(eligible_shooting_types(c.gs, unit_at(c.gs, c.troops)), std::vector<ShootingType>{ShootingType::CloseQuarters});
 }
 
 TEST(AR_CallousSacrifice, OneModelIsDestroyedForEach4PlusOnceTheAttacksAreResolved) {

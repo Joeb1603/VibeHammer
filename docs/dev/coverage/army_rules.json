@@ -2,11 +2,11 @@
   "kind": "vibehammer-army-rules-report",
   "bsdata_commit": "0f9035541630ae6d83869bab34b63d909767d081",
   "totals": {
-    "rules": 11821,
+    "rules": 11825,
     "engine": 749,
-    "record": 7565,
+    "record": 7574,
     "hand_written": 426,
-    "not_applied": 2569,
+    "not_applied": 2564,
     "not_in_play": 512,
     "stale": 0,
     "not_selectable": 4398,
@@ -39146,14 +39146,14 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 8,
+          "record": 9,
           "hand_written": 3,
-          "not_applied": 3,
+          "not_applied": 2,
           "not_in_play": 1
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 97,
+          "record": 99,
           "hand_written": 2,
           "not_applied": 44,
           "not_in_play": 6
@@ -39257,8 +39257,8 @@
             "name": "Unit Composition"
           },
           "name": "Unit Composition",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Shock Troops",
             "Death Korps of Krieg",
@@ -41351,6 +41351,49 @@
           ]
         },
         {
+          "hash": "fnv1a64:379c36f0cc7a2a43",
+          "key": {
+            "id": "e19f-b9b8-75d5-8520",
+            "kind": "datasheet_ability",
+            "name": "Deathstrike Missile"
+          },
+          "name": "Deathstrike Missile",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathstrike"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6"
+          },
+          "name": "Deadly Demise D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Deathstrike",
+            "Hellhound",
+            "Valkyrie"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "e19f-b9b8-75d5-8520",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathstrike"
+          ]
+        },
+        {
           "hash": "fnv1a64:6a863d72209e599c",
           "key": {
             "id": "8342-57dd-69d3-e698",
@@ -41460,20 +41503,6 @@
           "status": "record",
           "units": [
             "Hellhound"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6"
-          },
-          "name": "Deadly Demise D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Hellhound",
-            "Valkyrie"
           ]
         },
         {
@@ -62991,16 +63020,16 @@
       "by_kind": {
         "army_rule": {
           "engine": 0,
-          "record": 9,
+          "record": 10,
           "hand_written": 5,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 3
         },
         "datasheet_ability": {
           "engine": 0,
-          "record": 226,
+          "record": 230,
           "hand_written": 5,
-          "not_applied": 2,
+          "not_applied": 0,
           "not_in_play": 22
         },
         "wargear_ability": {
@@ -63026,9 +63055,9 @@
         },
         "stratagem": {
           "engine": 0,
-          "record": 56,
+          "record": 57,
           "hand_written": 0,
-          "not_applied": 1,
+          "not_applied": 0,
           "not_in_play": 0
         },
         "core_ability": {
@@ -63078,8 +63107,8 @@
             "name": "Unit Composition"
           },
           "name": "Unit Composition",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Cadian Shock Troops",
             "Death Korps of Krieg",
@@ -63674,8 +63703,8 @@
             "name": "CALLOUS SACRIFICE"
           },
           "name": "CALLOUS SACRIFICE",
-          "reason": "D-147: no record yet",
-          "status": "not_applied"
+          "reason": "D-148: by its record",
+          "status": "record"
         },
         {
           "hash": "fnv1a64:b7941c51d20ed264",
@@ -64772,6 +64801,61 @@
           ]
         },
         {
+          "hash": "fnv1a64:379c36f0cc7a2a43",
+          "key": {
+            "id": "e19f-b9b8-75d5-8520",
+            "kind": "datasheet_ability",
+            "name": "Deathstrike Missile"
+          },
+          "name": "Deathstrike Missile",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathstrike"
+          ]
+        },
+        {
+          "hash": "fnv1a64:a24eebcdac4a6d90",
+          "key": {
+            "kind": "core_ability",
+            "name": "Deadly Demise D6"
+          },
+          "name": "Deadly Demise D6",
+          "reason": "core ability (24.08)",
+          "status": "engine",
+          "units": [
+            "Deathstrike",
+            "Hellhound",
+            "Valkyrie",
+            "Avenger Strike Fighter",
+            "Knight Destrier",
+            "Knight Paladin",
+            "Knight Errant",
+            "Knight Gallant",
+            "Knight Warden",
+            "Knight Crusader",
+            "Knight Preceptor",
+            "Questoris Knight Magaera",
+            "Questoris Knight Styrix",
+            "Knight Defender",
+            "Corvus Blackstar"
+          ]
+        },
+        {
+          "hash": "fnv1a64:2a5282b13f0049b2",
+          "key": {
+            "id": "e19f-b9b8-75d5-8520",
+            "kind": "datasheet_ability",
+            "name": "Damaged: 1-4 Wounds Remaining"
+          },
+          "name": "Damaged: 1-4 Wounds Remaining",
+          "reason": "D-148: by its record",
+          "status": "record",
+          "units": [
+            "Deathstrike"
+          ]
+        },
+        {
           "hash": "fnv1a64:6a863d72209e599c",
           "key": {
             "id": "8342-57dd-69d3-e698",
@@ -64994,32 +65078,6 @@
           "status": "record",
           "units": [
             "Hellhound"
-          ]
-        },
-        {
-          "hash": "fnv1a64:a24eebcdac4a6d90",
-          "key": {
-            "kind": "core_ability",
-            "name": "Deadly Demise D6"
-          },
-          "name": "Deadly Demise D6",
-          "reason": "core ability (24.08)",
-          "status": "engine",
-          "units": [
-            "Hellhound",
-            "Valkyrie",
-            "Avenger Strike Fighter",
-            "Knight Destrier",
-            "Knight Paladin",
-            "Knight Errant",
-            "Knight Gallant",
-            "Knight Warden",
-            "Knight Crusader",
-            "Knight Preceptor",
-            "Questoris Knight Magaera",
-            "Questoris Knight Styrix",
-            "Knight Defender",
-            "Corvus Blackstar"
           ]
         },
         {
@@ -65493,8 +65551,8 @@
             "name": "Loyal Protector"
           },
           "name": "Loyal Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Nork Deddog"
           ]
@@ -65520,8 +65578,8 @@
             "name": "Loyal Protector"
           },
           "name": "Loyal Protector",
-          "reason": "D-147: no record yet",
-          "status": "not_applied",
+          "reason": "D-148: by its record",
+          "status": "record",
           "units": [
             "Ogryn Bodyguard"
           ]
