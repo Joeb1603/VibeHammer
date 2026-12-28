@@ -615,6 +615,22 @@ TEST(D180_Doctrines, AnExtraWhileTheArmyIncludesAUnit) {
     EXPECT_TRUE(army_includes(b.gs, Side::B, gants));
 }
 
+// M214 (D-245): the records' index: a doctrine block of a triggered effect holds through its persisting entry, though no
+// passive effect has one.
+TEST(D245_RecordIndex, ADoctrineBlockOfATriggeredEffectIsReadThroughItsEntry) {
+    Battle b = battle({army("d180_doctrines"), on("d245_tactician", "Legionaries")});
+    start_game_paced(b.gs);
+    drive(b.gs, [](const GameState& g) { return command_start(g, 1); });
+    EXPECT_EQ(active_doctrines(b.gs, unit_of(b.gs, b.legion)), std::vector<std::string>{"tactical"});
+    EXPECT_TRUE(doctrine_active(b.gs, unit_of(b.gs, b.legion), "tactical"));
+    EXPECT_FALSE(doctrine_active(b.gs, unit_of(b.gs, *b.lord), "tactical"));
+    const int active_oc = oc(b.gs, b.legion);
+    // Until the end of the phase.
+    drive(b.gs, [](const GameState& g) { return deciding<decision::MoveUnits>(g, Side::A); });
+    EXPECT_FALSE(doctrine_active(b.gs, unit_of(b.gs, b.legion), "tactical"));
+    EXPECT_EQ(oc(b.gs, b.legion), active_oc - 1);  // the doctrine's +1 OC held with it
+}
+
 TEST(D180_Doctrines, ADoctrineActiveAtTheStartOfEachPhaseAndOthersNeverActive) {
     Battle b = battle({army("d180_doctrines"), on("d180_fury", "Legionaries")});
     start_game_paced(b.gs);

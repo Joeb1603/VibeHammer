@@ -59,10 +59,11 @@ void each_state(const std::string& file, Look look) {
 // Small games with army rules on, of different factions, phases and records.
 const std::vector<std::string>& army_rules_replays() {
     static const std::vector<std::string> files{
-        "m151_army_rules.json",     "m162_marks_of_chaos.json", "m163_chaos_cult.json",      "m164_unholy_bloodshed.json",
-        "m165_swarming_masses.json", "m167_searing_flames.json", "m168_malign_sacrifice.json", "m168b_seed_spore_mines.json",
-        "m181_devout_push.json",    "m181b_primarch.json",      "m207_orders.json",          "m208_hasty_extraction.json",
-        "m209_tremor_quake.json",   "m210_long_tail.json"};
+        "m151_army_rules.json",        "m162_marks_of_chaos.json",   "m163_chaos_cult.json",
+        "m164_unholy_bloodshed.json",  "m165_swarming_masses.json",  "m166_harpooned.json",
+        "m167_searing_flames.json",    "m168_malign_sacrifice.json", "m168b_seed_spore_mines.json",
+        "m181_devout_push.json",       "m181b_primarch.json",        "m207_orders.json",
+        "m208_hasty_extraction.json",  "m209_tremor_quake.json",     "m210_long_tail.json"};
     return files;
 }
 
