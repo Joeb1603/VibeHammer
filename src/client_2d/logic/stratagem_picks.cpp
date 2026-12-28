@@ -207,6 +207,9 @@ std::string state_words(const Json& f) {
         const std::string types = joined(f.at("models").at("contains"), " or ");
         parts.push_back("contains " + (n > 1 ? std::to_string(n) + " " + types + " models" : a_unit(types + " model")));
     }
+    if (f.contains("one_shot_left")) {  // M210 (D-240, LA4)
+        parts.push_back("has not shot with its " + f.at("one_shot_left").get<std::string>() + " this battle");
+    }
     if (f.contains("has_ability")) parts.push_back("is a unit with the " + f.at("has_ability").get<std::string>() + " ability");
     // M168b (D-175): models remaining, a marker near, a unit moved over, an Attached unit or not.
     if (f.contains("models") && f.at("models").contains("at_least")) {
@@ -1128,6 +1131,8 @@ std::optional<std::string> m168_block_words(const Json& b) {
         std::string s = per == "destroys_model"   ? "each time it makes an attack that destroys an enemy " +
                                                       (r.contains("victim") ? unit_words(r.at("victim"), "model") : std::string("model")) +
                                                       ", roll one D6 for it"
+                        : per == "enemy_wound_lost" ? "each time an enemy model loses a wound while its unit is within "
+                                                      "Engagement Range of it, roll one D6"  // M210 (D-240, LA3)
                         : per == "model_destroyed" ? "each time a model in it is destroyed by an attack, roll one D6 for "
                                                      "the attacking unit"
                                                    : "each time a " + kind + "attack is allocated to a model in it, roll one "
@@ -1156,9 +1161,16 @@ std::optional<std::string> m168_block_words(const Json& b) {
     if (b.contains("surge_move")) {
         return "it can make a surge move of up to " + text_of(b.at("surge_move").value("distance", Json("D6"))) + "\" (21.02)";
     }
+    if (b.contains("targets_unengaged")) {  // M210 (D-240, LA3)
+        return std::string("enemy units are not considered to be within Engagement Range of it when the targets of ranged "
+                           "weapons are selected (04.02)");
+    }
     if (b.contains("destroy_model")) {
         const Json& d = b.at("destroy_model");
         const std::string models = unit_words(d.value("models", Json::object()), "model");
+        if (d.contains("dice")) {  // M210 (D-240, LA3): the dice a retaliation counted
+            return "for each of those dice that is a " + text_of(d.at("on")) + "+, one " + models + " in it is destroyed";
+        }
         const Json up_to = d.value("up_to", Json(1));
         std::string s = up_to == "all" ? "select one or more " + models + "s in it" : up_to == 1 ? "select one " + models + " in it"
                                                                                               : "select up to " + text_of(up_to) + " " + models + "s in it";
@@ -1378,6 +1390,11 @@ std::optional<std::string> m168b_block_words(const Json& b) {
     }
     if (b.contains("place_marker") && b.at("place_marker").value("anywhere", false)) {  // M174 (D-187, TK1)
         const Json& x = b.at("place_marker");
+        if (x.value("replaces", false)) {  // M210 (D-240, LA4)
+            const std::string name = x.at("name").get<std::string>();
+            return "if it has no " + name + " on the battlefield, place one for it anywhere on the battlefield; otherwise "
+                   "move its " + name + " to anywhere else on the battlefield";
+        }
         return "set up one " + x.at("name").get<std::string>() + (x.value("own", false) ? " for this unit" : "") +
                " anywhere on the battlefield" +
                (x.value("outside_opponent_zone", false) ? " that is not in your opponent's deployment zone" : "");
@@ -2986,6 +3003,14 @@ bool shoot_step_stratagem_does_nothing(const core::GameState& state, const core:
     if (!state.pending || !std::holds_alternative<core::decision::Shoot>(state.pending->kind)) return false;
     const auto* use = std::get_if<core::action::UseStratagem>(&action);
     if (use == nullptr || core::is_core_stratagem(use->stratagem)) return false;
+    // M210 (D-240, LA3): CALLOUS SACRIFICE is for the other units' attacks: its unit need not shoot.
+    if (const core::RuleRecord* r = core::faction_stratagem_record(state, use->stratagem)) {
+        for (const core::RecordEffect& e : r->effects) {
+            for (const core::RecordBlock& b : e.blocks) {
+                if (std::holds_alternative<core::RecordTargetsUnengaged>(b)) return false;
+            }
+        }
+    }
     return !shooting_type_only_refusal(state, use->unit) && shooter_refusal_text(state, use->unit).has_value();
 }
 

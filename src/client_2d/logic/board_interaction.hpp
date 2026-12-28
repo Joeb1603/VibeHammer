@@ -227,6 +227,7 @@ private:
     std::optional<CasualtyPicks> picks_;         // PickCasualties: the models picked so far (D-051)
     std::optional<core::GameAction> default_order_;  // PickCasualties: "Use default order" (D-058's order)
     std::optional<ShotPlan> shot_;
+    bool no_shots_ = false;  // M210 (D-240, LA4): the shooter may be selected to shoot with no weapons (its target marker)
     std::optional<ShotPlan> custom_;             // CustomShot: the plan being edited (a copy of shot_)
     std::optional<core::UnitId> custom_target_;  // a custom editor: the target "Custom..." was picked on
     std::optional<MeleePlan> melee_;             // Melee: the fighter's plan

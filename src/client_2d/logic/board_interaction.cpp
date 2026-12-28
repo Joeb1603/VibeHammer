@@ -530,6 +530,13 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
                 return "Fire Overwatch: click a target for the " + name + ", then pick a weapon (or Custom... to "
                        "choose per model). Snap shooting hits only on an unmodified 6 (15.09).";
             }
+            if (no_shots_) {  // M210 (D-240)
+                return (choices.empty() ? name + " has no target in range: it can still be selected to shoot, to place or "
+                                                 "move its target marker."
+                                        : "Click an enemy to fire at, or shoot with no weapons to only place or move the " +
+                                              name + "'s target marker.") +
+                       " Click it again to pick another unit.";
+            }
             if (choices.empty()) return name + " has no target in range. Click it again to pick another unit.";
             return "Click an enemy to fire at. Click the " + name + " again to pick another unit.";
         }
@@ -875,6 +882,9 @@ ClickResult BoardInteraction::choose(const core::GameState& state, const core::G
         actor_ = s->unit;  // a shooting template: this unit shoots; now pick a target
         shot_.emplace(state, s->unit, s->type);
         shot_->fire_every_weapon();
+        // M210 (D-240, LA4): a unit with a rule used "in addition to resolving its ranged attacks" may shoot nothing.
+        const core::Unit* u = state.find_unit(s->unit);
+        no_shots_ = u != nullptr && core::places_target_marker(state, *u);
         targets_.clear();
         mode_ = Mode::Shoot;
         return {};
@@ -1041,6 +1051,9 @@ std::vector<core::GameAction> BoardInteraction::step_buttons() const {
         // D-159: Fire Overwatch with no target the shooter can reach: the snap Shoot with no shots ends it.
         if (shot_ && shot_->choices().empty()) out.push_back(core::action::Shoot{*actor_, shot_->type(), {}});
         return out;
+    }
+    if (mode_ == Mode::Shoot && no_shots_ && shot_) {
+        out.push_back(core::action::Shoot{*actor_, shot_->type(), {}});  // M210 (D-240): its marker alone
     }
     if (mode_ == Mode::PickCasualties) {  // D-051: or skip the picking with the default order (D-058)
         if (picks_ && !picks_->picks().empty()) {
