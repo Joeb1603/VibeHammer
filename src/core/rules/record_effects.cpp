@@ -1359,7 +1359,14 @@ struct DoctrineParts {
 
 DoctrineParts doctrine_parts(const GameState& s, const ArmyRulesState& ar, const Unit& unit) {
     DoctrineParts out;
-    if ((ar.index.passive_kinds & block_kinds<RecordDoctrine>()).none()) return out;
+    // M214 (D-245): none of them in play: no passive effect with a doctrine block, and no persisting entry of one.
+    const BlockKinds kind = block_kinds<RecordDoctrine>();
+    if ((ar.index.passive_kinds & kind).none() &&
+        std::none_of(s.rule_effects.begin(), s.rule_effects.end(), [&](const ActiveRuleEffect& x) {
+            return (ar.index.kinds_of(x.record, x.effect) & kind).any();
+        })) {
+        return out;
+    }
     for_each_plain_effect(s, ar, unit, nullptr, has_doctrine_block,
                           [&](std::uint32_t, std::uint32_t, const RecordEffect& e, std::optional<std::uint32_t> chosen,
                               Side owner) {
