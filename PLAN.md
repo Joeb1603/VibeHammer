@@ -1717,8 +1717,17 @@ the coverage report rather than merging it.
       wargear's abilities, two Crucible Orders lines not in play), the seven forms of D-239 section 2;
       `tests/replays/m209_tremor_quake.json`. Ten rows wait for a hull without a sourced footprint (Rogal Dorns, Cyclops,
       Hippogriff, Centaur RSV, Aegis Defence Line) and Brute Shield for its option, which the fetch tool drops.
-12. **M210: the long tail** (xhigh). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike, the Aegis
-    Defence Line.
+12. ✅ Done. **M210: the long tail** (xhigh, D-240). Loyal Protector, Unit Composition, Callous Sacrifice, the Deathstrike,
+    the Aegis Defence Line.
+    - Acceptance: one record per row a 2D form fits (`AR_<Rule>` each, `D240_Survey`), the Aegis Defence Line built or ruled
+      out with its reason; the new forms with their refusals (`D240_Forms`), the joining form shared with the Necrons'
+      retinues (D-210's ruling 4); the army checks, the builder, random rosters and the bot's attach plan with a joined unit
+      and two Leader units; a replay; the coverage report regenerated; the full `ctest`, both identity sets, the soak with
+      army rules on.
+    - Results: five records, and the catalogue's last rules "not applied" are applied. A unit that joins another
+      (`UnitJoin`), more than one Leader unit (`LeaderLimit`), enemy units targeted while engaged and dice counted per wound
+      lost, a target marker placed and moved, and [PLASMA WARHEAD], with which the Deathstrike loads;
+      `tests/replays/m210_long_tail.json`. The Aegis Defence Line is out with the z axis (D-240 section 6).
 13. **M211: the client and the bot** (xhigh). D-176's pattern for batch 4.5's forms.
 14. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
 

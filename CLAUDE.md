@@ -760,6 +760,13 @@ footprint, Brute Shield for its option), each tested as `AR_<Rule>`, with seven 
 just after a named weapon's targets are selected with the units that join them, friendly models near a roll, one embarked
 OFFICER per Command phase, two models of a type, a TRANSPORT's own selection, an embark within N"); a replay with Tremor
 Quake (`tests/replays/m209_tremor_quake.json`); saves and replays keep format 9.
+M210 (batch 4.5, D-240) wrote the Astra Militarum long tail: five records (the two Loyal Protector texts, Unit
+Composition, CALLOUS SACRIFICE, Deathstrike Missile), each tested as `AR_<Rule>`, so nothing is "not applied" in that
+catalogue; with a unit that joins another and counts as part of it (one form with the Necrons' retinues), a bodyguard unit
+two Leader units can lead, enemy units targeted while engaged with a unit that pays a model for the wounds they lose, a
+target marker placed and moved, and [PLASMA WARHEAD], a weapon that selects no target, with which the Deathstrike loads
+(the Aegis Defence Line is out with the z axis); a replay (`tests/replays/m210_long_tail.json`); saves and replays keep
+format 9.
 The finished
 milestones are in `docs/plan_archive.md`.
 
@@ -1600,6 +1607,18 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   (`IssuedOrder::through`, `order_through`), `RecordUnitFilter::has_models_count` and `own_transport` (read from
   `UnitTurnFlags::disembarked_from`), and a selected unit's embark `wholly_within_in` N" (its selection's too). A new rule of
   these shapes is one of these forms, never code keyed on a rule's name.
+- M210's forms (D-240): a unit that joins another (`UnitJoin`, `core/model/unit_join.hpp`: the muster's `"join"`,
+  `Datasheet::joins` set by `set_unit_rules`, the scenario's `"joins"`; `cannot_attach`, `attached_root`, `takes_no_part`
+  in `core/data/attachment.hpp`) is a part of role `AttachedRole::Joined` with `joined_to`: `attached_part_of` is the part
+  a model's datasheet is (keywords, abilities), `leading_part_of` / `is_bodyguard_model` the one it counts as part of, and
+  `is_attached` says a leader or support unit leads it; more than one Leader unit (`LeaderLimit`, the muster's
+  `"leaders"`); `RecordTargetsUnengaged` (`engagement_lifted`, read where 04.02 and 17.03 ask whether a target is engaged),
+  `RetaliatePer::EnemyWoundLost` (`note_wounds_lost`, called by every step that takes wounds) with
+  `RecordDestroyModel::counted`; a marker of the unit's own (`RecordPlaceMarker::replaces`, `target_marker`,
+  `UnitPhaseFlags::placed_marker`), `RecordUnitFilter::one_shot_left`, `ability::PlasmaWarhead` (`plasma_warhead_problem`,
+  `resolved_shots`: its attacks at every unit within 6" of the marker) and `WeaponSelection::no_target` (skip it wherever a
+  rule reads the targets selected), and a unit selected to shoot with no weapon (`places_target_marker`). A new rule of
+  these shapes is one of these forms, never code keyed on a rule's name.
 - M213's forms (D-243): what a transport capacity says of a model or a load is read only in
   `core/model/transport_rules.hpp` (`transport_refusals`, `transport_place`, `transport_cost`, `transport_load_problem`,
   `TransportLoad`), by `transport_problems` (`core/data/army_list.cpp`) and by `unit_load` / `capacity_problem`
@@ -1617,7 +1636,7 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   Lethal Hits, Psychic, Cleave, One Shot and the keyword-conditioned forms of Lethal Hits, Sustained Hits and
   Devastating Wounds (D-102), Indirect Fire and Precision (D-103), random A/D (a melee weapon's A rolled before its
   targets), a random X of Sustained Hits and Rapid Fire, and Lethal Hits with Devastating Wounds (the attacker's choice,
-  D-104), and Harpooned (D-172). Still refused: an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion")
+  D-104), Harpooned (D-172), and Plasma Warhead (D-240). Still refused: an ability the engine does not know (a datasheet's own weapon ability, such as "Conversion")
   and app 24.37.01's malformed [TORRENT] profiles. The tests of the refusal run on stand-in data (D-101 part 8).
 
 ## Tests

@@ -5,8 +5,8 @@
   "totals": {
     "datasheets": 1087,
     "converted": 1087,
-    "loads": 1035,
-    "list_building": 884,
+    "loads": 1036,
+    "list_building": 885,
     "not_converted": 0,
     "excluded_legends": 389,
     "excluded_hidden": 10,
@@ -14,7 +14,7 @@
     "excluded_missing": 0,
     "refused_profiles": 15,
     "unreadable_abilities": 2,
-    "data_absences": 52,
+    "data_absences": 51,
     "gaps": 0,
     "sizeless": {
       "sourced": 74,
@@ -22,7 +22,7 @@
     },
     "without_list_building_reported": 151,
     "points_crosscheck": {
-      "agree": 876,
+      "agree": 877,
       "differ": 3,
       "not_in_wahapedia": 5
     }
@@ -199,8 +199,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 103,
-      "loads": 89,
-      "list_building": 74,
+      "loads": 90,
+      "list_building": 75,
       "not_converted": 0,
       "written_here": 27
     },
@@ -295,8 +295,8 @@
       "excluded_crusade": 0,
       "excluded_missing": 0,
       "converted": 136,
-      "loads": 124,
-      "list_building": 119,
+      "loads": 125,
+      "list_building": 120,
       "not_converted": 0,
       "written_here": 0
     },
@@ -10070,13 +10070,12 @@
           "FRAME",
           "hull"
         ],
-        "loads": false,
-        "problem": "datasheet 'Deathstrike' weapon 'Deathstrike Missile' profile 'Deathstrike Missile': ranged weapon needs a numeric range_in"
+        "list_building": true,
+        "loads": true
       },
       "notes": [
         "note: 'Deathstrike': base 'Hull': footprint from tools/hull_footprints.json (D-138)"
       ],
-      "absence": "a ranged weapon with no numeric Range in BSData (D-231: M210)",
       "sizeless": "sourced"
     },
     {
@@ -21050,7 +21049,7 @@
     }
   ],
   "points_crosscheck": {
-    "agree": 876,
+    "agree": 877,
     "differ": [
       {
         "path": "data/units/imperium_space_marines/astraeus.json",
