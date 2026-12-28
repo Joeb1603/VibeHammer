@@ -265,6 +265,61 @@ void App::draw_target_block(std::optional<std::size_t> focus) {
                     "if it dies this turn");
         ImGui::Dummy(ImVec2(avail, h));
     }
+    draw_missile_hits(e.missile, {f.target});  // M211b (D-244)
+}
+
+// M211b (D-244): a unit the missile would hit, one row: its name, and on the right the wounds expected (or "yours"). Its
+// own side's in red: a loss, not a target.
+void App::missile_row(core::UnitId unit, bool own, const AttackForecast* f) {
+    const float em = ImGui::GetFontSize();
+    const float end = ImGui::GetContentRegionMax().x;
+    const ImVec2 at = ImGui::GetCursorPos();
+    const std::string right = f != nullptr ? (own ? "loses \u2248 " : "\u2248 ") + one_decimal(f->damage) + (own ? " wounds" : " dmg")
+                                           : std::string(own ? "your own" : "");
+    float w = 0.0f;
+    if (!right.empty()) {
+        const theme::FontScope mono(theme::fonts().mono, 0.9f);
+        w = ImGui::CalcTextSize(right.c_str()).x;
+        ImGui::SetCursorPos(ImVec2(end - w, at.y));
+        ImGui::TextColored(own ? theme::kBad : theme::kTextDim, "%s", right.c_str());
+    }
+    ImGui::SetCursorPos(at);
+    ImGui::TextColored(own ? theme::kBad : theme::kText, "%s",
+                       fit_one_line(unit_player_name(state(), unit), end - at.x - w - em * 0.8f).c_str());
+    if (ImGui::IsItemHovered()) list_hovered_unit_ = unit;  // ringed on the board
+    if (f != nullptr) theme::item_tooltip("%s", forecast_text(*f).c_str());
+}
+
+void App::draw_missile_hits(const MissileHits& hits, const std::vector<core::UnitId>& listed) {
+    const auto is_listed = [&](const AttackForecast& f) {
+        return std::find(listed.begin(), listed.end(), f.target) != listed.end();
+    };
+    if (std::any_of(hits.enemies.begin(), hits.enemies.end(), [&](const AttackForecast& f) { return !is_listed(f); })) {
+        ImGui::Spacing();
+        theme::section("THE MISSILE ALSO HITS");
+        for (const AttackForecast& f : hits.enemies) {
+            if (!is_listed(f)) missile_row(f.target, false, &f);
+        }
+    }
+    if (hits.own.empty()) return;
+    ImGui::Spacing();
+    theme::section("YOUR OWN UNITS IT HITS");
+    for (const AttackForecast& f : hits.own) missile_row(f.target, true, &f);
+}
+
+// M211b (D-244): while the Deathstrike's marker is placed or moved: the units within 6" of the spot under the mouse.
+void App::draw_missile_spot() {
+    if (mode_ != Mode::Play || !session_ || bot_deciding() || !placing_warhead(state())) return;
+    ImGui::Spacing();
+    theme::section("WITHIN 6\" OF THIS SPOT");
+    const auto view = std::find_if(warheads_.begin(), warheads_.end(), [](const WarheadView& v) { return v.placing; });
+    if (view == warheads_.end()) {
+        ImGui::TextDisabled("Point at the board.");
+        return;
+    }
+    if (view->enemies.empty() && view->own.empty()) ImGui::TextDisabled("No unit.");
+    for (const core::UnitId id : view->enemies) missile_row(id, false, nullptr);
+    for (const core::UnitId id : view->own) missile_row(id, true, nullptr);
 }
 
 // D-190 part 25, the mockups' Command phase: "START OF YOUR TURN", the phase large, the CP and what scores as it ends, and
@@ -970,6 +1025,7 @@ void App::draw_action_content() {
                 DecisionPanel::set_quiet_headline(lone);
                 draw_decision();
                 DecisionPanel::set_quiet_headline(false);
+                draw_missile_spot();  // M211b (D-244)
                 if (!lone) draw_command_plan();
             } else {
                 draw_panel_menu();
@@ -2114,8 +2170,8 @@ void App::draw_play_options() {
                           "Heroic Intervention at the end of their Charge phase, Counteroffensive just after one of "
                           "their units has fought and Smokescreen at the start of their Shooting phase (15.08, 15.07, "
                           "15.11, 15.12, 15.10). With army rules on, also your army's own stratagems and the rules "
-                          "you can choose to use. Off: you are never asked, those rules aren't used, and you keep "
-                          "your CP.");
+                          "you can choose to use, Orders among them. Off: you are never asked, those rules aren't used "
+                          "(your OFFICERs issue no Orders), and you keep your CP.");
     if (ImGui::Checkbox("Skip steps with nothing to do", &settings_.skip_empty_steps) && settings_.skip_empty_steps) auto_actions_as_group();
     theme::item_tooltip("When ending the step or passing is the only thing a side can do, do it for them.");
     ImGui::Checkbox("Fix illegal moves", &settings_.fix_moves);  // D-052

@@ -19,6 +19,7 @@
 #include "core/rules/shooting.hpp"
 #include "core/state/queries.hpp"
 #include "unit_style.hpp"
+#include "warhead_view.hpp"
 
 namespace wh40k::client {
 
@@ -531,11 +532,16 @@ std::string BoardInteraction::hint(const core::GameState& state) const {
                        "choose per model). Snap shooting hits only on an unmodified 6 (15.09).";
             }
             if (no_shots_) {  // M210 (D-240)
-                return (choices.empty() ? name + " has no target in range: it can still be selected to shoot, to place or "
-                                                 "move its target marker."
-                                        : "Click an enemy to fire at, or shoot with no weapons to only place or move the " +
-                                              name + "'s target marker.") +
-                       " Click it again to pick another unit.";
+                // M211b (D-244): the marker's own button named, and why the missile isn't among the weapons.
+                const std::string marker = marker_only_label(state, *actor_);
+                std::string text = choices.empty() ? name + " has no target in range. Press \"" + marker + "\" to shoot with "
+                                                            "no weapon and set where its missile will land."
+                                                   : "Click an enemy to fire at, or press \"" + marker + "\" to shoot "
+                                                     "with no weapon.";
+                if (const std::optional<std::string> why = warhead_refusal(state, *actor_)) {
+                    text += " Its missile can't be fired now: " + *why + ".";
+                }
+                return text + " Click it again to pick another unit.";
             }
             if (choices.empty()) return name + " has no target in range. Click it again to pick another unit.";
             return "Click an enemy to fire at. Click the " + name + " again to pick another unit.";

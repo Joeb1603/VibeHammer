@@ -11,6 +11,7 @@
 #include "core/geometry/distance.hpp"
 #include "core/geometry/units.hpp"
 #include "core/rules/characteristics.hpp"
+#include "core/rules/orders.hpp"
 #include "core/rules/record_effects.hpp"
 #include "core/rules/record_stratagems.hpp"
 #include "core/state/queries.hpp"
@@ -290,6 +291,15 @@ bool is_doctrine_definition(const core::GameState& state, std::uint32_t record, 
            !state.army_rules->records[record].effects[effect].doctrine.empty();
 }
 
+// M211b (D-244): an Order's definition (D-232, OR1).
+bool is_order_definition(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    return state.army_rules && record < state.army_rules->records.size() &&
+           effect < state.army_rules->records[record].effects.size() &&
+           !state.army_rules->records[record].effects[effect].order.empty();
+}
+
+std::string orders_left_words(int n) { return std::to_string(n) + (n == 1 ? " Order left" : " Orders left"); }
+
 }  // namespace
 
 std::vector<std::string> unit_doctrine_lines(const core::GameState& state, const core::Unit& unit) {
@@ -352,6 +362,7 @@ std::vector<std::string> unit_psychic_lines(const core::GameState& state, const 
 
 std::vector<std::string> unit_rule_state_lines(const core::GameState& state, const core::Unit& unit) {
     std::vector<std::string> out = unit_doctrine_lines(state, unit);
+    for (std::string& line : unit_order_lines(state, unit)) out.push_back(std::move(line));  // M211b (D-244)
     for (std::string& line : unit_psychic_lines(state, unit)) out.push_back(std::move(line));
     return out;
 }
@@ -360,6 +371,14 @@ std::vector<std::string> unit_rule_tags(const core::GameState& state, const core
     std::vector<std::string> out;
     if (!core::records_in_play(state)) return out;
     for (const std::string& name : core::active_doctrines(state, unit)) out.push_back(doctrine_title(name));
+    for (const std::string& name : core::unit_orders(state, unit)) out.push_back("Order: " + name);  // M211b (D-244)
+    if (core::orders_in_play(*state.army_rules)) {
+        int left = 0;
+        for (const core::Model& m : unit.models) {
+            if (core::can_issue_orders(state, unit, m)) left += core::orders_left(state, unit, m);
+        }
+        if (left > 0) out.push_back(orders_left_words(left));
+    }
     if (const core::PsykerLevel level = core::psyker_level(state, unit); level.level > 0) {
         out.push_back(level.limited ? "psyker " + std::to_string(unit.psychic_levels) + "/" + std::to_string(level.level)
                                     : "psyker " + std::to_string(level.level));
@@ -393,6 +412,102 @@ std::string doctrine_status_text(const DoctrineView& view) {
     return s;
 }
 
+// ---- Astra Militarum's Orders (M211b, D-244) ----
+
+namespace {
+
+// The rule_effects entry of the Order `name` affecting `unit`: its own, or one of a unit it shares its Orders with (OR4).
+const core::ActiveRuleEffect* order_entry(const core::GameState& state, const core::Unit& unit, const std::string& name) {
+    const core::ArmyRulesState& ar = *state.army_rules;
+    const core::ActiveRuleEffect* shared = nullptr;
+    for (const core::ActiveRuleEffect& x : state.rule_effects) {
+        if (!core::is_order_entry(ar, x) || x.side != unit.side || !x.unit ||
+            !core::same_order(ar.records[x.record].effects[x.effect].order, name)) {
+            continue;
+        }
+        if (*x.unit == unit.id) return &x;
+        if (shared == nullptr && core::orders_shared(state, unit.id, *x.unit)) shared = &x;
+    }
+    return shared;
+}
+
+}  // namespace
+
+std::vector<std::string> unit_order_lines(const core::GameState& state, const core::Unit& unit) {
+    std::vector<std::string> out;
+    if (!core::records_in_play(state) || !core::orders_in_play(*state.army_rules)) return out;
+    for (const std::string& name : core::unit_orders(state, unit)) {
+        const core::ActiveRuleEffect* entry = order_entry(state, unit, name);
+        if (entry == nullptr) continue;
+        std::string line = name + " Order active " + lifetime_text(entry->until);
+        if (*entry->unit != unit.id) line += ", shared with it by " + unit_display_name(state, *entry->unit);
+        out.push_back(line + ": " + rule_card(state, entry->record, entry->effect).effect);
+    }
+    for (const core::Model& m : unit.models) {
+        if (!core::can_issue_orders(state, unit, m)) continue;
+        const int left = core::orders_left(state, unit, m);
+        out.push_back(m.type_name + ": " + (left > 0 ? orders_left_words(left) + " to issue" : "no Orders left") +
+                      " this battle round");
+    }
+    return out;
+}
+
+OrdersView side_orders_view(const core::GameState& state, core::Side side) {
+    OrdersView out;
+    if (!core::records_in_play(state) || !core::orders_in_play(*state.army_rules)) return out;
+    const std::vector<core::OrderRef> orders = core::side_orders(*state.army_rules, side);
+    if (orders.empty()) return out;
+    const auto officers_of = [&](const core::Unit& u, std::optional<core::UnitId> transport) {
+        if (u.side != side) return;
+        for (const core::Model& m : u.models) {
+            if (!core::can_issue_orders(state, u, m)) continue;
+            out.officers.push_back(OfficerView{u.id, m.type_name, core::orders_left(state, u, m), transport});
+        }
+    };
+    for (const core::Unit& u : state.units) officers_of(u, std::nullopt);
+    for (const core::EmbarkedUnit& e : state.embarked) officers_of(e.unit, e.transport);
+    for (const core::OrderRef& d : orders) {
+        OrderView v;
+        v.title = d.name;
+        v.effect = rule_card(state, d.record, d.effect).effect;
+        v.to = order_to_words(state, d.record, d.effect);
+        for (const core::Unit& u : state.units) {
+            if (u.side != side || u.models.empty()) continue;
+            if (core::affected_by_order(state, u, &d.name)) v.affects.push_back(u.id);
+        }
+        out.orders.push_back(std::move(v));
+    }
+    return out;
+}
+
+std::string orders_left_text(const core::GameState& state, const OrdersView& view) {
+    if (view.officers.empty()) return "No OFFICER can issue Orders now";
+    int left = 0;
+    std::vector<std::pair<std::string, int>> with;
+    for (const OfficerView& o : view.officers) {
+        left += o.left;
+        if (o.left <= 0) continue;
+        // "Cadian Castellan 1", or the model within its unit: "Cadian Castellan in Kasrkin 3".
+        std::string name = unit_display_name(state, o.unit);
+        if (name.rfind(o.model, 0) != 0) name = o.model + " in " + name;
+        if (o.embarked_in) name += ", embarked in " + unit_display_name(state, *o.embarked_in);
+        with.emplace_back(name, o.left);
+    }
+    if (left == 0) return "No Orders left this battle round";
+    std::string who;  // the number beside each name only where there is more than one: "2 with Cadian Castellan 1, 1 with ..."
+    for (const auto& [name, n] : with) who += (who.empty() ? "" : ", ") + (with.size() > 1 ? std::to_string(n) + " with " : "") + name;
+    return orders_left_words(left) + " this battle round: " + who;
+}
+
+std::string order_status_text(const core::GameState& state, const OrderView& view) {
+    if (view.affects.empty()) return "Affects no unit now";
+    std::string s = "Affects ";
+    for (std::size_t i = 0; i < view.affects.size(); ++i) {
+        s += (i == 0 ? "" : ", ") + unit_display_name(state, view.affects[i]);
+    }
+    return s;
+}
+
 std::vector<std::string> army_rule_lines(const core::GameState& state, const core::Unit& unit) {
     if (!core::records_in_play(state)) return {};
     std::vector<std::string> out;
@@ -408,7 +523,8 @@ std::vector<std::string> army_rule_lines(const core::GameState& state, const cor
     }
     for (const core::RecordInEffect& x : effects) {
         // M182a (D-201): a Combat Doctrine's definition is in unit_doctrine_lines (its name, how long, what it does).
-        if (is_doctrine_definition(state, x.record, x.effect)) continue;
+        // M211b (D-244): an Order's is in unit_order_lines likewise.
+        if (is_doctrine_definition(state, x.record, x.effect) || is_order_definition(state, x.record, x.effect)) continue;
         const RuleCard card = rule_card(state, x.record, x.effect);
         if (card.name.empty()) continue;
         std::string line = card.name + ": " + card.effect;

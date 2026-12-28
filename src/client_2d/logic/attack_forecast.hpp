@@ -33,13 +33,25 @@ struct AttackForecast {
 // The expected outcome of a Shoot or Fight action at each of its targets (empty for anything else).
 using AttackForecaster = std::function<std::vector<AttackForecast>(const core::GameState&, const core::GameAction&)>;
 
+// M211b (D-244): every unit a Shoot that fires the Deathstrike's missile hits (D-240: [PLASMA WARHEAD]'s attacks are made
+// against each unit within 6" of its marker, though the declaration names one), by whose it is, from the action's
+// forecasts. Its own side's are a loss, never targets. Both empty for any other action.
+struct MissileHits {
+    std::vector<AttackForecast> enemies;
+    std::vector<AttackForecast> own;
+    friend bool operator==(const MissileHits&, const MissileHits&) = default;
+};
+[[nodiscard]] MissileHits missile_hits(const core::GameState& state, const core::GameAction& action,
+                                       const std::vector<AttackForecast>& forecasts);
+
 // The forecast's line: "Expected: 6.7 hits, 2.2 unsaved, 1.1 of 10 models destroyed (2.2 of 10 wounds)".
 [[nodiscard]] std::string forecast_text(const AttackForecast& f);
 // The short form for a tooltip: "1.1 of 10 models (2.2 wounds)".
 [[nodiscard]] std::string forecast_short(const AttackForecast& f);
 
 // D-160: the best weapon choice at `target` among `choices` (Shoot or Fight actions, each the whole unit's), by models
-// destroyed there and then damage: its index and forecast; nullopt when none reaches it.
+// destroyed there and then damage: its index and forecast; nullopt when none reaches it. Never a missile that would hit its
+// own side too (missile_hits, D-244).
 struct BestChoice {
     std::size_t index = 0;
     AttackForecast forecast;

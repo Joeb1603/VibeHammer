@@ -26,6 +26,8 @@
 //   screenshots); it submits nothing.
 //   M63: --click-units <id,id,...>: click those units on the board in the first decision it handles, as clicks would
 //   (a shooter, then a target, opens the target's weapon menu next to it); it stops before a click that submits.
+//   M211b (D-244): --marker-at <x>,<y>: at a rule's marker decision, draw the marker at that spot (inches), as if the
+//   mouse were there (the Deathstrike's 6" circle and the units in it); it submits nothing.
 //   M66: --turn <model>:<deg>[:<dx>,<dy>]: in the first decision that moves that model, start dragging it (grabbed at
 //   its centre), turned <deg> degrees from its facing, the cursor <dx>, <dy> inches from it (for screenshots of the
 //   turn preview and the reach area at a facing); it submits nothing.
@@ -130,6 +132,7 @@ int main(int argc, char** argv) {
     app.pick_dice(options.pick_dice);  // M61
     app.pick_models(options.pick_models);  // M62
     app.click_units(options.click_units);  // M63
+    app.marker_at(options.marker_at);      // M211b
     app.cli_turn(options.turn);            // M66
     app.cli_deploy_unit(options.deploy_unit);  // M76
     app.open_slot(options.open_slot);      // M75

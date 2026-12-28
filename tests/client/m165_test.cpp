@@ -104,7 +104,7 @@ TEST(M165_Cards, EveryRecordOfM165IsWordedWithoutRawJson) {
     if (std::getenv("M165_PRINT") != nullptr) std::printf("%s", all.c_str());
     for (const std::string& words :
          {"for each HARVESTER unit", "in Strategic Reserves", "or up to 2 VANGUARD INVADER units",
-          "selected as a target of its attacks", "as the core rules define it", "already list", "if it is failed",
+          "selected as a target of its attacks", "What the ability of that name does", "already list", "if it is failed",
           "The start of the first battle round", "its [PSYCHIC] weapons", "its models' melee attacks is a critical hit",
           "That unit takes a Battle-shock test"}) {
         EXPECT_TRUE(has(all, words)) << words << "\n" << all;

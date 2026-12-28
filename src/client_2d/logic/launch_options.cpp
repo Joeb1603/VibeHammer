@@ -1,4 +1,5 @@
 #include "launch_options.hpp"
+#include "core/geometry/units.hpp"
 #include "roster_file.hpp"
 
 #include <algorithm>
@@ -103,6 +104,17 @@ LaunchOptions parse_launch_args(const std::vector<std::string>& args) {
                     if (used != dy.size()) throw std::invalid_argument("not a number");
                 }
                 o.turn = t;
+            } else if (key == "--marker-at") {
+                // M211b: <x>,<y>, in inches.
+                const std::size_t comma = value.find(',');
+                if (comma == std::string::npos) throw std::invalid_argument("expected x,y");
+                std::size_t x_used = 0;
+                std::size_t y_used = 0;
+                const std::string y = value.substr(comma + 1);
+                const float x_in = std::stof(value.substr(0, comma), &x_used);
+                const float y_in = std::stof(y, &y_used);
+                if (x_used != comma || y_used != y.size()) throw std::invalid_argument("not numbers");
+                o.marker_at = core::Position{core::inches_to_mm(x_in), core::inches_to_mm(y_in), 0.0f};
             } else if (key == "--deploy-unit") {
                 // M76: <unit>:<dx>,<dy>[:<model>:<x>,<y>]
                 std::vector<std::string> parts;

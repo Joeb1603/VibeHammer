@@ -334,6 +334,12 @@ void App::draw_firing_plan() {
         if (cast != f->forecasts.end()) theme::item_tooltip("%s", forecast_text(*cast).c_str());
         ImGui::Separator();
     }
+    {
+        // M211b (D-244): the units its missile hits beside the ones listed.
+        std::vector<core::UnitId> listed;
+        for (const FiringTarget& t : f->view.targets) listed.push_back(t.unit);
+        draw_missile_hits(missile_hits(state(), f->shot, f->forecasts), listed);
+    }
     draw_firing_deck(*plan);
 }
 
@@ -415,7 +421,9 @@ void App::draw_firing_lines(const core::GameState& gs) {
     const FiringPanel* f = firing_panel();
     if (f == nullptr) return;
     const float s = ui_scale();
+    draw_missile_aim(gs, f->shot);  // M211b (D-244)
     for (const FireLine& l : fire_lines(gs, f->shot)) {
+        if (l.marker) continue;
         const bool aimed = !f->view.aimed || l.target == *f->view.aimed;
         if (const auto line = shot_line(gs, l.model, l.target, true)) {
             DrawLineEx(camera_.to_screen(line->from), camera_.to_screen(line->to), 2.0f * s, aimed ? kAimed : kElsewhere);

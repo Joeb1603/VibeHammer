@@ -9,6 +9,7 @@
 #include "core/geometry/oval.hpp"
 #include "core/geometry/terrain_shape.hpp"
 #include "core/model/keywords.hpp"
+#include "core/rules/orders.hpp"
 #include "core/rules/securing.hpp"
 #include "core/state/battlefield_roles.hpp"
 #include "core/state/mission_pack.hpp"
@@ -236,6 +237,11 @@ std::optional<PhaseNotice> phase_notice(const core::GameState& state, core::Side
         case core::Phase::Command:
             n.body = "Your opponent gains Command points and takes battle-shock tests for the units that need them. "
                      "Mission cards may score now.";
+            // M211b (D-244): D-232's Orders, issued in the Command phase.
+            if (state.army_rules && !core::side_orders(*state.army_rules, opponent).empty()) {
+                n.body += " Its OFFICERs issue Orders to its units: the stratagem drawer (S) lists that side's Orders and "
+                          "the units they affect.";
+            }
             break;
         case core::Phase::Movement:
             // M182a (D-201, M183's check): 15.08's target is any visible enemy unit within 24", and 15.07 is offered too.

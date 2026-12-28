@@ -7,6 +7,7 @@
 #include "core/state/queries.hpp"
 #include "core/geometry/units.hpp"
 #include "unit_style.hpp"
+#include "warhead_view.hpp"
 
 namespace wh40k::client {
 
@@ -90,7 +91,11 @@ std::vector<FireLine> fire_lines(const core::GameState& state, const core::GameA
     std::vector<FireLine> out;
     if (const auto* shoot = std::get_if<core::action::Shoot>(&action)) {
         for (const core::ShotDeclaration& d : shoot->shots) {
-            add_line(out, FireLine{d.model, d.target, weapon_name(state, d.model, d.weapon_index)});
+            std::optional<core::Position> marker;  // M211b (D-244): the missile's
+            if (const std::optional<WarheadView> missile = warhead_shot(state, core::action::Shoot{shoot->unit, shoot->type, {d}})) {
+                marker = missile->at;
+            }
+            add_line(out, FireLine{d.model, d.target, weapon_name(state, d.model, d.weapon_index), marker});
         }
     } else if (const auto* fight = std::get_if<core::action::Fight>(&action)) {
         for (const core::MeleeDeclaration& d : fight->declarations) {

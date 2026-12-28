@@ -538,7 +538,23 @@ std::optional<std::string> ArmyBuilder::add_unit(Side side, const std::string& u
             }
         }
     }
+    join_those_that_must(side);
     return std::nullopt;
+}
+
+void ArmyBuilder::join_those_that_must(Side side) {
+    for (std::size_t i = 0; i < list(side).units.size(); ++i) {
+        if (list(side).units[i].attached_to) continue;
+        const std::vector<std::optional<core::Datasheet>> sheets = leading_sheets(side, list(side));
+        if (!sheets[i] || !sheets[i]->joins || !sheets[i]->joins->must) continue;
+        std::vector<std::size_t> open;
+        for (const AttachOptionView& o : attach_options(side, i)) {
+            if (o.bodyguard && !o.refusal) open.push_back(*o.bodyguard);
+        }
+        if (open.size() != 1) continue;  // none yet, or the player's choice
+        list_mut(side).units[i].attached_to = open.front();
+        touched(side);
+    }
 }
 
 std::optional<std::string> ArmyBuilder::remove_unit(Side side, std::size_t unit) {

@@ -1435,7 +1435,8 @@
                       }
                     }
                   }
-                ]
+                ],
+                "who": "this_model"
               }
             ],
             "kind": "vibehammer-army-rule",

@@ -88,6 +88,7 @@
 #include "undo_groups.hpp"
 #include "unit_status.hpp"
 #include "unit_style.hpp"
+#include "warhead_view.hpp"
 #include "watch_controls.hpp"
 
 namespace wh40k::client::app {
@@ -103,6 +104,8 @@ inline constexpr float kHandlePx = 11.0f;
 inline constexpr float kDragThresholdPx = 3.0f;
 inline constexpr float kRulerText = 18.0f;
 inline constexpr float kFontSize = 15.0f;
+inline constexpr float kTargetMarkerMm = 40.0f;  // M211b (D-244): the marker under the mouse, as D-240's record sizes it
+inline const Color kMissileReach{208, 88, 60, 255};  // M211b: the 6" the Deathstrike's missile reaches
 inline const Color kFixCue{255, 200, 90, 200};  // D-052: the cursor's outline and line to a fixed drop
 // D-074 part 3 (03.01 Rotating a Model): Q and E turn a dragged oval this much (counter-clockwise and clockwise),
 // Shift+wheel this much a notch.
@@ -338,6 +341,8 @@ public:
     void pick_models(std::vector<unsigned> models) { cli_model_picks_ = std::move(models); }
     // --click-units (M63): the units clicked on the board in the first decision it handles, as clicks would.
     void click_units(std::vector<unsigned> units) { cli_unit_clicks_ = std::move(units); }
+    // --marker-at (M211b): the spot a marker being placed is drawn at, in inches, as if the mouse were there.
+    void marker_at(std::optional<core::Position> at) { cli_marker_at_ = at; }
     // --open-slot (M75): open that wargear combo of the builder's selected unit, for screenshots.
     void open_slot(std::optional<std::pair<std::size_t, std::size_t>> slot);
     // --open-notice 1 (M145, D-147): the pre-game notice over the game the run starts.
@@ -572,6 +577,10 @@ private:
 
     // M153 (D-155): a small mark on each model of a unit inside an aura (22.01), in the aura ring's colour.
     void draw_aura_marks();
+    // M211b (D-244): the Deathstrike's target marker (D-240): the 6" its missile reaches and the units in it.
+    void draw_warheads();
+    void draw_warhead(const core::GameState& gs, const WarheadView& v, bool strong);
+    void draw_missile_aim(const core::GameState& gs, const core::GameAction& action);
 
     // D-028: what the rings under the cursor mean.
     void draw_ring_tooltip(const core::Position& at);
@@ -693,6 +702,10 @@ private:
     // Look A part 9 (D-190): the unit menu (a target's weapons, a unit's choices) in the action panel, not over the board.
     void draw_panel_menu();
     void draw_target_block(std::optional<std::size_t> focus);
+    // M211b (D-244): the units the missile hits, its own side's as losses; `listed`: those shown above already.
+    void draw_missile_hits(const MissileHits& hits, const std::vector<core::UnitId>& listed);
+    void draw_missile_spot();
+    void missile_row(core::UnitId unit, bool own, const AttackForecast* f);
     void draw_command_plan();
     void close_unit_menu();
 
@@ -796,6 +809,7 @@ private:
     void draw_stratagem_drawer();
     bool draw_drawer_card(const DrawerCard& card, float strength);  // true when one of its uses was submitted
     void draw_doctrine_list(core::Side side);
+    void draw_order_list(core::Side side);  // M211b (D-244)
     // "Havocs 3 vs Tyrannofex 5: 3.0 -> 4.0 damage" for a use at the unit whose weapon choice is in focus; empty: none.
     const std::string& use_gain(const DrawerUse& use);
 
@@ -1093,6 +1107,7 @@ private:
     std::optional<std::tuple<std::size_t, std::uint64_t, std::uint32_t>> arrival_key_;
     std::optional<std::tuple<std::size_t, std::uint64_t, bool>> decision_cards_key_;
     std::vector<DecisionCard> decision_cards_;
+    std::vector<WarheadView> warheads_;  // M211b (D-244): this frame's, the one being placed first
     std::vector<AuraView> auras_;       // M153 (D-155): this frame's auras, for the board's marks and tooltip
     bool stratagems_open_ = false;      // D-190 part 28: the drawer; M153 (D-155): --open-stratagems
     bool core_stratagems_shown_ = false;  // the drawer's folded core stratagems
@@ -1135,6 +1150,7 @@ private:
     std::optional<DiceCard> window_card_;  // D-096: the window's pop-up card
     std::vector<unsigned> cli_model_picks_;    // --pick-models (M62), applied once
     std::vector<unsigned> cli_unit_clicks_;    // --click-units (M63), applied once
+    std::optional<core::Position> cli_marker_at_;  // --marker-at (M211b), while no mouse is over the board
     bool cli_menu_at_anchor_ = false;          // --click-units opened the menu: draw it at its anchor
     int cli_menu_frames_ = 0;                  // --click-units: frames until its menu opens
     std::optional<CliTurn> cli_turn_;          // --turn (M66), applied once

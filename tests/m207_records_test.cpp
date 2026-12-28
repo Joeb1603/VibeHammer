@@ -12,6 +12,7 @@
 #include <optional>
 #include <set>
 #include <string>
+#include <tuple>
 #include <vector>
 
 #include <nlohmann/json.hpp>
@@ -756,6 +757,30 @@ TEST(AR_Orders, EachOfficerIssuesItsNumberOfOrdersToItsUnits) {
             issue(gs, kDuty, ids.at("cadian_shock_troops"));
         }
         EXPECT_FALSE(issuing(gs));
+    }
+}
+
+// M211b (D-244): "This OFFICER can issue N Orders" is the model's own, in an Attached unit too: with a Command Squad
+// leading the same unit (D-240's two Leader units), its Commander has its own Order and its Veterans none (each had the
+// Castellan's 2 before).
+TEST(AR_Orders, AnAttachedOfficersNumberIsItsOwnModelsAlone) {
+    for (const auto& [file, name, count] : std::vector<std::tuple<std::string, std::string, int>>{
+             {"cadian_castellan", "Cadian Castellan", 2}, {"commissar", "Commissar", 1}, {"commissar_yarrick", "Commissar Yarrick", 2},
+             {"commissar_graves_on_foot", "Commissar Graves on Foot", 1}, {"lord_solar_leontus", "Lord Solar Leontus", 3},
+             {"ursula_creed", "Ursula Creed", 3}}) {
+        SCOPED_TRACE(file);
+        Json led = am("cadian_shock_troops", 20.0f);
+        led["leaders"] = record_json("unit_composition").at("muster").at("leaders");
+        GameState gs = battle({led, attached(am("cadian_command_squad", 24.0f), 0), attached(am(file, 28.0f), 0)});
+        const UnitId unit = place(gs, name, 14, 13);
+        place(gs, "Termagants", 14, 40, Side::B);
+        start_game_paced(gs);
+        const Unit& u = unit_at(gs, unit);
+        EXPECT_EQ(u.models.size(), 16u);
+        for (std::size_t i = 0; i < u.models.size(); ++i) {
+            const std::string& type = u.models[i].type_name;
+            EXPECT_EQ(orders_left_of(gs, unit, i), type == name ? count : type == "Cadian Commander" ? 1 : 0) << type;
+        }
     }
 }
 

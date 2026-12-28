@@ -85,8 +85,9 @@ How to play
        pack (see below), and the set-up: "Placed for you", or "By hand", which
        has the sides set up one unit at a time (drag a unit, Shift-drag one model, Q / E
        turn an oval; the bot sets its own units up). With "Army rules" on, the armies' own rules
-       are played (Chaos Space Marines, Tyranids, and the Space Marines' detachments, the shared
-       ones and every chapter's own, so far). The battlefield is 44" x 60" outside the pack.
+       are played (all of them for Chaos Space Marines, Tyranids, Space Marines with every
+       chapter, and Astra Militarum, most of them for Necrons and the Knights, so far; the notice
+       before a game lists any that aren't). The battlefield is 44" x 60" outside the pack.
      - Scenarios: ready-made battles (below), against the bot, hotseat or bot vs bot.
      - Continue (when there is a saved game), Watch a replay, Settings, Quit.
   3. Follow the decision panel at the top; click the board to pick units, targets and moves.

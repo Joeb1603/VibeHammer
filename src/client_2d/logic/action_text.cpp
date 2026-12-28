@@ -32,8 +32,10 @@
 #include "datasheet_view.hpp"
 #include "core/rules/secondaries.hpp"
 #include "move_plan.hpp"
+#include "order_choice.hpp"
 #include "stratagem_picks.hpp"
 #include "unit_style.hpp"
+#include "warhead_view.hpp"
 
 namespace wh40k::client {
 
@@ -789,6 +791,7 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
         }
         return "";
     };
+    if (const std::optional<OrderChoice> orders = order_choice(state)) return orders->rule + ": " + orders->help;  // M211b
     if (const auto* d = std::get_if<core::decision::ChooseRuleOption>(&state.pending->kind)) {
         std::string s = core::record_name(state, d->record);
         if (d->unit) s += " (" + unit_name(state, *d->unit) + ")";
@@ -851,9 +854,20 @@ std::optional<std::string> decision_hint(const core::GameState& state) {
                "up: a unit the rule added is then not added, and a unit from strategic reserves stays there.";
     }
     if (const auto* d = std::get_if<core::decision::PlaceMarker>(&state.pending->kind)) {
+        // M211b (D-244): the Deathstrike's marker goes anywhere (D-240), and so does a token (D-187): the hint said "near the
+        // unit" of them too, and nothing of what the missile does there.
+        if (placing_warhead(state)) {
+            return core::record_name(state, d->record) + ": click the battlefield where the missile of " +
+                   unit_name(state, d->unit) + " will land. When it is fired, it hits every unit within 6\" of the marker, "
+                   "your own too. It can't be fired this phase.";
+        }
+        const core::RecordPlaceMarker* step = placing_step(state);
+        const bool anywhere = step != nullptr && step->anywhere;
         return core::record_name(state, d->record) + ": place a marker for " + unit_name(state, d->unit) +
-               " wholly on the battlefield, near the unit and away from the enemy, as the rule says: click the board "
-               "where it goes, or take the engine's spot.";
+               (anywhere ? std::string(" anywhere wholly on the battlefield") +
+                               (step->outside_opponent_zone ? ", not in your opponent's deployment zone" : "")
+                         : std::string(" wholly on the battlefield, near the unit and away from the enemy, as the rule says")) +
+               ": click the board where it goes, or take the engine's spot.";
     }
     if (const auto* d = std::get_if<core::decision::RuleShoot>(&state.pending->kind)) {
         // M203 (D-233, ST3): a rule's shooting at any target names its own unit.
@@ -987,6 +1001,14 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
         return name + (!name.empty() && name.back() == 's' ? "'" : "'s");
     };
     if (const auto* c = std::get_if<core::decision::ChooseRuleOption>(&pending.kind)) {
+        // M211b (D-244): an Order to issue, never "choose one of Voice Of Command's 7 options".
+        if (state.pending == pending) {
+            if (const std::optional<OrderChoice> orders = order_choice(state)) {
+                std::string what = orders->question;
+                what.front() = static_cast<char>(std::tolower(static_cast<unsigned char>(what.front())));
+                return side + what + " (" + orders->rule + ")";
+            }
+        }
         const int up_to = rule_choice_up_to(state, c->record, c->effect);  // M182a (D-201): D-199 F5's "up to N"
         return side + (up_to > 1 ? "choose up to " + std::to_string(up_to) + " of " : std::string("choose one of ")) +
                possessive(core::record_name(state, c->record)) + " " + std::to_string(c->options) + " options" + rule;
@@ -1001,6 +1023,11 @@ std::string decision_headline(const core::GameState& state, const core::PendingD
                rule;
     }
     if (const auto* d = std::get_if<core::decision::PlaceMarker>(&pending.kind)) {
+        if (placing_warhead(state)) {  // M211b (D-244)
+            const core::Unit* u = state.find_unit(d->unit);
+            const bool stands = u != nullptr && core::target_marker(state, *u) != nullptr;
+            return side + (stands ? "move " : "place ") + possessive(unit_display_name(state, d->unit)) + " target marker" + rule;
+        }
         return side + "place " + possessive(core::record_name(state, d->record)) + " marker for " +
                unit_display_name(state, d->unit) + rule;
     }
