@@ -705,8 +705,9 @@ TEST(D095_Closure, EverySavedReplayPlaysTheSamePacedAndInline) {
     // Mines, a UseRule); M169 (D-176): m169_rule_surge_bot.json (the bot's own stratagems and rules in its round);
     // M181 (D-198): m181_devout_push.json (DEVOUT PUSH, then a rolled pile-in move); M181b (D-199):
     // m181b_primarch.json (Primarch of the First Legion's choice and Mist-wreathed Shadow Realms, each a UseRule); M207
-    // (D-237): m207_orders.json (Voice Of Command, a UseRule); M208 (D-238): m208_hasty_extraction.json (HASTY EXTRACTION).
-    EXPECT_EQ(with_stratagems, 18);
+    // (D-237): m207_orders.json (Voice Of Command, a UseRule); M208 (D-238): m208_hasty_extraction.json (HASTY EXTRACTION);
+    // M210 (D-240): m210_long_tail.json (CALLOUS SACRIFICE, and the Deathstrike's marker, a UseRule).
+    EXPECT_EQ(with_stratagems, 19);
     EXPECT_GT(rolls, 500u);  // the bot games alone roll hundreds of times
 }
 
