@@ -102,6 +102,9 @@ struct WarheadMoveTerms {
 };
 [[nodiscard]] WarheadMoveTerms warhead_move_terms(analysis::OddsCache& cache, const core::GameState& state,
                                                   core::UnitId unit);
+// What a move of `type` adds to its score. `action` above 0: the score's line starts a mission's action worth that, which
+// bars the unit's shooting (D-293): the better of the action without the marker and the shooting without the action.
+[[nodiscard]] double warhead_move_term(const WarheadMoveTerms& terms, core::MoveType type, double action);
 
 // A marker whose missile may be fired before `unit` moves again, and what `unit` ending its move within 6" of it costs.
 struct WarheadThreat {

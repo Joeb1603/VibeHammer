@@ -321,8 +321,17 @@ WarheadMoveTerms warhead_move_terms(analysis::OddsCache& cache, const GameState&
     return t;
 }
 
+double warhead_move_term(const WarheadMoveTerms& terms, core::MoveType type, double action) {
+    if (type == core::MoveType::Advance || type == core::MoveType::FallBack) return terms.cannot_shoot;
+    const double shoots = type == core::MoveType::RemainStationary ? terms.stationary : 0.0;
+    return action > 0.0 ? std::max(terms.cannot_shoot, shoots - action) : shoots;
+}
+
 std::vector<WarheadThreat> warhead_threats(analysis::OddsCache& cache, const GameState& state, const core::Unit& unit) {
     std::vector<WarheadThreat> out;
+    // The Movement phase of whose turn it is: `unit` can move in the enemy's too (a rule's move, an arrival).
+    const bool moving = core::phase_of(state.flow.stage) == core::Phase::Movement;
+    const bool our_turn = core::turn_side(state) == unit.side;
     for (const core::RuleMarker& m : state.markers) {
         const core::Unit* owner = m.unit ? state.find_unit(*m.unit) : nullptr;
         if (owner == nullptr || owner->models.empty() || owner->id == unit.id || core::target_marker(state, *owner) != &m) continue;
@@ -330,11 +339,11 @@ std::vector<WarheadThreat> warhead_threats(analysis::OddsCache& cache, const Gam
         if (!values.armed()) continue;
         double cost = 0.0;
         if (owner->side == unit.side) {
-            // Fired in this turn's Shooting phase, unless its unit has moved.
+            // Fired in this turn's Shooting phase, if it is ours, unless its unit has moved.
             const bool moved = owner->phase_flags.selected_to_move && !owner->turn_flags.remained_stationary;
-            if (moved || core::phase_of(state.flow.stage) != core::Phase::Movement) continue;
+            if (moved || !our_turn || !moving) continue;
             cost = std::min(values.share(unit), std::max(0.0, values.now(unit.id) - values.held()));
-        } else if (later_turns(state) > 0 || state.flow.turn_in_round == 0) {
+        } else if (later_turns(state) > 0 || state.flow.turn_in_round == 0 || (!our_turn && moving)) {
             cost = kEnemyFires * values.share(unit);
         }
         if (cost > 0.0) out.push_back(WarheadThreat{m.position, cost});

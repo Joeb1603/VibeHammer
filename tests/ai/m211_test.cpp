@@ -200,6 +200,41 @@ TEST(D241_Missile, StayingStillIsWorthItsMissileAndNotShootingCostsItsMarker) {
     EXPECT_EQ(normal::warhead_move_terms(c2, none.gs, none.troops).cannot_shoot, 0.0);
 }
 
+TEST(D241_Missile, AMissionsActionIsStartedInsteadOfFiringIt) {
+    const normal::WarheadMoveTerms t{0.4, -0.1};
+    EXPECT_DOUBLE_EQ(normal::warhead_move_term(t, MoveType::RemainStationary, 0.0), 0.4);
+    EXPECT_DOUBLE_EQ(normal::warhead_move_term(t, MoveType::Normal, 0.0), 0.0);
+    EXPECT_DOUBLE_EQ(normal::warhead_move_term(t, MoveType::Advance, 0.0), -0.1);
+    // The score counts an action that bars shooting: one or the other, never both.
+    EXPECT_DOUBLE_EQ(normal::warhead_move_term(t, MoveType::RemainStationary, 0.3), 0.4 - 0.3);  // fires instead
+    EXPECT_DOUBLE_EQ(normal::warhead_move_term(t, MoveType::RemainStationary, 0.9), -0.1);       // acts, no marker
+    EXPECT_DOUBLE_EQ(normal::warhead_move_term(t, MoveType::Normal, 0.9), -0.1);
+}
+
+TEST(D241_Missile, StayingStillAsTheLastUnitToMoveCountsItsMissileOnce) {
+    // The Deathstrike is the last unit to move, so its simulated stay runs on into the Shoot step, where the missile can be
+    // fired: its worth is warhead_move_terms' alone, not the best shot's of the move score as well.
+    Launch l = launch(true);
+    row_at(unit_at(l.gs, l.troops), 40, 10);  // out of reach
+    l.gs.flow.stage = Stage::MoveUnits;
+    l.gs.pending = PendingDecision{Side::A, decision::MoveUnits{}};
+    Unit& strike = unit_at(l.gs, l.strike);
+    strike.phase_flags.selected_to_move = false;
+    strike.turn_flags.remained_stationary = false;
+    unit_at(l.gs, l.troops).phase_flags.selected_to_move = true;
+    const auto stay = [&](const GameState& gs) {
+        OddsCache cache = cache_for(gs);
+        normal::MoveTypeValues values;
+        EXPECT_TRUE(normal::decide_move_units(cache, gs, Side::A, legal_actions(gs, Side::A), 7, &values).has_value());
+        EXPECT_TRUE(values.remain_stationary.has_value());
+        return values.remain_stationary.value_or(0.0);
+    };
+    GameState spent = l.gs;
+    Model& m = unit_at(spent, l.strike).models.front();
+    m.weapons.at(weapon_index(m, kMissile)).one_shot_spent = true;
+    EXPECT_NEAR(stay(l.gs), stay(spent), 1e-9);
+}
+
 TEST(D241_Missile, UnitsKeepOutOfAMarkersReach) {
     Launch l = launch(true);
     OddsCache cache = cache_for(l.gs);
@@ -216,6 +251,26 @@ TEST(D241_Missile, UnitsKeepOutOfAMarkersReach) {
     m.weapons.at(weapon_index(m, kMissile)).one_shot_spent = true;
     OddsCache c2 = cache_for(spent);
     EXPECT_TRUE(normal::warhead_threats(c2, spent, unit_at(spent, l.near)).empty());
+}
+
+TEST(D241_Missile, InTheEnemysTurnItsMarkerThreatensAndOursDoesNot) {
+    Launch l = launch(true);
+    row_at(unit_at(l.gs, l.other), 24, 34);  // worth firing at, whoever of side A stands there too
+    l.gs.flow.battle_round = l.gs.battle_rounds;
+    l.gs.flow.stage = Stage::MoveUnits;
+    const auto threats = [&](UnitId unit) {
+        OddsCache cache = cache_for(l.gs);
+        return normal::warhead_threats(cache, l.gs, unit_at(l.gs, unit)).size();
+    };
+    // Side A's turn, the last battle round's: its missile is fired this turn, also at a unit of side B that moves in it.
+    l.gs.first_turn = Side::B;
+    l.gs.flow.turn_in_round = 1;
+    EXPECT_EQ(threats(l.troops), 1u);
+    EXPECT_EQ(threats(l.near), 1u);
+    // Side B's turn, the battle's last: side A's missile isn't fired again.
+    l.gs.first_turn = Side::A;
+    EXPECT_EQ(threats(l.troops), 0u);
+    EXPECT_EQ(threats(l.near), 0u);
 }
 
 // ==== the attack facts ====

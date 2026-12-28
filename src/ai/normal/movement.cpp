@@ -1512,9 +1512,7 @@ std::optional<PolicyResult> decide_move_units(analysis::OddsCache& cache, const 
         const WarheadMoveTerms t = warhead_move_terms(cache, gs, *unit);
         for (Option& o : options) {
             const core::MoveType type = std::get<core::action::StartMove>(o.start).move_type;
-            const double add = type == core::MoveType::RemainStationary ? t.stationary
-                               : type == core::MoveType::Advance || type == core::MoveType::FallBack ? t.cannot_shoot
-                                                                                                    : 0.0;
+            const double add = warhead_move_term(t, type, ctx.action_bars_shooting() ? o.score.actions : 0.0);
             if (add == 0.0) continue;
             o.value += add;
             o.text += add > 0.0 ? ", to fire at its marker (" + signed_value(add) + ")" : " (its marker stays: " + signed_value(add) + ")";

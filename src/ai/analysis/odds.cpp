@@ -1074,10 +1074,12 @@ std::optional<ShootingPlan> best_shooting(OddsCache& cache, const core::GameStat
             std::vector<Candidate<core::ShotDeclaration>> cands;
             for (const core::ShotDeclaration& opt : options) {
                 if (opt.model != model.id || opt.target != target) continue;
+                const core::WeaponProfile& p = model.weapons[opt.weapon_index].profiles[opt.profile_index];
+                // M211 (D-241): a [PLASMA WARHEAD] selects no target: it is priced apart (normal/target_marker.hpp).
+                if (cache.reads().warheads && p.has<core::ability::PlasmaWarhead>()) continue;
                 const core::ShotDeclaration one[] = {opt};
                 const auto batches = shooting_batches(state, shooter, type, one);
                 const Volley v = to_volley(batches);
-                const core::WeaponProfile& p = model.weapons[opt.weapon_index].profiles[opt.profile_index];
                 double value = expected_outcome(cache, v, snap).model_equivalents;
                 if (p.has<core::ability::Hazardous>()) value -= hazard_cost(1);  // D-077: its own hazard roll
                 cands.push_back({opt, value, is_close_quarters(p), opt.weapon_index});
