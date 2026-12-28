@@ -15,6 +15,7 @@
   "units": [
     {
       "unit_file": "data/units/tyranids/broodlord.json",
+      "attached_to": 1,
       "models": [
         {
           "type": "Broodlord",
@@ -39,6 +40,7 @@
     },
     {
       "unit_file": "data/units/tyranids/tyranid_prime_with_lash_whip.json",
+      "attached_to": 3,
       "models": [
         {
           "type": "Tyranid Prime with Lash Whip",
