@@ -877,7 +877,8 @@ void StartScreen::draw_settings(AppSettings& s) {
     draw_play_options(s);
     ImGui::PushStyleVar(ImGuiStyleVar_ItemSpacing, ImVec2(0.0f, 0.0f));
     theme::toggle("Offer stratagems", "", s.offer_stratagems,
-           "Ask you whenever you can use a stratagem or a rule of your army. Off: they are declined for you.");
+           "Ask you whenever you can use a stratagem or a rule of your army (Orders too). Off: they are declined for "
+           "you.");
     theme::toggle("Skip steps with nothing to do", "", s.skip_empty_steps,
            "When ending the step or passing is the only thing a side can do, do it for them.");
     theme::toggle("Fix illegal moves", "", s.fix_moves,

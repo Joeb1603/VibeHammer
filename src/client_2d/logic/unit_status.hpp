@@ -53,6 +53,8 @@ struct FireLine {
     core::ModelId model;
     core::UnitId target;
     std::string weapon;
+    // M211b (D-244): a [PLASMA WARHEAD] flies at its marker (D-240), not at the unit its declaration names.
+    std::optional<core::Position> marker{};
     friend bool operator==(const FireLine&, const FireLine&) = default;
 };
 [[nodiscard]] std::vector<FireLine> fire_lines(const core::GameState& state, const core::GameAction& action);

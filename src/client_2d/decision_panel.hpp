@@ -23,6 +23,7 @@
 #include "melee_plan.hpp"
 #include "mission_picks.hpp"
 #include "move_card.hpp"
+#include "order_choice.hpp"
 #include "panel_cards.hpp"
 #include "reroll_picks.hpp"
 #include "retarget_picks.hpp"
@@ -173,6 +174,7 @@ private:
     std::vector<core::GameAction> draw_move(const GameSession& session, const MoveCard& card);
     std::optional<core::GameAction> draw_reaction(const GameSession& session);  // D-190 part 25
     std::optional<core::GameAction> draw_secondary();                           // D-190 part 26
+    std::optional<core::GameAction> draw_orders();  // M211b (D-244)
     // The last button drawn is `action`'s: while the mouse is on it, the units it names are ringed on the board.
     void note_hover(const core::GameState& gs, const core::GameAction& action);
     // D-190 part 38: the units `offered` lets the side set up by hand from off the board, as rows; the clicked one's action.
@@ -217,6 +219,7 @@ private:
     // D-190 part 26: a secondary mission's decision and the card picked (discard, swap).
     std::optional<SecondaryChoice> secondary_;
     std::optional<std::size_t> secondary_pick_;
+    std::optional<OrderChoice> orders_;  // M211b (D-244): an Order to issue
     std::optional<FightOrder> fight_order_;
     std::vector<std::size_t> named_areas_;
     std::map<core::UnitId, core::GameAction> fighters_;

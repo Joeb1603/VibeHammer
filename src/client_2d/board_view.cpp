@@ -22,6 +22,7 @@
 #include "phase_track.hpp"
 #include "move_plan.hpp"
 #include "terrain_view.hpp"
+#include "warhead_view.hpp"
 
 namespace wh40k::client {
 
@@ -347,15 +348,21 @@ void draw_mission_marks(const core::GameState& state, const BoardCamera& cam, fl
 }
 
 // M168b (D-175): the markers rules placed (Surprise Assault's Tunnel Markers): each footprint filled in its player's
-// colour, outlined, with its name below. Drawn under the bases.
+// colour, outlined, with its name below. Drawn under the bases. A Deathstrike's target marker with its missile still to
+// fire is named at its circle's edge instead (App::draw_warhead, D-244).
 void draw_rule_markers(const core::GameState& state, const BoardCamera& cam, float ui_scale) {
     const int size = 10 * std::max(1, static_cast<int>(std::lround(1.2f * ui_scale)));
+    const std::vector<WarheadView> warheads = state.markers.empty() ? std::vector<WarheadView>{} : warhead_views(state);
     for (const RuleMarkerView& m : rule_marker_views(state)) {
         const Vector2 c = cam.to_screen(m.at);
         const float r = cam.to_px(m.radius_mm);
         const Color tint = side_color(m.side);
         DrawCircleV(c, r, ColorAlpha(tint, 0.55f));
         DrawRing(c, std::max(0.0f, r - 2.0f * ui_scale), r, 0.0f, 360.0f, 48, BLACK);
+        if (std::any_of(warheads.begin(), warheads.end(),
+                        [&](const WarheadView& v) { return v.at == m.at && v.side == m.side; })) {
+            continue;
+        }
         const int w = board_text_width(m.label.c_str(), size);
         board_text(m.label.c_str(), static_cast<int>(std::lround(c.x - 0.5f * static_cast<float>(w))),
                  static_cast<int>(std::lround(c.y + r + 3.0f * ui_scale)), size, RAYWHITE);

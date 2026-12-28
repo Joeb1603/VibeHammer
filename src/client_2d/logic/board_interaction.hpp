@@ -39,6 +39,7 @@ struct MenuEntry {
     std::optional<core::UnitId> target{};
     std::optional<AttackForecast> forecast{};
     bool best = false;
+    MissileHits missile{};  // M211b (D-244): every unit the Deathstrike's missile hits with it (missile_hits); empty for others
     // Look A (D-190, layout pass 2): a weapon choice in the mockups' words, "Plasma gun - standard \u00d71" (the weapon and
     // the models firing it at the target), and where the unit's other weapons go, "+3 Havoc lascannon at the same unit";
     // `label` keeps the whole sentence (the tooltip, the tests). Empty for other entries.
@@ -62,7 +63,8 @@ struct AttackPrompt {
 [[nodiscard]] AttackPrompt attack_prompt(const core::GameState& state, const MenuEntry& entry);
 
 // D-160: each weapon entry's expected outcome at its target from `forecaster` (nothing without one), and `best` on the
-// entry expected to destroy the most models there (then the most damage), when there are two or more.
+// entry expected to destroy the most models there (then the most damage), when there are two or more. M211b (D-244): a
+// missile that hits its own side's units too is never the best one: the player picks it.
 void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& state, const AttackForecaster& forecaster);
 
 // The panel's "End ... phase" button: the actions to submit, in order (D-029).
@@ -124,6 +126,8 @@ public:
     // type; and the same pick made again on a board made anew (a stratagem used with a target picked): the target's
     // weapon choices, or nothing when that unit can't shoot that way any more.
     [[nodiscard]] std::optional<core::action::Shoot> shooter() const;
+    // M211b (D-244): the picked shooter may shoot with no weapon, only for its target marker (D-240): step_buttons has it.
+    [[nodiscard]] bool marker_only() const noexcept { return mode_ == Mode::Shoot && no_shots_ && !actor_fixed_; }
     ClickResult aim_again(const core::GameState& state, const core::action::Shoot& shooter, core::UnitId target);
     // D-041: a Cancel button while a shooter is picked and its target is being chosen.
     [[nodiscard]] bool can_cancel() const noexcept { return mode_ == Mode::Shoot && !actor_fixed_; }  // D-159

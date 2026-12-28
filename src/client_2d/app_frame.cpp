@@ -132,6 +132,7 @@ void App::frame() {
     draw_overlays(camera_, outline_arcs(ring_circles_), ui_scale());
     draw_ring_paths(camera_, outline_paths(ring_circles_), ui_scale());  // D-074 part 3: oval rings
     draw_aura_marks();  // M153 (D-155)
+    draw_warheads();    // M211b (D-244)
     EndScissorMode();
     draw_selection_and_moves();
     draw_deploy_ghost();  // M76: over the battlefield's models

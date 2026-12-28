@@ -177,6 +177,25 @@ void App::draw_doctrine_list(core::Side side) {
     ImGui::PopTextWrapPos();
 }
 
+void App::draw_order_list(core::Side side) {
+    // M211b (D-244): the side's Orders (D-232): how many its OFFICERs have left this battle round, then each Order with the
+    // units it affects now.
+    const OrdersView view = side_orders_view(state(), side);
+    if (view.orders.empty()) return;
+    ImGui::Dummy(ImVec2(0.0f, ImGui::GetFontSize() * 0.6f));
+    theme::section("ORDERS");
+    ImGui::PushTextWrapPos(0.0f);
+    ImGui::TextUnformatted(orders_left_text(state(), view).c_str());
+    for (const OrderView& o : view.orders) {
+        ImGui::TextColored(o.affects.empty() ? theme::kText : theme::kGood, "%s", o.title.c_str());
+        ImGui::SameLine();
+        const std::string what = o.effect + (o.to.empty() ? "" : " (only to " + o.to + ")");
+        ImGui::TextDisabled("%s", what.c_str());
+        if (!o.affects.empty()) ImGui::TextColored(theme::kGood, "%s", order_status_text(state(), o).c_str());
+    }
+    ImGui::PopTextWrapPos();
+}
+
 float App::drawer_width() const {
     return std::max({ImGui::GetFontSize() * 25.0f, action_area().width, static_cast<float>(GetScreenWidth()) * 0.27f});
 }
@@ -262,6 +281,7 @@ void App::draw_stratagem_drawer() {
         }
     }
     if (!used) draw_doctrine_list(stratagems_side_);
+    if (!used) draw_order_list(stratagems_side_);
     ImGui::EndChild();
     ImGui::End();
     stratagems_side_ = show;

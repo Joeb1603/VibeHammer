@@ -95,6 +95,51 @@ std::string range_words(const Json& range, const Json& values) {
 
 std::string unit_words(const Json& f, const std::string& noun = "unit");
 
+// M211b (D-244): "1 mortal wound", "D3 mortal wounds".
+std::string mortal_wounds_words(const Json& n) {
+    const std::string t = text_of(n);
+    return t + (t == "1" ? " mortal wound" : " mortal wounds");
+}
+
+// M211b (D-244): each "within N\"" of `words` that doesn't say of what, with `of`.
+std::string measured_words(std::string words, const std::string& of) {
+    for (std::size_t i = 0; (i = words.find("within ", i)) != std::string::npos;) {
+        std::size_t end = i + 7;
+        while (end < words.size() && std::isdigit(static_cast<unsigned char>(words[end])) != 0) ++end;
+        i = end;
+        if (end == words.size() || words[end] != '"' || words[end - 1] == ' ') continue;
+        if (words.compare(end + 1, 4, " of ") != 0) words.insert(end + 1, of);
+    }
+    return words;
+}
+
+// M211b (D-244): a filter's state words for several units or models ("that are Battle-shocked and have 2 or more models
+// remaining"): each part's leading verb, after "that", "and", "or" or a bracket.
+std::string plural_words(std::string w) {
+    static const std::vector<std::pair<std::string, std::string>> verbs = {
+        {"is ", "are "}, {"has ", "have "}, {"was ", "were "}, {"contains ", "contain "}};
+    for (const char* before : {" that ", " and ", " or ", "(", ": "}) {
+        for (const auto& [one, many] : verbs) {
+            const std::string from = before + one;
+            const std::string to = before + many;
+            for (std::size_t i = 0; (i = w.find(from, i)) != std::string::npos; i += to.size()) w.replace(i, from.size(), to);
+        }
+    }
+    return w;
+}
+
+// M211b (D-244): a filter of alternatives that are only keywords or model types ("OFFICER or Cadian Commander or Ibram
+// Gaunt"), for a model noun: nullopt for any other. (As a unit's state it read "models that is an OFFICER unit".)
+std::optional<std::string> kinds_words(const Json& f) {
+    if (!f.contains("any_of")) return std::nullopt;
+    std::string kinds;
+    for (const Json& a : f.at("any_of")) {
+        if (!a.is_object() || a.size() != 1 || !(a.contains("keywords") || a.contains("types"))) return std::nullopt;
+        kinds += (kinds.empty() ? "" : " or ") + (a.contains("keywords") ? joined(a.at("keywords"), " ") : joined(a.at("types"), " or "));
+    }
+    return kinds;
+}
+
 // M162 (D-168): a filter's state parts (D-164's; "used", D-168's), each " that ..." or " (...)".
 std::string stratagem_words(const std::string& json_name);
 
@@ -306,6 +351,10 @@ std::string state_words(const Json& f) {
             parts.push_back("is " + one.substr(7));
         } else if (one_part && one.rfind("is ", 0) == 0) {  // M183 (D-209): one part: "is not below Half-strength"
             parts.push_back("is not " + one.substr(3));
+        } else if (one_part && one.rfind("has an ", 0) == 0) {  // M211b (D-244): "has no INFANTRY unit embarked within it"
+            parts.push_back("has no " + one.substr(7));
+        } else if (one_part && one.rfind("contains a ", 0) == 0) {
+            parts.push_back("contains no " + one.substr(11));
         } else if (!one.empty() && one.front() != '(') {  // "is not a unit that has the Assault Doctrine active"
             parts.push_back("is not a unit that " + one);
         } else {
@@ -324,7 +373,15 @@ std::string unit_words(const Json& f, const std::string& noun) {
     if (f.is_string()) {
         if (f.get<std::string>() == "self") return "this " + noun;  // M164 (D-170): ends_move's "units": "self"
         if (f.get<std::string>() == "trigger") return "that " + noun;  // M165 (D-171): the unit the trigger is about
+        if (f.get<std::string>() == "each_selected") return "each selected " + noun;  // M211b (D-244)
         return f.get<std::string>() == "selected" ? "the selected " + noun : f.get<std::string>();
+    }
+    if (noun.rfind("model", 0) == 0) {  // M211b (D-244): "OFFICER or Ibram Gaunt models"
+        if (const std::optional<std::string> kinds = kinds_words(f)) {
+            Json rest = f;
+            rest.erase("any_of");
+            return unit_words(rest, *kinds + " " + noun);
+        }
     }
     if (f.contains("selected")) return "your " + name_words(f.at("selected").get<std::string>()) + " " + noun;
     if (f.value("hit", false)) {  // M153 (D-155): Death Scream; M167 (D-173): made with named weapons
@@ -376,7 +433,8 @@ std::string unit_words(const Json& f, const std::string& noun) {
         const Json& a = f.at("armed");
         s += " equipped with " + text_of(a.value("at_least", Json(1))) + " or more of " + joined(a.at("weapons"), ", ");
     }
-    return s + state_words(f);
+    const bool several = !noun.empty() && noun.back() == 's';  // M211b (D-244)
+    return s + (several ? plural_words(state_words(f)) : state_words(f));
 }
 
 // M183 (D-209): a roll of dice added together (2D6), which a re-roll of "one die" re-rolls whole (app 01.05.02).
@@ -399,7 +457,7 @@ std::string measured_unit_words(const Json& units, const std::string& from, cons
     Json rest = units;
     rest.erase("engaged");
     const std::string w = unit_words(rest, noun);
-    const std::string st = state_words(rest);
+    const std::string st = !noun.empty() && noun.back() == 's' ? plural_words(state_words(rest)) : state_words(rest);
     // unit_words ends with the filter's state words, except where it words a subject of its own ("hit", "selected").
     if (st.size() > w.size() || w.compare(w.size() - st.size(), st.size(), st) != 0) return unit_words(units, noun);
     const std::string head = w.substr(0, w.size() - st.size());
@@ -422,6 +480,9 @@ std::string phase_words(const Json& when) {
             out += (out.empty() ? "" : " or ") + by + capitalised(name) + " phase";
         }
         return out;
+    }
+    if (p.is_array() && p.size() == 5) {  // M211b (D-244): all five of them
+        return player == "self" ? "any phase of your turn" : player == "opponent" ? "any phase of your opponent's turn" : "any phase";
     }
     if (p.is_array()) {
         for (const Json& x : p) phases += (phases.empty() ? "" : " or ") + capitalised(x.get<std::string>());
@@ -454,11 +515,20 @@ std::string when_words(const Json& when) {
     if (when.contains("holders")) {  // M202 (D-232, OR4): each unit of yours the filter holds for
         Json w = when;
         w.erase("holders");
-        return when_words(w) + ", for each " + unit_words(when.at("holders")) + " from your army";
+        Json yours = when.at("holders");
+        yours["side"] = "friendly";  // M211b (D-244): "each unit from your army that is affected by ..."
+        std::string moment = measured_words(when_words(w), " of it");
+        if (!moment.empty()) moment[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(moment[0])));
+        return "For each " + unit_words(yours) + ": " + moment;
     }
     const std::string on = when.value("on", std::string());
     const std::string units = when.contains("units") ? unit_words(when.at("units")) : std::string("unit");
     const std::string phase = capitalised(phase_words(when));
+    // M211b (D-244): whose attacks: "this unit" for a rule's own, "an ASTRA MILITARUM VEHICLE unit from your army" for a
+    // filter's (a stratagem's WHEN: any such unit, not one already known).
+    const std::string attacker = when.contains("units") && when.at("units").is_object()
+                                     ? a_unit(units)
+                                     : "this " + (when.value("bearer", false) ? std::string("bearer") : units);
     // M153 (D-155): a moment with no phase (a rule's "each time a unit is selected to shoot or fight") reads "Just
     // after ...", not "Any phase, just after ...".
     const std::string just = when.contains("phase") || when.value("player", std::string("any")) == "self"
@@ -572,32 +642,24 @@ std::string when_words(const Json& when) {
     if (on == "has_shot") {
         // M163 (D-169): "after the bearer has shot" (its own attacks).
         // M183 (D-209): an enemy unit's ("just after an enemy unit has shot"), as has_fought's.
-        const bool enemy = when.contains("units") && when.at("units").is_object() &&
-                           when.at("units").value("side", std::string()) == "enemy";
-        std::string s = enemy ? just + " after " + a_unit(units) + " has shot"
-                              : just + " after this " + (when.value("bearer", false) ? std::string("bearer") : units) +
-                                    " has shot";
+        std::string s = just + " after " + attacker + " has shot";
         // M181 (D-198, F4): "if this model scored a hit with its Jindarii tox-cycler".
         if (when.contains("hit_with")) s += ", if it scored a hit with its " + joined(when.at("hit_with"), " or ");
         return s + condition;  // M183 (D-209): "if those attacks destroyed a DARK ANGELS unit"
     }
     if (on == "has_fought") {
         // M181 (D-198, F9): an enemy unit's ("when an enemy unit has fought").
-        if (when.contains("units") && when.at("units").is_object() && when.at("units").value("side", std::string()) == "enemy") {
-            return just + " after " + a_unit(units) + " has fought" + condition;
-        }
-        return just + " after this " + (when.value("bearer", false) ? std::string("bearer") : units) + " has fought" +
-               condition;
+        return just + " after " + attacker + " has fought" + condition;
     }
     if (on == "destroys_unit") {
-        return "Each time this " + units + " destroys an enemy " +
+        return "Each time " + attacker + " destroys an enemy " +
                (when.contains("victim") ? unit_words(when.at("victim")) : std::string("unit"));
     }
     if (on == "destroys_model") {
         // M168 (D-174): "as a result of an attack made by this model's gaping maw".
         const std::string with = when.contains("weapons") ? " with an attack made by its " + joined(when.at("weapons"), " or ")
                                                           : std::string();
-        return "Each time this " + units + " destroys an enemy " +
+        return "Each time " + attacker + " destroys an enemy " +
                (when.contains("victim") ? unit_words(when.at("victim"), "model") : std::string("model")) + with;
     }
     if (on == "deadly_demise") {  // M168 (D-174): before a destroyed model's Deadly Demise roll (24.08)
@@ -637,7 +699,10 @@ std::string when_words(const Json& when) {
     }
     if (on == "ends_charge_move") return just + " after " + a_unit(units) + " ends a Charge move";
     if (on == "selected_to_move") return just + " after " + a_unit(units) + " is selected to make " + a_unit(moves + "move");
-    if (on == "reinforcements_step") return "The start of the Reinforcements step";
+    if (on == "reinforcements_step") {  // M211b (D-244): whose ("Start of your opponent's Reinforcements step": SCRAMBLE FIELD)
+        return std::string("The start of ") + (player == "self" ? "your" : player == "opponent" ? "your opponent's" : "the") +
+               " Reinforcements step";
+    }
     if (on == "test_taken") {
         const std::string test = when.contains("tests") ? (when.at("tests") == "battle_shock" ? "Battle-shock" : "Leadership")
                                                         : std::string("Battle-shock or Leadership");
@@ -653,10 +718,11 @@ std::string when_words(const Json& when) {
     if (on == "makes_surge_move") return "Any phase, just before " + a_unit(units) + " makes a surge move";
     if (on == "ends_any_move" && (when.contains("moves") || when.contains("from"))) {  // M203 (D-233, CN5)
         std::string kinds;
-        for (const Json& m : when.value("moves", Json::array())) {
-            std::string x = m.get<std::string>();
+        const Json listed = when.value("moves", Json::array());
+        for (std::size_t i = 0; i < listed.size(); ++i) {  // M211b (D-244): "a Normal, Advance, Charge or Fall Back move"
+            std::string x = listed[i].get<std::string>();
             std::replace(x.begin(), x.end(), '_', ' ');
-            kinds += (kinds.empty() ? "" : " or ") + x;
+            kinds += (i == 0 ? "" : i + 1 == listed.size() ? " or " : ", ") + (x == "fall back" ? "Fall Back" : capitalised(x));
         }
         Json u = when.value("units", Json::object());
         const std::string range = u.contains("within_in") ? " within " + text_of(u.at("within_in")) + "\" of " +
@@ -713,7 +779,18 @@ std::string target_words(const Json& t) {
                             : a.contains("at_least") ? text_of(a.at("at_least")) + " or more"
                             : a.contains("any")      ? std::string("any number of other")  // M207 (D-237)
                                                      : std::string("one");
-            std::string part = n + " " + unit_words(units, n == "one" ? "unit" : "units");
+            // M211b (D-244): the TARGET's own conditions hold for these units too (also_problem in
+            // rules/record_stratagems.cpp: "One REGIMENT unit and one SQUADRON unit ... that have not been selected to
+            // shoot this phase"), and each is of its player's army.
+            Json other = main;
+            units["side"] = "friendly";
+            other["units"] = units;
+            const bool single = n == "one" || n == "1";
+            if (!single) other["count"] = Json{{"up_to", "?"}};
+            std::string part = target_words(other);
+            const std::string head = single ? "one " : "up to ? ";
+            part = n + " " + part.substr(part.rfind(head, 0) == 0 ? head.size() : 0);
+            if (main.contains("units") && main.at("units") == a.at("units")) part = n + (single ? " such unit" : " such units");
             if (a.contains("within_in")) part += " within " + text_of(a.at("within_in")) + "\" of that unit";
             if (visible) part += std::string(a.contains("within_in") ? " and" : "") + " visible to it";
             if (a.value("engaged_with_same", false)) part += " within Engagement Range of an enemy unit that unit is";
@@ -788,14 +865,23 @@ std::string target_words(const Json& t) {
     return (that_unit ? "that " : "one ") + unit_words(f) + reserves + conditions;
 }
 
+// M211b (D-244): a weapon ability a filter names is of its kind whatever its X (has_ability_of_kind in
+// rules/record_effects.cpp): "Rapid Fire 1" is any [RAPID FIRE] weapon.
+std::string ability_kind(const std::string& ability) {
+    const std::size_t cut = ability.find_last_not_of("0123456789D+");
+    std::string kind = ability.substr(0, cut == std::string::npos ? ability.size() : cut + 1);
+    while (!kind.empty() && kind.back() == ' ') kind.pop_back();
+    return upper(kind);
+}
+
 std::string weapons_words(const Json& attacks) {
     std::string s = attacks.contains("type") ? attacks.at("type").get<std::string>() + " " : std::string();
     if (attacks.contains("ability") && attacks.at("ability").is_array()) {  // M174b (D-189, WA2): one of several
         std::string list;
-        for (const Json& a : attacks.at("ability")) list += (list.empty() ? "[" : "]/[") + upper(a.get<std::string>());
+        for (const Json& a : attacks.at("ability")) list += (list.empty() ? "[" : "]/[") + ability_kind(a.get<std::string>());
         s += list + "] ";
     } else if (attacks.contains("ability")) {
-        s += "[" + upper(attacks.at("ability").get<std::string>()) + "] ";
+        s += "[" + ability_kind(attacks.at("ability").get<std::string>()) + "] ";
     }
     if (attacks.value("psychic", false)) s += "[PSYCHIC] ";  // M165 (D-171): Power of the Hive Mind's psychic attacks
     std::string out = "its " + s + "weapons";
@@ -1179,7 +1265,7 @@ std::optional<std::string> m168_block_words(const Json& b) {
         } else {
             s += "; it is destroyed";
         }
-        if (d.contains("mortal_wounds")) s += " and the selected unit suffers " + text_of(d.at("mortal_wounds")) + " mortal wound(s)";
+        if (d.contains("mortal_wounds")) s += " and the selected unit suffers " + mortal_wounds_words(d.at("mortal_wounds"));
         return s;
     }
     if (b.contains("roll") && b.at("roll").contains("options")) {
@@ -1557,8 +1643,9 @@ std::optional<std::string> m174b_block_words(const Json& b) {
                " of a TRANSPORT's capacity";
     }
     if (b.contains("embark_as_bodyguard")) {  // TP2
-        return std::string("while this model is leading a unit, it can embark within any TRANSPORT that its Bodyguard "
-                           "unit can embark within");
+        // M211b (D-244): a leader's (19.01) and a joined Loyal Protector's (D-240), which leads nothing.
+        return std::string("while this model is part of an Attached unit, it can embark within any TRANSPORT that its "
+                           "Bodyguard unit can embark within");
     }
     if (b.contains("remove")) {  // WA1
         const Json& x = b.at("remove");
@@ -1765,6 +1852,13 @@ std::optional<std::string> m203_block_words(const Json& b) {
 std::string orders_words(const Json& names, const std::string& joiner) {
     return "the " + joined(names, joiner) + (names.size() > 1 ? " Orders" : " Order");
 }
+// M211b (D-244): "Vox-relay Beacon tokens" (a name that says token once), "Tunnel Markers".
+std::string marker_words(const std::string& name) {
+    const auto ends = [&name](const std::string& w) {
+        return name.size() >= w.size() && name.compare(name.size() - w.size(), w.size(), w) == 0;
+    };
+    return ends("oken") || ends("arker") ? name + "s" : name + " tokens";
+}
 std::string order_count_words(int n) { return std::to_string(n) + (n == 1 ? " Order" : " Orders"); }
 
 std::optional<std::string> order_block_words(const Json& b) {
@@ -1790,7 +1884,7 @@ std::optional<std::string> order_block_words(const Json& b) {
             s = "while it is embarked within a TRANSPORT, it can issue Orders, measured from that TRANSPORT's models";
         } else if (r.contains("marker")) {
             s = "it can issue Orders to " + unit_words(r.at("units"), "units") + " within " + text_of(r.at("within_in")) +
-                "\" of one of your " + r.at("marker").get<std::string>() + " tokens";
+                "\" of one of your " + marker_words(r.at("marker").get<std::string>());
         } else if (r.value("regardless", false)) {
             s = "it can issue Orders to " + unit_words(r.at("units"), "units") + " regardless of range";
         } else {
@@ -1819,11 +1913,13 @@ std::optional<std::string> order_block_words(const Json& b) {
         Json units = a.at("units");
         const Json within = units.value("within_in", Json());
         units.erase("within_in");
-        s += ", that Order is also issued to " +
-             (a.value("every", false)  ? std::string("every other ")
-              : a.value("any", false)  ? std::string("any number of other ")
-                                       : "up to " + text_of(a.at("up_to")) + " other ") +
-             unit_words(units, "units");
+        // M211b (D-244): its player picks them ("you can select up to two other units"), but for every unit.
+        const bool one = a.value("every", false) || text_of(a.value("up_to", Json(0))) == "1";
+        s += (a.value("every", false)   ? std::string(", that Order is also issued to every other ")
+              : a.value("any", false)   ? std::string(", it can also issue that Order to any number of other ")
+              : one                     ? std::string(", it can also issue that Order to 1 other ")
+                                        : ", it can also issue that Order to up to " + text_of(a.at("up_to")) + " other ") +
+             unit_words(units, one ? "unit" : "units");
         if (!within.is_null()) s += " within " + text_of(within) + "\" of that unit";
         if (a.value("regardless", false)) s += ", regardless of range";
         if (a.contains("eligible")) s += ", whether or not it can issue Orders to them";  // M207 (D-237)
@@ -1847,7 +1943,8 @@ std::optional<std::string> order_block_words(const Json& b) {
         const Json& i = b.at("issue_order");
         if (i.value("by", std::string()) == "unit") {
             return std::string("select one Order to affect this unit") +
-                   (i.value("in_addition", false) ? " in addition to any other Order affecting it" : "");
+                   (i.value("in_addition", false) ? " in addition to any other Order affecting it" : "") +
+                   ", until the start of your next Command phase";  // M211b (D-244): an Order's own lifetime (OR1)
         }
         const int up_to = i.value("up_to", 0);
         std::string s = "its OFFICER models can issue " + (up_to > 0 ? order_count_words(up_to) : std::string("Orders"));
@@ -1954,7 +2051,7 @@ std::optional<std::string> m204_block_words(const Json& b) {
     if (b.contains("pool") && b.at("pool").value("per", Json()) == "target_model") {  // AR1
         const Json& p = b.at("pool");
         std::string s = "roll one D6 for each model in that unit: for each " + text_of(p.at("on")) +
-                        "+, it suffers " + text_of(p.value("mortal_wounds", Json(1))) + " mortal wound(s)";
+                        "+, it suffers " + mortal_wounds_words(p.value("mortal_wounds", Json(1)));
         if (p.contains("max_mortal_wounds")) s += " (to a maximum of " + text_of(p.at("max_mortal_wounds")) + ")";
         return s;
     }
@@ -1966,6 +2063,8 @@ std::optional<std::string> rule_block_words(const Json& b) {
     if (b.contains("if_option")) {  // M164 (D-170): a step done only for one option of the effect's choice
         Json step = b;  // M183 (D-209): first, so no step's own words drop it (Shadow Masters' keep_hidden)
         step.erase("if_option");
+        // M211b (D-244): by the option's name where the choice has them (effect_words).
+        if (b.at("if_option").is_string()) return "if you selected " + b.at("if_option").get<std::string>() + ", " + block_words(step);
         return "if the rule's choice was option " + text_of(b.at("if_option")) + ", " + block_words(step);
     }
     if (std::optional<std::string> w = m203_block_words(b)) return w;  // M203 (D-233)
@@ -2124,7 +2223,7 @@ std::optional<std::string> rule_block_words(const Json& b) {
                            : per == "model_engaged" ? "one D6 for each model in this unit within Engagement Range of that unit"
                                                     : "one D6 for each of this model's remaining wounds";
         std::string s = "roll " + dice + ": for each " + text_of(p.at("on")) + "+, that unit suffers " +
-                        text_of(p.value("mortal_wounds", Json(1))) + " mortal wound(s)";
+                        mortal_wounds_words(p.value("mortal_wounds", Json(1)));
         if (p.contains("max_mortal_wounds")) s += " (to a maximum of " + text_of(p.at("max_mortal_wounds")) + ")";
         return s;
     }
@@ -2280,7 +2379,10 @@ std::string block_words(const Json& b) {
             if (g.contains("attacks")) {
                 for (const auto& [key, value] : g.at("attacks").items()) attacks[key] = value;
             }
-            return weapons_words(attacks) + " have [" + upper(g.at("weapon_ability").get<std::string>()) + "]";
+            // M211b (D-244): "its Volcano cannon ... has", of one named weapon.
+            const bool one = attacks.contains("weapons") && attacks.at("weapons").size() == 1 &&
+                             attacks.at("weapons").at(0).get<std::string>().back() != 's';
+            return weapons_words(attacks) + (one ? " has [" : " have [") + upper(g.at("weapon_ability").get<std::string>()) + "]";
         }
         if (g.contains("core_ability")) return "its models have " + g.at("core_ability").get<std::string>();
     }
@@ -2305,7 +2407,10 @@ std::string block_words(const Json& b) {
             // M188 (D-214, RP3): every unit in Strategic Reserves (Reanimation Crypts).
             const bool reserves = units.is_object() && units.value("in_reserves", false);
             if (reserves) units.erase("in_reserves");
-            s = "select all " + unit_words(units, "units") + (reserves ? " in Strategic Reserves" : "");
+            // M211b (D-244): the units the rule it follows selected (Engine Speaker, just after Omnissiah's Blessing).
+            s = units.is_object() && units.contains("selected")
+                    ? "it applies to the unit that rule selected"
+                    : "select all " + unit_words(units, "units") + (reserves ? " in Strategic Reserves" : "");
         } else {
             Json units = x.at("units");
             const bool reserves = units.is_object() && units.value("in_reserves", false);  // M179 (D-196, F5)
@@ -2320,7 +2425,8 @@ std::string block_words(const Json& b) {
             s = "select " + std::string(x.value("up_to", false) ? "up to " : "") + text_of(x.value("count", Json(1))) + " " +
                 measured_unit_words(units, from_of(x)) + (reserves ? " in Strategic Reserves" : "");
             if (charge_targets) s += " that was selected as a target of that charge";
-            if (embark) s += std::string(charge_targets ? " and" : " that") + " can embark within this TRANSPORT (18.01)";
+            // M211b (D-244): its own part of the sentence ("not within Engagement Range of any enemy units that can embark").
+            if (embark) s += std::string(charge_targets ? " and" : ", if it") + " can embark within this TRANSPORT (18.01)";
         }
         if (x.contains("as")) s += " as your new " + name_words(x.at("as").get<std::string>());
         if (x.value("from", std::string()) == "transport") s += ", measured from the TRANSPORT it is embarked within";  // D-189
@@ -2335,11 +2441,16 @@ std::string block_words(const Json& b) {
         const Json& m = b.at("mortal_wounds");
         const std::string n = text_of(m.at("dice"));
         return n + (n == "1" ? " mortal wound" : " mortal wounds") +
-               (m.value("units", std::string()) == "selected" ? " on that unit" : "") +
+               // M211b (D-244): the unit the trigger is about too (Spirit Leech), not the rule's own.
+               (m.value("units", std::string()) == "selected" || m.value("units", std::string()) == "trigger" ? " on that unit" : "") +
                (m.value("psychic", false) ? " (psychic, 22.03)" : "");
     }
     if (b.contains("roll") && b.at("roll").contains("table")) {
         std::string s = "roll one D6";
+        // M211b (D-244): a die for each unit of a filter (ON MY POSITION's "for each enemy unit engaged with your unit"),
+        // each result that unit's.
+        const bool each = b.at("roll").contains("units") && b.at("roll").at("units").is_object();
+        if (each) s += " for each " + measured_unit_words(b.at("roll").at("units"), from_of(b.at("roll")));
         // M181 (D-198, F9): its modifiers ("+2 to that roll if this model was engaged with an enemy WARLORD unit").
         for (const Json& m : b.at("roll").value("modifiers", Json::array())) {
             if (m.contains("if_engaged_with")) {
@@ -2355,7 +2466,10 @@ std::string block_words(const Json& b) {
             s += (first ? "" : "; ") + (from == to ? std::to_string(from) : std::to_string(from) + "-" + std::to_string(to)) +
                  ": ";
             std::string results;
-            for (const Json& d : row.at("do")) results += (results.empty() ? "" : ", ") + block_words(d);
+            for (const Json& d : row.at("do")) {
+                results += (results.empty() ? "" : ", ") + block_words(d);
+                if (each && d.contains("mortal_wounds") && !d.at("mortal_wounds").contains("units")) results += " on that unit";
+            }
             if (row.value("select", false)) results += (results.empty() ? "" : ", ") + std::string("that unit is selected");
             s += results.empty() ? std::string("no effect") : results;
             first = false;
@@ -2456,7 +2570,9 @@ std::string block_words(const Json& b) {
             return "it can also lead the units its sentence names (in its datasheet's Leader list, 19.01)";
         }
         if (name == "core_definition") {  // M165 (D-171): a core ability's own text in a detachment's list (24.09)
-            return "the core ability of that name, as the core rules define it (applied by the engine)";
+            // M211b (D-244): not only core abilities (Designation Force's Signal Flares).
+            return "what the ability of that name does, as this detachment's or datasheet's text repeats it (applied for each "
+                   "unit that has it)";
         }
         if (name == "rule_listed") {  // M165 (D-171): an ability already on its datasheets
             return "the ability its datasheets already list (applied with them)";
@@ -2589,8 +2705,42 @@ std::string effect_words(const Json& effects, const Json& values = Json(), bool 
         // M188 (D-214, SM1): a model selected: the heal of the selected unit is that model's.
         const Json steps = e.value("do", Json::array());
         const bool model_selected = std::any_of(steps.begin(), steps.end(), [](const Json& b) { return b.contains("select_model"); });
+        // M211b (D-244): the options' names, and a step for each of the units selected together.
+        Json names = Json::array();
+        bool all_selected = false;
         for (const Json& b : steps) {
+            if (b.contains("choose") && b.at("choose").is_object()) names = b.at("choose").value("names", Json::array());
+            if (b.contains("select") && b.at("select").is_object()) all_selected = b.at("select").value("count", Json(1)) == "all";
+        }
+        for (Json b : steps) {
+            if (b.contains("if_option") && b.at("if_option").is_number_integer()) {
+                const int option = b.at("if_option").get<int>();
+                if (option >= 1 && option <= static_cast<int>(names.size())) b["if_option"] = names.at(static_cast<std::size_t>(option - 1));
+            }
+            if (all_selected && b.contains("test") && b.at("test").value("units", Json()) == "selected") b["test"]["units"] = "each_selected";
             std::string w = block_words(b);
+            // M211b (D-244): the rule's own unit's ("Then, your unit suffers 3D3 mortal wounds": ON MY POSITION).
+            if (b.contains("mortal_wounds") && b.at("mortal_wounds").is_object() && !b.at("mortal_wounds").contains("units") &&
+                b.size() == 1 && w.find("suffers") == std::string::npos) {
+                const std::string who = e.value("who", std::string());
+                const bool reaction = stratagem && e.contains("when");  // the unit its trigger is about (D-187's reaction)
+                w = (who == "trigger" || reaction ? "that unit suffers "
+                     : who == "selected"          ? "the selected unit suffers "
+                     : b.at("mortal_wounds").value("model", false) ? "this model suffers "
+                                                  : "this unit suffers ") + w;
+            }
+            // M211b (D-244): a modifier for the very models its effect is for says no more (Trench Fighters' REGIMENT ones).
+            if (b.contains("fight_on_death") && b.at("fight_on_death").contains("modifiers") && e.contains("models")) {
+                Json f = b;
+                for (Json& m : f["fight_on_death"]["modifiers"]) {
+                    if (m.contains("if") && m.at("if") == e.at("models")) m.erase("if");
+                }
+                w = block_words(f);
+            }
+            // M211b (D-244): an additional Order once per battle (Servo-scribes) is no additional Order each battle round.
+            if (b.contains("order_count") && e.value("limit", std::string()) == "once_per_battle") {
+                if (const std::size_t each = w.find(" each battle round"); each != std::string::npos) w.erase(each, 18);
+            }
             if (model_selected && b.contains("heal") && b.at("heal").value("units", std::string()) == "selected") {
                 w = "that model regains up to " + text_of(b.at("heal").at("dice")) + " lost wounds (app 02.02.04)";
             }
@@ -2601,6 +2751,14 @@ std::string effect_words(const Json& effects, const Json& values = Json(), bool 
         }
         if (e.contains("activation")) s = "it activates its " + e.at("activation").get<std::string>() + ": " + s;  // M188
         if (e.contains("if")) s = "if it is within " + e.at("if").at("in_aura").get<std::string>() + " range, " + s;
+        // M211b (D-244): a stratagem effect for some of its unit's models only (TRENCH FIGHTERS' REGIMENT models and its
+        // others, which read as two dice for each model).
+        if (stratagem && e.contains("models") && e.at("models").is_object()) {
+            const Json& m = e.at("models");
+            const bool others = m.size() == 1 && m.contains("not_keywords");
+            s = (others ? "for its models that are not " + joined(m.at("not_keywords"), " or ") : "for its " + unit_words(m, "models")) +
+                ": " + s;
+        }
         // M183 (D-209): a stratagem effect's own condition on its unit (D-164's "while": "if it is a VEHICLE unit")
         // and its own trigger (Mortis Snares' "each time an enemy unit ... ends a move").
         if (stratagem && e.contains("while") && e.at("while").is_object()) {
@@ -2805,12 +2963,19 @@ std::string rule_when_words(const Json& record, const Json& e) {
             Json one = w;
             one["on"] = o;
             static const std::vector<std::string> own = {"selected_to_shoot", "selected_to_fight", "selected_to_move",
-                                                         "ends_charge_move", "declares_charge", "targets_selected"};
+                                                         "ends_charge_move", "declares_charge", "targets_selected",
+                                                         "set_up"};  // M211b (D-244): Precision Drop, Servo-sentry
             if (!army && !one.contains("units") && o.is_string() &&
                 std::find(own.begin(), own.end(), o.get<std::string>()) != own.end()) {
                 one["units"] = "self";
             }
             std::string part = when_words_with_rounds(one);  // M168b (D-175): its battle rounds and targets too
+            // M211b (D-244): what its distances are measured from ("another ASTRA MILITARUM unit within 6\" of this model").
+            if (!army) {
+                const std::string who = e.value("who", std::string());
+                const bool model = (who == "this_model" || who == "bearer") && w.value("from", std::string()) != "unit";
+                part = measured_words(part, model ? " of this model" : " of this unit");
+            }
             if (!out.empty() && part.rfind("Just ", 0) == 0) part[0] = 'j';  // "...; or just after ..."
             out += (out.empty() ? "" : "; or ") + part;
         }
@@ -2845,6 +3010,14 @@ std::string rule_when_words(const Json& record, const Json& e) {
 
 }  // namespace
 
+std::string order_to_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
+    if (!state.army_rules || record >= state.army_rules->records.size()) return {};
+    const Json& r = state.army_rules->records[record].json;
+    if (!r.contains("effects") || effect >= r.at("effects").size()) return {};
+    const Json& e = r.at("effects").at(effect);
+    return e.contains("order") && e.contains("to") ? unit_words(e.at("to"), "units") : std::string();
+}
+
 RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint32_t effect) {
     RuleCard card;
     if (!state.army_rules || record >= state.army_rules->records.size()) return card;
@@ -2853,7 +3026,33 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     if (!r.json.contains("effects")) return card;  // M168 (D-174): a muster rule alone (Masters of Misdirection)
     const Json& effects = r.json.at("effects");
     if (effect >= effects.size()) return card;
-    const Json& e = effects.at(effect);
+    // M164 (D-170), M211b (D-244): a "chosen" option's name, from the record's choice kept under that name, or another
+    // record's (Yarrick's three abilities read Hero of Hades Hive's).
+    Json e = effects.at(effect);
+    const auto name_option = [&state, record](Json& filter) {
+        if (!filter.is_object() || !filter.contains("chosen")) return;
+        Json& c = filter.at("chosen");
+        const std::vector<core::RuleRecord>& all = state.army_rules->records;
+        for (std::size_t i = 0; i < all.size() && !c.contains("name"); ++i) {
+            const Json& json = all[i == 0 ? record : i <= record ? i - 1 : i].json;  // its own first
+            for (const Json& other : json.value("effects", Json::array())) {
+                for (const Json& d : other.value("do", Json::array())) {
+                    if (!d.contains("choose") || !d.at("choose").is_object()) continue;
+                    const Json& ch = d.at("choose");
+                    const auto n = c.at("option").get<std::size_t>();
+                    if (ch.value("as", std::string()) == c.at("as").get<std::string>() && ch.contains("names") && n >= 1 &&
+                        n <= ch.at("names").size()) {
+                        c["name"] = ch.at("names").at(n - 1);
+                    }
+                }
+            }
+        }
+    };
+    if (e.contains("while")) name_option(e.at("while"));
+    if (e.contains("when") && e.at("when").is_object() && e.at("when").contains("if") && e.at("when").at("if").is_object() &&
+        e.at("when").at("if").contains("unit")) {
+        name_option(e.at("when").at("if").at("unit"));
+    }
     card.when = rule_when_words(r.json, e);
     if (e.contains("doctrine")) {  // M173 (D-180): a Combat Doctrine's own effect
         card.when = "While the " + doctrine_name(e.at("doctrine").get<std::string>()) + " is active for its unit";
@@ -2865,20 +3064,6 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     // M163 (D-169): the effect's own "while" (D-164: a condition on the rule's unit; an army's on each unit).
     if (e.contains("while") && e.at("while").is_object()) {
         Json w = e.at("while");
-        if (w.contains("chosen")) {  // M164 (D-170): the option's name, from the record's choice kept under that name
-            Json& c = w.at("chosen");
-            for (const Json& other : effects) {
-                for (const Json& d : other.value("do", Json::array())) {
-                    if (!d.contains("choose") || !d.at("choose").is_object()) continue;
-                    const Json& ch = d.at("choose");
-                    const auto i = c.at("option").get<std::size_t>();
-                    if (ch.value("as", std::string()) == c.at("as").get<std::string>() && ch.contains("names") && i >= 1 &&
-                        i <= ch.at("names").size()) {
-                        c["name"] = ch.at("names").at(i - 1);
-                    }
-                }
-            }
-        }
         const bool on_battlefield = w.value("on_battlefield", false);
         w.erase("on_battlefield");
         std::string cond;
@@ -2901,7 +3086,22 @@ RuleCard rule_card(const core::GameState& state, std::uint32_t record, std::uint
     if (e.value("who", std::string()) == "trigger" && e.contains("when") && e.at("when").value("on", Json()) == "selected_to_fight") {
         card.who = "that enemy unit";
     }
+    if (e.contains("when") && e.at("when").is_object() && e.at("when").contains("holders")) card.who = "that unit";  // D-244
     card.effect = effect_words(Json::array({e}), r.json.value("values", Json()));
+    // M211b (D-244): an Order whose definition holds nothing ("On My Signal") does what the record's rules heard by the units
+    // it affects do (a trigger's "holders").
+    if (e.contains("order") && e.value("do", Json::array()).empty()) {
+        card.effect.clear();
+        for (std::uint32_t i = 0; i < effects.size(); ++i) {
+            const Json when = effects.at(i).value("when", Json());
+            if (!when.is_object() || !when.contains("holders") || when.at("holders").value("order", Json()) != e.at("order")) continue;
+            const RuleCard rule = rule_card(state, record, i);
+            std::string does = rule.effect;
+            if (!does.empty()) does[0] = static_cast<char>(std::tolower(static_cast<unsigned char>(does[0])));
+            if (!does.empty() && does.back() == '.' && !rule.limit.empty()) does = does.substr(0, does.size() - 1) + " (" + rule.limit + ").";
+            card.effect += (card.effect.empty() ? "" : " ") + rule.when + ": " + does;
+        }
+    }
     std::string limit = e.value("limit", std::string());
     std::replace(limit.begin(), limit.end(), '_', ' ');
     // Codex on PR 121 (D-170): a limit shared by the army's units with the rule.

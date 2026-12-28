@@ -774,6 +774,13 @@ unit within 6" (our own against it) and held for a better spot, its unit kept st
 units be targeted weighed with the shot it unlocks (`unlock_targets`); and it fixed the soak's fallbacks (several OFFICERs
 taken for a loop, [TWIN-LINKED] after a re-roll, a Move rolled as the unit is selected). With army rules off every game
 plays as before; saves and replays keep format 9.
+M211b (batch 4.5, D-244) made the client for the batch: issuing an Order has a panel of its own (each Order once with its
+effect and a button per unit), Orders show in the datasheet window, the units' tags and the stratagem drawer's "ORDERS"
+section, the Deathstrike's marker shows its 6" and the units in it, our own in red, while it is placed, aimed or stands,
+the forecast lists every unit the missile hits with our own as losses (never the default choice), and the builder joins a
+Loyal Protector as it is added; the batch's 242 cards were read against their texts (25 phrases fixed, other factions'
+cards too), and eight OFFICERs' "Orders" records corrected: in an attached unit the Orders are the OFFICER's own model's
+(`"who": "this_model"`; four replays regenerated on purpose). The engine's code is unchanged.
 The finished
 milestones are in `docs/plan_archive.md`.
 
@@ -1634,6 +1641,14 @@ Charge, pile-in and consolidation rules contain "if possible" and "as close as p
   its own action to follow, `unlock_targets`), `Simulator::rolled` (a plan stops where the bot's own dice were rolled), and
   the loop guard reading Orders, a window's rules and the one being resolved; tests pin the older bot with
   `wh40k::test::without_m211`.
+- M211b's client for batch 4.5 (D-244), in `client_2d/logic/`: `order_choice.hpp` (`order_choice`: an issue_order decision
+  grouped by Order, drawn by `DecisionPanel::draw_orders`), `unit_order_lines`, `side_orders_view`, `orders_left_text` and
+  `order_status_text` (`army_rules_view.hpp`), `warhead_view.hpp` (`warhead_views`: the target markers whose missile is
+  unspent and the one being placed; `warhead_shot`, `warhead_refusal`, `marker_only_label`), `missile_hits`
+  (`attack_forecast.hpp`: a missile that hits its own side is never `best`), `ArmyBuilder`'s `join_those_that_must`, and the
+  tests' `cards_of` (`tests/support/record_cards.hpp`: record files rendered as their cards). Read a [PLASMA WARHEAD] by
+  form, never a rule's name; a model's own allowance or ability in a record is `"who": "this_model"`, or every model of its
+  attached unit has it.
 - M213's forms (D-243): what a transport capacity says of a model or a load is read only in
   `core/model/transport_rules.hpp` (`transport_refusals`, `transport_place`, `transport_cost`, `transport_load_problem`,
   `TransportLoad`), by `transport_problems` (`core/data/army_list.cpp`) and by `unit_load` / `capacity_problem`

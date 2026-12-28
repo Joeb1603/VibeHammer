@@ -130,6 +130,16 @@ Added in M145 (the rules inventory, D-147):
 - `--open-notice 1` opens the pre-game notice over the game the run starts (an interactive battle start opens it
   itself; a scripted run doesn't).
 
+Added in M211b (the client for Astra Militarum, D-244):
+- On Linux the mouse can be scripted after all: under `Xvfb`, fake events sent through `libXtst.so.6` (`XTestFakeMotionEvent`,
+  `XTestFakeButtonEvent`, `XTestFakeKeyEvent`, from Python's `ctypes`) reach the client, and `import -window root` takes the
+  picture. Leave about half a second after each click.
+- `--marker-at <x>,<y>` (inches) puts the spot a rule's marker is being placed on there instead of at the mouse: the
+  Deathstrike's 6" circle with the units in it, and the panel's list of them.
+- `M211b_Screens.DISABLED_WriteSavesOfTheOrdersAndTheMissile` (with `WH40K_SCREEN_DIR`) writes the saves to look at them
+  with `--load <save> --screenshot <png>`: issuing an Order, an Order in effect (with `--open-stratagems A` and
+  `--open-sheet`), the marker being placed (with `--marker-at`) and the missile aimed.
+
 Added in M153 (the client for army rules, D-155):
 - `--open-stratagems A|B` opens the stratagem drawer (S in the game, D-190 part 28) on that side: the stratagems usable
   now, later this turn and not this turn. The drawer exists only with army rules on.

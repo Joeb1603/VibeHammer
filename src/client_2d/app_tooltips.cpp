@@ -17,6 +17,23 @@ void App::draw_aura_marks() {
     }
 }
 
+void App::draw_warheads() {
+    // M211b (D-244): the marker being placed at the mouse (a human's), and those standing; not while the missile is aimed
+    // (draw_missile_aim draws that one strong).
+    std::optional<core::Position> spot;
+    if (mode_ == Mode::Play && session_ && session_->pending() && !board_waits()) {
+        const Vector2 mouse = GetMousePosition();
+        if (!ImGui::GetIO().WantCaptureMouse && CheckCollisionPointRec(mouse, board_area())) {
+            const core::Position at = camera_.to_world(mouse);
+            const core::GameState& gs = state();
+            if (at.x >= 0.0f && at.y >= 0.0f && at.x <= gs.battlefield.width_mm && at.y <= gs.battlefield.depth_mm) spot = at;
+        }
+        if (cli_marker_at_) spot = cli_marker_at_;
+    }
+    warheads_ = warhead_views(state(), spot);
+    for (const WarheadView& v : warheads_) draw_warhead(state(), v, v.placing);
+}
+
 void App::draw_ring_tooltip(const core::Position& at) {
     std::vector<RingKind> kinds;
     for (const Circle& c : ring_circles_) {
@@ -26,7 +43,8 @@ void App::draw_ring_tooltip(const core::Position& at) {
     const std::vector<std::string> terrain = terrain_tooltip(state(), at);  // M88 (D-087)
     std::vector<std::string> objectives = objective_tooltip(state(), at);  // M109 (D-111)
     for (std::string& line : mission_tooltip(state(), at)) objectives.push_back(std::move(line));  // M133 (D-135)
-    const std::vector<std::string> auras = aura_tooltip(state(), auras_, at);  // M153 (D-155)
+    std::vector<std::string> auras = warhead_tooltip(state(), warheads_, at);  // M211b (D-244)
+    for (std::string& line : aura_tooltip(state(), auras_, at)) auras.push_back(std::move(line));  // M153 (D-155)
     if (kinds.empty() && terrain.empty() && objectives.empty() && auras.empty()) return;
     // The review of 2026-12-26 (D-190 part 23): the board is read, not covered. Resting on it says in one dim line what
     // is there; the rules behind it show only while Alt is held.

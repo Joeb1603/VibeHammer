@@ -293,7 +293,8 @@ public:
     std::optional<std::string> rename(core::Side side, const std::string& name);
     // A new unit of the datasheet with core's playable defaults (default_unit), appended and selected. Refused for a
     // datasheet of another faction, at the copy limit, or when no playable unit can be made (M173, D-180: or one a
-    // detachment rule says the army cannot include).
+    // detachment rule says the army cannot include). M211b (D-244): a unit that must join another (a Loyal Protector and a
+    // COMMAND SQUAD, D-240) joins it at once when there is exactly one it can join, whichever of the two is added last.
     std::optional<std::string> add_unit(core::Side side, const std::string& unit_file);
     // M107 (D-109): a removed unit's leader and support units are no longer attached; the other attachments keep their
     // bodyguards. A copy is not attached (one leader per bodyguard, 24.22).
@@ -541,6 +542,7 @@ public:
     [[nodiscard]] const nlohmann::json* terrain() const { return terrain_ ? &*terrain_ : nullptr; }
 
 private:
+    void join_those_that_must(core::Side side);  // M211b (D-244)
     // M140 (D-142): what the add-unit list and the coverage read of a datasheet, read once (the resolver's datasheet).
     struct SheetInfo {
         bool loads = false;

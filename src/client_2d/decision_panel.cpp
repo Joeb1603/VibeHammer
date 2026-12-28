@@ -31,6 +31,7 @@
 #include "panel_cards.hpp"
 #include "rules_help.hpp"
 #include "terrain_view.hpp"
+#include "warhead_view.hpp"
 
 namespace wh40k::client {
 
@@ -506,6 +507,7 @@ void DecisionPanel::sync_cards(const GameSession& session) {
     }
     secondary_ = secondary_choice(gs, view_.buttons);
     secondary_pick_.reset();
+    orders_ = order_choice(gs);
     fight_order_ = fight_order(gs, you_, &session.log());
     named_areas_ = named_terrain_areas(gs, view_.buttons);
     // The units that can be picked to fight, each with its one way to (a unit with two is picked on the board).
@@ -695,9 +697,49 @@ std::vector<core::GameAction> DecisionPanel::draw(const GameSession& session,
         if (auto a = draw_secondary()) return {*a};
         return {};
     }
+    if (orders_) {
+        if (auto a = draw_orders()) return {*a};
+        return {};
+    }
     if (board != nullptr && board->active()) return draw_board_mode(session, *board, selected_model);
     if (auto a = draw_sidebar_mode(session, selected_model)) return {*a};
     return {};
+}
+
+std::optional<core::GameAction> DecisionPanel::draw_orders() {
+    // M211b (D-244): each Order once, with what it does, over a button per unit it can be issued to. Issuing no more has no
+    // key: it would lose the Orders left.
+    const OrderChoice& c = *orders_;
+    std::optional<core::GameAction> chosen;
+    {
+        const theme::FontScope font(theme::fonts().heading, 0.95f);
+        ImGui::TextColored(theme::kAmber, "%s", theme::upper(c.rule).c_str());
+    }
+    theme::heading(c.question.c_str(), 1.6f);
+    set_headline(c.question);
+    ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
+    ImGui::TextWrapped("%s", c.help.c_str());
+    ImGui::PopStyleColor();
+    for (std::size_t g = 0; g < c.groups.size(); ++g) {
+        ImGui::PushID(static_cast<int>(g));
+        ImGui::Spacing();
+        ImGui::Spacing();
+        theme::heading(c.groups[g].order.c_str(), 1.15f);
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kTextDim);
+        ImGui::TextWrapped("%s", c.groups[g].effect.c_str());
+        ImGui::PopStyleColor();
+        ButtonRow row(&hover_);
+        for (std::size_t i = 0; i < c.groups[g].answers.size(); ++i) {
+            const OrderAnswer& a = c.groups[g].answers[i];
+            ImGui::PushID(static_cast<int>(i));
+            if (row.button(a.label)) chosen = a.action;
+            if (ImGui::IsItemHovered()) hovered_units_ = {a.unit};
+            ImGui::PopID();
+        }
+        ImGui::PopID();
+    }
+    if (primary_button(c.done, false, nullptr, true)) chosen = c.done_action;
+    return chosen;
 }
 
 void DecisionPanel::note_hover(const core::GameState& gs, const core::GameAction& action) {
@@ -1231,9 +1273,18 @@ std::vector<core::GameAction> DecisionPanel::draw_board_mode(const GameSession& 
                 row.restart();
                 ImGui::Spacing();
             }
+            // M211b (D-244): a unit selected to shoot with no weapon, for its target marker alone (D-240).
+            const auto* no_shots = std::get_if<core::action::Shoot>(&steps[i]);
+            if (!board.marker_only() || (no_shots != nullptr && !no_shots->shots.empty())) no_shots = nullptr;
+            if (no_shots != nullptr) label = marker_only_label(gs, no_shots->unit);
             // A grouped stratagem's button shows its target alone; its summary is still looked up by the whole label.
             if (row.button(label, &full_label)) chosen = steps[i];
             note_hover(gs, steps[i]);
+            if (no_shots != nullptr) {
+                app::theme::item_tooltip("%s fires no weapon this phase: it only sets where its missile will land. It can't "
+                                         "fire the missile in the same phase.",
+                                         unit_player_name(gs, no_shots->unit).c_str());
+            }
             // D-099 (M97): an Explosives button at the Shoot step: its unit is outlined in gold while hovered.
             if (const auto* use = std::get_if<core::action::UseStratagem>(&steps[i]);
                 use != nullptr && use->stratagem == core::Stratagem::Explosives) {

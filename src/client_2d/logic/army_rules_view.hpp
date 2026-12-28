@@ -81,9 +81,11 @@ struct UsedRule {
 // round" (the levels counted only where a psychic limit holds), "Psychic abilities: Veil of Time (level 1), ..."; empty
 // for a unit that is no psyker and has none.
 [[nodiscard]] std::vector<std::string> unit_psychic_lines(const core::GameState& state, const core::Unit& unit);
-// Both, doctrines first (the datasheet window's and the selected unit's lines).
+// Doctrines first, then its Orders (unit_order_lines), then the psychic lines (the datasheet window's and the selected
+// unit's lines).
 [[nodiscard]] std::vector<std::string> unit_rule_state_lines(const core::GameState& state, const core::Unit& unit);
-// Short tags for a unit's row in the army list: "Assault Doctrine", "psyker 1/2"; empty with none.
+// Short tags for a unit's row in the army list: "Assault Doctrine", "Order: Take Aim!", "2 Orders left", "psyker 1/2";
+// empty with none.
 [[nodiscard]] std::vector<std::string> unit_rule_tags(const core::GameState& state, const core::Unit& unit);
 
 // A side's Combat Doctrines (D-180): each with what it does, how often the side has selected it this battle, whether it
@@ -100,6 +102,44 @@ struct DoctrineView {
 [[nodiscard]] std::vector<DoctrineView> side_doctrine_views(const core::GameState& state, core::Side side);
 // "Selected once this battle; can't be selected again", "Not selected yet", ...
 [[nodiscard]] std::string doctrine_status_text(const DoctrineView& view);
+
+// ---- Astra Militarum's Orders (M211b, D-244) ----
+
+// The Orders affecting `unit` now (D-232, OR1, OR4), each with how long and what it does: "Take Aim! Order active until
+// the start of your next Command phase: ..." ("shared with it by Kasrkin 3" where another unit shares it); then each of
+// its OFFICER models that can issue Orders: "Cadian Castellan: 1 Order left to issue this battle round". Empty with no
+// Orders in play.
+[[nodiscard]] std::vector<std::string> unit_order_lines(const core::GameState& state, const core::Unit& unit);
+
+// An Order one side's rules define: what it does, which units it can be issued to (empty: any its OFFICERs can order) and
+// the units it affects now.
+struct OrderView {
+    std::string title;   // "Take Aim!"
+    std::string effect;  // its definition's words
+    std::string to;      // "ARMOURED SKIRMISHER units"
+    std::vector<core::UnitId> affects;
+    friend bool operator==(const OrderView&, const OrderView&) = default;
+};
+// An OFFICER model that can issue Orders now, and how many it has left this battle round (core's orders_left).
+struct OfficerView {
+    core::UnitId unit{};
+    std::string model;  // its type: "Cadian Castellan"
+    int left = 0;
+    std::optional<core::UnitId> embarked_in;  // it issues them from within that TRANSPORT
+    friend bool operator==(const OfficerView&, const OfficerView&) = default;
+};
+struct OrdersView {
+    std::vector<OfficerView> officers;  // in unit order, the embarked ones last
+    std::vector<OrderView> orders;      // in record order (side_orders)
+    friend bool operator==(const OrdersView&, const OrdersView&) = default;
+};
+// Empty with army rules off or when the side's records define no Order.
+[[nodiscard]] OrdersView side_orders_view(const core::GameState& state, core::Side side);
+// "3 Orders left this battle round: 2 with Cadian Castellan 1, 1 with Ursula Creed 4", "No Orders left this battle round",
+// "No OFFICER can issue Orders now".
+[[nodiscard]] std::string orders_left_text(const core::GameState& state, const OrdersView& view);
+// "Affects Kasrkin 3", "Affects no unit now".
+[[nodiscard]] std::string order_status_text(const core::GameState& state, const OrderView& view);
 
 // ---- Rule markers (M168b, D-175) ----
 

@@ -41,6 +41,7 @@ add_library(wh40k_client_logic STATIC
     reaction_card.cpp
     stratagem_drawer.cpp
     roll_chips.cpp
+    order_choice.cpp
     secondary_choice.cpp
     turn_story.cpp
     word_case.cpp
@@ -52,6 +53,7 @@ add_library(wh40k_client_logic STATIC
     reroll_picks.cpp
     stratagem_picks.cpp
     army_rules_view.cpp
+    warhead_view.cpp
     retarget_picks.cpp
     roster_file.cpp
     scenario_army_rules.cpp

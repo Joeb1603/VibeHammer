@@ -1734,10 +1734,13 @@ the coverage report rather than merging it.
       the odds, a stratagem that unlocks targets weighed with its shot, each behind a key (`D241_*`), and the soak's known
       fallbacks fixed; the full `ctest`, the identity set with army rules off unchanged, the soak with army rules on.
       Results: `target_marker`, `attack_facts` and `unlock_targets`, all on; no fallback left in the soak.
-    - **M211b: the client** (D-244). Acceptance: every card of the batch read against its text (D-209's way) and the
+    - ✅ Done. **M211b: the client** (D-244). Acceptance: every card of the batch read against its text (D-209's way) and the
       misreadings fixed; Orders in the datasheet window and the sidebar; the target marker's 6" and the units in it, our own
       too, on the board and in the forecast; a Loyal Protector joined to a COMMAND SQUAD as it is added; the player-facing
       claims checked (D-201 section 5).
+      Results: 242 cards read, 25 phrases fixed (other factions' cards too); eight OFFICERs' Orders records corrected (an
+      attached OFFICER's Orders are its own model's) and four replays regenerated on purpose; issuing an Order has its own
+      panel; the missile's circle and forecast name our own units as losses; `D244_*`, `M211b_*`.
 14. **M212: the review** (high). D-177's pattern; batch 4.6 proposed.
 
 M201-M206 can run at once; M207-M210 start as what they need merges (D-230 section 3).

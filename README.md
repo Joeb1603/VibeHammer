@@ -9,8 +9,8 @@ real mission pack or a mission of our own.
 - **The full core rules**: every phase, every core ability, weapon ability and stratagem, checked rule by rule.
 - **The mission pack**: 5 force dispositions, 25 primary and 18 secondary mission cards, all 45 layouts.
 - **Any army**: build a list for any of the 36 factions, or import one from New Recruit or BattleScribe.
-- **Army rules as data**: Chaos Space Marines and Tyranids play with all their own rules, and Space Marines with many
-  of their detachments, chapters included.
+- **Army rules as data**: Chaos Space Marines, Tyranids, Space Marines with every chapter, and Astra Militarum play with
+  all their own rules; Necrons and the Knights with most of theirs.
 - **A bot that plays the mission** and never cheats.
 
 ## Download and play
@@ -111,10 +111,12 @@ effect once it is written up as a record the engine reads (`data/rules/`). So fa
 |---|---|
 | Chaos Space Marines (with its allied units) | All of them |
 | Tyranids | All of them |
-| Space Marines | Gladius Task Force, the fifteen 1-DP detachments, and the twelve detachments of the Black Templars, Blood Angels, Dark Angels and Space Wolves; Combat Doctrines, the datasheet abilities, the other chapters' detachments and four rules of those above (Devout Push, Singular Will, Master of Wolves, Tactical Focus) are in progress |
-| Everyone else | Mostly shown as text, marked "not applied" (the game says so before it starts); datasheets shared with the factions above, such as Chaos Daemons and Chaos Knights, keep their applied abilities |
+| Space Marines, every chapter and Deathwatch (with their allied units) | All of them |
+| Astra Militarum | All of them, Orders and the Deathstrike's missile included |
+| Necrons, Imperial Knights, Chaos Knights | Most of them; the rest are in progress |
+| Everyone else | Mostly shown as text, marked "not applied" (the game says so before it starts); datasheets shared with the factions above, such as Chaos Daemons and the Titans, keep their applied abilities |
 
-The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** switch on the New battle page turns them off for a core-rules-only game.
+Crucible content is left out for every faction. The numbers for each faction are in `docs/dev/coverage/army_rules.md`. The **Army rules** switch on the New battle page turns them off for a core-rules-only game.
 
 ## The bot
 
@@ -131,7 +133,7 @@ The numbers for every faction are in `docs/dev/coverage/army_rules.md`. The **Ar
 ## What's not in yet
 
 - Terrain heights: floors, climbing and Plunging Fire's height clause (terrain is 2D footprints).
-- Army rules beyond Chaos Space Marines, Tyranids and part of Space Marines (in progress, faction by faction).
+- Army rules beyond the factions in the table above (in progress, faction by faction).
 - The bot takes the first option for its secondary missions.
 - The client has been checked by tests and screenshots more than by long games played by mouse: please report
   anything that doesn't work or feels clumsy.

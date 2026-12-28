@@ -7,6 +7,7 @@
 #include "core/rules/characteristics.hpp"
 #include "core/rules/scoring_forecast.hpp"
 #include "unit_style.hpp"
+#include "warhead_view.hpp"
 
 namespace wh40k::client {
 
@@ -37,6 +38,21 @@ bool one_big_model(const AttackForecast& f) { return f.target_models == 1 && f.t
 
 }  // namespace
 
+MissileHits missile_hits(const core::GameState& state, const core::GameAction& action,
+                         const std::vector<AttackForecast>& forecasts) {
+    MissileHits hits;
+    const std::optional<WarheadView> missile = warhead_shot(state, action);
+    if (!missile) return hits;
+    const auto cast = [&](const std::vector<core::UnitId>& units, std::vector<AttackForecast>& out) {
+        for (const core::UnitId id : units) {
+            if (const std::optional<AttackForecast> f = at_target(forecasts, id)) out.push_back(*f);
+        }
+    };
+    cast(missile->enemies, hits.enemies);
+    cast(missile->own, hits.own);
+    return hits;
+}
+
 std::string forecast_text(const AttackForecast& f) {
     const std::string rolls = "Expected: " + one_decimal(f.hits) + " hits, " + one_decimal(f.unsaved) + " unsaved, ";
     if (one_big_model(f)) return rolls + forecast_short(f);
@@ -62,8 +78,9 @@ std::optional<BestChoice> best_choice(const std::vector<core::GameAction>& choic
     if (!forecaster) return std::nullopt;
     std::optional<BestChoice> best;
     for (std::size_t i = 0; i < choices.size(); ++i) {
-        const std::optional<AttackForecast> f = at_target(forecaster(state, choices[i]), target);
-        if (!f) continue;
+        const std::vector<AttackForecast> all = forecaster(state, choices[i]);
+        const std::optional<AttackForecast> f = at_target(all, target);
+        if (!f || !missile_hits(state, choices[i], all).own.empty()) continue;  // D-244: never one that hits its own side
         if (!best || better(*f, best->forecast)) best = BestChoice{i, *f};
     }
     return best;
@@ -77,9 +94,12 @@ void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& sta
         MenuEntry& e = menu[i];
         e.best = false;
         if (e.custom || e.cancel || !e.target) continue;
-        e.forecast = at_target(forecaster(state, e.action), *e.target);
+        const std::vector<AttackForecast> all = forecaster(state, e.action);
+        e.forecast = at_target(all, *e.target);
+        e.missile = missile_hits(state, e.action, all);
         if (!e.forecast) continue;
         ++forecasts;
+        if (!e.missile.own.empty()) continue;
         if (!best || better(*e.forecast, *menu[*best].forecast)) best = i;
     }
     if (best && forecasts > 1) menu[*best].best = true;

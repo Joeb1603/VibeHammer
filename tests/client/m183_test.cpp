@@ -3,64 +3,17 @@
 
 #include <gtest/gtest.h>
 
-#include <filesystem>
 #include <map>
-#include <optional>
 #include <string>
 #include <vector>
 
-#include <nlohmann/json.hpp>
-
-#include "core/rules/record_effects.hpp"
-#include "core/state/stratagems.hpp"
-#include "stratagem_picks.hpp"
-#include "support/army_rules_helpers.hpp"
-#include "support/engine_helpers.hpp"
-#include "test_helpers.hpp"
+#include "support/record_cards.hpp"
 
 using namespace wh40k::core;
 using namespace wh40k::client;
 using namespace wh40k::test;
-using Json = nlohmann::json;
 
 namespace {
-
-// Every card of the named record files (paths under data/rules/), one game for all, keyed by the file's path: a
-// stratagem's WHEN, TARGET and EFFECT, a rule's cards each as WHEN | WHO | EFFECT.
-std::map<std::string, std::string> cards_of(const std::vector<std::string>& files) {
-    Json scenario = with_stock_rules(small_battle(
-        {unit_json("chaos_chaos_space_marines/legionaries.json",
-                   {{"Aspiring Champion", 1, {"Close combat weapon", "Bolt pistol", "Boltgun"}},
-                    {"Legionary w/ boltgun", 4, {"Boltgun", "Bolt pistol", "Close combat weapon"}}},
-                   30.0f)},
-        {unit_json("tyranids/termagants.json", {{"Termagants", 10, {"Fleshborer", "Chitinous claws and teeth"}}}, 20.0f)}));
-    for (const std::string& file : files) {
-        const std::filesystem::path f = repo_root() / "data/rules" / file;
-        const RuleRecord r = parse_rule_record(read_json_file(f), f.string());
-        InventoryRule rule{r.key, "m183:" + file, r.hash, {}, RuleStatus::Record, "D-148: by its record"};
-        scenario["army_rules"]["A"]["rules"].push_back(Json(rule));
-        scenario["army_rules"]["records"].push_back(r.json);
-    }
-    const GameState gs = build(scenario);
-    std::map<std::string, std::string> out;
-    for (std::uint32_t r = 0; r < gs.army_rules->records.size(); ++r) {
-        const std::string name = record_name(gs, r);
-        if (name.rfind("m183:", 0) != 0) continue;
-        const RuleRecord& record = gs.army_rules->records[r];
-        std::string& all = out[name.substr(5)];
-        if (record.stratagem) {
-            const std::optional<StratagemCard> sc = stratagem_card(gs, record_stratagem(r));
-            if (sc) all += sc->when + " | " + sc->target + " | " + sc->effect + "\n";
-            continue;
-        }
-        if (!record.json.contains("effects")) continue;
-        for (std::uint32_t e = 0; e < record.json.at("effects").size(); ++e) {
-            const RuleCard card = rule_card(gs, r, e);
-            all += card.when + " | " + card.who + " | " + card.effect + "\n";
-        }
-    }
-    return out;
-}
 
 bool has(const std::string& text, const std::string& part) { return text.find(part) != std::string::npos; }
 
@@ -99,7 +52,7 @@ TEST(D209_Cards, EachConditionTheRecordHoldsIsWorded) {
         // G16: a summed roll's "one die" re-rolls it whole (app 01.05.02, D-149).
         {"imperium_space_marines/linebreaker_onslaught.json", {"(all of its dice)"}},
         // G17: a step done for one option only, whatever the step.
-        {"imperium_space_marines/shadow_masters.json", {"if the rule's choice was option 1, those attacks don't stop"}},
+        {"imperium_space_marines/shadow_masters.json", {"if you selected Not prevented from being hidden, those attacks don't stop"}},
         // G24, G27: a branch keeps its keywords; a list inside a list is bracketed.
         {"imperium_blood_angels/unto_the_burning_skies.json",
          {"is a THE SANGUINOR unit or is an ADEPTUS ASTARTES JUMP PACK unit that is not within Engagement Range"}},

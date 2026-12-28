@@ -353,7 +353,9 @@ void App::press(Vector2 mouse, const std::optional<HoveredModel>& hovered) {
         update_drop(*drag_);
         return;
     }
-    if (!hovered) {
+    // M211b (D-244): a rule's marker can go anywhere on the battlefield, a model's base included: the click is its spot's
+    // (marker_click on release), not the model's.
+    if (!hovered || marker_click(state(), camera_.to_world(mouse))) {
         // D-035: a press on nothing clickable starts the measuring ruler; on release it is a click
         // (empty_click) unless the cursor moved past the drag threshold.
         measure_ = Measure{camera_.to_world(mouse), mouse};

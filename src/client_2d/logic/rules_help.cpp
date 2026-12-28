@@ -58,7 +58,7 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             core::to_string(a.x) + " mortal wounds" +
                             (a.x.is_fixed() ? std::string{} : std::string{" (rolled for each unit)"}) +
                             ", friend and foe alike. A model destroyed by an attack rolls once the attacking unit's "
-                            "attacks are resolved.";
+                            "attacks are resolved. Some army rules make it happen on a lower roll.";
                 h.in_this_game = true;  // M104 (D-106)
             } else if constexpr (std::is_same_v<T, ua::DeepStrike>) {
                 h.summary = "When the unit arrives from Strategic Reserves (an ingress move, 20.04), if every model has "
@@ -102,7 +102,8 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
                             "unit its datasheet lists, forming one attached unit with it (19.01): the bodyguard's "
                             "models take attacks first (its CHARACTER models' groups come last, 05.03) and its T is "
                             "used (19.02); each model keeps its own keywords and abilities (19.03, 19.04). Each "
-                            "bodyguard unit can have one leader and one support unit.";
+                            "bodyguard unit can have one leader and one support unit (a datasheet's own rule can allow "
+                            "two leaders).";
                 h.in_this_game = true;  // M107 (D-109)
             } else if constexpr (std::is_same_v<T, ua::LoneOperative>) {
                 // M107 (D-109): an attached unit has it while every model in it has it (the app's 24.24.01).
@@ -126,7 +127,8 @@ HelpEntry unit_ability_help(const core::UnitAbility& ability) {
             } else if constexpr (std::is_same_v<T, ua::Support>) {
                 h.summary = "Before the battle it can be attached to one bodyguard unit its datasheet lists, as a Leader "
                             "can (19.01), forming one attached unit with it; a support unit in an army list must be "
-                            "attached (25.04). Each bodyguard unit can have one leader and one support unit.";
+                            "attached (25.04). Each bodyguard unit can have one leader and one support unit (a "
+                            "datasheet's own rule can allow two leaders).";
                 h.in_this_game = true;  // M107 (D-109)
             } else if constexpr (std::is_same_v<T, ua::SuperHeavyWalker>) {
                 h.summary = "In a Normal, Advance or Fall Back move its models move through models (not TITANIC ones) "
@@ -578,7 +580,7 @@ HelpEntry transports_help() {
                 "enemies, battle-shocked, no charge). When the TRANSPORT is destroyed, once the attacks are resolved and "
                 "before its Deadly Demise, each embarked unit makes an emergency disembark: a hazard roll per model, "
                 "set up wholly within 6\" (engaged only if it can't otherwise), models that can't be set up are "
-                "destroyed, battle-shocked, no charge. Some TRANSPORTs' own rules add an Assault disembark after "
+                "destroyed, battle-shocked, no charge. Some rules, a TRANSPORT's own or the unit's, add an Assault disembark after "
                 "the TRANSPORT's Normal move (set up wholly within 3\", and the unit can still charge) or a Shock "
                 "disembark after its Advance move (wholly within 3\", no charge) (the app's 18.06, 18.07; D-189).";
     h.rule = "18.01-18.05";

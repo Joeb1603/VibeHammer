@@ -530,3 +530,7 @@ On Windows the same two tests are `build/default/tests/Debug/wh40k_tests.exe` an
   one unit, and it and the other unit within 3" of it take battle-shock tests before the attacks; it stops once those are
   resolved. Every other replay is byte for byte the same; the generators of `m207_orders.json` and
   `m208_hasty_extraction.json` keep M209's rules out (`m209_rule_names`).
+- M211b (D-244): no format change. `m207_orders.json`, `m208_hasty_extraction.json`, `m209_tremor_quake.json` and
+  `m210_long_tail.json` are regenerated on purpose: the Cadian Castellan's "Orders" record in their starting states gained
+  `"who": "this_model"` (D-244 section 2), the only difference in each; their steps are the same. Every other replay is byte
+  for byte the same.

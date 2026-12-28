@@ -32,6 +32,7 @@
 
 #include "army_builder.hpp"
 #include "core/data/army_list.hpp"
+#include "core/geometry/primitives.hpp"
 #include "saved_game.hpp"
 #include "settings.hpp"
 
@@ -96,6 +97,7 @@ struct LaunchOptions {
     std::vector<std::size_t> pick_dice;  // --pick-dice (M61)
     std::vector<unsigned> pick_models;   // --pick-models (M62)
     std::vector<unsigned> click_units;   // --click-units (M63)
+    std::optional<core::Position> marker_at;  // --marker-at <x>,<y> (M211b): given in inches
     std::optional<CliTurn> turn;         // --turn (M66)
     std::optional<CliWindow> window;     // --window (M70)
     std::optional<CliDeployUnit> deploy_unit;  // --deploy-unit (M76)

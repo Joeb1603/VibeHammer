@@ -114,6 +114,9 @@ struct RuleCard {
 
 // M182a (D-201): an effect's lifetime in words ("until the start of your next Command phase"), as the cards word it.
 [[nodiscard]] std::string lifetime_text(core::RuleLifetime lifetime);
+// M211b (D-244): the units an Order can only be issued to (D-232, OR1's "to"): "ARMOURED SKIRMISHER units"; empty for an
+// Order without that restriction, or an effect that is no Order's definition.
+[[nodiscard]] std::string order_to_words(const core::GameState& state, std::uint32_t record, std::uint32_t effect);
 
 // M153 (D-155): the cards of what the pending decision is about, for the cards beside the action bar: in a window, each
 // stratagem it offers (core and faction, in the window's order) and each record whose use it offers; at the Shoot step,

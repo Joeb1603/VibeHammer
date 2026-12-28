@@ -4,6 +4,8 @@
 #include "app.hpp"
 #include "unit_status.hpp"
 
+#include <algorithm>
+#include <cmath>
 #include <limits>
 #include <string>
 #include <vector>
@@ -224,12 +226,14 @@ void App::draw_fire_preview(const core::GameState& gs) {
     if (entry.cancel) return;
     const std::vector<FireLine> lines = fire_lines(gs, entry.action);
     if (lines.empty()) return;
+    draw_missile_aim(gs, entry.action);  // M211b (D-244): its circle and the units in it
     const float s = ui_scale();
     const Color here{227, 166, 60, 235};
     const Color other{208, 88, 60, 235};
     std::vector<core::UnitId> others;
     const bool fight = std::holds_alternative<core::action::Fight>(entry.action);
     for (const FireLine& l : lines) {
+        if (l.marker) continue;  // draw_missile_aim's
         const std::optional<core::SightLine> line = shot_line(gs, l.model, l.target, !fight);
         if (!line) continue;
         const bool at_clicked = !entry.target || l.target == *entry.target;
@@ -237,6 +241,77 @@ void App::draw_fire_preview(const core::GameState& gs) {
         DrawLineEx(camera_.to_screen(line->from), camera_.to_screen(line->to), 2.0f * s, at_clicked ? here : other);
     }
     for (const core::UnitId id : others) outline_unit(gs, id, other);
+}
+
+// M211b (D-244): the Deathstrike's marker (D-240): the 6" its missile reaches and the units in it, faint while it only
+// stands there, strong while it is being placed (`v.placing`: under the mouse, with the marker itself) or fired.
+void App::draw_warhead(const core::GameState& gs, const WarheadView& v, bool strong) {
+    const float s = ui_scale();
+    const Vector2 c = camera_.to_screen(v.at);
+    const float r = camera_.to_px(v.radius_mm);
+    DrawCircleV(c, r, ColorAlpha(kMissileReach, strong ? 0.16f : 0.07f));
+    if (strong) {
+        DrawRing(c, r - 2.5f * s, r, 0.0f, 360.0f, 72, kMissileReach);
+    } else {
+        constexpr int kDashes = 60;
+        for (int i = 0; i < kDashes; i += 2) {
+            const float a = 360.0f * static_cast<float>(i) / kDashes;
+            DrawRing(c, r - 1.5f * s, r, a, a + 360.0f / kDashes, 4, ColorAlpha(kMissileReach, 0.8f));
+        }
+    }
+    if (v.placing) {
+        const float m = camera_.to_px(0.5f * kTargetMarkerMm);
+        DrawCircleV(c, m, ColorAlpha(side_color(v.side), 0.45f));
+        DrawRing(c, std::max(0.0f, m - 2.0f * s), m, 0.0f, 360.0f, 48, RAYWHITE);
+        DrawLineEx(Vector2{c.x - m, c.y}, Vector2{c.x + m, c.y}, 1.5f * s, RAYWHITE);
+        DrawLineEx(Vector2{c.x, c.y - m}, Vector2{c.x, c.y + m}, 1.5f * s, RAYWHITE);
+    }
+    // The units it would hit: the missile's own side's washed and ringed in red (a loss, whoever looks at it); the enemy's
+    // ringed in amber. While it only stands there, a dot on each model instead of a ring.
+    const auto mark = [&](const std::vector<core::UnitId>& units, Color colour, bool own) {
+        for (const core::UnitId id : units) {
+            if (strong) {
+                if (own) {
+                    for (const core::Model& m : gs.find_unit(id)->models) {
+                        fill_base(camera_, core::pose_of(m), ColorAlpha(colour, 0.45f));
+                    }
+                }
+                outline_unit(gs, id, colour);
+                continue;
+            }
+            for (const core::Model& m : gs.find_unit(id)->models) {
+                DrawCircleV(camera_.to_screen(m.position), 3.5f * s, BLACK);
+                DrawCircleV(camera_.to_screen(m.position), 2.5f * s, colour);
+            }
+        }
+    };
+    mark(v.enemies, Color{227, 166, 60, 255}, false);
+    mark(v.own, Color{255, 90, 90, 255}, true);
+    if (v.placing) return;
+    // Whose marker it is, on a plate across the circle's top edge: clear of the models round the marker itself.
+    const std::string label = "Target marker: " + unit_display_name(gs, v.unit);
+    const int size = static_cast<int>(std::lround(12.0f * s));
+    const float pad = 4.0f * s;
+    const float w = static_cast<float>(board_text_width(label.c_str(), size)) + 2.0f * pad;
+    const float h = static_cast<float>(size) + pad;
+    const Rectangle field = camera_.to_screen(core::Rect{0.0f, 0.0f, gs.battlefield.width_mm, gs.battlefield.depth_mm});
+    const Rectangle plate{std::max(field.x, std::min(c.x - 0.5f * w, field.x + field.width - w)),
+                          std::max(field.y, c.y - r - 0.5f * h), w, h};
+    DrawRectangleRec(plate, Color{24, 25, 28, 235});  // board_view.cpp's label plate
+    DrawRectangleLinesEx(plate, 1.0f, side_color(v.side));
+    board_text(label.c_str(), static_cast<int>(std::lround(plate.x + pad)),
+               static_cast<int>(std::lround(plate.y + 0.5f * pad)), size, RAYWHITE);
+}
+
+void App::draw_missile_aim(const core::GameState& gs, const core::GameAction& action) {
+    const std::optional<WarheadView> missile = warhead_shot(gs, action);
+    if (!missile) return;
+    draw_warhead(gs, *missile, true);
+    for (const FireLine& l : fire_lines(gs, action)) {
+        const core::Model* from = l.marker ? core::find_model(gs, l.model) : nullptr;
+        if (from == nullptr) continue;
+        DrawLineEx(camera_.to_screen(from->position), camera_.to_screen(*l.marker), 2.0f * ui_scale(), Color{227, 166, 60, 235});
+    }
 }
 
 void App::outline_unit(const core::GameState& gs, core::UnitId id, Color colour) {
