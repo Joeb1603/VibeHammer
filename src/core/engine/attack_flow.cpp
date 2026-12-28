@@ -161,8 +161,13 @@ WeaponSelection retargeted(const GameState& state, const AttackFlow& f, const We
 std::vector<std::size_t> batch_options(const GameState& state, const AttackFlow& f) {
     std::vector<std::size_t> same_target;
     std::vector<std::size_t> all;
+    std::vector<std::size_t> own;  // M210 (D-240): a Plasma Warhead's attacks at the attacking unit itself
     for (std::size_t i = 0; i < f.batches.size(); ++i) {
         if (f.batch_done[i] || target_gone(state, f.batches[i])) {
+            continue;
+        }
+        if (f.batches[i].target == f.attacker) {
+            own.push_back(i);
             continue;
         }
         all.push_back(i);
@@ -170,6 +175,9 @@ std::vector<std::size_t> batch_options(const GameState& state, const AttackFlow&
             same_target.push_back(i);
         }
     }
+    // M210 (D-240): the attacking unit last, once its attacks at every other unit are resolved (own decision; 25
+    // Destroyed: a model destroyed by an attack goes only after the attacking unit's attacks).
+    if (all.empty()) return own;
     return same_target.empty() ? all : same_target;
 }
 
@@ -580,7 +588,11 @@ void resolve_casualties(GameState& state, const std::vector<ModelId>& priority, 
                                                       batch_feel_no_pain(state, b, damaging_step));  // M168 (D-174)
     events.push_back(event::SavesResolved{target.id, result});
     note_wounded(state, f, before, target);  // M168 (D-174)
-    note_wounds_lost(state, before);         // M210 (D-240)
+    std::vector<DamageResult> damage;  // M210 (D-240): each attack's, in order
+    for (const SaveStep& step : result.steps) {
+        if (step.damage) damage.push_back(*step.damage);
+    }
+    note_wounds_lost(state, before, damage);
     // M168 (D-174, Codex on PR 125): a retaliation's dice (Brutal Attrition) count the attacks allocated (05.03), one
     // per save roll resolved: those left once the unit was destroyed are lost (05.04), never allocated.
     note_retaliation(state, f.attacker, before, RetaliatePer::AttackAllocated, attack_kind(f),
@@ -635,7 +647,9 @@ void resolve_devastating(GameState& state, const std::vector<ModelId>& priority,
         attack_wound_origin(batch.profile, true).psychic_attack, feel_no_pain_of(state));  // D-144 follow-up; M168
     events.push_back(event::DevastatingWoundsInflicted{f.attacker, target.id, result});
     note_wounded(state, f, before, target);  // M168 (D-174)
-    note_wounds_lost(state, before);         // M210 (D-240)
+    std::vector<DamageResult> damage;  // M210 (D-240): each critical wound's, in order
+    for (const DevastatingStep& step : result.steps) damage.push_back(step.damage);
+    note_wounds_lost(state, before, damage);
     // M168 (D-174, Codex on PR 125): and each critical wound whose mortal wounds reach a model (none once lost).
     note_retaliation(state, f.attacker, before, RetaliatePer::AttackAllocated, attack_kind(f),
                      static_cast<int>(result.steps.size()));

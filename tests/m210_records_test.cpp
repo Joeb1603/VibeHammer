@@ -595,6 +595,48 @@ TEST(AR_DeathstrikeMissile, ItsMissileHitsEachUnitWithin6OfItsMarkerAndSelectsNo
     EXPECT_TRUE(m.weapons.at(weapon_index(m, kMissile)).one_shot_spent);
 }
 
+TEST(AR_DeathstrikeMissile, ItsPlayerPicksTheOrderOfTheUnitsButItsOwnIsLast) {
+    Launch l = launch(true);
+    place(l.gs, "Deathstrike", 20, 24);  // within 6" of its own marker, at (20, 28)
+    l.gs.markers.front().position = at(20, 28);
+    unit_at(l.gs, l.strike).models.front().wounds_remaining = 1;
+    paced(l.gs, fire(l.gs, l.strike, kMissile, l.near));
+    const auto target_of = [&](const GameAction& a) {
+        return l.gs.flow.attack->batches.at(std::get<action::SelectAttackBatch>(a).batch).target;
+    };
+    std::vector<UnitId> resolved;
+    std::set<std::uint32_t> first;
+    for (int i = 0; i < 200 && l.gs.pending && l.gs.flow.attack; ++i) {
+        if (deciding<decision::SelectAttackBatch>(l.gs, Side::A)) {
+            const std::vector<GameAction> legal = legal_actions(l.gs, Side::A);
+            if (first.empty()) {
+                for (const GameAction& a : legal) first.insert(target_of(a).v);
+            }
+            for (const GameAction& a : legal) EXPECT_NE(target_of(a), l.strike);
+            resolved.push_back(target_of(legal.back()));
+            paced(l.gs, legal.back());  // 04.03: the last listed, side A's own unit
+            continue;
+        }
+        if (l.gs.flow.attack->current) {
+            const UnitId t = l.gs.flow.attack->batches.at(l.gs.flow.attack->current->batch).target;
+            if (resolved.empty() || !(resolved.back() == t)) resolved.push_back(t);
+        }
+        const auto info = roll_dice_info(l.gs);
+        if (info && (rolling(l.gs, RollKind::Hit) || rolling(l.gs, RollKind::Wound))) {
+            roll(l.gs, std::vector<int>(static_cast<std::size_t>(info->dice), 6));
+        } else if (info && rolling(l.gs, RollKind::Save)) {
+            roll(l.gs, std::vector<int>(static_cast<std::size_t>(info->dice), 1));
+        } else {
+            step(l.gs);
+        }
+    }
+    EXPECT_EQ(first, (std::set<std::uint32_t>{l.near.v, l.troops.v}));
+    ASSERT_EQ(resolved.size(), 3u);
+    EXPECT_EQ(resolved, (std::vector<UnitId>{l.troops, l.near, l.strike}));
+    EXPECT_FALSE(l.gs.flow.attack.has_value());
+    EXPECT_TRUE(is_destroyed(unit_at(l.gs, l.strike)));  // its own missile's: the game goes on
+}
+
 TEST(AR_DeathstrikeMissile, OnlyWithItsMarkerRemainingStationaryInItsOwnPhaseTheMarkerNotMovedThisPhase) {
     const Launch l = launch(true);
     const action::Shoot shot = fire(l.gs, l.strike, kMissile, l.near);
@@ -728,7 +770,7 @@ TEST(D240_Forms, WoundsLostOutsideAttacksAreRolledForAtOnceAndEachModelIsItsPlay
     ASSERT_FALSE(c.gs.flow.attack.has_value());
     const Unit before = unit_at(c.gs, c.fex);
     unit_at(c.gs, c.fex).models.front().wounds_remaining -= 3;
-    detail::note_wounds_lost(c.gs, before);
+    detail::note_wounds_lost(c.gs, before, {DamageResult{before.models.front().id, 3, 3}});
     ASSERT_TRUE(detail::triggered_rules_pending(c.gs));
     std::vector<GameEvent> events;
     std::optional<PendingDecision> d;
@@ -768,9 +810,40 @@ TEST(D240_Forms, WoundsLostOffTheBattlefieldAreNotCounted) {
     c.gs.embarked.push_back(EmbarkedUnit{c.tank, *it});
     c.gs.units.erase(it);
     c.gs.embarked.back().unit.models.front().wounds_remaining -= 3;
-    detail::note_wounds_lost(c.gs, before);
+    detail::note_wounds_lost(c.gs, before, {DamageResult{before.models.front().id, 3, 3}});
     EXPECT_TRUE(c.gs.flow.retaliations.empty());
     EXPECT_FALSE(detail::triggered_rules_pending(c.gs));
+}
+
+TEST(D240_Forms, WoundsAreCountedAttackByAttackWhileTheUnitIsStillEngaged) {
+    // One Termagant within Engagement Range of the unit, the others beyond it: "loses a wound while that model's unit is
+    // within Engagement Range of your unit" holds until that one is destroyed, its own last wound included.
+    const auto counted = [](const std::vector<std::size_t>& destroyed) {
+        Combat c = combat();
+        Unit& gants = unit_at(c.gs, c.gants);
+        row_at(gants, 30, 40);
+        gants.models.front().position = at(10, 22);
+        row_at(unit_at(c.gs, c.fex), 45, 40);
+        EXPECT_TRUE(units_engaged(gants, unit_at(c.gs, c.troops)));
+        paced(c.gs, use_on(c.gs, kSacrifice, c.troops).value());
+        const Unit before = unit_at(c.gs, c.gants);
+        std::vector<DamageResult> steps;
+        for (const std::size_t i : destroyed) steps.push_back(DamageResult{before.models.at(i).id, 1, 1, true});
+        std::erase_if(unit_at(c.gs, c.gants).models, [&steps](const Model& m) {
+            return std::any_of(steps.begin(), steps.end(), [&m](const DamageResult& d) { return d.model == m.id; });
+        });
+        detail::note_wounds_lost(c.gs, before, steps);
+        std::vector<GameEvent> events;
+        std::optional<PendingDecision> d;
+        for (int guard = 0; guard < 10 && detail::triggered_rules_pending(c.gs) && !d; ++guard) {
+            if (!(d = detail::triggered_rule_decision(c.gs))) detail::triggered_rule_progress(c.gs, events);
+        }
+        c.gs.pending = d;
+        const auto info = roll_dice_info(c.gs);
+        return info ? info->dice : 0;
+    };
+    EXPECT_EQ(counted({0, 1, 2}), 1);
+    EXPECT_EQ(counted({1, 2, 0, 3}), 3);
 }
 
 // ==== D240_Replay: tests/replays/m210_long_tail.json (army rules on: the four rules in one battle) ====
