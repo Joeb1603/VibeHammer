@@ -1578,26 +1578,17 @@ std::optional<std::string> disposition_problem(const ArmyList& list, const Facti
     // The Companion's step 1: "a player selects one Force Disposition card available to them and records that on their
     // roster".
     if (list.roster->disposition && *list.roster->disposition != disposition) {
-        return "D-141: the roster records " + std::string(force_disposition_title(*list.roster->disposition)) +
-               ", not " + title + " (the Companion's step 1)";
+        return "D-141: the roster's force disposition is " +
+               std::string(force_disposition_title(*list.roster->disposition)) + ", not " + title;
     }
     if (faction.loaded.data == nullptr) {
-        return "D-141: faction '" + faction.id + "' names no catalogue to give dispositions (the Companion's step 1)";
+        return "D-141: faction '" + faction.id + "' names no catalogue to give force dispositions";
     }
     // M144 (D-146): with a muster rule (Towering Example), "Your army has the Take and Hold force disposition".
     const std::vector<ForceDisposition> given = roster_dispositions(
         *faction.loaded.data, list.roster->army_faction, std::span<const std::string>(list.roster->detachments));
     if (std::find(given.begin(), given.end(), disposition) != given.end()) return std::nullopt;
-    if (const MusterRule* rule = muster_rule(*faction.loaded.data, list.roster->army_faction)) {
-        return "D-146: " + rule->rule + ": the army's force disposition is " +
-               std::string(force_disposition_title(rule->disposition)) + ", not " + title + " (the Companion's step 1)";
-    }
-    std::string names;
-    for (std::size_t i = 0; i < given.size(); ++i) {
-        names += (i == 0 ? "" : " or ") + std::string(force_disposition_title(given[i]));
-    }
-    return "D-141: " + title + " is not a force disposition the detachments give (" +
-           (names.empty() ? std::string("they give none") : names) + "; the Companion's step 1)";
+    return disposition_not_given(muster_rule(*faction.loaded.data, list.roster->army_faction), given, disposition);
 }
 
 // ---- New units and random armies ----

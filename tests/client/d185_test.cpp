@@ -232,7 +232,7 @@ TEST(D185_Builder, TheStartingListsAreTheStockRosters) {
     ASSERT_EQ(b.set_disposition(Side::B, ForceDisposition::PurgeTheFoe), std::nullopt);
     EXPECT_EQ(b.list(Side::B).roster->disposition, ForceDisposition::PurgeTheFoe);
     for (const auto& p : b.problems(Side::B)) {
-        EXPECT_EQ(p.text.find("D-141: the roster records"), std::string::npos) << p.text;
+        EXPECT_EQ(p.text.find("D-141: the roster's force disposition is"), std::string::npos) << p.text;
     }
 }
 

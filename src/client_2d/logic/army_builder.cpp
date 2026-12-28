@@ -200,8 +200,9 @@ void ArmyBuilder::apply(const CustomBattleSettings& settings) {
     // M133 (D-135): a pack the matrix no longer offers (another layout, no matrix) is off.
     if (set_mission_pack(settings.mission_pack)) pack_.reset();
     // D-185: a side left on its stock list (its roster now kept) records the pack's disposition, as picking it does.
+    // A saved list keeps its own unless its army can't take the pack's (D-190 part 41: a saved refused choice moves).
     for (const Side side : {Side::A, Side::B}) {
-        if (stock[core::side_index(side)]) adopt_pack_disposition(side);
+        if (stock[core::side_index(side)] || disposition_refusal(side)) settle_pack_disposition(side);
     }
 }
 
@@ -288,6 +289,49 @@ std::optional<std::string> ArmyBuilder::set_disposition(Side side, core::ForceDi
     // the side's roster too (the stock rosters start every custom battle now, item 1).
     adopt_pack_disposition(side);
     return std::nullopt;
+}
+
+std::vector<core::ForceDisposition> ArmyBuilder::given_dispositions(Side side) const {
+    const core::Catalogue* c = catalogue(side);
+    if (c == nullptr || !has_roster(side)) return {};
+    const core::ArmyRoster& r = *list(side).roster;
+    return core::roster_dispositions(*c, r.army_faction, std::span<const std::string>(r.detachments));
+}
+
+std::vector<DispositionOptionView> ArmyBuilder::disposition_options(Side side) const {
+    const std::vector<core::ForceDisposition> given = given_dispositions(side);
+    const core::Catalogue* c = catalogue(side);
+    const core::MusterRule* rule =
+        has_roster(side) && c != nullptr ? core::muster_rule(*c, list(side).roster->army_faction) : nullptr;
+    std::vector<DispositionOptionView> out;
+    for (const core::ForceDisposition d : core::kForceDispositions) {
+        DispositionOptionView v{d, std::nullopt};
+        if (has_roster(side) && std::find(given.begin(), given.end(), d) == given.end()) {
+            v.refusal = rule != nullptr ? "set by " + rule->rule
+                        : given.empty() ? std::string("needs a detachment")
+                                        : std::string("needs a different detachment");
+        }
+        out.push_back(std::move(v));
+    }
+    return out;
+}
+
+// Whether the pack's disposition for the side is one its army's detachments don't give, though they give another.
+bool ArmyBuilder::disposition_refusal(Side side) const {
+    const std::vector<core::ForceDisposition> given = given_dispositions(side);
+    return pack_ && !given.empty() &&
+           std::find(given.begin(), given.end(), pack_->dispositions[core::side_index(side)]) == given.end();
+}
+
+void ArmyBuilder::settle_pack_disposition(Side side) {
+    if (!disposition_refusal(side)) {
+        adopt_pack_disposition(side);
+        return;
+    }
+    const std::vector<core::ForceDisposition> given = given_dispositions(side);
+    const std::optional<core::ForceDisposition> own = list(side).roster->disposition;
+    const bool keeps = own && std::find(given.begin(), given.end(), *own) != given.end();
+    (void)set_disposition(side, keeps ? *own : given.front());
 }
 
 void ArmyBuilder::adopt_pack_disposition(Side side) {
@@ -396,7 +440,7 @@ void ArmyBuilder::set_battle_size(core::BattleSize size) {
         if (stock[i]) {
             armies_[i] = stock_list(faction(side));  // the stock list for the new size
             source_[i] = stock_file(faction(side));
-            adopt_pack_disposition(side);  // D-185: its roster keeps the pack's disposition
+            settle_pack_disposition(side);  // D-185: its roster keeps the pack's disposition, if it can take it
             if (selected_side_ == side) selected_unit_.reset();
         } else {
             armies_[i].battle_size = size;
@@ -467,6 +511,8 @@ std::optional<std::string> ArmyBuilder::set_faction(Side side, const std::string
         std::swap(source_[i], source_[o]);
         std::swap(reports_[i], reports_[o]);
         selected_unit_.reset();
+        // D-190 part 41: each side's disposition in the pack is its new army's.
+        for (const Side s : {Side::A, Side::B}) sync_pack_disposition(s);
         return std::nullopt;
     }
     armies_[i] = stock_list(*f);
@@ -952,6 +998,7 @@ void ArmyBuilder::reset_to_stock(Side side) {
     source_[i] = stock_file(f);
     reports_[i].reset();
     if (selected_side_ == side) selected_unit_.reset();
+    sync_pack_disposition(side);  // D-190 part 41
 }
 
 std::optional<std::string> ArmyBuilder::random_list(Side side, std::uint64_t seed) {
@@ -1179,7 +1226,10 @@ std::vector<BuilderProblem> ArmyBuilder::problems(Side side) const {
     // M139 (D-141): the Companion's step 1, a format-2 roster's disposition in a mission-pack battle.
     if (pack_) {
         if (auto p = core::disposition_problem(list(side), faction(side), pack_->dispositions[core::side_index(side)])) {
-            out.push_back(BuilderProblem{std::nullopt, *p});
+            // army_problems words the roster's own the same: said once.
+            if (std::none_of(out.begin(), out.end(), [&p](const BuilderProblem& o) { return o.text == *p; })) {
+                out.push_back(BuilderProblem{std::nullopt, *p});
+            }
         }
     }
     std::vector<BuilderProblem> notes;
@@ -1616,7 +1666,11 @@ std::vector<std::string> ArmyBuilder::add_filter_keywords(Side side) const {
 }
 
 void ArmyBuilder::sync_pack_disposition(Side side) {
-    if (!pack_ || !has_roster(side) || !list(side).roster->disposition) return;
+    if (!pack_ || !has_roster(side)) return;
+    if (!list(side).roster->disposition) {
+        if (disposition_refusal(side)) settle_pack_disposition(side);  // none recorded: one the army can take
+        return;
+    }
     if (pack_->dispositions[core::side_index(side)] == *list(side).roster->disposition) return;
     (void)set_disposition(side, *list(side).roster->disposition);
 }

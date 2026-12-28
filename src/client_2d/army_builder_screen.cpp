@@ -578,14 +578,14 @@ void ArmyBuilderScreen::draw_roster(ArmyBuilder& b, Side side) {
                 }
                 ImGui::EndDisabled();
                 if (!given && r.muster_rule.empty()) {
-                    theme::item_tooltip("None of the chosen detachments gives it (the Companion's step 1).");
+                    theme::item_tooltip("None of the chosen detachments gives it: it needs a different one.");
                 } else if (!given) {
                     theme::item_tooltip("%s gives the army its force disposition.", r.muster_rule.c_str());
                 }
             }
             ImGui::EndCombo();
         } else {
-            theme::item_tooltip("The force disposition the roster records (the Tournament Companion's step 1): one the "
+            theme::item_tooltip("The army's force disposition: one the "
                                 "detachments give. On the mission pack it is this side's.");
         }
         label("Warlord");  // 25.04

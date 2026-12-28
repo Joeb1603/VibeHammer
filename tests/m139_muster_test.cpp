@@ -817,8 +817,8 @@ TEST(R25_04_ForceDisposition, ARecordedDispositionIsOneTheDetachmentsGive) {
     l.roster->disposition = ForceDisposition::PriorityAssets;
     EXPECT_TRUE(problems(l, tyranids()).empty());
     l.roster->disposition = ForceDisposition::Disruption;
-    const auto p = with(problems(l, tyranids()), "D-141: Disruption is not a force disposition the detachments give "
-                                                 "(Take and Hold or Priority Assets; the Companion's step 1)");
+    const auto p = with(problems(l, tyranids()), "D-141: Disruption needs a different detachment: this army's force "
+                                                 "disposition can be Take and Hold or Priority Assets");
     EXPECT_EQ(p.size(), 1u) << all(problems(l, tyranids()));
     l.roster->disposition.reset();  // none recorded: no problem outside a mission-pack game
     EXPECT_TRUE(problems(l, tyranids()).empty());
@@ -829,7 +829,7 @@ TEST(R25_04_ForceDisposition, AMissionPackGamesDispositionIsTheRosters) {
     EXPECT_FALSE(disposition_problem(l, tyranids(), ForceDisposition::TakeAndHold));
     ASSERT_TRUE(disposition_problem(l, tyranids(), ForceDisposition::PriorityAssets));
     EXPECT_EQ(*disposition_problem(l, tyranids(), ForceDisposition::PriorityAssets),
-              "D-141: the roster records Take and Hold, not Priority Assets (the Companion's step 1)");
+              "D-141: the roster's force disposition is Take and Hold, not Priority Assets");
     l.roster->disposition.reset();
     EXPECT_FALSE(disposition_problem(l, tyranids(), ForceDisposition::PriorityAssets));
     ASSERT_TRUE(disposition_problem(l, tyranids(), ForceDisposition::Reconnaissance));
@@ -849,12 +849,12 @@ TEST(R25_04_ForceDisposition, AMissionPackGamesDispositionIsTheRosters) {
         }
         return "accepted";
     };
-    EXPECT_NE(refusal(stock(tyranids())).find("side B: D-141: the roster records Take and Hold, not Reconnaissance"),
+    EXPECT_NE(refusal(stock(tyranids())).find("side B: D-141: the roster's force disposition is Take and Hold, not Reconnaissance"),
               std::string::npos)
         << refusal(stock(tyranids()));
     ArmyList unrecorded = stock(tyranids());
     unrecorded.roster->disposition.reset();
-    EXPECT_NE(refusal(unrecorded).find("side B: D-141: Reconnaissance is not a force disposition the detachments give"),
+    EXPECT_NE(refusal(unrecorded).find("side B: D-141: Reconnaissance needs a different detachment"),
               std::string::npos)
         << refusal(unrecorded);
     EXPECT_EQ(refusal(format_one(stock(tyranids()))), "accepted");  // a format-1 list: a free disposition
