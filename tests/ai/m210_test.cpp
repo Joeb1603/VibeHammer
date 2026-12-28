@@ -43,6 +43,18 @@ TEST(M210_AttachPlan, AFreeLoyalProtectorIsJoinedToACommandSquadAndTwoLeadersLea
     EXPECT_EQ(planned.units[2].attached_to, std::optional<std::size_t>(1));
 }
 
+TEST(M210_AttachPlan, ALoyalProtectorWithNoCommandSquadLeftToJoinStaysFree) {
+    // One COMMAND SQUAD has one Loyal Protector joined to it at most: the other takes no part in the battle.
+    const ArmyList free = list_with({am("cadian_shock_troops", 20.0f), am("cadian_command_squad", 20.0f),
+                                     am("ogryn_bodyguard", 20.0f), am("ogryn_bodyguard", 20.0f)},
+                                    "Combined Arms");
+    EXPECT_TRUE(has(first_problem(free), "must join")) << first_problem(free);
+    const ArmyList planned = attach_leaders(free, guard(), factions().resolve);
+    EXPECT_EQ(first_problem(planned), std::string());
+    EXPECT_EQ(planned.units[3].attached_to, std::optional<std::size_t>(2));
+    EXPECT_EQ(planned.units[4].attached_to, std::nullopt);
+}
+
 TEST(M210_RandomRoster, EveryLoyalProtectorDrawnIsJoinedAndTheRosterIsLegal) {
     int drawn = 0;
     for (std::uint64_t seed = 1; seed <= 60 && drawn < 3; ++seed) {
