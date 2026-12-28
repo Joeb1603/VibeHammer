@@ -473,7 +473,7 @@ void App::draw_panel_menu() {
     theme::section("CHOOSE");
     std::optional<MenuEntry> picked;
     // Look A part 10 (D-190): the "AGAINST" block reads the entry under the mouse, else the best one, else the first
-    // with a forecast.
+    // with a forecast (default_entry).
     std::optional<std::size_t> focus;
     // Look A (D-190, layout pass 2): with a weapon choice in the list, "Custom..." and "Cancel" are the footer's
     // buttons beside the amber Fire (draw_menu_footer), as the mockups draw them.
@@ -490,13 +490,13 @@ void App::draw_panel_menu() {
         }
         ImGui::PopID();
     }
-    for (std::size_t i = 0; i < menu_.size() && !focus; ++i) {
-        if (menu_[i].forecast && menu_[i].best) focus = i;
-    }
-    for (std::size_t i = 0; i < menu_.size() && !focus; ++i) {
-        if (menu_[i].forecast) focus = i;
-    }
+    if (!focus) focus = default_entry(menu_);
     menu_focus_ = focus;
+    if (footer && !default_entry(menu_)) {  // M211b (D-244): only the missile reaches, and it hits its own side too
+        ImGui::PushStyleColor(ImGuiCol_Text, theme::kBad);
+        ImGui::TextWrapped("The missile would hit your own units too: click it above to fire it all the same.");
+        ImGui::PopStyleColor();
+    }
     draw_target_block(focus);
     ImGui::Spacing();
     ImGui::Separator();
@@ -1289,6 +1289,7 @@ void App::draw_next_bar() {
     } else if (!menu_.empty()) {
         what = !menu_footer_shown() ? "Pick one in the panel on the right, or press Esc to close it."
                : menu_is_melee()    ? "Press Fight, or click another target."
+               : !default_entry(menu_) ? "The missile would hit your own units too: click it in the panel to fire it."
                                     : "Press Fire, or click another target.";
         if (menu_footer_shown() && menu_focus_ && *menu_focus_ < menu_.size()) {
             const AttackPrompt p = attack_prompt(state(), menu_[*menu_focus_]);

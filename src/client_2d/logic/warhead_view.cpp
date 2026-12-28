@@ -101,7 +101,7 @@ std::optional<WarheadView> warhead_shot(const core::GameState& state, const core
     return fired ? std::optional(view_at(state, *u, marker->position, false)) : std::nullopt;
 }
 
-std::optional<std::string> warhead_refusal(const core::GameState& state, core::UnitId unit) {
+std::optional<std::string> warhead_refusal(const core::GameState& state, core::UnitId unit, core::ShootingType type) {
     const core::Unit* u = state.find_unit(unit);
     if (u == nullptr) return std::nullopt;
     std::optional<core::ShotDeclaration> missile;
@@ -119,7 +119,7 @@ std::optional<std::string> warhead_refusal(const core::GameState& state, core::U
         if (enemy.side == u->side || enemy.models.empty()) continue;
         missile->target = enemy.id;
         const core::ValidationResult v =
-            core::validate_action(state, u->side, core::action::Shoot{unit, core::ShootingType::Normal, {*missile}});
+            core::validate_action(state, u->side, core::action::Shoot{unit, type, {*missile}});
         if (v.ok()) return std::nullopt;
         why = v.reasons.front();
     }

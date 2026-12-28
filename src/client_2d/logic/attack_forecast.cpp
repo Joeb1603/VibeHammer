@@ -105,6 +105,16 @@ void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& sta
     if (best && forecasts > 1) menu[*best].best = true;
 }
 
+std::optional<std::size_t> default_entry(const std::vector<MenuEntry>& menu) {
+    std::optional<std::size_t> first;
+    for (std::size_t i = 0; i < menu.size(); ++i) {
+        if (!menu[i].forecast || !menu[i].missile.own.empty()) continue;
+        if (menu[i].best) return i;
+        if (!first) first = i;
+    }
+    return first;
+}
+
 std::optional<TargetPanelView> target_panel_view(const core::GameState& state, core::UnitId target,
                                                  std::optional<core::UnitId> attacker,
                                                  std::optional<core::WeaponKind> kind) {

@@ -303,6 +303,12 @@ TEST(M211b_Missile, AMissileThatHitsItsOwnSideIsNeverTheDefaultChoice) {
     EXPECT_FALSE(annotated[0].best);
     EXPECT_TRUE(annotated[1].best);
     EXPECT_EQ(annotated[0].missile.own.size(), 1u);
+    EXPECT_EQ(default_entry(annotated), std::optional<std::size_t>(1));
+    // The only weapon that reaches: still not what Fire (Space) makes.
+    std::vector<MenuEntry> alone{menu[0]};
+    annotate_forecasts(alone, l.gs, cast);
+    ASSERT_TRUE(alone[0].forecast.has_value());
+    EXPECT_FALSE(default_entry(alone).has_value());
     const std::vector<GameAction> choices{menu[0].action, menu[1].action};  // the target's hover: "Best here: ..."
     std::optional<BestChoice> best = best_choice(choices, l.near, l.gs, cast);
     ASSERT_TRUE(best);
@@ -314,6 +320,10 @@ TEST(M211b_Missile, AMissileThatHitsItsOwnSideIsNeverTheDefaultChoice) {
     annotate_forecasts(annotated, clear.gs, cast);
     EXPECT_TRUE(annotated[0].missile.own.empty());
     EXPECT_TRUE(annotated[0].best);
+    EXPECT_EQ(default_entry(annotated), std::optional<std::size_t>(0));
+    alone = {menu[0]};
+    annotate_forecasts(alone, clear.gs, cast);
+    EXPECT_EQ(default_entry(alone), std::optional<std::size_t>(0));
     best = best_choice(choices, clear.near, clear.gs, cast);
     ASSERT_TRUE(best);
     EXPECT_EQ(best->index, 0u);
@@ -348,6 +358,16 @@ TEST(M211b_Missile, TheHintSaysWhyItCantBeFiredAndNamesTheMarkersButton) {
     row_at(unit_at(away.gs, away.near), 40, 34);
     row_at(unit_at(away.gs, away.fex), 45, 37);
     EXPECT_EQ(warhead_refusal(away.gs, away.strike).value_or(""), "no enemy unit is within 6\" of its target marker");
+    // Engaged, it fires the missile with close-quarters shooting (10.06): the hint doesn't say it can't.
+    Launch engaged = launch(true);
+    place(engaged.gs, "Carnifex", 20, 10.5f, Side::B);
+    ASSERT_TRUE(is_engaged(engaged.gs, unit_at(engaged.gs, engaged.strike)));
+    action::Shoot close = fire(engaged.gs, engaged.strike, kMissile, engaged.near);
+    close.type = ShootingType::CloseQuarters;
+    ASSERT_TRUE(validate_action(engaged.gs, Side::A, close).ok());
+    EXPECT_TRUE(warhead_refusal(engaged.gs, engaged.strike, ShootingType::Normal).has_value());  // 10.04: not engaged
+    EXPECT_FALSE(warhead_refusal(engaged.gs, engaged.strike, ShootingType::CloseQuarters).has_value());
+    EXPECT_FALSE(has(hint_of(engaged.gs, engaged.strike), "can't be fired")) << hint_of(engaged.gs, engaged.strike);
     // Another unit has no missile.
     EXPECT_FALSE(warhead_refusal(l.gs, l.troops).has_value());
 }

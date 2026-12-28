@@ -66,6 +66,9 @@ struct AttackPrompt {
 // entry expected to destroy the most models there (then the most damage), when there are two or more. M211b (D-244): a
 // missile that hits its own side's units too is never the best one: the player picks it.
 void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& state, const AttackForecaster& forecaster);
+// The entry the panel's Fire (Space) makes with none under the mouse: the best one, else the first with a forecast. M211b
+// (D-244): never a missile that hits its own side's units too, even when it is the only weapon that reaches: nullopt then.
+[[nodiscard]] std::optional<std::size_t> default_entry(const std::vector<MenuEntry>& menu);
 
 // The panel's "End ... phase" button: the actions to submit, in order (D-029).
 struct EndPhase {
