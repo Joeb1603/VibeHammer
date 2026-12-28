@@ -97,8 +97,8 @@ public:
     // - `attack_facts`: a hypothetical attack is read with the facts the engine decides at Select Targets (within half
     //   range, a block that makes it always so, the benefit of cover) and its dice as the engine gathers them; at false
     //   the records' effects that read those facts never hold (as M154);
-    // - `warheads`: a [PLASMA WARHEAD]'s attacks are counted at every unit within 6" of its marker, our own against it; at
-    //   false at the one unit its declaration names (as M210).
+    // - `warheads`: a [PLASMA WARHEAD]'s attacks are counted at every unit within 6" of its marker, our own against it, and
+    //   best_shooting at one target leaves it out; at false at the one unit its declaration names (as M210).
     struct Reads {
         bool attack_facts = true;
         bool warheads = true;

@@ -493,10 +493,12 @@ std::vector<RuleLine> unlocked_lines(const GameState& state, core::Side side, co
         !std::holds_alternative<core::decision::Shoot>(state.pending->kind)) {
         return out;
     }
+    std::size_t tried = 0;  // each use tried plans the side's whole shooting, whether or not it unlocks a shot
     for (const GameAction& a : legal) {
-        if (out.size() >= kMaxUnlocks) break;
+        if (tried >= kMaxUnlocks) break;
         const auto* u = std::get_if<core::action::UseStratagem>(&a);
         if (u == nullptr || u->discount || !unlocks_targets(state, *u)) continue;
+        ++tried;
         GameAction use = *u;
         if (weights.stratagem_discounts > 0.0) {  // the same use for less CP, where the side has a change for it
             const auto twin = std::find_if(legal.begin(), legal.end(), [u](const GameAction& x) {

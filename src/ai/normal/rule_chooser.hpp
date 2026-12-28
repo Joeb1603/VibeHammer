@@ -119,9 +119,9 @@ struct RuleLine {
 // M211 (D-241): the best shot of a state at its Shoot decision, as the policy chooses it (nullopt: none worth making).
 using ShotPlanner = std::function<std::optional<core::action::Shoot>(const core::GameState&)>;
 
-// M211 (D-241): at the Shoot decision, each listed use of a stratagem with a targets_unengaged block (D-240), with the
-// shot `plan` makes once it is used (simulated on a scratch copy with the bot's own dice), where that shot is at a unit
-// only the use lets it target; at most kMaxUnlocks. Empty with `unlock_targets` off.
+// M211 (D-241): at the Shoot decision, the first kMaxUnlocks listed uses of a stratagem with a targets_unengaged block
+// (D-240), each with the shot `plan` makes once it is used (simulated on a scratch copy with the bot's own dice), where
+// that shot is at a unit only the use lets it target. Empty with `unlock_targets` off.
 inline constexpr std::size_t kMaxUnlocks = 3;
 [[nodiscard]] std::vector<RuleLine> unlocked_lines(const core::GameState& state, core::Side side,
                                                    const std::vector<core::GameAction>& legal, std::uint64_t seed,
