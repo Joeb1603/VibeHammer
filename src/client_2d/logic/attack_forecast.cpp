@@ -115,6 +115,11 @@ std::optional<std::size_t> default_entry(const std::vector<MenuEntry>& menu) {
     return first;
 }
 
+std::optional<std::size_t> fire_entry(const std::vector<MenuEntry>& menu, std::optional<std::size_t> focus) {
+    if (!focus || *focus >= menu.size() || !menu[*focus].missile.own.empty()) return std::nullopt;
+    return focus;
+}
+
 std::optional<TargetPanelView> target_panel_view(const core::GameState& state, core::UnitId target,
                                                  std::optional<core::UnitId> attacker,
                                                  std::optional<core::WeaponKind> kind) {
