@@ -5,8 +5,10 @@
 #include <gtest/gtest.h>
 
 #include <algorithm>
-#include <filesystem>
+#include <array>
 #include <cstdint>
+#include <cstdlib>
+#include <filesystem>
 #include <string>
 #include <vector>
 
@@ -235,6 +237,38 @@ TEST(D185_Builder, TheStartingListsAreTheStockRosters) {
 }
 
 // ---- Part 2: the log in words (item 3) ----
+
+TEST(D297_MatchedPair, TheGamesBuilderStartsOnThePairAndTheCurrentListsStayLoadable) {
+    ArmyBuilder b(repo_root(), true);
+    const std::array<std::string, 2> pair{"data/armies/chaos_space_marines_matched_incursion.json",
+                                          "data/armies/tyranids_matched_incursion.json"};
+    const std::array<std::string, 2> current{"data/armies/chaos_space_marines_incursion.json",
+                                             "data/armies/tyranids_incursion.json"};
+    std::array<int, 2> points{};
+    for (const Side side : {Side::A, Side::B}) {
+        const std::size_t i = side_index(side);
+        EXPECT_EQ(b.source(side), pair[i]);
+        EXPECT_EQ(b.list(side), load_army(repo_root() / pair[i]));
+        EXPECT_TRUE(b.problems(side).empty());
+        points[i] = b.points(side);
+        EXPECT_LE(points[i], 1000);
+    }
+    EXPECT_LE(std::abs(points[0] - points[1]), 15);  // matched within a few points
+    // The lists of before are still stock lists to load, and a reset goes back to the pair.
+    EXPECT_FALSE(b.load(Side::A, current[0]).has_value());
+    EXPECT_EQ(b.list(Side::A), load_army(repo_root() / current[0]));
+    b.reset_to_stock(Side::A);
+    EXPECT_EQ(b.source(Side::A), pair[0]);
+    // Strike Force has no pair: its stock lists, then the pair again at Incursion.
+    b.set_battle_size(BattleSize::StrikeForce);
+    EXPECT_EQ(b.source(Side::A), "data/armies/chaos_space_marines_strike_force.json");
+    b.set_battle_size(BattleSize::Incursion);
+    EXPECT_EQ(b.source(Side::A), pair[0]);
+    // Every other reader (the arena, the scenarios, the older tests' builder) still plays default_army.
+    const ArmyBuilder plain(repo_root());
+    EXPECT_EQ(plain.source(Side::A), current[0]);
+    EXPECT_EQ(plain.source(Side::B), current[1]);
+}
 
 TEST(D185_Log, EachStepIsHeadedByItsArmyAndItsButtonsWords) {
     GameSession session(wh40k::test::shoot_step_state());

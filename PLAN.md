@@ -1936,6 +1936,17 @@ mission-pack game's pile-ins and consolidations count the objectives). Two other
 **Done when:** full games over the matrix show more VP for the bot, conceding no more; the held-out scenarios no worse;
 `wh40k::test::without_d296` for older pins; the full `ctest` green.
 
+### The matched pair: Chaos Space Marines and Tyranids at 1000 points (D-297)
+
+The user's ask (2026-12-26, yes on 2026-12-28): a balanced pair, the default at 1000 points, the lists of before kept.
+
+**Scope.** Two Incursion lists in `data/armies/`, `Faction::starting_army`, the game's builder starting on them. No rule or
+bot change.
+
+**Done when:** both lists are legal rosters; a modest set of bot games with mission cards on, from both sides and both turn
+orders, finds nothing lopsided that a small change to the lists fixes; the lists of before load from the builder; the full
+`ctest` green.
+
 ### M226: the Imperial Knights' texts with no new form (D-256)
 
 Batch 4.6 (D-250, the coordinator's approval of 2026-12-26): the survey's 49 rows "M226" (the draft's 50 but Magos

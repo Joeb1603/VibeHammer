@@ -16,8 +16,8 @@ Flags added in M75–M76 (custom battles, D-082):
 - `--builder 1` opens the army builder. With it, `--select <unit id>` selects a builder unit (its id in the battle,
   side A's units first) and `--open-slot <group>:<slot>` opens one of its wargear combos.
   The builder shows one side at a time (D-190 part 33): the selected unit's, else Side A.
-- `--army-a <file>`, `--army-b <file>` (army lists; a side without one keeps its stock army), `--first A|B` and
-  `--deploy auto|hand` start a custom battle, or preload the builder with `--builder 1`. They can't be combined with
+- `--army-a <file>`, `--army-b <file>` (army lists; a side without one keeps its starting army: the matched
+  pair at Incursion, D-297), `--first A|B` and `--deploy auto|hand` start a custom battle, or preload the builder with `--builder 1`. They can't be combined with
   `--scenario`, `--replay` or `--load`, and `--builder 1` not with `--menu 1`.
 - `--deploy-unit <unit>:<dx>,<dy>[:<model>:<x>,<y>]` starts placing that unit by hand in its side's first
   deployment decision, moved from core's proposal (inches), one model optionally put at (x, y). `--turn` also turns

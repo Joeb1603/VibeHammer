@@ -164,6 +164,9 @@ struct Faction {
     std::string default_army;             // repo-relative army file: the stock Incursion roster
     // M116 (D-118): the stock Strike Force roster (JSON "strike_force_army", omitted when empty).
     std::string strike_force_army;
+    // D-297: the Incursion list the game's builder starts a side on instead of default_army (JSON "starting_army",
+    // omitted when empty: it starts on default_army). Every other reader plays default_army.
+    std::string starting_army;
     // M139 (D-141): the repo-relative catalogue file a format-2 list of this faction is checked against (25.02-25.04;
     // JSON "catalogue", omitted when empty), and the catalogue as load_factions read it.
     std::string catalogue;

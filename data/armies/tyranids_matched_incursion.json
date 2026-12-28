@@ -1,0 +1,159 @@
+{
+  "format": 2,
+  "kind": "vibehammer-army",
+  "name": "Tyranids (matched)",
+  "faction": "tyranids",
+  "army_faction": "Tyranids",
+  "detachments": [
+    "Invasion Fleet"
+  ],
+  "disposition": "take_and_hold",
+  "warlord": {
+    "unit": 2,
+    "model": "Tyranid Prime with Lash Whip"
+  },
+  "units": [
+    {
+      "unit_file": "data/units/tyranids/broodlord.json",
+      "models": [
+        {
+          "type": "Broodlord",
+          "count": 1,
+          "weapons": [
+            "Broodlord Claws and Talons"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/genestealers.json",
+      "models": [
+        {
+          "type": "Genestealer",
+          "count": 10,
+          "weapons": [
+            "Genestealers claws and talons"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/tyranid_prime_with_lash_whip.json",
+      "models": [
+        {
+          "type": "Tyranid Prime with Lash Whip",
+          "count": 1,
+          "weapons": [
+            "Rending claw",
+            "Lash whip",
+            "Scything talons"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/tyranid_warriors_with_melee_bio_weapons.json",
+      "models": [
+        {
+          "type": "Tyranid Prime",
+          "count": 1,
+          "weapons": [
+            "Tyranid Warrior claws and talons"
+          ]
+        },
+        {
+          "type": "Tyranid Warrior",
+          "count": 5,
+          "weapons": [
+            "Tyranid Warrior claws and talons"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/zoanthropes.json",
+      "models": [
+        {
+          "type": "Neurothrope",
+          "count": 1,
+          "weapons": [
+            "Chitinous claws and teeth",
+            "Warp blast"
+          ]
+        },
+        {
+          "type": "Zoanthrope",
+          "count": 2,
+          "weapons": [
+            "Chitinous claws and teeth",
+            "Warp blast"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/tyrant_guard.json",
+      "models": [
+        {
+          "type": "Tyrant Guard",
+          "count": 3,
+          "weapons": [
+            "Scything talons and rending claws"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/screamer_killer.json",
+      "models": [
+        {
+          "type": "Screamer-killer",
+          "count": 1,
+          "weapons": [
+            "Bio-plasmic scream",
+            "Screamer-killer talons"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/exocrine.json",
+      "models": [
+        {
+          "type": "Exocrine",
+          "count": 1,
+          "weapons": [
+            "Bio-plasmic cannon",
+            "Powerful limbs"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/termagants.json",
+      "models": [
+        {
+          "type": "Termagants",
+          "count": 10,
+          "weapons": [
+            "Fleshborer",
+            "Chitinous claws and teeth"
+          ]
+        }
+      ]
+    },
+    {
+      "unit_file": "data/units/tyranids/termagants.json",
+      "models": [
+        {
+          "type": "Termagants",
+          "count": 10,
+          "weapons": [
+            "Fleshborer",
+            "Chitinous claws and teeth"
+          ]
+        }
+      ]
+    }
+  ]
+}

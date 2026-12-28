@@ -162,7 +162,7 @@ ArmyBuilder::ArmyBuilder(fs::path data_root, bool stock_rosters)
         const std::size_t i = core::side_index(side);
         armies_[i] = stock_list(factions_[i]);
         start_stock_[i] = armies_[i];
-        source_[i] = factions_[i].default_army;
+        source_[i] = stock_file(factions_[i]);
     }
     refresh_files();
     // M133 (D-135): the mission pack is offered when its matrix can be read.
@@ -338,8 +338,10 @@ const core::Faction* ArmyBuilder::faction_of(const std::string& id) const { retu
 
 std::string ArmyBuilder::stock_file(const core::Faction& f) const {
     // M116 (D-118): the faction's stock Strike Force roster at Strike Force (its Incursion roster if it has none).
-    return battle_size_ == core::BattleSize::StrikeForce && !f.strike_force_army.empty() ? f.strike_force_army
-                                                                                         : f.default_army;
+    if (battle_size_ == core::BattleSize::StrikeForce && !f.strike_force_army.empty()) return f.strike_force_army;
+    // D-297: the game's builder (stock_rosters) starts on the matched pair at Incursion.
+    if (stock_rosters_ && battle_size_ == core::BattleSize::Incursion && !f.starting_army.empty()) return f.starting_army;
+    return f.default_army;
 }
 
 core::ArmyList ArmyBuilder::stock_list(const core::Faction& f) const {
