@@ -309,6 +309,11 @@ TEST(M211b_Missile, AMissileThatHitsItsOwnSideIsNeverTheDefaultChoice) {
     annotate_forecasts(alone, l.gs, cast);
     ASSERT_TRUE(alone[0].forecast.has_value());
     EXPECT_FALSE(default_entry(alone).has_value());
+    // Under the mouse it is only previewed: Fire (Space) makes the entry previewed, but never this one.
+    EXPECT_FALSE(fire_entry(alone, 0).has_value());
+    EXPECT_FALSE(fire_entry(annotated, 0).has_value());
+    EXPECT_EQ(fire_entry(annotated, 1), std::optional<std::size_t>(1));
+    EXPECT_FALSE(fire_entry(annotated, std::nullopt).has_value());
     const std::vector<GameAction> choices{menu[0].action, menu[1].action};  // the target's hover: "Best here: ..."
     std::optional<BestChoice> best = best_choice(choices, l.near, l.gs, cast);
     ASSERT_TRUE(best);
@@ -321,6 +326,7 @@ TEST(M211b_Missile, AMissileThatHitsItsOwnSideIsNeverTheDefaultChoice) {
     EXPECT_TRUE(annotated[0].missile.own.empty());
     EXPECT_TRUE(annotated[0].best);
     EXPECT_EQ(default_entry(annotated), std::optional<std::size_t>(0));
+    EXPECT_EQ(fire_entry(annotated, 0), std::optional<std::size_t>(0));
     alone = {menu[0]};
     annotate_forecasts(alone, clear.gs, cast);
     EXPECT_EQ(default_entry(alone), std::optional<std::size_t>(0));

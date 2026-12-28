@@ -69,6 +69,9 @@ void annotate_forecasts(std::vector<MenuEntry>& menu, const core::GameState& sta
 // The entry the panel's Fire (Space) makes with none under the mouse: the best one, else the first with a forecast. M211b
 // (D-244): never a missile that hits its own side's units too, even when it is the only weapon that reaches: nullopt then.
 [[nodiscard]] std::optional<std::size_t> default_entry(const std::vector<MenuEntry>& menu);
+// What Fire (Space) makes while `focus` is the entry the panel previews (under the mouse, else default_entry): that entry,
+// or nothing when it is a missile that hits its own side's units too. Previewing one never arms it: only its click does.
+[[nodiscard]] std::optional<std::size_t> fire_entry(const std::vector<MenuEntry>& menu, std::optional<std::size_t> focus);
 
 // The panel's "End ... phase" button: the actions to submit, in order (D-029).
 struct EndPhase {

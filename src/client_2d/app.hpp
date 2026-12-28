@@ -986,7 +986,7 @@ private:
     BoardInteraction board_;            // D-029: clicks on the board for the current decision
     std::optional<BoardKey> board_key_;  // the decision board_ was built for
     std::vector<MenuEntry> menu_;        // the open click menu's entries
-    std::optional<std::size_t> menu_focus_;          // D-190 layout pass 2: the weapon choice "Fire" fires
+    std::optional<std::size_t> menu_focus_;          // D-190 layout pass 2: the weapon choice previewed ("Fire" fires it: fire_entry)
     std::optional<std::size_t> menu_hovered_;  // D-190: the entry under the mouse last frame, drawn on the board
     std::optional<FiringPanel> firing_;  // D-190 part 29
     bool open_menu_ = false;

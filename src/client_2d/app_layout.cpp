@@ -492,7 +492,7 @@ void App::draw_panel_menu() {
     }
     if (!focus) focus = default_entry(menu_);
     menu_focus_ = focus;
-    if (footer && !default_entry(menu_)) {  // M211b (D-244): only the missile reaches, and it hits its own side too
+    if (footer && !fire_entry(menu_, focus)) {  // M211b (D-244): a missile that hits its own side is fired by its click only
         ImGui::PushStyleColor(ImGuiCol_Text, theme::kBad);
         ImGui::TextWrapped("The missile would hit your own units too: click it above to fire it all the same.");
         ImGui::PopStyleColor();
@@ -888,17 +888,18 @@ void App::draw_menu_footer() {
     if (custom) {
         if (theme::quiet_button(melee ? "Split attacks..." : "Split fire...", ImVec2(split_w, height))) {
             picked = menu_[*custom];
-            if (menu_focus_ && *menu_focus_ < menu_.size()) picked->choice = menu_[*menu_focus_].choice;  // what Fire says
+            if (const auto fires = fire_entry(menu_, menu_focus_)) picked->choice = menu_[*fires].choice;  // what Fire says
         }
         if (ImGui::IsItemHovered()) theme::tooltip("Choose each model's weapon and target.");
         ImGui::SameLine(0.0f, gap);
     }
-    const bool can_fire = menu_focus_ && *menu_focus_ < menu_.size();
+    const std::optional<std::size_t> fires = fire_entry(menu_, menu_focus_);  // never a missile only previewed (D-244)
+    const bool can_fire = fires.has_value();
     ImGui::BeginDisabled(!can_fire);
     const bool pressed = theme::main_button(melee ? "Fight" : "Fire", "Space", ImVec2(fire_w, height));
     ImGui::EndDisabled();
     if (can_fire && ImGui::IsItemHovered()) {
-        const MenuEntry& e = menu_[*menu_focus_];
+        const MenuEntry& e = menu_[*fires];
         theme::tooltip("%s", (e.short_label.empty() ? e.label : e.short_label).c_str());
     }
     // D-185 (item 9): Space is the panel's, unless a card, notice or question answers it (as DecisionPanel::set_keys).
@@ -906,7 +907,7 @@ void App::draw_menu_footer() {
                       !stratagems_open_ &&  // D-190 part 28: the drawer lies over the button
                       !ImGui::GetIO().WantTextInput;
     const bool key = can_fire && keys && ImGui::IsKeyPressed(ImGuiKey_Space, false);
-    if (!picked && can_fire && (pressed || key)) picked = menu_[*menu_focus_];
+    if (!picked && can_fire && (pressed || key)) picked = menu_[*fires];
     if (picked) choose_menu_entry(std::move(*picked));
 }
 
@@ -1289,7 +1290,7 @@ void App::draw_next_bar() {
     } else if (!menu_.empty()) {
         what = !menu_footer_shown() ? "Pick one in the panel on the right, or press Esc to close it."
                : menu_is_melee()    ? "Press Fight, or click another target."
-               : !default_entry(menu_) ? "The missile would hit your own units too: click it in the panel to fire it."
+               : !fire_entry(menu_, menu_focus_) ? "The missile would hit your own units too: click it in the panel to fire it."
                                     : "Press Fire, or click another target.";
         if (menu_footer_shown() && menu_focus_ && *menu_focus_ < menu_.size()) {
             const AttackPrompt p = attack_prompt(state(), menu_[*menu_focus_]);
